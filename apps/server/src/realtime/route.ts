@@ -1,0 +1,64 @@
+import websocket from '@fastify/websocket'
+import type { FastifyInstance } from 'fastify'
+import { createAuthenticator, isSameOrigin, requirePrincipal } from '../http/auth'
+import { AppError } from '../kernel/errors'
+import type { Auth } from '../modules/auth'
+import type { Services } from '../platform/services'
+import type { Hub } from './hub'
+
+const CHECK_MS = 30_000
+/** Máy khách đọc quá chậm thì ngắt, nối lại sẽ tự đồng bộ phần thiếu. */
+const MAX_BUFFERED = 1024 * 1024
+const SESSION_ENDED = 4401
+
+export async function registerRealtime(
+  app: FastifyInstance,
+  services: Services,
+  auth: Auth,
+  hub: Hub,
+) {
+  const authenticate = createAuthenticator(services, auth)
+  await app.register(websocket, { options: { maxPayload: 1024 } })
+
+  app.get(
+    '/ws',
+    {
+      websocket: true,
+      preValidation: async (request) => {
+        const principal = requirePrincipal(request)
+        if (!principal.permissions.has('chat.read')) throw new AppError('forbidden', 'Thiếu quyền')
+        if (principal.kind === 'user' && !isSameOrigin(request, services.config.PUBLIC_URL)) {
+          throw new AppError('forbidden', 'Kết nối không xuất phát từ app')
+        }
+      },
+    },
+    (socket, request) => {
+      const { userId } = requirePrincipal(request)
+      if (!userId) return socket.close()
+
+      const remove = hub.add({
+        userId,
+        send: (data) => {
+          if (socket.bufferedAmount > MAX_BUFFERED) socket.terminate()
+          else socket.send(data)
+        },
+      })
+      let alive = true
+      socket.on('pong', () => {
+        alive = true
+      })
+      const timer = setInterval(async () => {
+        if (!alive) return socket.terminate()
+        alive = false
+        socket.ping()
+        const current = await authenticate(request).catch(() => undefined)
+        if (current === null) socket.close(SESSION_ENDED, 'Phiên đã hết')
+      }, CHECK_MS)
+      socket.on('error', (error) => request.log.warn({ err: error }, 'WebSocket lỗi'))
+      socket.on('close', () => {
+        clearInterval(timer)
+        remove()
+      })
+    },
+  )
+}

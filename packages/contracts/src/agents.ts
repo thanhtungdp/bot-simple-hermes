@@ -1,0 +1,62 @@
+import { z } from 'zod'
+import { Id, Timestamp } from './common'
+
+export const BotShape = z.enum(['round', 'square', 'hex'])
+export type BotShape = z.infer<typeof BotShape>
+
+export const Agent = z.object({
+  id: Id,
+  serverId: Id,
+  profile: z.string().nullable(),
+  name: z.string(),
+  role: z.string(),
+  color: z.string(),
+  shape: BotShape,
+  enabled: z.boolean(),
+})
+export type Agent = z.infer<typeof Agent>
+
+export const AgentServer = z.object({
+  id: Id,
+  kind: z.enum(['hermes']),
+  name: z.string(),
+  baseUrl: z.string(),
+  maxConcurrentRuns: z.number().int(),
+  createdAt: Timestamp,
+})
+export type AgentServer = z.infer<typeof AgentServer>
+
+export const RunStatus = z.enum(['queued', 'running', 'waiting', 'completed', 'failed', 'stopped'])
+export type RunStatus = z.infer<typeof RunStatus>
+export const ACTIVE_RUN_STATUSES = ['queued', 'running', 'waiting'] as const
+
+export const RunStep = z.object({
+  id: Id,
+  label: z.string(),
+  detail: z.string().nullable(),
+  status: z.enum(['running', 'done', 'failed']),
+})
+export type RunStep = z.infer<typeof RunStep>
+
+export const Approval = z.object({
+  id: Id,
+  kind: z.enum(['approval', 'question']),
+  title: z.string(),
+  detail: z.string().nullable(),
+  choices: z.array(z.string()).describe('Rỗng nghĩa là trả lời bằng chữ tự do.'),
+  decision: z.string().nullable(),
+})
+export type Approval = z.infer<typeof Approval>
+
+export const Run = z.object({
+  id: Id,
+  conversationId: Id,
+  agentId: Id,
+  triggerMessageId: Id,
+  status: RunStatus,
+  error: z.string().nullable(),
+  steps: z.array(RunStep),
+  approval: Approval.nullable(),
+  createdAt: Timestamp,
+})
+export type Run = z.infer<typeof Run>

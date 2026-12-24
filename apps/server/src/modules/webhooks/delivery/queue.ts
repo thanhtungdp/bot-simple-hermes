@@ -1,7 +1,8 @@
 import type { Db, Tx } from '@simple/db'
 import { outbox, webhookDeliveries, webhooks } from '@simple/db'
-import { and, asc, eq, inArray, isNull, lte, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, lte, sql } from 'drizzle-orm'
 import { notFound } from '../../../kernel/errors'
+import type { Subscriber } from '../../../platform/dispatcher'
 import { EVENTS_CHANNEL } from '../../../platform/outbox'
 
 const MINUTE = 60_000
@@ -48,42 +49,27 @@ export async function requeueDelivery(tx: Tx, id: string) {
   return row
 }
 
-/** Chia sự kiện mới thành từng lượt gửi. Trả về số sự kiện đã xử lý. */
-export function fanOut(db: Db, limit = 100): Promise<number> {
-  return db.transaction(async (tx) => {
-    const events = await tx
-      .select({ id: outbox.id, type: outbox.type })
-      .from(outbox)
-      .where(isNull(outbox.dispatchedAt))
-      .orderBy(asc(outbox.id))
-      .limit(limit)
-      .for('update', { skipLocked: true })
-    if (events.length === 0) return 0
-
-    const targets = await tx
-      .select({ id: webhooks.id, events: webhooks.events })
-      .from(webhooks)
-      .where(eq(webhooks.enabled, true))
-    const now = new Date()
-    const rows = events
-      // webhook.test chỉ gửi tới đúng webhook được bấm thử, và đã được xếp hàng lúc bấm.
-      .filter((event) => event.type !== 'webhook.test')
-      .flatMap((event) =>
-        targets
-          .filter((target) => target.events.includes(event.type))
-          .map((target) => ({
-            webhookId: target.id,
-            eventId: event.id,
-            eventType: event.type,
-            nextAttemptAt: now,
-          })),
-      )
-    if (rows.length > 0) await tx.insert(webhookDeliveries).values(rows).onConflictDoNothing()
-
-    const ids = events.map((event) => event.id)
-    await tx.update(outbox).set({ dispatchedAt: now }).where(inArray(outbox.id, ids))
-    return events.length
-  })
+/** Chia sự kiện mới thành từng lượt gửi. */
+export const queueWebhooks: Subscriber = async (tx, events) => {
+  const targets = await tx
+    .select({ id: webhooks.id, events: webhooks.events })
+    .from(webhooks)
+    .where(eq(webhooks.enabled, true))
+  const now = new Date()
+  const rows = events
+    // webhook.test chỉ gửi tới đúng webhook được bấm thử, và đã được xếp hàng lúc bấm.
+    .filter((event) => event.type !== 'webhook.test')
+    .flatMap((event) =>
+      targets
+        .filter((target) => target.events.includes(event.type))
+        .map((target) => ({
+          webhookId: target.id,
+          eventId: event.id,
+          eventType: event.type,
+          nextAttemptAt: now,
+        })),
+    )
+  if (rows.length > 0) await tx.insert(webhookDeliveries).values(rows).onConflictDoNothing()
 }
 
 export type ClaimedDelivery = Awaited<ReturnType<typeof claimDue>>[number]

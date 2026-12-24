@@ -1,0 +1,120 @@
+import { sql } from 'drizzle-orm'
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core'
+import { conversations, messages } from './chat'
+import { at, createdAt, id } from './columns'
+import { users } from './users'
+
+export const agentServers = pgTable('agent_servers', {
+  id: id(),
+  kind: text('kind', { enum: ['hermes'] }).notNull(),
+  name: text('name').notNull(),
+  baseUrl: text('base_url').notNull(),
+  /** Đã mã hóa. */
+  apiKey: text('api_key').notNull(),
+  maxConcurrentRuns: integer('max_concurrent_runs').notNull().default(10),
+  createdAt: createdAt(),
+})
+
+/** Nhân sự số. Tách khỏi máy chủ và profile nên đổi profile không mất lịch sử. */
+export const agents = pgTable('agents', {
+  id: id(),
+  serverId: uuid('server_id')
+    .notNull()
+    .references(() => agentServers.id),
+  profile: text('profile'),
+  name: text('name').notNull(),
+  role: text('role').notNull().default(''),
+  color: text('color').notNull(),
+  shape: text('shape', { enum: ['round', 'square', 'hex'] }).notNull(),
+  enabled: boolean('enabled').notNull().default(true),
+  createdAt: createdAt(),
+})
+
+export const agentRuns = pgTable(
+  'agent_runs',
+  {
+    id: id(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    agentId: uuid('agent_id')
+      .notNull()
+      .references(() => agents.id),
+    triggerMessageId: uuid('trigger_message_id')
+      .notNull()
+      .references(() => messages.id, { onDelete: 'cascade' }),
+    requestedBy: uuid('requested_by').references(() => users.id),
+    status: text('status', {
+      enum: ['queued', 'running', 'waiting', 'completed', 'failed', 'stopped'],
+    })
+      .notNull()
+      .default('queued'),
+    externalId: text('external_id'),
+    attempt: integer('attempt').notNull().default(1),
+    stopRequestedAt: at('stop_requested_at'),
+    error: text('error'),
+    /**
+     * Đang chạy: hạn giữ của Worker, hết hạn thì Worker khác nhận lại.
+     * Đang chờ: chưa chạy trước thời điểm này, dùng khi máy chủ bot báo bận.
+     */
+    leaseUntil: at('lease_until'),
+    startedAt: at('started_at'),
+    finishedAt: at('finished_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('agent_runs_trigger_key').on(t.triggerMessageId, t.agentId),
+    index('agent_runs_active_idx')
+      .on(t.conversationId)
+      .where(sql`${t.status} in ('queued', 'running', 'waiting')`),
+  ],
+)
+
+export const runSteps = pgTable(
+  'run_steps',
+  {
+    id: id(),
+    runId: uuid('run_id')
+      .notNull()
+      .references(() => agentRuns.id, { onDelete: 'cascade' }),
+    externalId: text('external_id').notNull(),
+    label: text('label').notNull(),
+    detail: text('detail'),
+    status: text('status', { enum: ['running', 'done', 'failed'] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('run_steps_external_key').on(t.runId, t.externalId)],
+)
+
+export const approvals = pgTable(
+  'approvals',
+  {
+    id: id(),
+    runId: uuid('run_id')
+      .notNull()
+      .references(() => agentRuns.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['approval', 'question'] }).notNull(),
+    externalId: text('external_id').notNull(),
+    /** Dữ liệu riêng của máy chủ bot, gửi trả nguyên vẹn khi trả lời. */
+    context: jsonb('context').notNull(),
+    title: text('title').notNull(),
+    detail: text('detail'),
+    choices: jsonb('choices').$type<string[]>().notNull(),
+    decision: text('decision'),
+    decidedBy: uuid('decided_by').references(() => users.id),
+    decidedAt: at('decided_at'),
+    /** Đã chuyển câu trả lời tới máy chủ bot. */
+    deliveredAt: at('delivered_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('approvals_external_key').on(t.runId, t.externalId)],
+)

@@ -41,7 +41,12 @@ describe('MCP', () => {
   it('chỉ thấy công cụ đúng quyền, không bao giờ thấy công cụ quản trị', async () => {
     const reader = await connect((await h.createUser('owner', ['chat.read'])).token)
     const names = (await reader.listTools()).tools.map((t) => t.name)
-    expect(names).toEqual(['users_me', 'chat_list_conversations', 'chat_list_messages'])
+    expect(names).toEqual([
+      'users_me',
+      'chat_list_conversations',
+      'chat_list_messages',
+      'agents_list',
+    ])
     const denied = await reader.callTool({
       name: 'chat_send_message',
       arguments: { conversationId: crypto.randomUUID(), text: 'x' },

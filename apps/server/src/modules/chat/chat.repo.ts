@@ -1,25 +1,18 @@
-import type { Conversation, Message } from '@simple/contracts'
+import type { Message } from '@simple/contracts'
 import { conversations, members, messages, type Tx } from '@simple/db'
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 
 type MessageRow = typeof messages.$inferSelect
 
-const toMessage = (row: MessageRow): Message => ({
+export const toMessage = (row: MessageRow): Message => ({
   id: row.id,
   conversationId: row.conversationId,
   seq: row.seq,
   sender: { kind: row.senderKind, id: row.senderId, name: row.senderName },
   text: row.text,
   clientId: row.clientId,
-  createdAt: row.createdAt.toISOString(),
-})
-
-const toConversation = (row: typeof conversations.$inferSelect): Conversation => ({
-  id: row.id,
-  kind: row.kind,
-  title: row.title,
-  lastSeq: row.lastSeq,
+  runId: row.runId,
   createdAt: row.createdAt.toISOString(),
 })
 
@@ -30,26 +23,6 @@ export async function assertMember(tx: Tx, conversationId: string, userId: strin
     .from(members)
     .where(and(eq(members.conversationId, conversationId), eq(members.userId, userId)))
   if (!row) throw notFound('cuộc trò chuyện')
-}
-
-export async function insertConversation(tx: Tx, input: { title: string; userId: string }) {
-  const [row] = await tx
-    .insert(conversations)
-    .values({ kind: 'channel', title: input.title, createdBy: input.userId })
-    .returning()
-  if (!row) throw new Error('Không tạo được cuộc trò chuyện')
-  await tx.insert(members).values({ conversationId: row.id, userId: input.userId })
-  return toConversation(row)
-}
-
-export async function findConversations(tx: Tx, userId: string) {
-  const rows = await tx
-    .select({ conversation: conversations })
-    .from(conversations)
-    .innerJoin(members, eq(members.conversationId, conversations.id))
-    .where(eq(members.userId, userId))
-    .orderBy(desc(conversations.id))
-  return rows.map((row) => toConversation(row.conversation))
 }
 
 export async function findMessages(
@@ -77,6 +50,7 @@ export interface NewMessage {
   sender: Message['sender']
   text: string
   clientId?: string
+  runId?: string
 }
 
 /**
@@ -112,6 +86,7 @@ export async function appendMessage(
       senderName: input.sender.name,
       text: input.text,
       clientId: input.clientId,
+      runId: input.runId,
     })
     .returning()
   if (!row) throw new Error('Không lưu được tin nhắn')

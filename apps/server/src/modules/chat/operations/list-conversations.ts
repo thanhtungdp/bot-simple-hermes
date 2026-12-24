@@ -1,7 +1,7 @@
 import { Conversation } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
-import { findConversations } from '../chat.repo'
+import { findConversations } from '../conversations.repo'
 
 export const listConversations = defineOperation({
   name: 'chat.listConversations',

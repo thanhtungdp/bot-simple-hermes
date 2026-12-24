@@ -2,10 +2,17 @@ import { z } from 'zod'
 import { Message } from './chat'
 import { Id } from './common'
 
+const RunEvent = z.object({ runId: Id, conversationId: Id, agentId: Id })
+const ApprovalEvent = RunEvent.extend({ approvalId: Id, title: z.string() })
+
 /** Các sự kiện nghiệp vụ. Webhook, thời gian thực và nhật ký cùng dùng danh sách này. */
 export const EVENT_SCHEMAS = {
   'message.created': Message,
   'conversation.created': z.object({ conversationId: Id, title: z.string() }),
+  'run.completed': RunEvent,
+  'run.failed': RunEvent.extend({ error: z.string() }),
+  'approval.requested': ApprovalEvent,
+  'approval.decided': ApprovalEvent.extend({ decision: z.string(), decidedBy: Id }),
   'webhook.test': z.object({ webhookId: Id }),
 } as const
 

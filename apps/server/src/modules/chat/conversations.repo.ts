@@ -1,0 +1,104 @@
+import type { Conversation } from '@simple/contracts'
+import { agents, conversations, members, messages, type Tx } from '@simple/db'
+import { and, desc, eq, sql } from 'drizzle-orm'
+import { notFound } from '../../kernel/errors'
+import { toMessage } from './chat.repo'
+
+const newestFirst = sql`coalesce(${messages.createdAt}, ${conversations.createdAt}) desc`
+
+/** Danh sách cho màn hình chính: kèm tin cuối, bot và vị trí đã đọc. */
+export async function findConversations(
+  tx: Tx,
+  userId: string,
+  conversationId?: string,
+): Promise<Conversation[]> {
+  const rows = await tx
+    .select({
+      conversation: conversations,
+      lastReadSeq: members.lastReadSeq,
+      agent: agents,
+      message: messages,
+    })
+    .from(members)
+    .innerJoin(conversations, eq(conversations.id, members.conversationId))
+    .leftJoin(agents, eq(agents.id, conversations.agentId))
+    .leftJoin(
+      messages,
+      and(eq(messages.conversationId, conversations.id), eq(messages.seq, conversations.lastSeq)),
+    )
+    .where(
+      and(
+        eq(members.userId, userId),
+        conversationId ? eq(conversations.id, conversationId) : undefined,
+      ),
+    )
+    .orderBy(newestFirst, desc(conversations.id))
+  return rows.map(({ conversation, lastReadSeq, agent, message }) => ({
+    id: conversation.id,
+    kind: conversation.kind,
+    title: agent?.name ?? conversation.title,
+    agent,
+    lastSeq: conversation.lastSeq,
+    lastReadSeq,
+    lastMessage: message && toMessage(message),
+    createdAt: conversation.createdAt.toISOString(),
+  }))
+}
+
+export async function getConversation(tx: Tx, userId: string, id: string): Promise<Conversation> {
+  const [conversation] = await findConversations(tx, userId, id)
+  if (!conversation) throw notFound('cuộc trò chuyện')
+  return conversation
+}
+
+export async function insertConversation(tx: Tx, input: { title: string; userId: string }) {
+  const [row] = await tx
+    .insert(conversations)
+    .values({ kind: 'channel', title: input.title, createdBy: input.userId })
+    .returning({ id: conversations.id })
+  if (!row) throw new Error('Không tạo được cuộc trò chuyện')
+  await tx.insert(members).values({ conversationId: row.id, userId: input.userId })
+  return getConversation(tx, input.userId, row.id)
+}
+
+/** Mỗi người có đúng một cuộc nhắn riêng với mỗi bot, mở lại vẫn là cuộc cũ. */
+export async function openAgentConversation(
+  tx: Tx,
+  input: { agentId: string; title: string; userId: string },
+) {
+  await tx
+    .insert(conversations)
+    .values({
+      kind: 'direct',
+      title: input.title,
+      agentId: input.agentId,
+      createdBy: input.userId,
+    })
+    .onConflictDoNothing()
+  const [row] = await tx
+    .select({ id: conversations.id })
+    .from(conversations)
+    .where(
+      and(
+        eq(conversations.kind, 'direct'),
+        eq(conversations.agentId, input.agentId),
+        eq(conversations.createdBy, input.userId),
+      ),
+    )
+  if (!row) throw new Error('Không mở được cuộc trò chuyện')
+  await tx
+    .insert(members)
+    .values({ conversationId: row.id, userId: input.userId })
+    .onConflictDoNothing()
+  return getConversation(tx, input.userId, row.id)
+}
+
+export async function markRead(
+  tx: Tx,
+  input: { conversationId: string; userId: string; seq: number },
+) {
+  await tx
+    .update(members)
+    .set({ lastReadSeq: sql`greatest(${members.lastReadSeq}, ${input.seq})` })
+    .where(and(eq(members.conversationId, input.conversationId), eq(members.userId, input.userId)))
+}

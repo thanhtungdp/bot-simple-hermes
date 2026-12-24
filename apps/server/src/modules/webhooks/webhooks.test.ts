@@ -35,7 +35,7 @@ afterAll(async () => {
   await h.close()
 })
 beforeEach(async () => {
-  await h.worker.drain()
+  await h.jobs.drain()
   await h.services.db.delete(webhooks)
   received.length = 0
   status = 200
@@ -74,7 +74,7 @@ describe('webhook gửi đi', () => {
   it('gửi sự kiện với chữ ký đúng chuẩn', async () => {
     const { webhook, secret } = await register()
     const sent = await send('Đơn hàng mới')
-    await h.worker.drain()
+    await h.jobs.drain()
     expect(received).toHaveLength(1)
     expect(verify(secret)).toMatchObject({ type: 'message.created', data: { id: sent.body.id } })
     expect(await deliveries(webhook.id)).toMatchObject([{ status: 'delivered', attempts: 1 }])
@@ -84,7 +84,7 @@ describe('webhook gửi đi', () => {
     const { webhook, secret } = await register()
     const { body } = await h.call(token, 'POST', `/v1/webhooks/${webhook.id}/rotate-secret`)
     await send('Sau khi đổi khóa')
-    await h.worker.drain()
+    await h.jobs.drain()
     expect(() => verify(secret)).not.toThrow()
     expect(() => verify(body.secret)).not.toThrow()
   })
@@ -93,14 +93,14 @@ describe('webhook gửi đi', () => {
     const { webhook } = await register()
     status = 500
     await send('Bên nhận đang lỗi')
-    await h.worker.drain()
+    await h.jobs.drain()
     const [first] = await deliveries(webhook.id)
     expect(first).toMatchObject({ status: 'pending', attempts: 1, lastStatusCode: 500 })
     expect(first?.nextAttemptAt?.getTime()).toBeGreaterThan(Date.now() + 1000)
 
     status = 200
     await makeDue(webhook.id)
-    await h.worker.drain()
+    await h.jobs.drain()
     expect(await deliveries(webhook.id)).toMatchObject([{ status: 'delivered', attempts: 2 }])
     expect(received[1]?.headers['webhook-id']).toBe(received[0]?.headers['webhook-id'])
   })
@@ -111,14 +111,14 @@ describe('webhook gửi đi', () => {
     await send('Lỗi mãi')
     for (let i = 0; i < 10; i++) {
       await makeDue(webhook.id)
-      await h.worker.drain()
+      await h.jobs.drain()
     }
     const [failed] = await deliveries(webhook.id)
     expect(failed).toMatchObject({ status: 'failed', attempts: 10, nextAttemptAt: null })
 
     status = 200
     await h.call(token, 'POST', `/v1/webhook-deliveries/${failed?.id}/resend`)
-    await h.worker.drain()
+    await h.jobs.drain()
     expect(await deliveries(webhook.id)).toMatchObject([{ status: 'delivered' }])
   })
 
@@ -126,7 +126,7 @@ describe('webhook gửi đi', () => {
     const { webhook } = await register()
     status = 302
     await send('Chuyển hướng')
-    await h.worker.drain()
+    await h.jobs.drain()
     expect(await deliveries(webhook.id)).toMatchObject([{ status: 'pending', lastStatusCode: 302 }])
   })
 
@@ -134,7 +134,7 @@ describe('webhook gửi đi', () => {
     const { webhook } = await register()
     status = 410
     await send('Đã bỏ')
-    await h.worker.drain()
+    await h.jobs.drain()
     const { body } = await h.call(token, 'GET', '/v1/webhooks')
     expect(body.items).toMatchObject([{ id: webhook.id, enabled: false }])
   })
@@ -144,7 +144,7 @@ describe('webhook gửi đi', () => {
     for (const target of blocked) {
       const { webhook } = await register(target)
       await send('Dò mạng nội bộ')
-      await h.worker.drain()
+      await h.jobs.drain()
       const [row] = await deliveries(webhook.id)
       expect(row?.lastError, target).toMatch(/nội bộ/)
     }
@@ -154,7 +154,7 @@ describe('webhook gửi đi', () => {
     const a = await register()
     await register()
     await h.call(token, 'POST', `/v1/webhooks/${a.webhook.id}/test`)
-    await h.worker.drain()
+    await h.jobs.drain()
     expect(received).toHaveLength(1)
     expect(verify(a.secret)).toMatchObject({ type: 'webhook.test' })
   })

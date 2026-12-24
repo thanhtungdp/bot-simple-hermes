@@ -1,0 +1,123 @@
+import type { EventPayload } from '@simple/contracts'
+import { agentRuns, agentServers, agents, conversations, type Db, messages } from '@simple/db'
+import { and, asc, count, eq, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
+import type { Subscriber } from '../../../platform/dispatcher'
+import { notifyLive } from '../../../platform/live'
+
+const CLAIM_LOCK = 727_003
+export const LEASE_MS = 60_000
+
+/** Tin của người gửi trong cuộc nhắn riêng với bot thì thành một lượt việc cho bot đó. */
+export const queueRuns: Subscriber = async (tx, events) => {
+  for (const event of events) {
+    if (event.type !== 'message.created') continue
+    const message = event.payload as EventPayload<'message.created'>
+    if (message.sender.kind !== 'user') continue
+    const [target] = await tx
+      .select({ agentId: agents.id })
+      .from(conversations)
+      .innerJoin(agents, eq(agents.id, conversations.agentId))
+      .where(and(eq(conversations.id, message.conversationId), eq(agents.enabled, true)))
+    if (!target) continue
+    const [run] = await tx
+      .insert(agentRuns)
+      .values({
+        conversationId: message.conversationId,
+        agentId: target.agentId,
+        triggerMessageId: message.id,
+        requestedBy: message.sender.id,
+      })
+      .onConflictDoNothing()
+      .returning({ id: agentRuns.id })
+    if (run) {
+      await notifyLive(tx, {
+        type: 'run',
+        conversationId: message.conversationId,
+        runId: run.id,
+      })
+    }
+  }
+}
+
+const inProgress = ['running', 'waiting'] as const
+
+/**
+ * Nhận các lượt được phép chạy: mỗi cuộc trò chuyện một lượt, đúng thứ tự, và không vượt giới hạn
+ * của từng máy chủ. Lượt đang chạy mà Worker cũ đã chết cũng được nhận lại tại đây.
+ */
+export function claimRuns(db: Db): Promise<string[]> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${CLAIM_LOCK})`)
+    const now = new Date()
+    const lease = new Date(now.getTime() + LEASE_MS)
+
+    const orphans = await tx
+      .update(agentRuns)
+      .set({ leaseUntil: lease })
+      .where(and(inArray(agentRuns.status, [...inProgress]), lt(agentRuns.leaseUntil, now)))
+      .returning({ id: agentRuns.id })
+
+    const load = await tx
+      .select({ serverId: agents.serverId, running: count() })
+      .from(agentRuns)
+      .innerJoin(agents, eq(agents.id, agentRuns.agentId))
+      .where(inArray(agentRuns.status, [...inProgress]))
+      .groupBy(agents.serverId)
+    const running = new Map(load.map((row) => [row.serverId, row.running]))
+
+    const earlier = alias(agentRuns, 'earlier')
+    const candidates = await tx
+      .select({
+        id: agentRuns.id,
+        serverId: agents.serverId,
+        limit: agentServers.maxConcurrentRuns,
+      })
+      .from(agentRuns)
+      .innerJoin(agents, eq(agents.id, agentRuns.agentId))
+      .innerJoin(agentServers, eq(agentServers.id, agents.serverId))
+      .where(
+        and(
+          eq(agentRuns.status, 'queued'),
+          or(isNull(agentRuns.leaseUntil), lte(agentRuns.leaseUntil, now)),
+          sql`not exists (
+            select 1 from ${agentRuns} as ${sql.identifier('earlier')}
+            where ${earlier.conversationId} = ${agentRuns.conversationId}
+              and (${earlier.status} in ('running', 'waiting')
+                or (${earlier.status} = 'queued' and ${earlier.id} < ${agentRuns.id}))
+          )`,
+        ),
+      )
+      .orderBy(asc(agentRuns.id))
+      .limit(100)
+
+    const picked: string[] = []
+    for (const candidate of candidates) {
+      const active = running.get(candidate.serverId) ?? 0
+      if (active >= candidate.limit) continue
+      running.set(candidate.serverId, active + 1)
+      picked.push(candidate.id)
+    }
+    if (picked.length > 0) {
+      await tx
+        .update(agentRuns)
+        .set({ status: 'running', startedAt: now, leaseUntil: lease })
+        .where(inArray(agentRuns.id, picked))
+    }
+    return [...orphans.map((row) => row.id), ...picked]
+  })
+}
+
+export async function loadRun(db: Db, id: string) {
+  const [row] = await db
+    .select({ run: agentRuns, agent: agents, server: agentServers, input: messages.text })
+    .from(agentRuns)
+    .innerJoin(agents, eq(agents.id, agentRuns.agentId))
+    .innerJoin(agentServers, eq(agentServers.id, agents.serverId))
+    .innerJoin(messages, eq(messages.id, agentRuns.triggerMessageId))
+    .where(eq(agentRuns.id, id))
+  if (!row) throw new Error(`Không còn lượt chạy ${id}`)
+  return row
+}
+
+export type LoadedRun = Awaited<ReturnType<typeof loadRun>>

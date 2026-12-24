@@ -7,9 +7,13 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify'
 import { createRegistry } from '../kernel/registry'
 import { registerMcp } from '../mcp/server'
 import { operations } from '../modules'
+import { createAuth, registerAuthRoutes } from '../modules/auth'
 import { registerInboundHooks } from '../modules/inbound-hooks'
 import type { Logger } from '../platform/logger'
 import type { Services } from '../platform/services'
+import { startBridge } from '../realtime/bridge'
+import { createHub } from '../realtime/hub'
+import { registerRealtime } from '../realtime/route'
 import { VERSION } from '../version'
 import { registerAuth } from './auth'
 import { registerErrors } from './errors'
@@ -42,6 +46,8 @@ function registerRequestLog(app: FastifyInstance) {
 
 export async function createApp(services: Services, logger: Logger): Promise<FastifyInstance> {
   const registry = createRegistry(operations)
+  const auth = createAuth(services)
+  const hub = createHub()
   const app = Fastify({
     loggerInstance: logger as never,
     logController: new LogController({ disableRequestLogging: true, requestIdLogLabel: 'traceId' }),
@@ -55,7 +61,7 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
 
   registerErrors(app)
   registerRequestLog(app)
-  registerAuth(app, services)
+  registerAuth(app, services, auth)
   await app.register(helmet, { contentSecurityPolicy: false })
   await app.register(rateLimit, {
     max: services.config.RATE_LIMIT_PER_MINUTE,
@@ -85,5 +91,9 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
   registerRest(app, services, registry)
   registerMcp(app, services, registry)
   registerInboundHooks(app, services)
+  registerAuthRoutes(app, services, auth)
+  await registerRealtime(app, services, auth, hub)
+  const bridge = startBridge(services, hub, logger)
+  app.addHook('onClose', () => bridge.close())
   return app
 }

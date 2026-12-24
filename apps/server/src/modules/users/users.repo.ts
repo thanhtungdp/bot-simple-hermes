@@ -9,7 +9,10 @@ export async function findActiveUser(db: Db | Tx, id: string) {
   return user
 }
 
-export async function createOwner(db: Db | Tx, input: { name: string; email: string }) {
+export async function createOwner(
+  db: Db | Tx,
+  input: { name: string; email: string; locale?: 'vi' | 'en' },
+) {
   const [user] = await db
     .insert(users)
     .values({ ...input, role: 'owner' })

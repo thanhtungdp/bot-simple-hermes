@@ -1,0 +1,104 @@
+import type { AgentEvent, AgentPrompt, RunOutcome } from '@simple/agent-core'
+import { agentRuns, approvals, type Db, runSteps, type Tx } from '@simple/db'
+import { and, eq, isNull, notInArray } from 'drizzle-orm'
+import { notifyLive } from '../../../platform/live'
+import { appendEvent } from '../../../platform/outbox'
+import { appendMessage } from '../../chat'
+import type { LoadedRun } from './queue'
+
+const FINISHED = ['completed', 'failed', 'stopped'] as const
+const MAX_ERROR = 500
+const MAX_DETAIL = 500
+
+export const notifyRun = (db: Db | Tx, { run }: LoadedRun) =>
+  notifyLive(db, { type: 'run', conversationId: run.conversationId, runId: run.id })
+
+const eventBase = ({ run }: LoadedRun) => ({
+  runId: run.id,
+  conversationId: run.conversationId,
+  agentId: run.agentId,
+})
+
+/** Ghi đè theo mã của máy chủ bot, nên phát lại sự kiện không tạo ra bước trùng. */
+export async function recordStep(
+  db: Db,
+  loaded: LoadedRun,
+  step: Extract<AgentEvent, { type: 'step' }>,
+) {
+  const key = { runId: loaded.run.id, externalId: step.externalId }
+  if (step.status === 'running') {
+    await db
+      .insert(runSteps)
+      .values({
+        ...key,
+        status: 'running',
+        label: step.label,
+        detail: step.detail?.slice(0, MAX_DETAIL),
+      })
+      .onConflictDoNothing()
+  } else {
+    await db
+      .update(runSteps)
+      .set({ status: step.status })
+      .where(and(eq(runSteps.runId, key.runId), eq(runSteps.externalId, key.externalId)))
+  }
+  await notifyRun(db, loaded)
+}
+
+export function recordPrompt(db: Db, loaded: LoadedRun, prompt: AgentPrompt) {
+  return db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(approvals)
+      .values({ ...prompt, runId: loaded.run.id })
+      .onConflictDoNothing()
+      .returning({ id: approvals.id })
+    if (!created) return
+    await tx.update(agentRuns).set({ status: 'waiting' }).where(eq(agentRuns.id, loaded.run.id))
+    await appendEvent(
+      tx,
+      'approval.requested',
+      { ...eventBase(loaded), approvalId: created.id, title: prompt.title },
+      loaded.run.id,
+    )
+    await notifyRun(tx, loaded)
+  })
+}
+
+/** Kết quả chỉ được ghi một lần, dù hai Worker cùng báo xong. */
+export function recordOutcome(db: Db, loaded: LoadedRun, outcome: RunOutcome) {
+  return db.transaction(async (tx) => {
+    const error = outcome.status === 'failed' ? outcome.error.slice(0, MAX_ERROR) : null
+    const [finished] = await tx
+      .update(agentRuns)
+      .set({ status: outcome.status, error, finishedAt: new Date(), leaseUntil: null })
+      .where(and(eq(agentRuns.id, loaded.run.id), notInArray(agentRuns.status, [...FINISHED])))
+      .returning({ id: agentRuns.id })
+    if (!finished) return
+
+    await tx
+      .update(runSteps)
+      .set({ status: outcome.status === 'completed' ? 'done' : 'failed' })
+      .where(and(eq(runSteps.runId, loaded.run.id), eq(runSteps.status, 'running')))
+    await tx
+      .update(approvals)
+      .set({ decidedAt: new Date() })
+      .where(and(eq(approvals.runId, loaded.run.id), isNull(approvals.decidedAt)))
+
+    if (outcome.status === 'completed') {
+      if (outcome.text.trim()) {
+        const { message } = await appendMessage(tx, {
+          conversationId: loaded.run.conversationId,
+          sender: { kind: 'agent', id: loaded.agent.id, name: loaded.agent.name },
+          text: outcome.text,
+          runId: loaded.run.id,
+        })
+        await appendEvent(tx, 'message.created', message, loaded.run.id)
+      }
+      await appendEvent(tx, 'run.completed', eventBase(loaded), loaded.run.id)
+    }
+    if (error !== null) {
+      await appendEvent(tx, 'run.failed', { ...eventBase(loaded), error }, loaded.run.id)
+    }
+    await notifyRun(tx, loaded)
+  })
+}

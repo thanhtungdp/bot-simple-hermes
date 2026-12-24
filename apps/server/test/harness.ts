@@ -4,8 +4,8 @@ import { createDatabase, users } from '@simple/db'
 import pino from 'pino'
 import { inject } from 'vitest'
 import { createApp } from '../src/http/app'
+import { createJobs } from '../src/jobs'
 import { issueApiKey } from '../src/modules/api-keys'
-import { createWebhookWorker } from '../src/modules/webhooks'
 import { loadConfig } from '../src/platform/config'
 import { createSecretBox } from '../src/platform/crypto'
 import { createLogger, type Logger } from '../src/platform/logger'
@@ -84,7 +84,7 @@ export async function createHarness(env: Record<string, string> = {}) {
     lines,
     createUser,
     call,
-    worker: createWebhookWorker(services, log),
+    jobs: createJobs(services, log),
     close: async () => {
       await app.close()
       await database.close()

@@ -1,0 +1,24 @@
+import { ROLE_PERMISSIONS } from '@simple/contracts'
+import type { Principal } from '../../kernel/principal'
+import type { Services } from '../../platform/services'
+import { findActiveUser } from '../users'
+import type { Auth } from './better-auth'
+
+/** Đọc lại người dùng mỗi lần gọi, nên khóa tài khoản hay đổi quyền có hiệu lực ngay. */
+export async function authenticateSession(
+  services: Services,
+  auth: Auth,
+  headers: Headers,
+): Promise<Principal | null> {
+  const session = await auth.api.getSession({ headers, query: { disableRefresh: true } })
+  if (!session) return null
+  const user = await findActiveUser(services.db, session.user.id)
+  if (!user) return null
+  return {
+    kind: 'user',
+    id: user.id,
+    userId: user.id,
+    name: user.name,
+    permissions: new Set(ROLE_PERMISSIONS[user.role]),
+  }
+}

@@ -14,8 +14,10 @@
   "dependencies": {
     "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.1",
+    "@fastify/websocket": "^11.3.8",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@scalar/fastify-api-reference": "^1.89.0",
+    "better-auth": "^1.7.32",
     "drizzle-orm": "catalog:",
     "fastify": "^5.12.10",
     "pg": "catalog:",
@@ -24,14 +26,18 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@simple/agent-core": "workspace:*",
+    "@simple/agent-hermes": "workspace:*",
     "@simple/contracts": "workspace:*",
     "@simple/db": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
+    "@types/ws": "^8.18.2",
     "standardwebhooks": "^1.4.2",
     "tsup": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "ws": "^8.23.4"
   }
 }
