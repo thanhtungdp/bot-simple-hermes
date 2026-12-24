@@ -35,7 +35,7 @@ const EMPTY: Saved = { last: null, places: {}, spots: {}, scrolls: {} }
 
 function read(storage: Storage | undefined, key: string): Saved {
   try {
-    return { ...EMPTY, ...JSON.parse(storage?.getItem(key) ?? '{}') }
+    return { ...structuredClone(EMPTY), ...JSON.parse(storage?.getItem(key) ?? '{}') }
   } catch {
     return structuredClone(EMPTY)
   }

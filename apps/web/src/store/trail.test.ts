@@ -24,7 +24,10 @@ test('mở lại thì về đúng topic, luồng và chỗ đang đọc, kể c�
   expect(after.placeOf('room')).toEqual(place)
   expect(after.spotOf('topic')).toEqual(spot)
   // Người khác đăng nhập trên cùng máy thì bắt đầu từ đầu.
-  expect(new Trail('other', storage).last).toBeNull()
+  const other = new Trail('other', storage)
+  expect(other.last).toBeNull()
+  other.visit(place)
+  expect(new Trail('third', storage).placeOf('room').threadId).toBeNull()
 })
 
 test('cuộc trò chuyện chưa mở hoặc đã rời thì vào thẳng luồng chính', () => {
