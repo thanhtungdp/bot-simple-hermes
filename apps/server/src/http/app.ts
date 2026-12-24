@@ -8,6 +8,7 @@ import { createRegistry } from '../kernel/registry'
 import { registerMcp } from '../mcp/server'
 import { operations } from '../modules'
 import { createAuth, registerAuthRoutes } from '../modules/auth'
+import { registerFiles } from '../modules/files'
 import { registerInboundHooks } from '../modules/inbound-hooks'
 import type { Logger } from '../platform/logger'
 import type { Services } from '../platform/services'
@@ -91,6 +92,7 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
   registerRest(app, services, registry)
   registerMcp(app, services, registry)
   registerInboundHooks(app, services)
+  await registerFiles(app, services)
   registerAuthRoutes(app, services, auth)
   await registerRealtime(app, services, auth, hub)
   const bridge = startBridge(services, hub, logger)

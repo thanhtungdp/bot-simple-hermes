@@ -41,6 +41,11 @@ export async function startMockDashboard() {
       tickets.add(ticket)
       return json(200, { ticket }, state.renewSession ? ['rt=2; Max-Age=600'] : [])
     }
+    const url = new URL(request.url ?? '', 'http://x')
+    if (url.pathname === '/api/fs/download' && url.searchParams.get('session_id') === 'p1') {
+      if (url.searchParams.get('path') !== '/tmp/bao gia.csv') return json(404, {})
+      return response.writeHead(200, { 'content-type': 'text/csv; charset=utf-8' }).end('Mẫu,Giá')
+    }
     json(404, {})
   })
 
@@ -61,7 +66,13 @@ export async function startMockDashboard() {
         return { admission_id: submissions.get(key), status: 'queued' }
       }
       case 'session.resume':
-        return { prompts: state.prompts }
+        if (params.session_id !== 'p1') return undefined
+        return {
+          session_id: 'p1',
+          replay_epoch: state.epoch,
+          last_sequence: events.length,
+          prompts: state.prompts,
+        }
       case 'session.events.since': {
         const known = params.replay_epoch === state.epoch
         return {
@@ -70,6 +81,8 @@ export async function startMockDashboard() {
           replay_epoch: state.epoch,
         }
       }
+      case 'file.attach':
+        return { ref_text: `@file:attachments/${params.name}` }
       case 'prompt.receipt':
         return { admission_id: params.admission_id, execution_generation: 7, ...state.receipt }
       default:
@@ -87,7 +100,9 @@ export async function startMockDashboard() {
       const { id, method, params } = JSON.parse(String(data))
       if (!method) return
       calls.push({ method, params })
-      socket.send(JSON.stringify({ jsonrpc: '2.0', id, result: answer(method, params) }))
+      const result = answer(method, params)
+      const reply = result === undefined ? { error: { message: 'not_found' } } : { result }
+      socket.send(JSON.stringify({ jsonrpc: '2.0', id, ...reply }))
     })
   })
 

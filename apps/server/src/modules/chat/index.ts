@@ -4,7 +4,7 @@ import { listMessages } from './operations/list-messages'
 import { markRead } from './operations/mark-read'
 import { sendMessage } from './operations/send-message'
 
-export { appendMessage, assertMember } from './chat.repo'
+export { appendMessage } from './chat.repo'
 export { openAgentConversation } from './conversations.repo'
 export const chatOperations = [
   createConversation,

@@ -11,6 +11,7 @@ import { readSse } from './sse'
 
 const RECONNECT_MS = 1_000
 const MAX_FAILURES = 20
+const NO_FILES = 'Kết nối bằng khóa API không gửi nhận được file. Hãy nối bằng tài khoản dashboard'
 
 const Capabilities = z.looseObject({
   model: z.string().nullish(),
@@ -111,6 +112,7 @@ export const hermesApiAdapter: AgentAdapter = {
   },
 
   async start(endpoint, run) {
+    if (run.files.length > 0) throw new AgentError('rejected', NO_FILES)
     const response = await callHermes(endpoint, '/v1/runs', {
       method: 'POST',
       headers: {
@@ -127,6 +129,10 @@ export const hermesApiAdapter: AgentAdapter = {
   },
 
   events: streamEvents,
+
+  async readFile() {
+    throw new AgentError('rejected', NO_FILES)
+  },
 
   async stop(endpoint, externalId) {
     await callHermes(endpoint, `${runPath(externalId)}/stop`, { method: 'POST', body: {} })

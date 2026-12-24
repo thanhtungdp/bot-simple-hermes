@@ -1,7 +1,7 @@
 import { Id, Run } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
-import { assertMember } from '../../chat'
+import { assertMember } from '../../../platform/membership'
 import { findRuns } from '../runs.repo'
 
 export const listRuns = defineOperation({

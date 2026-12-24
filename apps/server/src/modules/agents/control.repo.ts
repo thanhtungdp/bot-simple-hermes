@@ -3,7 +3,7 @@ import { agentRuns, approvals, runSteps, type Tx } from '@simple/db'
 import { and, eq, isNull } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import { notifyLive } from '../../platform/live'
-import { assertMember } from '../chat'
+import { assertMember } from '../../platform/membership'
 import { findRun } from './runs.repo'
 
 type RunRow = typeof agentRuns.$inferSelect

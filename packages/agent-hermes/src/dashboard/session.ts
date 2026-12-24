@@ -1,4 +1,11 @@
-import { type AgentEndpoint, AgentError, type AgentLogin } from '@simple/agent-core'
+import { Readable } from 'node:stream'
+import type { ReadableStream } from 'node:stream/web'
+import {
+  type AgentEndpoint,
+  AgentError,
+  type AgentLogin,
+  type OutputFile,
+} from '@simple/agent-core'
 import { z } from 'zod'
 
 const TIMEOUT_MS = 20_000
@@ -34,16 +41,17 @@ const cookieHeader = (cookies: Cookies) =>
     .map(([name, { value }]) => `${name}=${value}`)
     .join('; ')
 
+/** Hết giờ chỉ tính tới lúc Hermes bắt đầu trả lời, nên tải file lớn không bị ngắt giữa chừng. */
 async function call(url: string, init: RequestInit): Promise<Response> {
+  const abort = new AbortController()
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
   let response: Response
   try {
-    response = await fetch(url, {
-      ...init,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
+    response = await fetch(url, { ...init, redirect: 'manual', signal: abort.signal })
   } catch {
     throw new AgentError('unreachable', 'Không kết nối được tới Hermes')
+  } finally {
+    clearTimeout(timer)
   }
   if (response.status === 429) throw new AgentError('busy', 'Hermes báo thử quá nhiều lần', 60_000)
   if (response.status >= 500) {
@@ -83,20 +91,54 @@ export async function signIn(baseUrl: string, login: AgentLogin): Promise<string
   return JSON.stringify(cookies)
 }
 
-/** Vé dùng một lần để mở WebSocket. Hermes gia hạn phiên ngay trong lời gọi này khi cần. */
-export async function mintTicket(endpoint: AgentEndpoint): Promise<string> {
+/** Gọi Hermes bằng phiên đã lưu. Hermes có thể gia hạn phiên trong bất kỳ lời gọi nào. */
+async function callSignedIn(endpoint: AgentEndpoint, path: string, method: 'GET' | 'POST') {
   const cookies = Cookies.parse(JSON.parse(endpoint.credential))
-  const response = await call(`${endpoint.baseUrl}/api/auth/ws-ticket`, {
-    method: 'POST',
+  const response = await call(`${endpoint.baseUrl}${path}`, {
+    method,
     headers: { cookie: cookieHeader(cookies) },
   })
-  if ([301, 302, 303, 307, 401, 403].includes(response.status)) {
+  if ([301, 302, 303, 307, 401].includes(response.status)) {
     throw new AgentError('unauthorized', 'Phiên đăng nhập Hermes đã hết, cần kết nối lại')
   }
-  const { ticket } = await readJson(response, Ticket)
   if (response.headers.getSetCookie().length > 0) {
     endpoint.credential = JSON.stringify(mergeCookies(cookies, response))
     await endpoint.saveCredential(endpoint.credential)
   }
-  return ticket
+  return response
+}
+
+/** Vé dùng một lần để mở WebSocket. */
+export async function mintTicket(endpoint: AgentEndpoint): Promise<string> {
+  const response = await callSignedIn(endpoint, '/api/auth/ws-ticket', 'POST')
+  if (response.status === 403) {
+    throw new AgentError('unauthorized', 'Tài khoản Hermes này không được phép kết nối')
+  }
+  return (await readJson(response, Ticket)).ticket
+}
+
+export async function downloadFile(
+  endpoint: AgentEndpoint,
+  session: string,
+  path: string,
+): Promise<OutputFile> {
+  const query = new URLSearchParams({ path, session_id: session })
+  if (endpoint.profile) query.set('profile', endpoint.profile)
+  const response = await callSignedIn(endpoint, `/api/fs/download?${query}`, 'GET')
+  if (!response.ok || !response.body) {
+    await response.body?.cancel()
+    // Hermes chạy trong Docker chỉ cho tải file nằm trong thư mục dữ liệu của nó, thường là /opt/data.
+    if (response.status === 403) {
+      throw new AgentError('rejected', 'file nằm ngoài thư mục Hermes cho phép tải')
+    }
+    throw new AgentError('rejected', `Hermes báo lỗi ${response.status}`)
+  }
+  const length = response.headers.get('content-length')
+  const encoded = response.headers.has('content-encoding')
+  return {
+    name: path.split(/[\\/]/).at(-1) || 'file',
+    mime: response.headers.get('content-type')?.split(';')[0]?.trim() || 'application/octet-stream',
+    size: length === null || encoded ? undefined : Number(length),
+    body: Readable.fromWeb(response.body as ReadableStream),
+  }
 }

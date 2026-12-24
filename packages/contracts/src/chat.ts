@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { Agent } from './agents'
 import { Id, Timestamp } from './common'
+import { FileInfo } from './files'
 import { MAX_MESSAGE_LENGTH } from './limits'
 
 export const ConversationKind = z.enum(['direct', 'channel'])
@@ -13,6 +14,7 @@ export const Message = z.object({
   seq: z.number().int().describe('Số thứ tự tăng dần trong cuộc trò chuyện, dùng để đồng bộ.'),
   sender: z.object({ kind: SenderKind, id: Id.nullable(), name: z.string() }),
   text: z.string(),
+  files: z.array(FileInfo).default([]),
   clientId: z.string().nullable(),
   runId: Id.nullable(),
   createdAt: Timestamp,

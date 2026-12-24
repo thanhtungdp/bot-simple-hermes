@@ -1,15 +1,34 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const API = process.env.API_URL ?? 'http://localhost:3000'
 const BACKEND = ['/v1', '/auth', '/mcp', '/hooks', '/docs', '/openapi.json', '/health']
 
+/** Bảng mã, phông chuẩn và bộ giải mã ảnh của trình xem PDF, chỉ tải khi một file cần tới. */
+const pdfAssets = (): Plugin => ({
+  name: 'pdf-assets',
+  apply: 'build',
+  generateBundle() {
+    const root = dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'))
+    for (const folder of ['cmaps', 'standard_fonts', 'wasm']) {
+      for (const file of readdirSync(join(root, folder))) {
+        const source = readFileSync(join(root, folder, file))
+        this.emitFile({ type: 'asset', fileName: `assets/pdf/${folder}/${file}`, source })
+      }
+    }
+  },
+})
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    pdfAssets(),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
@@ -23,7 +42,7 @@ export default defineConfig({
       workbox: {
         // Chỉ lưu vỏ app. Dữ liệu và file luôn đi qua API để kiểm tra quyền.
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        globIgnores: ['**/*-ext-*', '**/pdf*'],
+        globIgnores: ['**/*-ext-*', '**/pdf*', '**/pdf/**', '**/sheet*'],
         navigateFallbackDenylist: [
           ...BACKEND.map((path) => new RegExp(`^${path.replace('.', '\\.')}`)),
           /^\/ws/,
@@ -38,5 +57,6 @@ export default defineConfig({
       '/ws': { target: API, ws: true },
     },
   },
+  worker: { format: 'es' },
   build: { target: 'es2023' },
 })

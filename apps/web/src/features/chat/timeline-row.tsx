@@ -8,6 +8,7 @@ import { useMe } from '../../app/session'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import type { PendingMessage } from '../../store/chat-store'
+import { MessageFiles, PendingFiles } from '../files/message-files'
 import { ApprovalCard } from './approval-card'
 import { moodOf } from './bot-status'
 import { BotText } from './bot-text'
@@ -103,7 +104,9 @@ function PendingRow({ message }: { message: PendingMessage }) {
         <span className="flex items-center gap-1 pt-1 text-[12px] text-muted">
           {state === 'failed' ? (
             <>
-              <span className="font-semibold text-danger">{t('message.failed')}</span>
+              <span className="font-semibold text-danger">
+                {message.reason || t('message.failed')}
+              </span>
               <Button variant="quiet" onClick={() => engine.retry(message.clientId)}>
                 {t('common.retry')}
               </Button>
@@ -120,6 +123,7 @@ function PendingRow({ message }: { message: PendingMessage }) {
         </span>
       }
     >
+      {message.files.length > 0 && <PendingFiles files={message.files} />}
       {message.text}
     </MyRow>
   )
@@ -148,6 +152,7 @@ export const TimelineRow = memo(function TimelineRow({
   if (message.sender.id === me.id) {
     return (
       <MyRow>
+        {message.files.length > 0 && <MessageFiles files={message.files} mine />}
         {message.text}
         <Time at={message.createdAt} />
       </MyRow>
@@ -166,6 +171,11 @@ export const TimelineRow = memo(function TimelineRow({
         <BotText text={message.text} />
       ) : (
         <span className="whitespace-pre-wrap">{message.text}</span>
+      )}
+      {message.files.length > 0 && (
+        <div className={message.text ? 'mt-2' : undefined}>
+          <MessageFiles files={message.files} mine={false} />
+        </div>
       )}
       <Time at={message.createdAt} />
     </TheirRow>

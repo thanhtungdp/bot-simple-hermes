@@ -1,6 +1,7 @@
 import { type AgentEndpoint, AgentError, type AgentEvent } from '@simple/agent-core'
 import { z } from 'zod'
 import { HermesEvent, HermesPrompt, toAgentEvent, toOutcome, toPrompt } from './events'
+import { createMediaFilter } from './media'
 import { type HermesSocket, openSocket } from './socket'
 
 const RECONNECT_MS = 1_000
@@ -79,6 +80,7 @@ async function* attachOnce(
     { session_id: ref.session, last_seen: ref.seq, replay_epoch: ref.epoch },
     Replay,
   )
+  const showText = createMediaFilter()
   const read = (raw: unknown): AgentEvent | undefined => {
     const event = HermesEvent.safeParse(raw).data
     if (event?.session_id !== ref.session) return undefined
@@ -86,7 +88,11 @@ async function* attachOnce(
       if (event.seq <= ref.seq) return undefined
       ref.seq = event.seq
     }
-    return event.admission_id === ref.admission ? toAgentEvent(event) : undefined
+    if (event.admission_id !== ref.admission) return undefined
+    const translated = toAgentEvent(event)
+    if (translated?.type !== 'text') return translated
+    const delta = showText(translated.delta)
+    return delta ? { type: 'text', delta } : undefined
   }
 
   // Sang đợt đánh số mới, ví dụ Hermes vừa khởi động lại, thì mốc cũ không còn nghĩa.

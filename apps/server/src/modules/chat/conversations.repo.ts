@@ -2,7 +2,7 @@ import type { Conversation } from '@simple/contracts'
 import { agents, conversations, members, messages, type Tx } from '@simple/db'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
-import { toMessage } from './chat.repo'
+import { toMessages } from './chat.repo'
 
 const newestFirst = sql`coalesce(${messages.createdAt}, ${conversations.createdAt}) desc`
 
@@ -33,6 +33,10 @@ export async function findConversations(
       ),
     )
     .orderBy(newestFirst, desc(conversations.id))
+  const last = await toMessages(
+    tx,
+    rows.flatMap((row) => row.message ?? []),
+  )
   return rows.map(({ conversation, lastReadSeq, agent, message }) => ({
     id: conversation.id,
     kind: conversation.kind,
@@ -40,7 +44,7 @@ export async function findConversations(
     agent,
     lastSeq: conversation.lastSeq,
     lastReadSeq,
-    lastMessage: message && toMessage(message),
+    lastMessage: last.find((item) => item.id === message?.id) ?? null,
     createdAt: conversation.createdAt.toISOString(),
   }))
 }

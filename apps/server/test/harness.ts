@@ -10,6 +10,7 @@ import { loadConfig } from '../src/platform/config'
 import { createSecretBox } from '../src/platform/crypto'
 import { createLogger, type Logger } from '../src/platform/logger'
 import type { Services } from '../src/platform/services'
+import { createMemoryStorage } from './memory-storage'
 
 type Json = Record<string, unknown>
 
@@ -40,6 +41,7 @@ export async function createHarness(env: Record<string, string> = {}) {
     config,
     db: database.db,
     secrets: createSecretBox(config.APP_SECRET),
+    storage: createMemoryStorage(),
   }
   const { log, lines } = await captureLogger(config)
   const app = await createApp(services, log)

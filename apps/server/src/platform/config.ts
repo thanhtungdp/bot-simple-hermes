@@ -25,6 +25,12 @@ const Env = z.object({
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(600),
   TRUST_PROXY: z.stringbool().default(false),
   WEBHOOK_ALLOW_INTERNAL: csv,
+  MAX_FILE_MB: z.coerce.number().int().min(1).max(1024).default(100),
+  S3_ENDPOINT: z.url().default('http://localhost:3900'),
+  S3_REGION: z.string().default('garage'),
+  S3_BUCKET: z.string().default('simple'),
+  S3_ACCESS_KEY: z.string().default(''),
+  S3_SECRET_KEY: z.string().default(''),
   MIGRATIONS_DIR: z.string().optional(),
 })
 

@@ -2,7 +2,9 @@ import { sql } from 'drizzle-orm'
 import {
   type AnyPgColumn,
   bigint,
+  boolean,
   index,
+  integer,
   pgTable,
   primaryKey,
   text,
@@ -10,7 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core'
 import { agents } from './agents'
-import { createdAt, id } from './columns'
+import { at, createdAt, id } from './columns'
 import { users } from './users'
 
 export const conversations = pgTable(
@@ -70,5 +72,32 @@ export const messages = pgTable(
   (t) => [
     uniqueIndex('messages_seq_key').on(t.conversationId, t.seq),
     uniqueIndex('messages_client_key').on(t.conversationId, t.senderId, t.clientId),
+  ],
+)
+
+/** Nội dung nằm ở kho file. Bảng này giữ thông tin và quyết định ai được xem. */
+export const files = pgTable(
+  'files',
+  {
+    id: id(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    /** Trống khi đã tải lên mà chưa gửi. Quá một ngày thì bị dọn. */
+    messageId: uuid('message_id').references(() => messages.id, { onDelete: 'cascade' }),
+    uploadedBy: uuid('uploaded_by').references(() => users.id),
+    name: text('name').notNull(),
+    mime: text('mime').notNull(),
+    size: bigint('size', { mode: 'number' }).notNull(),
+    width: integer('width'),
+    height: integer('height'),
+    hasPreview: boolean('has_preview').notNull().default(false),
+    /** Trống khi chưa nhận đủ nội dung. */
+    readyAt: at('ready_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('files_message_idx').on(t.messageId),
+    index('files_unsent_idx').on(t.createdAt).where(sql`${t.messageId} is null`),
   ],
 )

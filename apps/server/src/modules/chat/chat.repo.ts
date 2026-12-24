@@ -1,28 +1,30 @@
-import type { Message } from '@simple/contracts'
-import { conversations, members, messages, type Tx } from '@simple/db'
+import type { FileInfo, Message } from '@simple/contracts'
+import { conversations, messages, type Tx } from '@simple/db'
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
+import { attachFiles, filesOfMessages } from '../files'
 
 type MessageRow = typeof messages.$inferSelect
 
-export const toMessage = (row: MessageRow): Message => ({
+const toMessage = (row: MessageRow, files: FileInfo[] = []): Message => ({
   id: row.id,
   conversationId: row.conversationId,
   seq: row.seq,
   sender: { kind: row.senderKind, id: row.senderId, name: row.senderName },
   text: row.text,
+  files,
   clientId: row.clientId,
   runId: row.runId,
   createdAt: row.createdAt.toISOString(),
 })
 
-/** Người ngoài cuộc trò chuyện nhận "không tìm thấy", để không lộ là nó có tồn tại. */
-export async function assertMember(tx: Tx, conversationId: string, userId: string) {
-  const [row] = await tx
-    .select({ userId: members.userId })
-    .from(members)
-    .where(and(eq(members.conversationId, conversationId), eq(members.userId, userId)))
-  if (!row) throw notFound('cuộc trò chuyện')
+/** Kèm danh sách file của từng tin. */
+export async function toMessages(tx: Tx, rows: MessageRow[]): Promise<Message[]> {
+  const files = await filesOfMessages(
+    tx,
+    rows.map((row) => row.id),
+  )
+  return rows.map((row) => toMessage(row, files.get(row.id)))
 }
 
 export async function findMessages(
@@ -42,7 +44,7 @@ export async function findMessages(
     )
     .orderBy(forward ? asc(messages.seq) : desc(messages.seq))
     .limit(query.limit)
-  return (forward ? rows : rows.reverse()).map(toMessage)
+  return toMessages(tx, forward ? rows : rows.reverse())
 }
 
 export interface NewMessage {
@@ -51,6 +53,7 @@ export interface NewMessage {
   text: string
   clientId?: string
   runId?: string
+  fileIds?: string[]
 }
 
 /**
@@ -69,7 +72,10 @@ export async function appendMessage(
   if (!conversation) throw notFound('cuộc trò chuyện')
 
   const existing = await findByClientId(tx, input)
-  if (existing) return { message: toMessage(existing), created: false }
+  if (existing) {
+    const [message] = await toMessages(tx, [existing])
+    if (message) return { message, created: false }
+  }
 
   const seq = conversation.lastSeq + 1
   await tx
@@ -90,7 +96,13 @@ export async function appendMessage(
     })
     .returning()
   if (!row) throw new Error('Không lưu được tin nhắn')
-  return { message: toMessage(row), created: true }
+  const files = await attachFiles(tx, {
+    messageId: row.id,
+    conversationId: input.conversationId,
+    uploadedBy: input.sender.kind === 'user' ? input.sender.id : null,
+    fileIds: input.fileIds ?? [],
+  })
+  return { message: toMessage(row, files), created: true }
 }
 
 async function findByClientId(tx: Tx, input: NewMessage) {

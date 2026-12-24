@@ -6,6 +6,7 @@ interface Schema extends DBSchema {
   conversations: { key: string; value: Conversation }
   messages: { key: [string, number]; value: Message }
   pending: { key: string; value: PendingMessage }
+  blobs: { key: string; value: Blob }
 }
 
 const nameFor = (userId: string) => `simple-${userId}`
@@ -13,11 +14,14 @@ const rangeOf = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_
 
 /** Bản sao trên máy: mở lại kênh thấy ngay, và tin chưa gửi không mất khi đóng app. */
 export async function openLocalDb(userId: string) {
-  const db = await openDB<Schema>(nameFor(userId), 1, {
+  const db = await openDB<Schema>(nameFor(userId), 2, {
     upgrade(next) {
+      // Đổi cấu trúc thì xóa bản sao cũ, dữ liệu sẽ được tải lại từ máy chủ.
+      for (const name of Array.from(next.objectStoreNames)) next.deleteObjectStore(name)
       next.createObjectStore('conversations', { keyPath: 'id' })
       next.createObjectStore('messages', { keyPath: ['conversationId', 'seq'] })
       next.createObjectStore('pending', { keyPath: 'clientId' })
+      next.createObjectStore('blobs')
     },
   })
   return {
@@ -46,6 +50,9 @@ export async function openLocalDb(userId: string) {
     pending: () => db.getAll('pending'),
     savePending: (item: PendingMessage) => db.put('pending', item),
     deletePending: (clientId: string) => db.delete('pending', clientId),
+    blob: (key: string) => db.get('blobs', key),
+    saveBlob: (key: string, blob: Blob) => db.put('blobs', blob, key),
+    deleteBlob: (key: string) => db.delete('blobs', key),
     close: () => db.close(),
   }
 }

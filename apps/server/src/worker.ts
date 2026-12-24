@@ -1,5 +1,6 @@
 import { listen } from '@simple/db'
 import { createJobs } from './jobs'
+import { removeUnsentFiles } from './modules/files'
 import { onShutdown, startRuntime } from './platform/bootstrap'
 import { cleanup } from './platform/cleanup'
 import { LIVE_CHANNEL } from './platform/live'
@@ -15,7 +16,10 @@ const run = (task: () => Promise<unknown>) => {
   task().catch((error) => log.error({ err: error }, 'Worker lỗi, sẽ thử lại'))
 }
 const drain = () => run(jobs.drain)
-const clean = () => run(() => cleanup(services.db, services.config))
+const clean = () => {
+  run(() => cleanup(services.db, services.config))
+  run(() => removeUnsentFiles(services))
+}
 const onError = (error: unknown) =>
   log.warn({ err: error }, 'Mất kết nối nghe sự kiện, đang nối lại')
 

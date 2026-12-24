@@ -1,3 +1,5 @@
+import type { Readable } from 'node:stream'
+
 /** Khuôn chung mà mọi loại máy chủ bot phải theo. Phần còn lại của Simple chỉ biết tới khuôn này. */
 
 export interface AgentEndpoint {
@@ -18,12 +20,30 @@ export interface ServerInfo {
   profiles: { id: string | null; name: string; model: string | null }[]
 }
 
+export interface InputFile {
+  name: string
+  mime: string
+  size: number
+  read: () => Promise<Buffer>
+}
+
+/** File bot tạo ra trên máy chủ của nó. `size` trống khi máy chủ không báo trước. */
+export interface OutputFile {
+  name: string
+  mime: string
+  size: number | undefined
+  body: Readable
+}
+
 export interface StartRun {
   /** Gửi lại cùng mã thì máy chủ trả về đúng lượt chạy cũ. */
   idempotencyKey: string
   sessionId: string
+  /** `externalId` của lượt trước trong cùng cuộc trò chuyện, để bot nói tiếp mạch cũ. */
+  previous: string | null
   memoryScope: string
   input: string
+  files: InputFile[]
   instructions?: string
 }
 
@@ -38,7 +58,8 @@ export interface AgentPrompt {
 }
 
 export type RunOutcome =
-  | { status: 'completed'; text: string }
+  /** `files` là địa chỉ các file bot muốn gửi, dùng để gọi `readFile`. */
+  | { status: 'completed'; text: string; files: string[] }
   | { status: 'failed'; error: string }
   | { status: 'stopped' }
 
@@ -60,6 +81,7 @@ export interface AgentAdapter {
     externalId: string,
     signal: AbortSignal,
   ): AsyncIterable<AgentEvent>
+  readFile(endpoint: AgentEndpoint, externalId: string, file: string): Promise<OutputFile>
   stop(endpoint: AgentEndpoint, externalId: string): Promise<void>
   respond(
     endpoint: AgentEndpoint,

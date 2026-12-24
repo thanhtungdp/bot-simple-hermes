@@ -45,7 +45,7 @@ function ConversationRow({ id }: { id: string }) {
           <span className="truncate text-sm text-muted">
             {run
               ? t(`run.${run.status}`)
-              : draft || (last ? mine + previewOf(last.text) : item.agent?.role)}
+              : draft || (last ? mine + previewOf(last, t) : item.agent?.role)}
           </span>
           {unread > 0 && (
             <span className="min-w-5 shrink-0 rounded-full bg-accent px-1.5 text-center text-[12px] font-bold text-on-accent">

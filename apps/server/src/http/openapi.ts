@@ -1,7 +1,8 @@
-import { ErrorResponse, EVENT_SCHEMAS, Timestamp } from '@simple/contracts'
+import { ErrorResponse, EVENT_SCHEMAS, FileInfo, Timestamp } from '@simple/contracts'
 import { z } from 'zod'
 import type { AnyOperation } from '../kernel/operation'
 import type { Registry } from '../kernel/registry'
+import { describeFilePaths } from '../modules/files'
 
 type Json = Record<string, unknown>
 
@@ -108,7 +109,7 @@ export function buildOpenApi(registry: Registry, version: string): Json {
     openapi: '3.1.0',
     info: { title: 'Simple API', version },
     security: [{ apiKey: [] }],
-    paths,
+    paths: { ...paths, ...describeFilePaths(jsonSchema(FileInfo, 'output')) },
     webhooks: describeWebhooks(),
     components: {
       securitySchemes: { apiKey: { type: 'http', scheme: 'bearer' } },

@@ -40,7 +40,7 @@ export function toOutcome(
   output?: string | null,
   error?: unknown,
 ): RunOutcome | undefined {
-  if (status === 'completed') return { status: 'completed', text: output ?? '' }
+  if (status === 'completed') return { status: 'completed', text: output ?? '', files: [] }
   if (status === 'cancelled') return { status: 'stopped' }
   if (status === 'failed' || status === 'interrupted') {
     return {

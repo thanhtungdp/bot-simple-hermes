@@ -7,7 +7,7 @@
 Cần Docker.
 
 ```sh
-cp .env.example .env    # điền POSTGRES_PASSWORD và APP_SECRET
+cp .env.example .env    # điền các mật khẩu và khóa theo hướng dẫn trong file
 docker compose up -d --build
 docker compose exec api node dist/cli.js setup-link
 ```

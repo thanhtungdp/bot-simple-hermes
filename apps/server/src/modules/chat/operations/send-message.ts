@@ -1,7 +1,9 @@
-import { Id, Message, MessageText } from '@simple/contracts'
+import { Id, MAX_FILES_PER_MESSAGE, MAX_MESSAGE_LENGTH, Message } from '@simple/contracts'
 import { z } from 'zod'
+import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
-import { appendMessage, assertMember } from '../chat.repo'
+import { assertMember } from '../../../platform/membership'
+import { appendMessage } from '../chat.repo'
 
 export const sendMessage = defineOperation({
   name: 'chat.sendMessage',
@@ -9,7 +11,12 @@ export const sendMessage = defineOperation({
   kind: 'mutation',
   input: z.object({
     conversationId: Id,
-    text: MessageText,
+    text: z.string().trim().max(MAX_MESSAGE_LENGTH).default(''),
+    fileIds: z
+      .array(Id)
+      .max(MAX_FILES_PER_MESSAGE)
+      .default([])
+      .describe('Các file đã tải lên cuộc trò chuyện này'),
     clientId: z
       .string()
       .min(1)
@@ -23,6 +30,9 @@ export const sendMessage = defineOperation({
   mcp: { expose: true },
   emits: ['message.created'],
   handler: async (ctx, input) => {
+    if (!input.text && input.fileIds.length === 0) {
+      throw new AppError('bad_request', 'Tin nhắn cần có chữ hoặc file')
+    }
     await assertMember(ctx.tx, input.conversationId, ctx.userId)
     const { message, created } = await appendMessage(ctx.tx, {
       ...input,

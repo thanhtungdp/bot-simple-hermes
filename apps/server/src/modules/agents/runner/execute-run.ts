@@ -6,13 +6,14 @@ import type { Services } from '../../../platform/services'
 import { adapterFor, endpointOf } from '../adapters'
 import { LEASE_MS, type LoadedRun, loadRun } from './queue'
 import { notifyRun, recordOutcome, recordPrompt, recordStep } from './recorder'
+import { collectFiles, inputFiles } from './run-files'
 import { createTextStream } from './text-stream'
 
 const RENEW_MS = 15_000
 const BUSY_RETRY_MS = 5_000
 const UNREACHABLE_ATTEMPTS = 5
 
-interface Session {
+export interface Session {
   adapter: AgentAdapter
   endpoint: AgentEndpoint
   loaded: LoadedRun
@@ -22,14 +23,21 @@ interface Session {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Lượt gửi lại dùng cùng mã chống trùng, nên mất mạng lúc giao việc không làm bot chạy hai lần. */
-async function start(adapter: AgentAdapter, endpoint: AgentEndpoint, { run, input }: LoadedRun) {
+async function start(
+  services: Services,
+  adapter: AgentAdapter,
+  endpoint: AgentEndpoint,
+  { run, input, files, previous }: LoadedRun,
+) {
   for (let attempt = 1; ; attempt++) {
     try {
       const { externalId } = await adapter.start(endpoint, {
         idempotencyKey: `simple-${run.id}-${run.attempt}`,
         sessionId: `simple-${run.conversationId}`,
+        previous,
         memoryScope: `simple:user:${run.requestedBy}`,
         input,
+        files: inputFiles(services, files),
       })
       return externalId
     } catch (error) {
@@ -79,7 +87,7 @@ async function follow(services: Services, session: Session, signal: AbortSignal,
     if (event.type === 'prompt') await recordPrompt(db, loaded, event.prompt)
     if (event.type === 'finished') {
       await text.flush()
-      await recordOutcome(db, loaded, event.outcome)
+      await recordOutcome(db, loaded, await collectFiles(services, session, event.outcome, log))
     }
   }
 }
@@ -133,7 +141,7 @@ export function executeRun(services: Services, runId: string, parentLog: Logger)
       await notifyRun(db, loaded)
       const adapter = adapterFor(loaded.server.kind)
       const endpoint = endpointOf(loaded.server, loaded.agent.profile, services)
-      const externalId = loaded.run.externalId ?? (await start(adapter, endpoint, loaded))
+      const externalId = loaded.run.externalId ?? (await start(services, adapter, endpoint, loaded))
       await db.update(agentRuns).set({ externalId }).where(eq(agentRuns.id, runId))
       loaded.run.externalId = externalId
       session = { adapter, endpoint, loaded, externalId }

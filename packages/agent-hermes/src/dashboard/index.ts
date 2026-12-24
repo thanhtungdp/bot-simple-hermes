@@ -1,8 +1,14 @@
-import type { AgentAdapter, AgentEndpoint } from '@simple/agent-core'
+import {
+  type AgentAdapter,
+  type AgentEndpoint,
+  AgentError,
+  type StartRun,
+} from '@simple/agent-core'
 import { z } from 'zod'
+import { attachFiles } from './attachments'
 import { PromptContext } from './events'
 import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
-import { signIn } from './session'
+import { downloadFile, signIn } from './session'
 import { type HermesSocket, openSocket } from './socket'
 
 const Profiles = z.looseObject({
@@ -15,7 +21,7 @@ const Profiles = z.looseObject({
     }),
   ),
 })
-const Created = z.looseObject({
+const Session = z.looseObject({
   session_id: z.string(),
   replay_epoch: z.string(),
   last_sequence: z.number(),
@@ -32,13 +38,40 @@ async function withSocket<T>(endpoint: AgentEndpoint, use: (socket: HermesSocket
 
 const profileParam = ({ profile }: AgentEndpoint) => (profile ? { profile } : {})
 
-/** Phiên `tool` là loại Hermes dành cho ứng dụng tích hợp: không lẫn vào danh sách chat của Desktop. */
+/**
+ * Phiên `tool` là loại Hermes dành cho ứng dụng tích hợp: không lẫn vào danh sách chat của Desktop.
+ * `follow_profile_config` để đổi mô hình trên Hermes thì các cuộc trò chuyện cũ cũng đổi theo.
+ */
 const createSession = (socket: HermesSocket, endpoint: AgentEndpoint, requestId: string) =>
   socket.call(
     'session.create',
-    { request_id: requestId, source: 'tool', ...profileParam(endpoint) },
-    Created,
+    {
+      request_id: requestId,
+      source: 'tool',
+      follow_profile_config: true,
+      ...profileParam(endpoint),
+    },
+    Session,
   )
+
+/**
+ * Cuộc trò chuyện đã có phiên thì mở lại đúng phiên đó. Không tạo lại bằng mã cũ, vì Hermes từ chối
+ * khi tham số tạo phiên khác lần đầu, ví dụ sau khi nâng cấp Simple.
+ */
+async function openSession(socket: HermesSocket, endpoint: AgentEndpoint, run: StartRun) {
+  if (!run.previous) return createSession(socket, endpoint, run.sessionId)
+  const { session } = parseRef(run.previous)
+  try {
+    return await socket.call(
+      'session.resume',
+      { session_id: session, omit_messages: true },
+      Session,
+    )
+  } catch (error) {
+    if (!(error instanceof AgentError && error.code === 'gone')) throw error
+    return createSession(socket, endpoint, run.idempotencyKey)
+  }
+}
 
 /** Nối qua dashboard hoặc Webapp của Hermes, cùng đường mà Hermes Desktop dùng. */
 export const hermesAdapter: AgentAdapter = {
@@ -58,10 +91,17 @@ export const hermesAdapter: AgentAdapter = {
 
   start: (endpoint, run) =>
     withSocket(endpoint, async (socket) => {
-      const session = await createSession(socket, endpoint, run.sessionId)
+      const session = await openSession(socket, endpoint, run)
+      const notes = await attachFiles(socket, session.session_id, run.files)
       const receipt = await socket.call(
         'prompt.submit',
-        { session_id: session.session_id, submission_id: run.idempotencyKey, text: run.input },
+        {
+          session_id: session.session_id,
+          submission_id: run.idempotencyKey,
+          text: [run.input, ...notes].filter(Boolean).join('\n'),
+          // Không có dòng này thì Hermes tưởng đang ở terminal: bot bỏ định dạng và không gửi file.
+          surface: 'desktop',
+        },
         Receipt,
       )
       const ref: RunRef = {
@@ -74,6 +114,9 @@ export const hermesAdapter: AgentAdapter = {
     }),
 
   events: streamRun,
+
+  readFile: (endpoint, externalId, file) =>
+    downloadFile(endpoint, parseRef(externalId).session, file),
 
   stop: (endpoint, externalId) =>
     withSocket(endpoint, async (socket) => {

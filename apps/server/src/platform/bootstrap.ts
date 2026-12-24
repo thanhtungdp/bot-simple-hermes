@@ -5,6 +5,7 @@ import { type Config, loadConfig } from './config'
 import { createSecretBox } from './crypto'
 import { createLogger, type Logger } from './logger'
 import type { Services } from './services'
+import { createS3Storage } from './storage'
 
 export interface Runtime {
   services: Services
@@ -30,7 +31,12 @@ export async function startRuntime(service: string): Promise<Runtime> {
   const database = createDatabase(config.DATABASE_URL)
   database.pool.on('error', (error) => log.error({ err: error }, 'Kết nối PostgreSQL lỗi'))
   return {
-    services: { config, db: database.db, secrets: createSecretBox(config.APP_SECRET) },
+    services: {
+      config,
+      db: database.db,
+      secrets: createSecretBox(config.APP_SECRET),
+      storage: createS3Storage(config),
+    },
     database,
     log,
   }

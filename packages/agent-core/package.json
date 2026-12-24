@@ -10,6 +10,7 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "typescript": "catalog:"
   }
 }

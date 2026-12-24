@@ -1,4 +1,5 @@
-import type { AgentEndpoint, AgentEvent } from '@simple/agent-core'
+import { text } from 'node:stream/consumers'
+import type { AgentEndpoint, AgentEvent, InputFile } from '@simple/agent-core'
 import { beforeEach, expect, it } from 'vitest'
 import { hermesAdapter } from '.'
 import { MOCK_LOGIN, type MockDashboard, startMockDashboard } from './mock-dashboard'
@@ -19,12 +20,14 @@ beforeEach(async () => {
   return () => hermes.close()
 })
 
-const start = (idempotencyKey = 'k1') =>
+const start = (idempotencyKey = 'k1', files: InputFile[] = [], previous: string | null = null) =>
   hermesAdapter.start(endpoint, {
     idempotencyKey,
     sessionId: 'phong-1',
     memoryScope: '',
     input: 'Làm báo giá',
+    files,
+    previous,
   })
 
 function follow(externalId: string) {
@@ -64,7 +67,7 @@ it('chạy từ đầu tới cuối, bỏ qua sự kiện của lượt khác', 
     { type: 'step', externalId: 't1', status: 'running', label: 'terminal', detail: 'ls' },
     { type: 'step', externalId: 't1', status: 'done' },
     { type: 'text', delta: 'Xong' },
-    { type: 'finished', outcome: { status: 'completed', text: 'Xong' } },
+    { type: 'finished', outcome: { status: 'completed', text: 'Xong', files: [] } },
   ])
 })
 
@@ -98,7 +101,7 @@ it('Hermes khởi động lại sau khi xong việc thì lấy kết quả từ 
     result: { final_response: 'Đã xong' },
   }
   expect(await follow(externalId).done).toEqual([
-    { type: 'finished', outcome: { status: 'completed', text: 'Đã xong' } },
+    { type: 'finished', outcome: { status: 'completed', text: 'Đã xong', files: [] } },
   ])
 })
 
@@ -150,4 +153,57 @@ it('phiên hết hạn thì báo cần kết nối lại, không thử mãi', as
   const { externalId } = await start()
   endpoint.credential = '{}'
   await expect(follow(externalId).done).rejects.toMatchObject({ code: 'unauthorized' })
+})
+
+it('gửi ảnh cho mô hình nhìn, file khác thành tham chiếu trong tin', async () => {
+  const file = (name: string, mime: string): InputFile => ({
+    name,
+    mime,
+    size: 3,
+    read: async () => Buffer.from('abc'),
+  })
+  await start('k1', [file('a.png', 'image/png'), file('gia.xlsx', 'application/x')])
+  expect(await hermes.called('image.attach_bytes')).toMatchObject({
+    session_id: 'p1',
+    content_base64: 'YWJj',
+  })
+  expect(await hermes.called('file.attach')).toMatchObject({
+    name: 'gia.xlsx',
+    data_url: 'data:application/x;base64,YWJj',
+  })
+  expect(await hermes.called('prompt.submit')).toMatchObject({
+    text: 'Làm báo giá\n[a.png]\n@file:attachments/gia.xlsx',
+    surface: 'desktop',
+  })
+})
+
+it('nhận file bot gửi, che đường dẫn khỏi chữ đang hiện', async () => {
+  const { externalId } = await start()
+  const run = follow(externalId)
+  await hermes.called('prompt.receipt')
+  hermes.emit('message.delta', { text: 'Đây ạ\nMEDIA:/tmp/bao' })
+  hermes.emit('message.delta', { text: ' gia.csv' })
+  complete('Đây ạ\nMEDIA:/tmp/bao gia.csv')
+  expect(await run.done).toEqual([
+    { type: 'text', delta: 'Đây ạ\n' },
+    {
+      type: 'finished',
+      outcome: { status: 'completed', text: 'Đây ạ', files: ['/tmp/bao gia.csv'] },
+    },
+  ])
+  const file = await hermesAdapter.readFile(endpoint, externalId, '/tmp/bao gia.csv')
+  expect(file).toMatchObject({ name: 'bao gia.csv', mime: 'text/csv', size: undefined })
+  expect(await text(file.body)).toBe('Mẫu,Giá')
+  const missing = hermesAdapter.readFile(endpoint, externalId, '/tmp/khac')
+  await expect(missing).rejects.toMatchObject({ code: 'rejected' })
+})
+
+it('tin sau nối tiếp phiên cũ, phiên đã mất thì mở phiên mới', async () => {
+  const { externalId } = await start()
+  hermes.calls.length = 0
+  await start('k2', [], externalId)
+  expect(hermes.calls.some((call) => call.method === 'session.create')).toBe(false)
+
+  await start('k3', [], externalId.replace('"p1"', '"mat"'))
+  expect(await hermes.called('session.create')).toMatchObject({ request_id: 'k3' })
 })

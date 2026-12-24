@@ -1,5 +1,6 @@
 import type { AgentEvent, AgentPrompt, RunOutcome } from '@simple/agent-core'
 import { z } from 'zod'
+import { extractMedia } from './media'
 
 const text = z.string().nullish()
 
@@ -44,7 +45,7 @@ export function toOutcome(
   error?: string | null,
 ): RunOutcome {
   if (outcome === 'completed' || outcome === 'complete') {
-    return { status: 'completed', text: typeof output === 'string' ? output : '' }
+    return { status: 'completed', ...extractMedia(typeof output === 'string' ? output : '') }
   }
   if (outcome === 'cancelled' || outcome === 'interrupted') return { status: 'stopped' }
   return { status: 'failed', error: error || (typeof output === 'string' && output) || FAILED }

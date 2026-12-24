@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { DropZone } from '../files/drop-zone'
+import { FileViewer } from '../files/file-viewer'
 import { moodOf } from './bot-status'
 import { Composer } from './composer'
 import { MessageList } from './message-list'
@@ -63,7 +65,7 @@ export function ThreadView(props: {
   useMarkRead(id, lastSeq)
 
   return (
-    <main className="flex h-full min-w-0 flex-1 flex-col bg-wall">
+    <DropZone conversationId={id}>
       <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 sm:px-4">
         {showBack && (
           <IconButton icon="back" label={t('common.back')} onClick={() => navigate('/')} />
@@ -93,6 +95,7 @@ export function ThreadView(props: {
         <EmptyThread conversation={conversation} />
       )}
       <Composer conversationId={id} name={title} />
-    </main>
+      <FileViewer conversationId={id} />
+    </DropZone>
   )
 }

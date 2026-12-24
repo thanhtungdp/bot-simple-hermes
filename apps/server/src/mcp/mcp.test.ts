@@ -45,6 +45,7 @@ describe('MCP', () => {
       'users_me',
       'chat_list_conversations',
       'chat_list_messages',
+      'files_get',
       'agents_list',
     ])
     const denied = await reader.callTool({

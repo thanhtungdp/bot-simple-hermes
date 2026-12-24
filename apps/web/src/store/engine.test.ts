@@ -13,8 +13,13 @@ const ROOM = '00000000-0000-7000-8000-000000000002'
 /** Máy chủ giả giữ đúng hai lời hứa của máy chủ thật: số thứ tự liền nhau và chống trùng clientId. */
 function createServer() {
   const messages: Message[] = []
+  const uploads: Message['files'] = []
   const state = { offline: false, loseReply: false, refuse: false, calls: 0 }
-  const post = (text: string, clientId: string | null = null): Message => {
+  const post = (
+    text: string,
+    clientId: string | null = null,
+    files: Message['files'] = [],
+  ): Message => {
     const existing = clientId && messages.find((m) => m.clientId === clientId)
     if (existing) return existing
     const message: Message = {
@@ -23,6 +28,7 @@ function createServer() {
       seq: messages.length + 1,
       sender: { kind: 'user', id: ME, name: 'Tôi' },
       text,
+      files,
       clientId,
       runId: null,
       createdAt: new Date().toISOString(),
@@ -63,16 +69,38 @@ function createServer() {
     agents: async () => ({ items: [] }),
     activeRuns: async () => ({ items: [] }),
     runs: async () => ({ items: [] }),
-    sendMessage: async (_id: string, body: { text: string; clientId: string }) => {
+    sendMessage: async (
+      _id: string,
+      body: { text: string; clientId: string; fileIds: string[] },
+    ) => {
       reach()
       if (state.refuse) throw new ApiError(400, 'bad_request', 'không hợp lệ')
-      const message = post(body.text, body.clientId)
+      const message = post(
+        body.text,
+        body.clientId,
+        body.fileIds.flatMap((id) => uploads.find((file) => file.id === id) ?? []),
+      )
       if (state.loseReply) throw new NetworkError('network')
       return message
     },
+    uploadFile: async (_id: string, file: { name: string; mime: string }, body: Blob) => {
+      reach()
+      const { name, mime } = file
+      const id = crypto.randomUUID()
+      uploads.push({
+        id,
+        name,
+        mime,
+        size: body.size,
+        width: null,
+        height: null,
+        hasPreview: false,
+      })
+      return uploads.at(-1)
+    },
     markRead: async () => ({ ok: true }),
   }
-  return { state, messages, post, api: api as unknown as Api }
+  return { state, messages, uploads, post, api: api as unknown as Api }
 }
 
 let server: ReturnType<typeof createServer>
@@ -148,6 +176,34 @@ describe('đồng bộ', () => {
     await second.sync()
     await settle()
     expect(server.messages.map((m) => m.text)).toEqual(['đừng làm mất'])
+  })
+
+  it('file chờ gửi còn nguyên khi đóng app, mỗi file chỉ tải lên một lần', async () => {
+    const first = createEngine()
+    await first.sync()
+    server.state.offline = true
+    const file = first.files.add(new Blob(['a,b'], { type: 'text/csv' }), {
+      name: 'gia.csv',
+      width: null,
+      height: null,
+    })
+    first.send(ROOM, '', [file])
+    await settle()
+
+    server.state.offline = false
+    server.state.loseReply = true
+    const second = createEngine()
+    await second.hydrate()
+    await second.sync()
+    await settle()
+    expect(second.store.getState().pending[0]?.files[0]?.uploadedId).toBe(server.uploads[0]?.id)
+    server.state.loseReply = false
+    await second.sync()
+    await settle()
+    expect(server.uploads).toHaveLength(1)
+    expect(server.messages).toMatchObject([{ files: [{ name: 'gia.csv', size: 3 }] }])
+    expect(second.store.getState()).toMatchObject({ pending: [], uploads: {} })
+    expect(await db.blob(file.key)).toBeUndefined()
   })
 
   it('lỡ một tin ở giữa thì tự lấy bù', async () => {

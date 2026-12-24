@@ -17,12 +17,14 @@
     "@fastify/websocket": "^11.3.8",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@scalar/fastify-api-reference": "^1.89.0",
+    "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.32",
     "drizzle-orm": "catalog:",
     "fastify": "^5.12.10",
     "pg": "catalog:",
     "pino": "^10.4.0",
     "pino-roll": "^4.0.0",
+    "sharp": "^0.35.6",
     "zod": "catalog:"
   },
   "devDependencies": {

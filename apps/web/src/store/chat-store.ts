@@ -1,12 +1,27 @@
 import type { Agent, Conversation, Message, Run } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 
+/** File người dùng đã chọn. Nội dung nằm riêng trong `OutgoingFiles`, tìm theo `key`. */
+export interface LocalFile {
+  key: string
+  name: string
+  mime: string
+  size: number
+  width: number | null
+  height: number | null
+  /** Có khi đã tải lên xong. */
+  uploadedId: string | null
+}
+
 export interface PendingMessage {
   clientId: string
   conversationId: string
   text: string
+  files: LocalFile[]
   createdAt: string
   state: 'waiting' | 'sending' | 'failed'
+  /** Lý do máy chủ từ chối. */
+  reason: string | null
 }
 
 /** Chữ bot đang viết. `start` lớn hơn 0 khi app chỉ bắt được từ giữa chừng. */
@@ -28,6 +43,9 @@ export interface ChatState {
   live: Record<string, LiveText>
   pending: PendingMessage[]
   drafts: Record<string, string>
+  draftFiles: Record<string, LocalFile[]>
+  /** Phần đã tải lên của từng file, từ 0 tới 1. */
+  uploads: Record<string, number>
 }
 
 export const createChatStore = () =>
@@ -42,6 +60,8 @@ export const createChatStore = () =>
     live: {},
     pending: [],
     drafts: {},
+    draftFiles: {},
+    uploads: {},
   }))
 
 export type ChatStore = ReturnType<typeof createChatStore>

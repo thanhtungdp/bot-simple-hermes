@@ -1,7 +1,7 @@
 import { Id, InboundHook } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
-import { assertMember } from '../../chat'
+import { assertMember } from '../../../platform/membership'
 import { insertHook } from '../inbound-hooks.repo'
 
 export const createInboundHook = defineOperation({

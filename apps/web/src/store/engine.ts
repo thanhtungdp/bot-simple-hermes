@@ -1,8 +1,9 @@
 import type { LiveMessage, Message, Run } from '@simple/contracts'
 import { type Api, ApiError } from '../lib/api'
 import type { LocalDb } from '../lib/local-db'
-import type { ChatStore, PendingMessage } from './chat-store'
+import type { ChatStore, LocalFile, PendingMessage } from './chat-store'
 import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
+import { OutgoingFiles } from './outgoing-files'
 
 const PAGE = 50
 const CATCH_UP_PAGE = 200
@@ -19,6 +20,7 @@ export class ChatEngine {
   private readonly queues = new Map<string, Promise<void>>()
   private retryTimer: ReturnType<typeof setTimeout> | undefined
   private failures = 0
+  readonly files: OutgoingFiles
 
   constructor(
     private readonly api: Api,
@@ -26,7 +28,9 @@ export class ChatEngine {
     readonly store: ChatStore,
     private readonly userId: string,
     private readonly onSignedOut: () => void,
-  ) {}
+  ) {
+    this.files = new OutgoingFiles(api, db, store)
+  }
 
   async hydrate() {
     const [conversations, pending] = await Promise.all([this.db.conversations(), this.db.pending()])
@@ -139,11 +143,12 @@ export class ChatEngine {
   private keepActiveRuns(active: Run[]) {
     const { messages, runs } = this.store.getState()
     const opened = Object.entries(runs).filter(([id]) => messages[id])
-    const unopened = Object.groupBy(
-      active.filter((run) => !messages[run.conversationId]),
-      (run) => run.conversationId,
-    )
-    this.store.setState({ runs: { ...unopened, ...Object.fromEntries(opened) } as typeof runs })
+    const next: typeof runs = Object.fromEntries(opened)
+    for (const run of active) {
+      if (messages[run.conversationId]) continue
+      next[run.conversationId] = [...(next[run.conversationId] ?? []), run]
+    }
+    this.store.setState({ runs: next })
   }
 
   private async loadRuns(id: string) {
@@ -188,26 +193,35 @@ export class ChatEngine {
     if (run.status === 'queued') this.dropLive(run.id)
   }
 
-  send(conversationId: string, text: string) {
+  send(conversationId: string, text: string, files: LocalFile[] = []) {
     const item: PendingMessage = {
       clientId: crypto.randomUUID(),
       conversationId,
       text,
+      files,
       createdAt: new Date().toISOString(),
       state: 'waiting',
+      reason: null,
     }
     this.store.setState(({ pending }) => ({ pending: [...pending, item] }))
-    void this.db.savePending(item).finally(() => this.flush(conversationId))
+    void this.files
+      .keep(files)
+      .then(() => this.db.savePending(item))
+      .finally(() => this.flush(conversationId))
   }
 
   retry(clientId: string) {
     const item = this.store.getState().pending.find((p) => p.clientId === clientId)
     if (!item) return
-    this.patchPending(clientId, 'waiting')
+    // Máy chủ dọn các file tải lên mà không gửi, nên gửi lại bằng tay thì tải lại từ đầu.
+    const files = item.files.map((file) => ({ ...file, uploadedId: null }))
+    this.patchPending(clientId, { state: 'waiting', files, reason: null })
     this.flush(item.conversationId)
   }
 
   discard(clientId: string) {
+    const item = this.store.getState().pending.find((p) => p.clientId === clientId)
+    if (item) this.files.drop(item.files)
     this.store.setState(({ pending }) => ({
       pending: pending.filter((item) => item.clientId !== clientId),
     }))
@@ -222,15 +236,30 @@ export class ChatEngine {
           .getState()
           .pending.find((p) => p.conversationId === conversationId && p.state === 'waiting')
         if (!item) return
-        this.patchPending(item.clientId, 'sending')
+        this.patchPending(item.clientId, { state: 'sending' })
         try {
           const { text, clientId } = item
-          this.receiveMessage(await this.api.sendMessage(conversationId, { text, clientId }))
+          const files = [...item.files]
+          for (const [index, file] of files.entries()) {
+            files[index] = await this.files.upload(conversationId, file)
+            this.patchPending(clientId, { files: [...files] })
+          }
+          // Người dùng có thể đã xóa tin trong lúc file đang tải lên.
+          if (!this.store.getState().pending.some((p) => p.clientId === clientId)) continue
+          const fileIds = files.flatMap((file) => file.uploadedId ?? [])
+          this.receiveMessage(
+            await this.api.sendMessage(conversationId, { text, clientId, fileIds }),
+          )
           this.failures = 0
         } catch (error) {
           const signedOut = error instanceof ApiError && error.status === 401
           const waits = signedOut || isTransient(error)
-          this.patchPending(item.clientId, waits ? 'waiting' : 'failed')
+          const reason =
+            error instanceof ApiError ? error.issues[0]?.message || error.message : null
+          this.patchPending(
+            item.clientId,
+            waits ? { state: 'waiting' } : { state: 'failed', reason },
+          )
           if (signedOut) return this.onSignedOut()
           if (waits) return this.syncLater()
         }
@@ -254,6 +283,10 @@ export class ChatEngine {
     this.store.setState(({ drafts }) => ({ drafts: { ...drafts, [id]: text } }))
   }
 
+  setDraftFiles(id: string, files: LocalFile[]) {
+    this.store.setState(({ draftFiles }) => ({ draftFiles: { ...draftFiles, [id]: files } }))
+  }
+
   private messagesOf = (id: string) => this.store.getState().messages[id] ?? []
 
   private patchMessages(id: string, update: (current: Message[]) => Message[]) {
@@ -266,9 +299,9 @@ export class ChatEngine {
     this.store.setState(({ reachedStart }) => ({ reachedStart: { ...reachedStart, [id]: value } }))
   }
 
-  private patchPending(clientId: string, state: PendingMessage['state']) {
+  private patchPending(clientId: string, change: Partial<PendingMessage>) {
     this.store.setState(({ pending }) => ({
-      pending: pending.map((item) => (item.clientId === clientId ? { ...item, state } : item)),
+      pending: pending.map((item) => (item.clientId === clientId ? { ...item, ...change } : item)),
     }))
     const item = this.store.getState().pending.find((p) => p.clientId === clientId)
     if (item) void this.db.savePending(item)

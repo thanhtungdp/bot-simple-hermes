@@ -2,7 +2,7 @@ import { Id, OK, Ok } from '@simple/contracts'
 import { z } from 'zod'
 import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
-import { assertMember } from '../../chat'
+import { assertMember } from '../../../platform/membership'
 import { findActiveHook, markHookRevoked } from '../inbound-hooks.repo'
 
 export const revokeInboundHook = defineOperation({

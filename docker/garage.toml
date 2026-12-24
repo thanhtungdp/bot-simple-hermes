@@ -1,0 +1,13 @@
+# Kho file chạy một máy. Khóa và tên bucket lấy từ biến môi trường trong compose.yaml.
+metadata_dir = "/data/meta"
+data_dir = "/data/blocks"
+db_engine = "lmdb"
+metadata_auto_snapshot_interval = "6h"
+replication_factor = 1
+rpc_bind_addr = "127.0.0.1:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "garage"
+# Không dùng [::] vì nhiều VPS tắt IPv6 và Garage sẽ không mở được cổng.
+api_bind_addr = "0.0.0.0:3900"

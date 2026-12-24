@@ -1,9 +1,23 @@
 import type { EventPayload } from '@simple/contracts'
 import { agentRuns, agentServers, agents, conversations, type Db, messages } from '@simple/db'
-import { and, asc, count, eq, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+} from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { Subscriber } from '../../../platform/dispatcher'
 import { notifyLive } from '../../../platform/live'
+import { filesOfMessages } from '../../files'
 
 const CLAIM_LOCK = 727_003
 export const LEASE_MS = 60_000
@@ -117,7 +131,25 @@ export async function loadRun(db: Db, id: string) {
     .innerJoin(messages, eq(messages.id, agentRuns.triggerMessageId))
     .where(eq(agentRuns.id, id))
   if (!row) throw new Error(`Không còn lượt chạy ${id}`)
-  return row
+  const files = await filesOfMessages(db, [row.run.triggerMessageId])
+  const [last] = await db
+    .select({ externalId: agentRuns.externalId })
+    .from(agentRuns)
+    .where(
+      and(
+        eq(agentRuns.conversationId, row.run.conversationId),
+        eq(agentRuns.agentId, row.run.agentId),
+        lt(agentRuns.id, id),
+        isNotNull(agentRuns.externalId),
+      ),
+    )
+    .orderBy(desc(agentRuns.id))
+    .limit(1)
+  return {
+    ...row,
+    files: files.get(row.run.triggerMessageId) ?? [],
+    previous: last?.externalId ?? null,
+  }
 }
 
 export type LoadedRun = Awaited<ReturnType<typeof loadRun>>

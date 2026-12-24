@@ -1,7 +1,8 @@
 import { Id, Message } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
-import { assertMember, findMessages } from '../chat.repo'
+import { assertMember } from '../../../platform/membership'
+import { findMessages } from '../chat.repo'
 
 export const listMessages = defineOperation({
   name: 'chat.listMessages',

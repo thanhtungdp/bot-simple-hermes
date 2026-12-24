@@ -1,0 +1,47 @@
+import { type DragEvent, type ReactNode, useRef, useState } from 'react'
+import { useLocale } from '../../app/locale'
+import { useDraftFiles } from './pick-files'
+
+const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
+
+/** Kéo file vào bất cứ đâu trong cuộc trò chuyện để đính kèm. */
+export function DropZone({
+  conversationId,
+  children,
+}: {
+  conversationId: string
+  children: ReactNode
+}) {
+  const { t } = useLocale()
+  const draft = useDraftFiles(conversationId)
+  // Kéo ngang qua phần tử con cũng phát sự kiện rời đi, nên phải đếm.
+  const depth = useRef(0)
+  const [over, setOver] = useState(false)
+  const move = (step: number) => (event: DragEvent) => {
+    if (!hasFiles(event)) return
+    depth.current += step
+    setOver(depth.current > 0)
+  }
+  return (
+    <main
+      className="relative flex h-full min-w-0 flex-1 flex-col bg-wall"
+      onDragEnter={move(1)}
+      onDragLeave={move(-1)}
+      onDragOver={(event) => hasFiles(event) && event.preventDefault()}
+      onDrop={(event) => {
+        if (!hasFiles(event)) return
+        event.preventDefault()
+        depth.current = 0
+        setOver(false)
+        void draft.add(event.dataTransfer.files)
+      }}
+    >
+      {children}
+      {over && (
+        <div className="pointer-events-none absolute inset-3 z-20 grid place-items-center rounded-3xl border-2 border-dashed border-accent bg-surface/90 text-lg font-bold text-accent">
+          {t('files.dropHere')}
+        </div>
+      )}
+    </main>
+  )
+}

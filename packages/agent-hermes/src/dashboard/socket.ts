@@ -11,7 +11,9 @@ const Frame = z.looseObject({
   method: z.string().optional(),
   params: z.unknown().optional(),
   result: z.unknown().optional(),
-  error: z.looseObject({ message: z.string().default(''), data: z.unknown() }).optional(),
+  error: z
+    .looseObject({ message: z.string().default(''), data: z.unknown().optional() })
+    .optional(),
 })
 
 interface Pending {
@@ -21,7 +23,7 @@ interface Pending {
 }
 
 export interface HermesSocket {
-  call<T>(method: string, params: object, schema: z.ZodType<T>): Promise<T>
+  call<T>(method: string, params: object, schema: z.ZodType<T>, timeoutMs?: number): Promise<T>
   /** Sự kiện được giữ lại từ lúc mở kết nối, nên không lỡ gì trước khi bắt đầu đọc. */
   events(signal: AbortSignal): AsyncGenerator<unknown>
   close(): void
@@ -100,13 +102,18 @@ export async function openSocket(endpoint: AgentEndpoint): Promise<HermesSocket>
     else item.resolve(frame.result)
   }
 
-  const call = async <T>(method: string, params: object, schema: z.ZodType<T>): Promise<T> => {
+  const call = async <T>(
+    method: string,
+    params: object,
+    schema: z.ZodType<T>,
+    timeoutMs = CALL_TIMEOUT_MS,
+  ): Promise<T> => {
     if (closed) throw closed
     const id = `s${++nextId}`
     const result = await new Promise<unknown>((resolve, reject) => {
       const timer = setTimeout(
         () => finish(new AgentError('unreachable', 'Hermes không trả lời')),
-        CALL_TIMEOUT_MS,
+        timeoutMs,
       )
       pending.set(id, { resolve, reject, timer })
       const profile =

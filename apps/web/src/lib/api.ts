@@ -5,6 +5,7 @@ import type {
   Conversation,
   ErrorCode,
   ErrorResponse,
+  FileInfo,
   Me,
   Message,
   Run,
@@ -43,17 +44,45 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   } catch {
     throw new NetworkError('network')
   }
-  if ([502, 503, 504].includes(response.status)) throw new NetworkError('network')
-  const data = await response.json().catch(() => undefined)
-  if (response.ok) return data as T
+  return readReply(response.status, await response.json().catch(() => undefined)) as T
+}
+
+function readReply(status: number, data: unknown): unknown {
+  if ([502, 503, 504].includes(status)) throw new NetworkError('network')
+  if (status >= 200 && status < 300) return data
   const error = (data as ErrorResponse | undefined)?.error
   throw new ApiError(
-    response.status,
+    status,
     error?.code ?? 'unknown',
     error?.message ?? '',
     error?.traceId,
     error?.issues,
   )
+}
+
+/** Dùng XMLHttpRequest vì `fetch` chưa báo được đã tải lên bao nhiêu. */
+function upload(
+  path: string,
+  body: Blob,
+  mime: string,
+  onProgress: (part: number) => void,
+): Promise<FileInfo> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', path)
+    xhr.setRequestHeader('content-type', mime || 'application/octet-stream')
+    xhr.responseType = 'json'
+    xhr.upload.onprogress = ({ loaded, total }) => onProgress(total ? loaded / total : 0)
+    xhr.onerror = () => reject(new NetworkError('network'))
+    xhr.onload = () => {
+      try {
+        resolve(readReply(xhr.status, xhr.response) as FileInfo)
+      } catch (error) {
+        reject(error)
+      }
+    }
+    xhr.send(body)
+  })
 }
 
 const query = (params: Record<string, string | number | undefined>) => {
@@ -84,8 +113,21 @@ export const api = {
   conversations: () => request<List<Conversation>>('GET', '/v1/conversations'),
   messages: (id: string, range: { afterSeq?: number; beforeSeq?: number; limit: number }) =>
     request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query(range)}`),
-  sendMessage: (id: string, body: { text: string; clientId: string }) =>
+  sendMessage: (id: string, body: { text: string; clientId: string; fileIds: string[] }) =>
     request<Message>('POST', `/v1/conversations/${id}/messages`, body),
+  uploadFile: (
+    id: string,
+    file: { name: string; mime: string },
+    body: Blob,
+    onProgress: (part: number) => void,
+  ) =>
+    upload(
+      `/v1/conversations/${id}/files?${query({ name: file.name })}`,
+      body,
+      file.mime,
+      onProgress,
+    ),
+  file: (id: string) => request<FileInfo>('GET', `/v1/files/${id}`),
   markRead: (id: string, seq: number) => request('POST', `/v1/conversations/${id}/read`, { seq }),
 
   runs: (id: string) => request<List<Run>>('GET', `/v1/conversations/${id}/runs?limit=50`),

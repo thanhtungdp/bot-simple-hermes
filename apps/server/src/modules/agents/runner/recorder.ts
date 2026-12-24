@@ -1,10 +1,11 @@
-import type { AgentEvent, AgentPrompt, RunOutcome } from '@simple/agent-core'
+import type { AgentEvent, AgentPrompt } from '@simple/agent-core'
 import { agentRuns, approvals, type Db, runSteps, type Tx } from '@simple/db'
 import { and, eq, isNull, notInArray } from 'drizzle-orm'
 import { notifyLive } from '../../../platform/live'
 import { appendEvent } from '../../../platform/outbox'
 import { appendMessage } from '../../chat'
 import type { LoadedRun } from './queue'
+import type { FinalOutcome } from './run-files'
 
 const FINISHED = ['completed', 'failed', 'stopped'] as const
 const MAX_ERROR = 500
@@ -65,7 +66,7 @@ export function recordPrompt(db: Db, loaded: LoadedRun, prompt: AgentPrompt) {
 }
 
 /** Kết quả chỉ được ghi một lần, dù hai Worker cùng báo xong. */
-export function recordOutcome(db: Db, loaded: LoadedRun, outcome: RunOutcome) {
+export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) {
   return db.transaction(async (tx) => {
     const error = outcome.status === 'failed' ? outcome.error.slice(0, MAX_ERROR) : null
     const [finished] = await tx
@@ -85,11 +86,12 @@ export function recordOutcome(db: Db, loaded: LoadedRun, outcome: RunOutcome) {
       .where(and(eq(approvals.runId, loaded.run.id), isNull(approvals.decidedAt)))
 
     if (outcome.status === 'completed') {
-      if (outcome.text.trim()) {
+      if (outcome.text.trim() || outcome.fileIds.length > 0) {
         const { message } = await appendMessage(tx, {
           conversationId: loaded.run.conversationId,
           sender: { kind: 'agent', id: loaded.agent.id, name: loaded.agent.name },
           text: outcome.text,
+          fileIds: outcome.fileIds,
           runId: loaded.run.id,
         })
         await appendEvent(tx, 'message.created', message, loaded.run.id)

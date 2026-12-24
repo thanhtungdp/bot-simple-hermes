@@ -37,6 +37,18 @@ export const dayLabel = (iso: string, locale: Locale) =>
     new Date(iso),
   )
 
+const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const
+
+export function fileSize(bytes: number, locale: Locale): string {
+  const step = Math.min(3, Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)))
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: SIZE_UNITS[step],
+    unitDisplay: step === 0 ? 'long' : 'short',
+    maximumFractionDigits: step > 1 ? 1 : 0,
+  }).format(bytes / 1024 ** step)
+}
+
 export function detectLocale(languages: readonly string[]): Locale {
   const match = languages.map((l) => l.slice(0, 2)).find((l) => l === 'vi' || l === 'en')
   return (match as Locale | undefined) ?? 'vi'
