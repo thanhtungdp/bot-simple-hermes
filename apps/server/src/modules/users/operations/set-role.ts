@@ -2,8 +2,8 @@ import { Account, GrantableRole, Id } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
 import { notifyLive } from '../../../platform/live'
+import { updateAccount } from '../accounts.repo'
 import { assertCanGrant, findManaged } from '../manage'
-import { updateAccount } from '../users.repo'
 
 export const setRole = defineOperation({
   name: 'users.setRole',
@@ -17,6 +17,6 @@ export const setRole = defineOperation({
     await findManaged(ctx, id)
     await assertCanGrant(ctx, role)
     await notifyLive(ctx.tx, { type: 'access', userId: id })
-    return updateAccount(ctx.tx, id, { role })
+    return updateAccount(ctx, id, { role })
   },
 })

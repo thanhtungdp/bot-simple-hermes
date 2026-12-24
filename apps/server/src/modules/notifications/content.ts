@@ -1,5 +1,6 @@
 import { createTranslator, previewOf } from '@simple/i18n'
 import type { Services } from '../../platform/services'
+import { findReview } from '../agents'
 import { filesOfMessages } from '../files'
 import {
   findApproval,
@@ -63,6 +64,17 @@ export async function contentOf(
     if ((await findReadSeq(db, run.conversationId, userId)) === undefined) return undefined
     const url = placeOf(run.conversationId, run.threadId)
     return { title: agent.name, body: t('push.failed'), url, tag: url }
+  }
+  if (kind === 'review') {
+    const found = await findReview(db, refId)
+    if (found?.message.reviewStatus !== 'waiting') return undefined
+    const files = (await filesOfMessages(db, [refId])).get(refId) ?? []
+    return {
+      title: t('push.approval', { name: found.agent.name }),
+      body: previewOf({ text: '', files }, t),
+      url: '/approvals',
+      tag: refId,
+    }
   }
   const found = await findApproval(db, refId)
   if (!found || found.approval.decidedAt) return undefined

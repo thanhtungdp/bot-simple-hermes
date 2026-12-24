@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { usePreview } from '../../app/preview'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
 import { CreateChannelDialog } from '../channels/create-channel-dialog'
@@ -135,7 +136,13 @@ export function ConversationList() {
   const search = useChat((state) => state.search)
   const [creating, setCreating] = useState(false)
   const conversations = useChat((state) => state.conversations)
-  const agents = useChat((state) => state.agents)
+  const allAgents = useChat((state) => state.agents)
+  const { preview } = usePreview()
+  const canCreate = useMe().permissions.includes('channels.create')
+  const agents = useMemo(
+    () => allAgents.filter(({ id }) => !preview || preview.agentIds.includes(id)),
+    [allAgents, preview],
+  )
   const ready = useChat((state) => state.ready)
 
   const { rooms, others } = useMemo(() => {
@@ -144,12 +151,13 @@ export function ConversationList() {
     return {
       rooms: conversations
         .filter((item) => searchKey(item.title).includes(key))
+        .filter(({ agent }) => !preview || !agent || preview.agentIds.includes(agent.id))
         .toSorted((a, b) => Number(b.pinned) - Number(a.pinned)),
       others: agents.filter(
         (item) => item.enabled && !opened.has(item.id) && searchKey(item.name).includes(key),
       ),
     }
-  }, [conversations, agents, search])
+  }, [conversations, agents, search, preview])
 
   const empty = ready && conversations.length + agents.length === 0
   return (
@@ -159,7 +167,9 @@ export function ConversationList() {
     >
       <div className="flex items-center justify-between pt-3 pr-3 pb-2 pl-5">
         <h1 className="text-2xl font-bold">{t('nav.chat')}</h1>
-        <IconButton icon="plus" label={t('channel.create')} onClick={() => setCreating(true)} />
+        {canCreate && (
+          <IconButton icon="plus" label={t('channel.create')} onClick={() => setCreating(true)} />
+        )}
       </div>
       <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-secondary px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
         <Icon name="search" size={18} />

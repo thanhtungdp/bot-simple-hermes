@@ -6,6 +6,7 @@ import { useColumns } from '../lib/use-media'
 import { useChat } from './chat-provider'
 import { useLocale } from './locale'
 import { OrganizationLogo } from './organization'
+import { PreviewBar } from './preview'
 import { useMe } from './session'
 
 interface NavItem {
@@ -17,7 +18,7 @@ interface NavItem {
 
 function useNavItems(): NavItem[] {
   const decides = useMe().permissions.includes('approvals.decide')
-  const count = useChat((state) => state.approvals.length)
+  const count = useChat((state) => state.approvals.length + state.reviews.length)
   return [
     { to: '/', icon: 'chat', label: 'nav.chat' },
     ...(decides
@@ -59,25 +60,37 @@ function NavItems({ vertical }: { vertical: boolean }) {
 }
 
 export function Shell() {
+  usePushBridge()
+  const columns = useColumns()
+  return (
+    <div className="flex h-full flex-col">
+      <PreviewBar />
+      <div className="min-h-0 flex-1">{columns > 1 ? <WideShell /> : <PhoneShell />}</div>
+    </div>
+  )
+}
+
+function WideShell() {
+  const { t } = useLocale()
+  return (
+    <div className="frame flex h-full pl-[env(safe-area-inset-left)]">
+      <nav
+        aria-label={t('nav.main')}
+        className="pane rail flex w-20 shrink-0 flex-col items-center gap-2 py-4"
+      >
+        <div className="mb-3">
+          <OrganizationLogo size={44} />
+        </div>
+        <NavItems vertical />
+      </nav>
+      <Outlet />
+    </div>
+  )
+}
+
+function PhoneShell() {
   const { t } = useLocale()
   const inChat = useMatch('/c/:id/*')
-  usePushBridge()
-  if (useColumns() > 1) {
-    return (
-      <div className="frame flex h-full pl-[env(safe-area-inset-left)]">
-        <nav
-          aria-label={t('nav.main')}
-          className="pane rail flex w-20 shrink-0 flex-col items-center gap-2 py-4"
-        >
-          <div className="mb-3">
-            <OrganizationLogo size={44} />
-          </div>
-          <NavItems vertical />
-        </nav>
-        <Outlet />
-      </div>
-    )
-  }
   return (
     <div className="frame flex h-full flex-col">
       <div className="flex min-h-0 flex-1">

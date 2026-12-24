@@ -7,9 +7,5 @@ export const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '👀'] as c
 export const MESSAGE_TTLS = [24, 168, 2160] as const
 export const ACTIVE_RUN_STATUSES = ['queued', 'running', 'waiting'] as const
 
-const RANK = { member: 0, admin: 1, owner: 2 }
-type RoleName = keyof typeof RANK
-/** Chỉ quản lý và cấp được vai trò thấp hơn vai trò của mình. */
-export const outranks = (actor: RoleName, target: RoleName) => RANK[actor] > RANK[target]
 /** Số người hoặc bot thêm bớt trong một lần. */
 export const MAX_CHANNEL_CHANGE = 200

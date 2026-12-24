@@ -1,10 +1,10 @@
 import { FileInfo, Id } from '@simple/contracts'
-import { files, members } from '@simple/db'
-import { and, eq, getTableColumns, isNotNull } from 'drizzle-orm'
+import { files } from '@simple/db'
+import { and, eq, isNotNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
-import { toFileInfo } from '../files.repo'
+import { readableBy, toFileInfo } from '../files.repo'
 
 export const getFile = defineOperation({
   name: 'files.get',
@@ -17,10 +17,9 @@ export const getFile = defineOperation({
   mcp: { expose: true },
   handler: async (ctx, { id }) => {
     const [row] = await ctx.tx
-      .select(getTableColumns(files))
+      .select()
       .from(files)
-      .innerJoin(members, eq(members.conversationId, files.conversationId))
-      .where(and(eq(files.id, id), eq(members.userId, ctx.userId), isNotNull(files.readyAt)))
+      .where(and(eq(files.id, id), readableBy(ctx), isNotNull(files.readyAt)))
     if (!row) throw notFound('file')
     return toFileInfo(row)
   },

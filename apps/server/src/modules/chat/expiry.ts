@@ -39,7 +39,7 @@ export async function eraseExpired(services: Services) {
         )
       await tx
         .update(messages)
-        .set({ text: '', mentions: [], erasedAt: new Date() })
+        .set({ text: '', mentions: [], reviewStatus: null, erasedAt: new Date() })
         .where(inArray(messages.id, ids))
     })
   }

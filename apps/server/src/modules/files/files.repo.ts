@@ -1,7 +1,8 @@
 import type { FileInfo } from '@simple/contracts'
-import { type Db, files, type Tx } from '@simple/db'
-import { and, asc, eq, inArray, isNotNull, isNull, lt } from 'drizzle-orm'
+import { type Db, files, members, messages, type Tx } from '@simple/db'
+import { and, asc, eq, exists, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
+import type { OperationContext } from '../../kernel/operation'
 
 type FileRow = typeof files.$inferSelect
 
@@ -14,6 +15,24 @@ export const toFileInfo = (row: FileRow): FileInfo => ({
   height: row.height,
   hasPreview: row.hasPreview,
 })
+
+/** Người trong cuộc trò chuyện, và người duyệt đối với file đang chờ duyệt. */
+export function readableBy({ tx, userId, principal }: OperationContext) {
+  const inside = exists(
+    tx
+      .select({ id: members.userId })
+      .from(members)
+      .where(and(eq(members.conversationId, files.conversationId), eq(members.userId, userId))),
+  )
+  if (!principal.permissions.has('approvals.decide')) return inside
+  const waiting = exists(
+    tx
+      .select({ id: messages.id })
+      .from(messages)
+      .where(and(eq(messages.id, files.messageId), eq(messages.reviewStatus, 'waiting'))),
+  )
+  return or(inside, waiting)
+}
 
 export async function filesOfMessages(
   tx: Db | Tx,

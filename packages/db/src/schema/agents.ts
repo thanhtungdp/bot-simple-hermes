@@ -43,6 +43,8 @@ export const agents = pgTable('agents', {
   approver: text('approver', { enum: ['requester', 'managers'] })
     .notNull()
     .default('managers'),
+  /** File bot làm ra phải được duyệt, theo đúng người duyệt ở `approver`. */
+  reviewFiles: boolean('review_files').notNull().default(false),
   busyMode: text('busy_mode', { enum: ['queue', 'steer', 'interrupt'] })
     .notNull()
     .default('queue'),

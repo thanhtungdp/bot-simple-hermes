@@ -9,8 +9,8 @@ let binh: typeof an
 let room: string
 beforeAll(async () => {
   h = await createHarness()
-  an = await h.createUser('member', ['chat.read', 'chat.write'])
-  binh = await h.createUser('member', ['chat.read', 'chat.write'])
+  an = await h.createUser('member', ['chat.read', 'chat.write', 'channels.create'])
+  binh = await h.createUser('member', ['chat.read', 'chat.write', 'channels.create'])
   const body = { title: 'Kho', memberIds: [binh.user.id] }
   room = (await h.call(an.token, 'POST', '/v1/conversations', body)).body.id
 })
@@ -30,7 +30,7 @@ it('ghim tin, ai trong nhóm cũng bỏ ghim được, người ngoài thì khô
   expect(await board()).toMatchObject([
     { kind: 'pin', text: 'Giá thép hôm nay', message: { seq: message.seq } },
   ])
-  const stranger = await h.createUser('member', ['chat.read', 'chat.write'])
+  const stranger = await h.createUser('member', ['chat.read', 'chat.write', 'channels.create'])
   expect((await h.call(stranger.token, 'DELETE', `/v1/board/${body.id}`)).status).toBe(404)
   expect((await h.call(binh.token, 'DELETE', `/v1/board/${body.id}`)).status).toBe(200)
   expect(await board()).toEqual([])

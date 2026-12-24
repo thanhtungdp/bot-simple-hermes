@@ -5,6 +5,7 @@ import type {
   Conversation,
   Message,
   PendingApproval,
+  PendingReview,
   Person,
   Run,
 } from '@simple/contracts'
@@ -62,6 +63,8 @@ export interface ChatState {
   live: Record<string, LiveText>
   /** Lệnh chờ quản trị duyệt trong cả công ty. Người khác luôn thấy rỗng. */
   approvals: PendingApproval[]
+  /** File của bot chờ quản trị duyệt. */
+  reviews: PendingReview[]
   /** Danh bạ công ty theo mã người. */
   people: Record<string, Colleague>
   /** Người trong từng kênh đã mở. */
@@ -92,6 +95,7 @@ export const createChatStore = () =>
     runs: {},
     live: {},
     approvals: [],
+    reviews: [],
     people: {},
     members: {},
     board: {},

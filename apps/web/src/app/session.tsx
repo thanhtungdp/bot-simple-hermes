@@ -13,6 +13,7 @@ import {
 import { ApiError, api } from '../lib/api'
 import { wipeLocalDb } from '../lib/local-db'
 import { useLocale } from './locale'
+import { asPreviewed, type Preview } from './preview'
 
 const KEY = 'simple.me'
 
@@ -32,6 +33,8 @@ interface SessionValue {
   /** Đổi ngay trên màn hình. Việc lưu lên máy chủ do nơi gọi lo. */
   patch: (change: Partial<Me>) => void
   signOut: () => Promise<void>
+  preview: Preview | null
+  setPreview: (preview: Preview | null) => void
   /** Phiên đã hết ở máy chủ. */
   expire: () => void
 }
@@ -40,6 +43,7 @@ const Context = createContext<SessionValue | null>(null)
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null | undefined>(() => readCached() ?? undefined)
+  const [preview, setPreview] = useState<Preview | null>(null)
   const { setLocale } = useLocale()
 
   const value = useMemo<SessionValue>(() => {
@@ -60,6 +64,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     return {
       me,
+      preview,
+      setPreview,
       refresh,
       patch: (change) => me && keep({ ...me, ...change }),
       expire: () => keep(null),
@@ -69,7 +75,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (me) await wipeLocalDb(me.id)
       },
     }
-  }, [me, setLocale])
+  }, [me, preview, setLocale])
 
   // Trước khi vẽ, để không thấy theme mặc định nháy qua.
   useLayoutEffect(() => applyTheme(themeById(me?.theme), me?.reading), [me?.theme, me?.reading])
@@ -86,7 +92,7 @@ export function useSession(): SessionValue {
 }
 
 export function useMe(): Me {
-  const { me } = useSession()
+  const { me, preview } = useSession()
   if (!me) throw new Error('Màn hình này cần đăng nhập')
-  return me
+  return preview ? asPreviewed(me, preview) : me
 }

@@ -1,5 +1,5 @@
-import { ROLE_PERMISSIONS } from '@simple/contracts'
 import type { Principal } from '../../kernel/principal'
+import { permissionsOf } from '../../platform/permissions'
 import type { Services } from '../../platform/services'
 import { findActiveUser } from '../users'
 import type { Auth } from './better-auth'
@@ -20,6 +20,6 @@ export async function authenticateSession(
     userId: user.id,
     name: user.name,
     sessionId: session.session.id,
-    permissions: new Set(ROLE_PERMISSIONS[user.role]),
+    permissions: await permissionsOf(services.db, user),
   }
 }

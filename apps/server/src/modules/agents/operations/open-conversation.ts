@@ -11,7 +11,7 @@ export const openConversation = defineOperation({
   kind: 'mutation',
   input: z.object({ agentId: Id }),
   output: Conversation,
-  permission: 'chat.write',
+  permission: 'agents.use',
   http: { method: 'POST', path: '/v1/agents/:agentId/conversation' },
   handler: async (ctx, { agentId }) => {
     const agent = (await usableAgents(ctx.tx, ctx.userId)).find(({ id }) => id === agentId)

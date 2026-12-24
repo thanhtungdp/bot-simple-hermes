@@ -1,5 +1,5 @@
 import type { FileInfo, Mention, Message, Reaction } from '@simple/contracts'
-import { conversations, messages, type Tx } from '@simple/db'
+import { conversations, type Db, messages, type Tx } from '@simple/db'
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import { attachFiles, filesOfMessages } from '../files'
@@ -28,12 +28,17 @@ const toMessage = (
   threadId: row.threadId,
   clientId: row.clientId,
   runId: row.runId,
+  review: row.reviewStatus && {
+    status: row.reviewStatus,
+    by: row.reviewedBy,
+    at: row.reviewedAt?.toISOString() ?? null,
+  },
   createdAt: row.createdAt.toISOString(),
   expiresAt: row.expiresAt?.toISOString() ?? null,
 })
 
 /** Kèm file và cảm xúc của từng tin. */
-export async function toMessages(tx: Tx, rows: MessageRow[]): Promise<Message[]> {
+export async function toMessages(tx: Db | Tx, rows: MessageRow[]): Promise<Message[]> {
   const ids = rows.map((row) => row.id)
   const files = await filesOfMessages(tx, ids)
   const reactions = await reactionsOf(tx, ids)
@@ -69,6 +74,8 @@ export interface NewMessage {
   clientId?: string
   runId?: string
   fileIds?: string[]
+  /** File phải có người duyệt. */
+  needsReview?: boolean
 }
 
 /**
@@ -110,6 +117,7 @@ export async function appendMessage(
       mentions: input.mentions,
       clientId: input.clientId,
       runId: input.runId,
+      reviewStatus: input.needsReview ? 'waiting' : null,
       expiresAt: conversation.ttlHours
         ? new Date(Date.now() + conversation.ttlHours * HOUR_MS)
         : null,

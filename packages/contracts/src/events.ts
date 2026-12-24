@@ -26,6 +26,13 @@ export const EVENT_SCHEMAS = {
   'run.completed': RunEvent,
   'run.failed': RunEvent.extend({ error: z.string() }),
   'approval.requested': ApprovalEvent,
+  'files.reviewed': z.object({
+    messageId: Id,
+    conversationId: Id,
+    agentId: Id,
+    approved: z.boolean(),
+    decidedBy: Id,
+  }),
   'approval.decided': ApprovalEvent.extend({ decision: z.string(), decidedBy: Id }),
   'webhook.test': z.object({ webhookId: Id }),
 } as const

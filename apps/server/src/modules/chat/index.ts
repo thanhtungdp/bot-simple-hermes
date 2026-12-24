@@ -15,7 +15,7 @@ import { setMessageTtl } from './operations/set-message-ttl'
 import { setPreferences } from './operations/set-preferences'
 
 export { agentsOfChannels, findMembers } from './channel.repo'
-export { appendMessage } from './chat.repo'
+export { appendMessage, toMessages } from './chat.repo'
 export { openAgentConversation } from './conversations.repo'
 export { eraseExpired } from './expiry'
 export { reactionsOf } from './reactions.repo'

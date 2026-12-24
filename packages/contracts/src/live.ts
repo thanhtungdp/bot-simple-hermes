@@ -1,11 +1,13 @@
 import type { Run } from './agents'
-import type { Message, Reaction } from './chat'
+import type { FileReview, Message, Reaction } from './chat'
 
 /** Tin máy chủ đẩy xuống app qua WebSocket. */
 export type LiveMessage =
   | { type: 'message'; message: Message }
   /** Cảm xúc của một tin vừa đổi, kèm đủ danh sách mới. */
   | { type: 'reactions'; conversationId: string; messageId: string; reactions: Reaction[] }
+  /** File của bot vừa được duyệt hoặc trả lại. */
+  | { type: 'review'; conversationId: string; messageId: string; review: FileReview }
   | { type: 'run'; run: Run }
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
   /** Bảng tin của cuộc trò chuyện vừa đổi. */

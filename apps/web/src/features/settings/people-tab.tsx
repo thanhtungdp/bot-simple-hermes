@@ -1,5 +1,4 @@
-import type { Account, Invite } from '@simple/contracts'
-import { outranks } from '@simple/contracts/limits'
+import type { Account, Invite, PermissionGroup } from '@simple/contracts'
 import { dayLabel } from '@simple/i18n'
 import { Button, cx, Icon, Spinner, toast } from '@simple/ui-web'
 import { useCallback, useEffect, useState } from 'react'
@@ -10,15 +9,33 @@ import { describeError } from '../../lib/describe-error'
 import { PersonFace } from '../people/person-face'
 import { AccountDialog } from './account-dialog'
 import { Card } from './card'
+import { GroupsCard } from './groups-card'
 import { InviteDialog } from './invite-dialog'
 
 const ROW = 'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-row px-4 py-3 text-left'
 
-function AccountRow({ account, onOpen }: { account: Account; onOpen: () => void }) {
+/** Thành viên có nhóm quyền thì tên nhóm nói rõ hơn vai trò. */
+const groupNames = ({ role, groupIds }: Account, groups: PermissionGroup[]) =>
+  role === 'member' && groupIds.length > 0
+    ? groups
+        .filter(({ id }) => groupIds.includes(id))
+        .map(({ name }) => name)
+        .join(', ')
+    : undefined
+
+function AccountRow({
+  account,
+  groups,
+  onOpen,
+}: {
+  account: Account
+  groups: PermissionGroup[]
+  onOpen: () => void
+}) {
   const { t } = useLocale()
   const me = useMe()
   const disabled = account.disabledAt !== null
-  const canManage = outranks(me.role, account.role)
+  const canManage = account.manageable
   return (
     <li>
       <button
@@ -38,7 +55,9 @@ function AccountRow({ account, onOpen }: { account: Account; onOpen: () => void 
           <span className="block truncate text-sm text-muted">{account.email}</span>
         </span>
         <span className={cx('shrink-0 text-sm', disabled ? 'text-danger' : 'text-muted')}>
-          {t(disabled ? 'people.disabled' : `role.${account.role}`)}
+          {disabled
+            ? t('people.disabled')
+            : (groupNames(account, groups) ?? t(`role.${account.role}`))}
         </span>
         <span className={cx('text-muted', !canManage && 'invisible')}>
           <Icon name="next" size={18} />
@@ -51,6 +70,7 @@ function AccountRow({ account, onOpen }: { account: Account; onOpen: () => void 
 export function PeopleTab() {
   const { t, locale } = useLocale()
   const [accounts, setAccounts] = useState<Account[]>()
+  const [groups, setGroups] = useState<PermissionGroup[]>([])
   const [invites, setInvites] = useState<Invite[]>([])
   const [error, setError] = useState<unknown>()
   const [inviting, setInviting] = useState(false)
@@ -58,7 +78,8 @@ export function PeopleTab() {
 
   const load = useCallback(async () => {
     try {
-      const result = await api.accounts()
+      const [result, { items }] = await Promise.all([api.accounts(), api.permissionGroups()])
+      setGroups(items)
       setAccounts(result.items)
       setInvites(result.invites)
       setError(undefined)
@@ -91,7 +112,12 @@ export function PeopleTab() {
         {!accounts && !error && <Spinner />}
         <ul className="flex flex-col gap-2">
           {accounts?.map((account) => (
-            <AccountRow key={account.id} account={account} onOpen={() => setOpenId(account.id)} />
+            <AccountRow
+              key={account.id}
+              account={account}
+              groups={groups}
+              onOpen={() => setOpenId(account.id)}
+            />
           ))}
         </ul>
       </Card>
@@ -115,15 +141,18 @@ export function PeopleTab() {
           </ul>
         </Card>
       )}
+      <GroupsCard groups={groups} onChanged={load} />
       {inviting && <InviteDialog onClose={() => setInviting(false)} onDone={() => void load()} />}
       {opened && (
         <AccountDialog
           key={opened.id}
           account={opened}
+          groups={groups}
           onClose={() => setOpenId(undefined)}
-          onChanged={(next) =>
+          onChanged={(next) => {
             setAccounts((list) => list?.map((item) => (item.id === next.id ? next : item)))
-          }
+            void load()
+          }}
         />
       )}
     </>

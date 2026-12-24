@@ -1,7 +1,8 @@
-import type { Account } from '@simple/contracts'
-import { Button, Dialog } from '@simple/ui-web'
+import type { Account, PermissionGroup } from '@simple/contracts'
+import { Button, Checkbox, Dialog } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
+import { usePreview } from '../../app/preview'
 import { api, type SentLink } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
@@ -12,10 +13,12 @@ import { SecretLink } from './secret-link'
 
 export function AccountDialog({
   account,
+  groups,
   onClose,
   onChanged,
 }: {
   account: Account
+  groups: PermissionGroup[]
   onClose: () => void
   onChanged: (account: Account) => void
 }) {
@@ -24,6 +27,11 @@ export function AccountDialog({
   const [confirming, setConfirming] = useState(false)
   const { busy, error, run } = useTask()
   const disabled = account.disabledAt !== null
+
+  const { start } = usePreview()
+  const choices = groups.filter(({ isDefault }) => !isDefault)
+  const viewAs = () =>
+    run(async () => start({ name: account.name, ...(await api.accountAccess(account.id)) }))
 
   const update = (task: Promise<Account>) =>
     run(async () => {
@@ -53,6 +61,28 @@ export function AccountDialog({
             disabled={busy}
             onChange={(role) => void update(api.setRole(account.id, role))}
           />
+        )}
+        {!disabled && account.role === 'member' && choices.length > 0 && (
+          <fieldset disabled={busy}>
+            <legend className="text-sm font-semibold">{t('groups.title')}</legend>
+            {choices.map(({ id, name }) => (
+              <Checkbox
+                key={id}
+                label={name}
+                checked={account.groupIds.includes(id)}
+                onChange={(on) =>
+                  void update(
+                    api.setGroups(
+                      account.id,
+                      on
+                        ? [...account.groupIds, id]
+                        : account.groupIds.filter((groupId) => groupId !== id),
+                    ),
+                  )
+                }
+              />
+            ))}
+          </fieldset>
         )}
         {link && (
           <SecretLink
@@ -89,6 +119,9 @@ export function AccountDialog({
               </Button>
             ) : (
               <>
+                <Button variant="secondary" icon="eye" disabled={busy} onClick={viewAs}>
+                  {t('groups.preview')}
+                </Button>
                 {!link && (
                   <Button
                     variant="secondary"

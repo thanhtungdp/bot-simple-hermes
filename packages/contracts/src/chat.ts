@@ -19,6 +19,14 @@ export type Emoji = z.infer<typeof Emoji>
 export const Reaction = z.object({ emoji: Emoji, users: z.array(Person) })
 export type Reaction = z.infer<typeof Reaction>
 
+/** File bot làm ra phải có người duyệt trước khi gửi ra ngoài. */
+export const FileReview = z.object({
+  status: z.enum(['waiting', 'approved', 'returned']),
+  by: z.string().nullable(),
+  at: Timestamp.nullable(),
+})
+export type FileReview = z.infer<typeof FileReview>
+
 export const Message = z.object({
   id: Id,
   conversationId: Id,
@@ -33,6 +41,7 @@ export const Message = z.object({
   reactions: z.array(Reaction).default([]),
   clientId: z.string().nullable(),
   runId: Id.nullable(),
+  review: FileReview.nullable().default(null),
   createdAt: Timestamp,
   expiresAt: Timestamp.nullable().default(null).describe('Tin tự xóa sau giờ này.'),
   erased: z.boolean().default(false).describe('Tin đã tự xóa, không còn nội dung và file.'),
@@ -52,6 +61,14 @@ export const PendingApproval = Approval.extend({
   createdAt: Timestamp,
 })
 export type PendingApproval = z.infer<typeof PendingApproval>
+
+/** Tin có file đang chờ quản trị duyệt. */
+export const PendingReview = z.object({
+  message: Message,
+  agent: AgentLook,
+  requestedBy: z.string(),
+})
+export type PendingReview = z.infer<typeof PendingReview>
 
 /** Số giờ mà tin mới được giữ lại: 1 ngày, 7 ngày hoặc 90 ngày. */
 export const MessageTtl = z.union(MESSAGE_TTLS.map((hours) => z.literal(hours)))

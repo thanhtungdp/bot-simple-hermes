@@ -16,6 +16,7 @@ import { MyRow, TheirRow } from './bubble'
 import { MentionText } from './mention-text'
 import { MessageActions } from './message-actions'
 import { ReactionChips } from './message-reactions'
+import { ReviewBar } from './review-bar'
 import { RunSteps } from './run-steps'
 import { ActivityRow, ThreadLink } from './thread-link'
 import type { TimelineItem } from './timeline'
@@ -212,6 +213,7 @@ function MessageRow({
           <MessageFiles files={files} mine={false} />
         </div>
       )}
+      <ReviewBar message={message} />
       <Time at={message.createdAt} />
     </TheirRow>
   )

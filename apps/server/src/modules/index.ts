@@ -10,6 +10,7 @@ import { inboundHookOperations } from './inbound-hooks'
 import { mailOperations } from './mail'
 import { notificationOperations } from './notifications'
 import { organizationOperations } from './organization'
+import { permissionGroupOperations } from './permission-groups'
 import { systemOperations } from './system'
 import { userOperations } from './users'
 import { webhookOperations } from './webhooks'
@@ -17,6 +18,7 @@ import { webhookOperations } from './webhooks'
 export const operations: readonly AnyOperation[] = [
   ...authOperations,
   ...userOperations,
+  ...permissionGroupOperations,
   ...chatOperations,
   ...boardOperations,
   ...fileOperations,

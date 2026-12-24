@@ -1,8 +1,8 @@
-import { type Permission, ROLE_PERMISSIONS } from '@simple/contracts'
 import { apiKeys, users } from '@simple/db'
 import { and, eq, gt, isNull, lt, or } from 'drizzle-orm'
 import type { Principal } from '../../kernel/principal'
 import { hashToken, safeEqual } from '../../platform/crypto'
+import { permissionsOf } from '../../platform/permissions'
 import type { Services } from '../../platform/services'
 
 const TOKEN = /^simple_([A-Za-z0-9]{8})_([\w-]{43})$/
@@ -46,12 +46,12 @@ export async function authenticateApiKey(
       )
   }
 
-  const granted = new Set(row.key.permissions as Permission[])
+  const current = await permissionsOf(db, row.user)
   return {
     kind: 'apiKey',
     id: row.key.id,
     userId: row.user.id,
     name: row.user.name,
-    permissions: new Set(ROLE_PERMISSIONS[row.user.role].filter((p) => granted.has(p))),
+    permissions: new Set([...current].filter((name) => row.key.permissions.includes(name))),
   }
 }

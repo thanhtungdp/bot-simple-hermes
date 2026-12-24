@@ -1,8 +1,8 @@
 import { Account, Invite } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
+import { findAccounts } from '../accounts.repo'
 import { findInvites } from '../invites.repo'
-import { findAccounts } from '../users.repo'
 
 export const listAccounts = defineOperation({
   name: 'users.listAccounts',
@@ -13,7 +13,7 @@ export const listAccounts = defineOperation({
   permission: 'users.manage',
   http: { method: 'GET', path: '/v1/accounts' },
   handler: async (ctx) => ({
-    items: await findAccounts(ctx.tx),
+    items: await findAccounts(ctx),
     invites: await findInvites(ctx.tx),
   }),
 })

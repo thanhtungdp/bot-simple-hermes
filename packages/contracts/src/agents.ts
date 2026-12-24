@@ -33,6 +33,7 @@ export const Agent = z.object({
   enabled: z.boolean(),
   access: AgentAccess,
   approver: AgentApprover,
+  reviewFiles: z.boolean().describe('File bot làm ra phải được duyệt.'),
   busyMode: AgentBusyMode,
   memory: AgentMemory,
 })

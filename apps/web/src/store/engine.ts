@@ -130,8 +130,8 @@ export class ChatEngine {
   }
 
   async loadApprovals() {
-    const { items } = await this.api.approvals()
-    this.store.setState({ approvals: items })
+    const [approvals, reviews] = await Promise.all([this.api.approvals(), this.api.reviews()])
+    this.store.setState({ approvals: approvals.items, reviews: reviews.items })
   }
 
   /** Cuộc nhắn riêng với một bot, tạo mới nếu chưa có. */
@@ -186,6 +186,7 @@ export class ChatEngine {
         if (items.length < CATCH_UP_PAGE) break
       }
       await this.reactions.refresh(id)
+      await this.refreshReviews(id)
     })
   }
 
@@ -256,12 +257,31 @@ export class ChatEngine {
     if (event.type === 'board') {
       void this.guard(() => this.board.refresh(event.conversationId))
     }
+    if (event.type === 'review') this.receiveReview(event)
     if (event.type === 'reactions') this.reactions.receive(event)
     if (event.type === 'run') this.receiveRun(event.run)
     if (event.type === 'text') {
       this.store.setState(({ live }) => ({
         live: { ...live, [event.runId]: appendLive(live[event.runId], event) },
       }))
+    }
+  }
+
+  receiveReview({ conversationId, messageId, review }: Extract<LiveMessage, { type: 'review' }>) {
+    const found = this.messagesOf(conversationId).find(({ id }) => id === messageId)
+    if (!found) return
+    const next = { ...found, review }
+    this.patchMessages(conversationId, (list) => mergeMessages(list, [next]))
+    void this.db.saveMessages([next])
+  }
+
+  /** File chờ duyệt có thể đã được duyệt trong lúc máy này mất mạng. */
+  private async refreshReviews(id: string) {
+    const waiting = this.messagesOf(id).filter(({ review }) => review?.status === 'waiting')
+    for (const { seq } of waiting) {
+      const { items } = await this.api.messages(id, { afterSeq: seq - 1, limit: 1 })
+      this.patchMessages(id, (list) => mergeMessages(list, items))
+      await this.db.saveMessages(items)
     }
   }
 

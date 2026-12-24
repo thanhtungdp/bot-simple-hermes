@@ -38,19 +38,27 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.3 works end to end, from install to finished file.
+Version 0.4 works end to end, from install to finished file.
 
-|                          |                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| **Chat with bots**       | One-to-one chats, live typing, tables and formatted answers, stop and retry            |
-| **Approvals**            | Bots ask before risky actions, and ask you when something is unclear                   |
-| **Files both ways**      | Send files to a bot and get files back, up to 100 MB each by default                   |
-| **Built-in viewers**     | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat     |
-| **Reactions and search** | React with an emoji, find any message with or without accents, jump straight to it     |
-| **Easy on the eyes**     | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account |
-| **Works offline**        | Open chats without a connection. Unsent messages and files go out by themselves later  |
-| **Fits every screen**    | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo            |
-| **Open to your systems** | REST API with OpenAPI docs, an MCP server, and webhooks in both directions             |
+|                                |                                                                                                    |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| **Chat with bots**             | One-to-one chats, live typing, tables and formatted answers, stop and retry                        |
+| **Approvals**                  | Bots ask before risky actions, and ask you when something is unclear                               |
+| **Files both ways**            | Send files to a bot and get files back, up to 100 MB each by default                               |
+| **Built-in viewers**           | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat                 |
+| **Review before it goes out**  | Files a bot makes can wait for "Approve and send", or go back with a note on what to fix           |
+| **Group board**                | Pinned messages, reminders, notes, polls, and every image, file and link in one place              |
+| **Self-deleting messages**     | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                             |
+| **Translate in place**         | Read any message in your own language, translated by your bot                                      |
+| **Bot settings**               | Choose skills, how a bot remembers, and what it does with a new message while busy                 |
+| **Your own permission groups** | Decide who creates channels, uses bots, approves work or manages people, then view the app as them |
+| **Your brand**                 | Set your organization's name and logo. They appear at sign-in and across the app                   |
+| **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset          |
+| **Reactions and search**       | React with an emoji, find any message with or without accents, jump straight to it                 |
+| **Easy on the eyes**           | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account             |
+| **Works offline**              | Open chats without a connection. Unsent messages and files go out by themselves later              |
+| **Fits every screen**          | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo                        |
+| **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                         |
 
 <img src="docs/images/files-en.jpg" alt="Simple on a foldable, and the built-in spreadsheet viewer">
 
@@ -93,7 +101,9 @@ sudo /opt/simple/install.sh --domain chat.example.com
 
 The installer creates the keys, sets up HTTPS, starts everything, and prints a one-time link for the owner account. Then open **Settings**, connect Hermes, and create your first bot.
 
-- **Updating:** run the same command again.
+- **Updating:** press **Update** in Settings, System, or run the same command again. Coming from 0.3 or earlier, run the command once more after it finishes to get the button.
+- **Backups:** made every night in `/opt/simple/data/backups`. Copy that folder and `/opt/simple/.env` to another machine, because the keys in `.env` are needed to restore. You can restore from Settings, System.
+- **Email:** optional. Enter your SMTP server in Settings to send invites and password resets.
 - **Already running Nginx or Caddy?** Add `--behind-proxy`.
 - **All options:** `install.sh --help`
 
@@ -115,6 +125,10 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] Invite links, roles, disabling accounts
 - [x] Choose who may use each bot and who approves its actions
 - [x] Push notifications when a bot finishes or needs approval
+- [x] Backup and restore, system page, update button, email, organization logo
+- [x] Group board, self-deleting messages, translation
+- [x] Bot skills and memory, file review, custom permission groups
+- [ ] Mini apps, accountability chart and voice calls
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes
 

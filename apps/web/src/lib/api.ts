@@ -1,4 +1,5 @@
 import type {
+  Access,
   Account,
   Agent,
   AgentProfile,
@@ -20,6 +21,8 @@ import type {
   NewBoardItem,
   Organization,
   PendingApproval,
+  PendingReview,
+  PermissionGroup,
   Person,
   Profile,
   Reaction,
@@ -51,7 +54,14 @@ export class NetworkError extends Error {
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 type List<T> = { items: T[] }
 
+/** Khi xem thử như người khác thì chỉ được đọc. Lời nhắn này hiện khi bấm vào việc sẽ thay đổi dữ liệu. */
+let readOnly: string | null = null
+export const setReadOnly = (message: string | null) => {
+  readOnly = message
+}
+
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  if (readOnly && method !== 'GET') throw new ApiError(403, 'forbidden', readOnly)
   let response: Response
   try {
     response = await fetch(path, {
@@ -118,10 +128,12 @@ export interface NewServer {
   maxConcurrentRuns: number
 }
 type Connected = { server: AgentServer; profiles: AgentProfile[] }
-export type NewAgent = Omit<Agent, 'id' | 'enabled' | 'access' | 'approver' | 'busyMode' | 'memory'>
+export type NewAgent = Pick<Agent, 'serverId' | 'profile' | 'name' | 'role' | 'color' | 'shape'>
 export type AgentChange = Partial<Omit<Agent, 'id' | 'serverId' | 'profile'>> & {
   userIds?: string[]
 }
+
+export type GroupInput = Pick<PermissionGroup, 'name' | 'permissions' | 'agentIds'>
 
 export type MemberChange = Partial<
   Record<'addUsers' | 'removeUsers' | 'addAgents' | 'removeAgents', string[]>
@@ -166,6 +178,14 @@ export const api = {
     request<Account>('POST', `/v1/accounts/${id}/role`, { role }),
   setDisabled: (id: string, disabled: boolean) =>
     request<Account>('POST', `/v1/accounts/${id}/disabled`, { disabled }),
+  setGroups: (id: string, groupIds: string[]) =>
+    request<Account>('POST', `/v1/accounts/${id}/groups`, { groupIds }),
+  accountAccess: (id: string) => request<Access>('GET', `/v1/accounts/${id}/access`),
+  permissionGroups: () => request<List<PermissionGroup>>('GET', '/v1/permission-groups'),
+  createGroup: (body: GroupInput) => request('POST', '/v1/permission-groups', body),
+  updateGroup: (id: string, body: GroupInput) =>
+    request('PATCH', `/v1/permission-groups/${id}`, body),
+  deleteGroup: (id: string) => request('DELETE', `/v1/permission-groups/${id}`),
   passwordLink: (id: string) => request<SentLink>('POST', `/v1/accounts/${id}/password-link`, {}),
   invite: (body: { label: string; email?: string; role: GrantableRole }) =>
     request<SentLink>('POST', '/v1/invites', body),
@@ -244,6 +264,9 @@ export const api = {
   stopRun: (id: string) => request<Run>('POST', `/v1/runs/${id}/stop`, {}),
   retryRun: (id: string) => request<Run>('POST', `/v1/runs/${id}/retry`, {}),
   approvals: () => request<List<PendingApproval>>('GET', '/v1/approvals'),
+  reviews: () => request<List<PendingReview>>('GET', '/v1/reviews'),
+  reviewFiles: (messageId: string, body: { approve: boolean; note?: string }) =>
+    request<Message>('POST', `/v1/messages/${messageId}/review`, body),
   decide: (id: string, decision: string) =>
     request<Run>('POST', `/v1/approvals/${id}/decide`, { decision }),
 

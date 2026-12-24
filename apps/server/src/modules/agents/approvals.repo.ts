@@ -1,29 +1,16 @@
-import {
-  ACTIVE_RUN_STATUSES,
-  type PendingApproval,
-  ROLE_PERMISSIONS,
-  Role,
-} from '@simple/contracts'
+import { ACTIVE_RUN_STATUSES, type PendingApproval } from '@simple/contracts'
 import { agentRuns, agents, approvals, type Db, messages, type Tx, users } from '@simple/db'
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { notifyLive } from '../../platform/live'
 import { isMember } from '../../platform/membership'
+import { findUsersWith } from '../../platform/permissions'
 import { reloadRun } from './control.repo'
 
 const TASK_LENGTH = 200
-const APPROVER_ROLES = Role.options.filter((role) =>
-  ROLE_PERMISSIONS[role].includes('approvals.decide'),
-)
 
-export async function findApprovers(db: Db | Tx): Promise<string[]> {
-  const rows = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(and(inArray(users.role, APPROVER_ROLES), isNull(users.disabledAt)))
-  return rows.map(({ id }) => id)
-}
+export const findApprovers = (db: Db | Tx) => findUsersWith(db, 'approvals.decide')
 
 /** Mọi lệnh cần quản trị duyệt, kể cả trong cuộc nhắn riêng mà quản trị không ở trong đó. */
 export async function findPendingApprovals(tx: Tx): Promise<PendingApproval[]> {
@@ -59,25 +46,33 @@ export async function findPendingApprovals(tx: Tx): Promise<PendingApproval[]> {
  * Câu hỏi thì người giao việc trả lời. Lệnh rủi ro thì tùy bot: người giao việc tự duyệt, hoặc
  * phải có quản trị. Khóa API cần quyền duyệt rõ ràng, để bot cầm khóa không tự duyệt cho mình.
  */
-async function assertCanDecide(
+export async function assertDecider(
   { tx, principal, userId }: OperationContext,
-  run: typeof agentRuns.$inferSelect,
-  { kind }: typeof approvals.$inferSelect,
-  decision: string,
+  run: Pick<typeof agentRuns.$inferSelect, 'conversationId' | 'requestedBy'>,
+  managed: boolean,
 ) {
-  const [agent] = await tx.select().from(agents).where(eq(agents.id, run.agentId))
   const member = await isMember(tx, run.conversationId, userId)
   const manager = principal.permissions.has('approvals.decide')
-  const managed = kind === 'approval' && agent?.approver === 'managers'
   if (!member && !(manager && managed)) throw notFound('yêu cầu duyệt')
   if (manager) return
   const requester = principal.kind === 'user' && run.requestedBy === userId
   if (!requester || managed) {
     throw new AppError(
       'forbidden',
-      managed ? 'Lệnh này cần quản trị duyệt' : 'Chỉ người giao việc trả lời được',
+      managed ? 'Việc này cần quản trị duyệt' : 'Chỉ người giao việc trả lời được',
     )
   }
+}
+
+async function assertCanDecide(
+  ctx: OperationContext,
+  run: typeof agentRuns.$inferSelect,
+  { kind }: typeof approvals.$inferSelect,
+  decision: string,
+) {
+  const [agent] = await ctx.tx.select().from(agents).where(eq(agents.id, run.agentId))
+  await assertDecider(ctx, run, kind === 'approval' && agent?.approver === 'managers')
+  if (ctx.principal.permissions.has('approvals.decide')) return
   if (kind === 'approval' && decision === 'always') {
     throw new AppError(
       'forbidden',

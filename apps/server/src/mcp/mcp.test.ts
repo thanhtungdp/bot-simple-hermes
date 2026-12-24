@@ -48,6 +48,9 @@ describe('MCP', () => {
       'chat_list_messages',
       'chat_search',
       'chat_list_members',
+      'chat_list_files',
+      'chat_list_links',
+      'board_list',
       'files_get',
       'agents_list',
     ])

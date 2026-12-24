@@ -38,7 +38,7 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.3 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.4 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 |                              |                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------ |
@@ -46,6 +46,14 @@ Bản 0.3 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 | **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                |
 | **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file               |
 | **Xem file tại chỗ**         | Ảnh, PDF, Excel, CSV, Markdown, văn bản, âm thanh và video, không cần rời khung chat |
+| **Duyệt trước khi gửi**      | File bot làm ra có thể chờ "Duyệt và gửi", hoặc trả lại kèm lời dặn cần sửa chỗ nào  |
+| **Bảng tin của nhóm**        | Ghim tin, nhắc hẹn, ghi chú, bình chọn, và mọi ảnh, file, link gom về một chỗ        |
+| **Tin tự xóa**               | Tự dọn sau 1, 7 hoặc 90 ngày. Tắt báo hay ghim cuộc trò chuyện cho riêng mình        |
+| **Dịch ngay trong chat**     | Đọc mọi tin bằng ngôn ngữ của mình, do bot dịch                                      |
+| **Chỉnh từng bot**           | Chọn skill, cách nhớ, và cách xử lý tin mới khi đang bận                             |
+| **Nhóm quyền tự tạo**        | Ai được tạo kênh, dùng bot, duyệt việc, quản lý người, rồi xem thử app bằng quyền đó |
+| **Mang tên công ty bạn**     | Đặt tên và logo tổ chức, hiện ở màn hình đăng nhập và trong app                      |
+| **Tự vận hành**              | Sao lưu mỗi đêm, trang Hệ thống, nút cập nhật, email lời mời và lấy lại mật khẩu     |
 | **Cảm xúc và tìm kiếm**      | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin            |
 | **Dễ đọc**                   | Bốn cỡ chữ, bốn kiểu chữ, chữ đậm và nền rõ, lưu theo tài khoản                      |
 | **Mất mạng vẫn dùng**        | Mở lại tin cũ khi không có mạng. Tin và file chưa gửi sẽ tự gửi sau                  |
@@ -93,7 +101,9 @@ sudo /opt/simple/install.sh --domain chat.congty.vn
 
 Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dùng một lần để tạo tài khoản chủ sở hữu. Sau đó vào **Cài đặt**, nối Hermes và tạo bot đầu tiên.
 
-- **Cập nhật:** chạy lại đúng lệnh đó.
+- **Cập nhật:** bấm **Cập nhật** trong Cài đặt, Hệ thống, hoặc chạy lại đúng lệnh đó. Từ bản 0.3 trở về trước, chạy xong thì chạy lại thêm một lần để có nút này.
+- **Sao lưu:** tự chạy mỗi đêm vào `/opt/simple/data/backups`. Hãy chép thư mục đó và file `/opt/simple/.env` sang máy khác, vì cần khóa trong `.env` mới khôi phục được. Khôi phục trong Cài đặt, Hệ thống.
+- **Email:** không bắt buộc. Nhập máy chủ SMTP trong Cài đặt để gửi lời mời và lấy lại mật khẩu.
 - **Máy đã có Nginx hoặc Caddy:** thêm `--behind-proxy`.
 - **Xem mọi lựa chọn:** `install.sh --help`
 
@@ -115,6 +125,10 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Mời đồng nghiệp bằng link, vai trò, khóa tài khoản
 - [x] Chọn ai được dùng từng bot và ai duyệt lệnh
 - [x] Thông báo đẩy khi bot làm xong hoặc cần duyệt
+- [x] Sao lưu và khôi phục, trang Hệ thống, nút cập nhật, email, logo tổ chức
+- [x] Bảng tin của nhóm, tin tự xóa, dịch tin
+- [x] Skill và trí nhớ của bot, duyệt file, nhóm quyền tự tạo
+- [ ] Mini app, sơ đồ trách nhiệm và gọi thoại
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes
 

@@ -7,6 +7,7 @@ export const AgentProfileFields = {
   role: z.string().trim().max(120),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   shape: BotShape,
+  reviewFiles: z.boolean(),
   busyMode: AgentBusyMode,
   memory: AgentMemory,
 }

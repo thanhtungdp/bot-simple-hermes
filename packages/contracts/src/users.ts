@@ -60,6 +60,9 @@ export const Account = Colleague.extend({
   email: z.string(),
   phone: z.string(),
   role: Role,
+  groupIds: z.array(Id),
+  /** Bên đang xem có được quản lý người này không. */
+  manageable: z.boolean(),
   disabledAt: Timestamp.nullable(),
   createdAt: Timestamp,
 })

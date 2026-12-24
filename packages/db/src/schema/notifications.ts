@@ -24,7 +24,7 @@ export const pushQueue = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    kind: text('kind', { enum: ['message', 'failed', 'approval', 'test'] }).notNull(),
+    kind: text('kind', { enum: ['message', 'failed', 'approval', 'review', 'test'] }).notNull(),
     /** Mã của tin nhắn, lượt chạy hoặc yêu cầu duyệt, tùy theo `kind`. */
     refId: uuid('ref_id').notNull(),
     sendAfter: at('send_after').notNull(),

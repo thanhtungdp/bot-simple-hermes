@@ -10,6 +10,7 @@ import { setRole } from './operations/set-role'
 import { setTheme } from './operations/set-theme'
 import { updateProfile } from './operations/update-profile'
 
+export { getAccount } from './accounts.repo'
 export { registerAvatars } from './avatars'
 export { takeInvite } from './invites.repo'
 export { findManaged } from './manage'

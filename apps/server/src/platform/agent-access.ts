@@ -1,17 +1,21 @@
-import { ROLE_PERMISSIONS } from '@simple/contracts'
 import { agents, agentUsers, type Db, type Tx, users } from '@simple/db'
-import { and, asc, eq, exists, isNull, or } from 'drizzle-orm'
+import { and, asc, eq, exists, inArray, isNull, or } from 'drizzle-orm'
+import { groupsOf, permissionsOf } from './permissions'
 
 /** Các bot đang bật mà người này được giao việc. Đọc lại mỗi lần nên thu quyền là có hiệu lực ngay. */
 export async function usableAgents(db: Db | Tx, userId: string) {
   const [user] = await db
-    .select({ role: users.role })
+    .select({ id: users.id, role: users.role })
     .from(users)
     .where(and(eq(users.id, userId), isNull(users.disabledAt)))
   if (!user) return []
-  const allowed = ROLE_PERMISSIONS[user.role].includes('agents.manage')
+  const permissions = await permissionsOf(db, user)
+  if (!permissions.has('agents.use')) return []
+  const shared = (await groupsOf(db, userId)).flatMap(({ agentIds }) => agentIds)
+  const allowed = permissions.has('agents.manage')
     ? undefined
     : or(
+        inArray(agents.id, shared),
         eq(agents.access, 'everyone'),
         exists(
           db

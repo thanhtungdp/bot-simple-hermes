@@ -1,8 +1,11 @@
 import { z } from 'zod'
+import { Id } from './common'
 
 export const PERMISSIONS = [
   'chat.read',
   'chat.write',
+  'channels.create',
+  'agents.use',
   'apiKeys.manage',
   'webhooks.manage',
   'audit.read',
@@ -38,5 +41,33 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
    * cấp hoặc cao hơn.
    */
   admin: PERMISSIONS.filter((permission) => permission !== 'system.manage'),
+  /** Phần tối thiểu. Các nhóm quyền cộng thêm vào đây. */
   member: ['chat.read', 'chat.write'],
 }
+
+/** Những quyền bật tắt được trong một nhóm quyền. Phần máy chủ chỉ dành cho chủ sở hữu. */
+export const GROUP_PERMISSIONS = [
+  'channels.create',
+  'agents.use',
+  'approvals.decide',
+  'agents.manage',
+  'users.manage',
+] as const satisfies readonly Permission[]
+
+/**
+ * Một người ở được nhiều nhóm và được cộng quyền của các nhóm đó. Nhóm mặc định áp dụng cho tất cả
+ * mọi người. Chủ sở hữu và quản trị luôn đủ quyền nên không cần nhóm.
+ */
+export const PermissionGroup = z.object({
+  id: Id,
+  name: z.string(),
+  isDefault: z.boolean(),
+  permissions: z.array(z.enum(GROUP_PERMISSIONS)),
+  agentIds: z.array(Id).describe('Các bot giới hạn mà nhóm này được dùng thêm.'),
+  memberIds: z.array(Id),
+})
+export type PermissionGroup = z.infer<typeof PermissionGroup>
+
+/** Những gì một người, hoặc một nhóm, thật sự làm được. */
+export const Access = z.object({ permissions: z.array(Permission), agentIds: z.array(Id) })
+export type Access = z.infer<typeof Access>

@@ -24,6 +24,8 @@ import { findTargets } from './targets'
 
 const CLAIM_LOCK = 727_003
 export const LEASE_MS = 60_000
+const REVIEW_NOTE =
+  '[A person must approve every file you produce here. Do not send files to anyone outside until you are told they are approved.]\n\n'
 
 /** Tin của người gửi thành một lượt việc cho mỗi bot được giao. */
 export const queueRuns: Subscriber = async (tx, events) => {
@@ -166,12 +168,13 @@ export async function loadRun(db: Db, id: string) {
     )
     .orderBy(desc(agentRuns.id))
     .limit(1)
+  const input = await buildInput(db, row.message, {
+    previousTriggerId: last?.triggerId ?? null,
+    wholeChannel: row.run.lane === row.run.conversationId,
+  })
   return {
     ...row,
-    input: await buildInput(db, row.message, {
-      previousTriggerId: last?.triggerId ?? null,
-      wholeChannel: row.run.lane === row.run.conversationId,
-    }),
+    input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${input}`,
     files: files.get(row.run.triggerMessageId) ?? [],
     previous: last?.externalId ?? null,
   }

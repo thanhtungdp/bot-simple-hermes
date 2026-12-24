@@ -2,8 +2,9 @@ import { Account, Id } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
 import { notifyLive } from '../../../platform/live'
+import { updateAccount } from '../accounts.repo'
 import { findManaged } from '../manage'
-import { endSessions, updateAccount } from '../users.repo'
+import { endSessions } from '../users.repo'
 
 export const setDisabled = defineOperation({
   name: 'users.setDisabled',
@@ -17,6 +18,6 @@ export const setDisabled = defineOperation({
     await findManaged(ctx, id)
     if (disabled) await endSessions(ctx.tx, id)
     await notifyLive(ctx.tx, { type: 'access', userId: id })
-    return updateAccount(ctx.tx, id, { disabledAt: disabled ? new Date() : null })
+    return updateAccount(ctx, id, { disabledAt: disabled ? new Date() : null })
   },
 })

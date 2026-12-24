@@ -97,7 +97,9 @@ export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) 
           fileIds: outcome.fileIds,
           runId: loaded.run.id,
           threadId: loaded.run.threadId,
+          needsReview: loaded.agent.reviewFiles && outcome.fileIds.length > 0,
         })
+        if (message.review) await notifyLive(tx, { type: 'approvals' })
         await appendEvent(tx, 'message.created', message, loaded.run.id)
       }
       await appendEvent(tx, 'run.completed', eventBase(loaded), loaded.run.id)

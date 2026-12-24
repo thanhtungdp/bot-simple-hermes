@@ -14,7 +14,7 @@ export const createConversation = defineOperation({
     agentIds: z.array(Id).max(MAX_CHANNEL_CHANGE).default([]),
   }),
   output: Conversation,
-  permission: 'chat.write',
+  permission: 'channels.create',
   http: { method: 'POST', path: '/v1/conversations' },
   emits: ['conversation.created'],
   handler: async (ctx, input) => {

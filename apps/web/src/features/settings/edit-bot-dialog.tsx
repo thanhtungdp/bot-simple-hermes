@@ -67,6 +67,7 @@ export function EditBotDialog({
   const [enabled, setEnabled] = useState(agent.enabled)
   const [access, setAccess] = useState(agent.access)
   const [approver, setApprover] = useState(agent.approver)
+  const [reviewFiles, setReviewFiles] = useState(agent.reviewFiles)
   const [busyMode, setBusyMode] = useState(agent.busyMode)
   const [memory, setMemory] = useState(agent.memory)
   const [userIds, setUserIds] = useState<string[]>()
@@ -85,6 +86,7 @@ export function EditBotDialog({
         enabled,
         access,
         approver,
+        reviewFiles,
         busyMode,
         memory,
         userIds,
@@ -124,6 +126,10 @@ export function EditBotDialog({
           value={approver}
           onChange={setApprover}
         />
+        <div>
+          <Switch label={t('bots.reviewFiles')} checked={reviewFiles} onChange={setReviewFiles} />
+          <p className="text-[13px] text-muted">{t('bots.reviewFilesHint')}</p>
+        </div>
         <Select
           label={t('bots.busy')}
           hint={busyMode === 'queue' ? undefined : t('bots.busyHint')}

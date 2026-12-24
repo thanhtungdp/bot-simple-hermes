@@ -96,6 +96,10 @@ export const messages = pgTable(
     clientId: text('client_id'),
     /** Lượt chạy đã tạo ra tin này, dùng để xem lại các bước bot đã làm. */
     runId: uuid('run_id'),
+    /** Có giá trị khi tin kèm file do bot làm ra và bot đó phải chờ duyệt. */
+    reviewStatus: text('review_status', { enum: ['waiting', 'approved', 'returned'] }),
+    reviewedBy: text('reviewed_by'),
+    reviewedAt: at('reviewed_at'),
     expiresAt: at('expires_at'),
     /** Đã xóa nội dung. Dòng này còn lại để số thứ tự không bị hở. */
     erasedAt: at('erased_at'),
@@ -108,6 +112,7 @@ export const messages = pgTable(
     index('messages_expiry_idx')
       .on(t.expiresAt)
       .where(sql`${t.expiresAt} is not null and ${t.erasedAt} is null`),
+    index('messages_review_idx').on(t.id).where(sql`${t.reviewStatus} = 'waiting'`),
     index('messages_search_idx').using('gin', searchable(t.text)),
   ],
 )
