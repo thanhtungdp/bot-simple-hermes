@@ -1,4 +1,4 @@
-import type { Agent, Conversation, Message, Run } from '@simple/contracts'
+import type { Agent, Conversation, Message, Person, Run } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 
 /** File người dùng đã chọn. Nội dung nằm riêng trong `OutgoingFiles`, tìm theo `key`. */
@@ -16,6 +16,7 @@ export interface LocalFile {
 export interface PendingMessage {
   clientId: string
   conversationId: string
+  threadId: string | null
   text: string
   files: LocalFile[]
   createdAt: string
@@ -30,6 +31,13 @@ export interface LiveText {
   text: string
 }
 
+/** Nơi đang viết: luồng chính của cuộc trò chuyện, hoặc một chủ đề trong kênh. */
+export interface Place {
+  conversationId: string
+  threadId: string | null
+}
+export const placeKey = ({ conversationId, threadId }: Place) => threadId ?? conversationId
+
 export type LinkState = 'connecting' | 'online' | 'offline'
 
 export interface ChatState {
@@ -41,7 +49,10 @@ export interface ChatState {
   reachedStart: Record<string, boolean>
   runs: Record<string, Run[]>
   live: Record<string, LiveText>
+  /** Người trong từng kênh đã mở. */
+  members: Record<string, Person[]>
   pending: PendingMessage[]
+  /** Bản nháp tìm theo `placeKey`. */
   drafts: Record<string, string>
   draftFiles: Record<string, LocalFile[]>
   /** Phần đã tải lên của từng file, từ 0 tới 1. */
@@ -58,6 +69,7 @@ export const createChatStore = () =>
     reachedStart: {},
     runs: {},
     live: {},
+    members: {},
     pending: [],
     drafts: {},
     draftFiles: {},

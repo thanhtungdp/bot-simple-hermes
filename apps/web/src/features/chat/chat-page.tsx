@@ -1,12 +1,16 @@
 import { BOT_COLORS } from '@simple/brand'
-import { BotFace } from '@simple/ui-web'
+import type { Conversation } from '@simple/contracts'
+import { BotFace, cx } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
+import { ChannelPanel } from '../channels/channel-panel'
+import { FileViewer } from '../files/file-viewer'
 import { BotPanel } from './bot-panel'
 import { ConversationList } from './conversation-list'
+import { ThreadPanel } from './thread-panel'
 import { ThreadView } from './thread-view'
 
 function NothingOpen() {
@@ -21,8 +25,46 @@ function NothingOpen() {
   )
 }
 
+/** Cột bên phải: chủ đề đang mở, hoặc thông tin của bot hay kênh. */
+function SidePanel({
+  conversation,
+  threadId,
+  onClosePanel,
+}: {
+  conversation: Conversation
+  threadId: string | undefined
+  onClosePanel: () => void
+}) {
+  const navigate = useNavigate()
+  const wide = useColumns() === 3
+  const width = threadId
+    ? wide
+      ? 'w-[min(440px,42%)] border-l border-line'
+      : 'w-full'
+    : wide
+      ? 'w-90'
+      : 'w-full sm:max-w-90'
+  return (
+    <div className={cx(wide ? 'shrink-0' : 'absolute inset-y-0 right-0 z-10', 'flex', width)}>
+      {threadId ? (
+        <ThreadPanel
+          key={threadId}
+          conversation={conversation}
+          threadId={threadId}
+          fullScreen={!wide}
+          onClose={() => navigate(`/c/${conversation.id}`)}
+        />
+      ) : conversation.agent ? (
+        <BotPanel conversation={conversation} onClose={onClosePanel} />
+      ) : (
+        <ChannelPanel conversation={conversation} onClose={onClosePanel} />
+      )}
+    </div>
+  )
+}
+
 export function ChatPage() {
-  const { id } = useParams()
+  const { id, threadId } = useParams()
   const engine = useEngine()
   const columns = useColumns()
   const conversation = useChat((state) => state.conversations.find((item) => item.id === id))
@@ -33,7 +75,7 @@ export function ChatPage() {
   }, [engine, id])
 
   const phone = columns === 1
-  const closePanel = () => setPanelOpen(false)
+  const showSide = Boolean(threadId) || panelOpen
   return (
     <>
       {(!phone || !id) && (
@@ -44,26 +86,25 @@ export function ChatPage() {
       {(!phone || id) && (
         <div className="relative flex h-full min-w-0 flex-1">
           {conversation ? (
-            <ThreadView
-              conversation={conversation}
-              showBack={phone}
-              panelOpen={panelOpen}
-              onTogglePanel={() => setPanelOpen(!panelOpen)}
-            />
+            <div className="flex min-w-0 flex-1" inert={showSide && columns !== 3}>
+              <ThreadView
+                conversation={conversation}
+                showBack={phone}
+                panelOpen={panelOpen}
+                onTogglePanel={() => setPanelOpen(!panelOpen)}
+              />
+            </div>
           ) : (
             <NothingOpen />
           )}
-          {conversation && panelOpen && (
-            <div
-              className={
-                columns === 3
-                  ? 'w-90 shrink-0'
-                  : 'absolute inset-y-0 right-0 z-10 w-full sm:max-w-90'
-              }
-            >
-              <BotPanel conversation={conversation} onClose={closePanel} />
-            </div>
+          {conversation && showSide && (
+            <SidePanel
+              conversation={conversation}
+              threadId={threadId}
+              onClosePanel={() => setPanelOpen(false)}
+            />
           )}
+          {id && <FileViewer conversationId={id} />}
         </div>
       )}
     </>

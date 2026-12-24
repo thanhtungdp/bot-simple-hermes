@@ -1,14 +1,15 @@
 import { BOT_COLORS } from '@simple/brand'
 import type { Agent } from '@simple/contracts'
 import { searchKey, shortTime } from '@simple/i18n'
-import { BotFace, Button, cx, Icon, toast } from '@simple/ui-web'
+import { BotFace, Button, cx, Icon, IconButton, toast } from '@simple/ui-web'
 import { useMemo, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
-import { moodOf } from './bot-status'
+import { CreateChannelDialog } from '../channels/create-channel-dialog'
+import { ConversationFace } from './conversation-face'
 import { previewOf } from './preview'
 import { activeRun } from './timeline'
 
@@ -22,16 +23,23 @@ function ConversationRow({ id }: { id: string }) {
   const draft = useChat((state) => state.drafts[id])
   if (!item) return null
   const last = item.lastMessage
-  const mine = last?.sender.id === me.id ? `${t('chat.you')}: ` : ''
+  const isChannel = item.kind === 'channel'
+  const sender =
+    last?.sender.id === me.id
+      ? `${t('chat.you')}: `
+      : isChannel && last
+        ? `${last.sender.name}: `
+        : ''
+  const subtitle = isChannel
+    ? t('channel.size', { people: item.memberCount, bots: item.agents.length })
+    : item.agent?.role
   const unread = Math.max(0, item.lastSeq - item.lastReadSeq)
   return (
     <NavLink
       to={`/c/${id}`}
       className={({ isActive }) => cx(rowClass, isActive ? 'row-selected' : 'hover:bg-hover')}
     >
-      {item.agent && (
-        <BotFace color={item.agent.color} shape={item.agent.shape} mood={moodOf(run)} />
-      )}
+      <ConversationFace conversation={item} run={run} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className="truncate font-semibold">{item.title}</span>
@@ -43,9 +51,9 @@ function ConversationRow({ id }: { id: string }) {
         </span>
         <span className="flex items-center justify-between gap-2">
           <span className="truncate text-sm text-muted">
-            {run
+            {run && !isChannel
               ? t(`run.${run.status}`)
-              : draft || (last ? mine + previewOf(last, t) : item.agent?.role)}
+              : draft || (last ? sender + previewOf(last, t) : subtitle)}
           </span>
           {unread > 0 && (
             <span className="min-w-5 shrink-0 rounded-full bg-accent px-1.5 text-center text-[12px] font-bold text-on-accent">
@@ -104,6 +112,7 @@ function NoBots() {
 export function ConversationList() {
   const { t } = useLocale()
   const [search, setSearch] = useState('')
+  const [creating, setCreating] = useState(false)
   const conversations = useChat((state) => state.conversations)
   const agents = useChat((state) => state.agents)
   const ready = useChat((state) => state.ready)
@@ -125,7 +134,10 @@ export function ConversationList() {
       aria-label={t('chat.list')}
       className="flex h-full min-w-0 flex-col border-line bg-surface sm:border-r"
     >
-      <h1 className="px-5 pt-5 pb-3 text-2xl font-bold">{t('nav.chat')}</h1>
+      <div className="flex items-center justify-between pt-3 pr-3 pb-2 pl-5">
+        <h1 className="text-2xl font-bold">{t('nav.chat')}</h1>
+        <IconButton icon="plus" label={t('channel.create')} onClick={() => setCreating(true)} />
+      </div>
       <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-secondary px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
         <Icon name="search" size={18} />
         <input
@@ -149,6 +161,7 @@ export function ConversationList() {
           <p className="px-4 py-8 text-center text-muted">{t('chat.noResult')}</p>
         )}
       </div>
+      {creating && <CreateChannelDialog onClose={() => setCreating(false)} />}
     </section>
   )
 }

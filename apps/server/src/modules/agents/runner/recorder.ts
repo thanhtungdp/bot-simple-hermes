@@ -93,6 +93,7 @@ export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) 
           text: outcome.text,
           fileIds: outcome.fileIds,
           runId: loaded.run.id,
+          threadId: loaded.run.threadId,
         })
         await appendEvent(tx, 'message.created', message, loaded.run.id)
       }

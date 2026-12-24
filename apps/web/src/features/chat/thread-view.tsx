@@ -1,29 +1,14 @@
 import type { Conversation } from '@simple/contracts'
-import { BotFace, IconButton, Spinner } from '@simple/ui-web'
-import { useEffect } from 'react'
+import { IconButton, Spinner } from '@simple/ui-web'
 import { useNavigate } from 'react-router'
-import { useChat, useEngine } from '../../app/chat-provider'
+import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { DropZone } from '../files/drop-zone'
-import { FileViewer } from '../files/file-viewer'
-import { moodOf } from './bot-status'
 import { Composer } from './composer'
+import { ConversationFace } from './conversation-face'
 import { MessageList } from './message-list'
 import { activeRun } from './timeline'
-
-/** Đang mở và đang nhìn thì mới tính là đã đọc. */
-function useMarkRead(id: string, lastSeq: number) {
-  const engine = useEngine()
-  // Chạy lại khi có tin mới
-  useEffect(() => {
-    const mark = () => {
-      if (document.visibilityState === 'visible') engine.markRead(id)
-    }
-    mark()
-    document.addEventListener('visibilitychange', mark)
-    return () => document.removeEventListener('visibilitychange', mark)
-  }, [engine, id, lastSeq])
-}
+import { useMarkRead } from './use-mark-read'
 
 function EmptyThread({ conversation }: { conversation: Conversation }) {
   const { t } = useLocale()
@@ -39,9 +24,9 @@ function EmptyThread({ conversation }: { conversation: Conversation }) {
   }
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-      {agent && <BotFace color={agent.color} shape={agent.shape} size={88} />}
-      <p className="mt-2 text-lg font-bold">{t('chat.start', { name: title })}</p>
-      <p className="max-w-80 text-muted">{t('chat.startHint')}</p>
+      <ConversationFace conversation={conversation} size={88} />
+      <p className="mt-2 text-lg font-bold">{agent ? t('chat.start', { name: title }) : title}</p>
+      <p className="max-w-80 text-muted">{t(agent ? 'chat.startHint' : 'channel.startHint')}</p>
     </div>
   )
 }
@@ -53,7 +38,7 @@ export function ThreadView(props: {
   onTogglePanel: () => void
 }) {
   const { conversation, showBack, panelOpen, onTogglePanel } = props
-  const { id, title, agent, lastSeq } = conversation
+  const { id, title, agent, agents, lastSeq, memberCount } = conversation
   const { t } = useLocale()
   const navigate = useNavigate()
   const run = useChat((state) => activeRun(state.runs[id]))
@@ -65,21 +50,23 @@ export function ThreadView(props: {
   useMarkRead(id, lastSeq)
 
   return (
-    <DropZone conversationId={id}>
+    <DropZone place={{ conversationId: id, threadId: null }}>
       <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 sm:px-4">
         {showBack && (
           <IconButton icon="back" label={t('common.back')} onClick={() => navigate('/')} />
         )}
-        {agent && <BotFace color={agent.color} shape={agent.shape} mood={moodOf(run)} size={40} />}
+        <ConversationFace conversation={conversation} run={run} size={40} />
         <div className="min-w-0 flex-1 pl-1">
           <h1 className="truncate font-bold">{title}</h1>
           <p className="truncate text-[13px] text-muted">
-            {t(run ? `run.${run.status}` : 'run.idle')}
+            {agent
+              ? t(run ? `run.${run.status}` : 'run.idle')
+              : t('channel.size', { people: memberCount, bots: agents.length })}
           </p>
         </div>
         <IconButton
           icon="panel"
-          label={t('chat.openPanel')}
+          label={t(agent ? 'chat.openPanel' : 'channel.openPanel')}
           aria-pressed={panelOpen}
           onClick={onTogglePanel}
         />
@@ -94,8 +81,10 @@ export function ThreadView(props: {
       ) : (
         <EmptyThread conversation={conversation} />
       )}
-      <Composer conversationId={id} name={title} />
-      <FileViewer conversationId={id} />
+      <Composer
+        conversation={conversation}
+        placeholder={t(agent ? 'chat.placeholder' : 'channel.placeholder', { name: title })}
+      />
     </DropZone>
   )
 }

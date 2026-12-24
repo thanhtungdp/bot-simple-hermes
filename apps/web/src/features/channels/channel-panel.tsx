@@ -1,0 +1,160 @@
+import type { Conversation } from '@simple/contracts'
+import { Avatar, BotFace, Button, IconButton, Spinner, toast } from '@simple/ui-web'
+import { type ReactNode, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useChat } from '../../app/chat-provider'
+import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
+import { api, type MemberChange } from '../../lib/api'
+import { describeError } from '../../lib/describe-error'
+import { useTask } from '../../lib/use-task'
+import { ConversationFace } from '../chat/conversation-face'
+import { AddToChannelDialog, RenameChannelDialog } from './edit-channel-dialogs'
+
+function Row(props: {
+  face: ReactNode
+  name: string
+  detail?: string
+  onRemove: (() => void) | undefined
+}) {
+  const { t } = useLocale()
+  return (
+    <li className="flex min-h-13 items-center gap-3 rounded-2xl pl-2 hover:bg-hover">
+      {props.face}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold">{props.name}</span>
+        {props.detail && <span className="block truncate text-sm text-muted">{props.detail}</span>}
+      </span>
+      {props.onRemove && (
+        <IconButton
+          icon="close"
+          label={t('channel.remove', { name: props.name })}
+          className="text-muted"
+          onClick={props.onRemove}
+        />
+      )}
+    </li>
+  )
+}
+
+export function ChannelPanel({
+  conversation,
+  onClose,
+}: {
+  conversation: Conversation
+  onClose: () => void
+}) {
+  const { t } = useLocale()
+  const me = useMe()
+  const navigate = useNavigate()
+  const { id, title, agents, createdBy } = conversation
+  const members = useChat((state) => state.members[id])
+  const [open, setOpen] = useState<'add' | 'rename' | 'leave'>()
+  const { busy, run } = useTask()
+  const canManage = createdBy === me.id || me.permissions.includes('users.manage')
+
+  const change = (next: MemberChange, after?: () => void) =>
+    run(async () => {
+      try {
+        await api.changeMembers(id, next)
+        after?.()
+      } catch (error) {
+        toast(describeError(t, error))
+      }
+    })
+  const close = () => setOpen(undefined)
+  return (
+    <aside
+      aria-label={t('channel.info')}
+      className="flex h-full w-full flex-col border-line bg-surface sm:border-l"
+    >
+      <header className="flex h-16 shrink-0 items-center justify-between pr-2 pl-5">
+        <h2 className="font-bold">{t('channel.info')}</h2>
+        <IconButton icon="close" label={t('common.close')} onClick={onClose} />
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+        <div className="flex flex-col items-center gap-2 py-4 text-center">
+          <ConversationFace conversation={conversation} size={80} />
+          <p className="flex items-center gap-1 text-lg font-bold">
+            {title}
+            {canManage && (
+              <IconButton
+                icon="pencil"
+                label={t('channel.rename')}
+                onClick={() => setOpen('rename')}
+              />
+            )}
+          </p>
+          <Button icon="plus" variant="secondary" onClick={() => setOpen('add')}>
+            {t('channel.add')}
+          </Button>
+        </div>
+        <h3 className="mt-2 mb-1 px-2 font-semibold">{t('channel.bots')}</h3>
+        {agents.length === 0 && <p className="px-2 text-muted">{t('channel.noBots')}</p>}
+        <ul>
+          {agents.map((agent) => (
+            <Row
+              key={agent.id}
+              face={<BotFace color={agent.color} shape={agent.shape} size={36} />}
+              name={agent.name}
+              detail={agent.role}
+              onRemove={canManage ? () => void change({ removeAgents: [agent.id] }) : undefined}
+            />
+          ))}
+        </ul>
+        <h3 className="mt-4 mb-1 px-2 font-semibold">{t('channel.people')}</h3>
+        {!members && <Spinner />}
+        <ul>
+          {members?.map((person) => (
+            <Row
+              key={person.id}
+              face={<Avatar name={person.name} size={36} />}
+              name={person.id === me.id ? `${person.name} (${t('chat.you')})` : person.name}
+              onRemove={
+                canManage && person.id !== me.id
+                  ? () => void change({ removeUsers: [person.id] })
+                  : undefined
+              }
+            />
+          ))}
+        </ul>
+        <div className="mt-6 px-2">
+          {open === 'leave' ? (
+            <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
+              <p>{t('channel.leaveConfirm')}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="danger"
+                  loading={busy}
+                  onClick={() => change({ removeUsers: [me.id] }, () => navigate('/'))}
+                >
+                  {t('channel.leave')}
+                </Button>
+                <Button variant="quiet" onClick={close}>
+                  {t('common.cancel')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button
+              variant="quiet"
+              icon="signOut"
+              className="text-danger"
+              onClick={() => setOpen('leave')}
+            >
+              {t('channel.leave')}
+            </Button>
+          )}
+        </div>
+      </div>
+      {open === 'add' && (
+        <AddToChannelDialog
+          conversation={conversation}
+          present={new Set([...agents, ...(members ?? [])].map((item) => item.id))}
+          onClose={close}
+        />
+      )}
+      {open === 'rename' && <RenameChannelDialog conversation={conversation} onClose={close} />}
+    </aside>
+  )
+}

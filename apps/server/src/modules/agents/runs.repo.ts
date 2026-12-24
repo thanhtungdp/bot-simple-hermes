@@ -31,6 +31,8 @@ async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
     conversationId: row.conversationId,
     agentId: row.agentId,
     triggerMessageId: row.triggerMessageId,
+    threadId: row.threadId,
+    requestedBy: row.requestedBy,
     title: triggers.find((message) => message.id === row.triggerMessageId)?.title ?? '',
     status: row.status,
     error: row.error,

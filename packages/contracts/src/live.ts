@@ -6,6 +6,8 @@ export type LiveMessage =
   | { type: 'message'; message: Message }
   | { type: 'run'; run: Run }
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
+  /** Có kênh mới, đổi tên kênh hoặc đổi thành viên, app cần tải lại danh sách. */
+  | { type: 'conversations' }
   /** Vai trò hoặc quyền của chính người này vừa đổi. */
   | { type: 'me' }
   /** Nhịp đều đặn để app biết kết nối còn sống. */

@@ -1,4 +1,4 @@
-import type { FileInfo, Message } from '@simple/contracts'
+import type { FileInfo, Mention, Message } from '@simple/contracts'
 import { conversations, messages, type Tx } from '@simple/db'
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
@@ -13,6 +13,8 @@ const toMessage = (row: MessageRow, files: FileInfo[] = []): Message => ({
   sender: { kind: row.senderKind, id: row.senderId, name: row.senderName },
   text: row.text,
   files,
+  threadId: row.threadId,
+  mentions: row.mentions,
   clientId: row.clientId,
   runId: row.runId,
   createdAt: row.createdAt.toISOString(),
@@ -51,6 +53,8 @@ export interface NewMessage {
   conversationId: string
   sender: Message['sender']
   text: string
+  threadId?: string | null
+  mentions?: Mention[]
   clientId?: string
   runId?: string
   fileIds?: string[]
@@ -91,6 +95,8 @@ export async function appendMessage(
       senderId: input.sender.id,
       senderName: input.sender.name,
       text: input.text,
+      threadId: input.threadId,
+      mentions: input.mentions,
       clientId: input.clientId,
       runId: input.runId,
     })

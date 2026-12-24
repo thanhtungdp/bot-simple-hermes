@@ -104,7 +104,7 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] One-command installer
 - [x] Five minimal themes and a theme picker
 - [ ] Four Liquid themes
-- [ ] Group channels with people and bots together
+- [x] Group channels with people and bots, @mentions and threads
 - [x] Invite links, roles, disabling accounts
 - [ ] Who may use each bot and approve its actions
 - [ ] iOS and Android apps with React Native

@@ -63,6 +63,9 @@ export const Run = z.object({
   conversationId: Id,
   agentId: Id,
   triggerMessageId: Id,
+  /** Chủ đề trong kênh nhóm mà bot đang làm. Cuộc nhắn riêng thì rỗng. */
+  threadId: Id.nullable(),
+  requestedBy: Id.nullable(),
   /** Phần đầu của tin đã giao việc. */
   title: z.string(),
   status: RunStatus,

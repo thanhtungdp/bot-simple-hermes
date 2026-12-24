@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { Icon } from './icon'
 
 interface ToggleProps {
-  label: string
+  label: ReactNode
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean

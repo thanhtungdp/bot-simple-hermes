@@ -10,7 +10,7 @@ const ITEMS = [
 
 function NavItems({ vertical }: { vertical: boolean }) {
   const { t } = useLocale()
-  const inChat = useMatch('/c/:id')
+  const inChat = useMatch('/c/:id/*')
   return ITEMS.map((item) => (
     <NavLink
       key={item.to}
@@ -34,7 +34,7 @@ function NavItems({ vertical }: { vertical: boolean }) {
 
 export function Shell() {
   const { t } = useLocale()
-  const inChat = useMatch('/c/:id')
+  const inChat = useMatch('/c/:id/*')
   if (useColumns() > 1) {
     return (
       <div className="flex h-full pl-[env(safe-area-inset-left)]">

@@ -2,6 +2,7 @@ import type { Conversation } from '@simple/contracts'
 import { agents, conversations, members, messages, type Tx } from '@simple/db'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
+import { addAgents, addMembers, agentsOfChannels, countMembers } from './channel.repo'
 import { toMessages } from './chat.repo'
 
 const newestFirst = sql`coalesce(${messages.createdAt}, ${conversations.createdAt}) desc`
@@ -37,11 +38,19 @@ export async function findConversations(
     tx,
     rows.flatMap((row) => row.message ?? []),
   )
+  const channels = rows.flatMap(({ conversation }) =>
+    conversation.kind === 'channel' ? conversation.id : [],
+  )
+  const bots = await agentsOfChannels(tx, channels)
+  const counts = await countMembers(tx, channels)
   return rows.map(({ conversation, lastReadSeq, agent, message }) => ({
     id: conversation.id,
     kind: conversation.kind,
     title: agent?.name ?? conversation.title,
     agent,
+    agents: agent ? [agent] : (bots.get(conversation.id) ?? []),
+    memberCount: counts.get(conversation.id) ?? 1,
+    createdBy: conversation.createdBy,
     lastSeq: conversation.lastSeq,
     lastReadSeq,
     lastMessage: last.find((item) => item.id === message?.id) ?? null,
@@ -55,13 +64,17 @@ export async function getConversation(tx: Tx, userId: string, id: string): Promi
   return conversation
 }
 
-export async function insertConversation(tx: Tx, input: { title: string; userId: string }) {
+export async function insertChannel(
+  tx: Tx,
+  input: { title: string; userId: string; memberIds: string[]; agentIds: string[] },
+) {
   const [row] = await tx
     .insert(conversations)
     .values({ kind: 'channel', title: input.title, createdBy: input.userId })
     .returning({ id: conversations.id })
-  if (!row) throw new Error('Không tạo được cuộc trò chuyện')
-  await tx.insert(members).values({ conversationId: row.id, userId: input.userId })
+  if (!row) throw new Error('Không tạo được kênh')
+  await addMembers(tx, row.id, [input.userId, ...input.memberIds])
+  await addAgents(tx, row.id, input.agentIds)
   return getConversation(tx, input.userId, row.id)
 }
 

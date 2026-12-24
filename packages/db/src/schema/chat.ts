@@ -5,6 +5,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -52,6 +53,21 @@ export const members = pgTable(
   ],
 )
 
+/** Bot có mặt trong kênh nhóm. Cuộc nhắn riêng dùng `conversations.agentId`. */
+export const conversationAgents = pgTable(
+  'conversation_agents',
+  {
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    agentId: uuid('agent_id')
+      .notNull()
+      .references((): AnyPgColumn => agents.id, { onDelete: 'cascade' }),
+    addedAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.conversationId, t.agentId] })],
+)
+
 export const messages = pgTable(
   'messages',
   {
@@ -64,6 +80,12 @@ export const messages = pgTable(
     senderId: uuid('sender_id'),
     senderName: text('sender_name').notNull(),
     text: text('text').notNull(),
+    /** Tin mở đầu chủ đề. Tin trả lời vẫn chung dãy số thứ tự với cả kênh. */
+    threadId: uuid('thread_id').references((): AnyPgColumn => messages.id, { onDelete: 'cascade' }),
+    mentions: jsonb('mentions')
+      .$type<{ kind: 'user' | 'agent'; id: string; name: string }[]>()
+      .notNull()
+      .default([]),
     clientId: text('client_id'),
     /** Lượt chạy đã tạo ra tin này, dùng để xem lại các bước bot đã làm. */
     runId: uuid('run_id'),
@@ -71,6 +93,7 @@ export const messages = pgTable(
   },
   (t) => [
     uniqueIndex('messages_seq_key').on(t.conversationId, t.seq),
+    index('messages_thread_idx').on(t.threadId, t.seq).where(sql`${t.threadId} is not null`),
     uniqueIndex('messages_client_key').on(t.conversationId, t.senderId, t.clientId),
   ],
 )

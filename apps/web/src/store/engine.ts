@@ -1,7 +1,7 @@
-import type { LiveMessage, Message, Run } from '@simple/contracts'
+import type { Conversation, LiveMessage, Message, Run } from '@simple/contracts'
 import { type Api, ApiError } from '../lib/api'
 import type { LocalDb } from '../lib/local-db'
-import type { ChatStore, LocalFile, PendingMessage } from './chat-store'
+import type { ChatStore, LocalFile, PendingMessage, Place } from './chat-store'
 import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
 import { OutgoingFiles } from './outgoing-files'
 
@@ -14,6 +14,14 @@ const MAX_RETRY_MS = 30_000
 /** Lỗi sẽ tự hết: mất mạng, máy chủ đang khởi động lại, hoặc đang bị giới hạn tốc độ. */
 const isTransient = (error: unknown) =>
   !(error instanceof ApiError) || error.status >= 500 || error.status === 429
+
+/** Bản sao trên máy có thể do phiên bản cũ của app lưu, chưa có các trường của kênh nhóm. */
+const upgraded = (item: Conversation): Conversation => ({
+  ...item,
+  agents: item.agents ?? (item.agent ? [item.agent] : []),
+  memberCount: item.memberCount ?? 1,
+  createdBy: item.createdBy ?? null,
+})
 
 /** Nơi duy nhất thay đổi trạng thái chat: đồng bộ với máy chủ, bản sao trên máy và tin chờ gửi. */
 export class ChatEngine {
@@ -37,7 +45,11 @@ export class ChatEngine {
     const waiting = pending.map((item) =>
       item.state === 'sending' ? { ...item, state: 'waiting' as const } : item,
     )
-    this.store.setState({ conversations, pending: waiting, ready: conversations.length > 0 })
+    this.store.setState({
+      conversations: conversations.map(upgraded),
+      pending: waiting,
+      ready: conversations.length > 0,
+    })
   }
 
   /** Gọi mỗi lần nối được: lấy phần đã lỡ rồi gửi các tin đang chờ. */
@@ -98,7 +110,14 @@ export class ChatEngine {
         const local = await this.db.recentMessages(id, PAGE)
         this.patchMessages(id, () => local)
       }
-      await Promise.all([this.catchUp(id), this.loadRuns(id)])
+      const channel = this.store
+        .getState()
+        .conversations.some((item) => item.id === id && item.kind === 'channel')
+      await Promise.all([
+        this.catchUp(id),
+        this.loadRuns(id),
+        ...(channel ? [this.loadMembers(id)] : []),
+      ])
     })
   }
 
@@ -151,6 +170,21 @@ export class ChatEngine {
     this.store.setState({ runs: next })
   }
 
+  private async loadMembers(id: string) {
+    const { items } = await this.api.members(id)
+    this.store.setState(({ members }) => ({ members: { ...members, [id]: items } }))
+  }
+
+  /** Có kênh mới hoặc đổi thành viên. */
+  private refreshChannels() {
+    return this.guard(async () => {
+      await this.refreshConversations()
+      const { conversations, members } = this.store.getState()
+      const known = conversations.filter(({ id }) => members[id])
+      await Promise.all(known.map(({ id }) => this.loadMembers(id)))
+    })
+  }
+
   private async loadRuns(id: string) {
     const { items } = await this.api.runs(id)
     this.store.setState(({ runs }) => ({ runs: { ...runs, [id]: items } }))
@@ -158,6 +192,7 @@ export class ChatEngine {
 
   receive = (event: LiveMessage) => {
     if (event.type === 'resync') void this.sync()
+    if (event.type === 'conversations') void this.refreshChannels()
     if (event.type === 'message') this.receiveMessage(event.message)
     if (event.type === 'run') this.receiveRun(event.run)
     if (event.type === 'text') {
@@ -193,10 +228,11 @@ export class ChatEngine {
     if (run.status === 'queued') this.dropLive(run.id)
   }
 
-  send(conversationId: string, text: string, files: LocalFile[] = []) {
+  send({ conversationId, threadId }: Place, text: string, files: LocalFile[] = []) {
     const item: PendingMessage = {
       clientId: crypto.randomUUID(),
       conversationId,
+      threadId,
       text,
       files,
       createdAt: new Date().toISOString(),
@@ -238,7 +274,7 @@ export class ChatEngine {
         if (!item) return
         this.patchPending(item.clientId, { state: 'sending' })
         try {
-          const { text, clientId } = item
+          const { text, clientId, threadId = null } = item
           const files = [...item.files]
           for (const [index, file] of files.entries()) {
             files[index] = await this.files.upload(conversationId, file)
@@ -248,7 +284,7 @@ export class ChatEngine {
           if (!this.store.getState().pending.some((p) => p.clientId === clientId)) continue
           const fileIds = files.flatMap((file) => file.uploadedId ?? [])
           this.receiveMessage(
-            await this.api.sendMessage(conversationId, { text, clientId, fileIds }),
+            await this.api.sendMessage(conversationId, { text, clientId, fileIds, threadId }),
           )
           this.failures = 0
         } catch (error) {
@@ -279,12 +315,12 @@ export class ChatEngine {
     void this.guard(async () => void (await this.api.markRead(id, lastSeq)))
   }
 
-  setDraft(id: string, text: string) {
-    this.store.setState(({ drafts }) => ({ drafts: { ...drafts, [id]: text } }))
+  setDraft(key: string, text: string) {
+    this.store.setState(({ drafts }) => ({ drafts: { ...drafts, [key]: text } }))
   }
 
-  setDraftFiles(id: string, files: LocalFile[]) {
-    this.store.setState(({ draftFiles }) => ({ draftFiles: { ...draftFiles, [id]: files } }))
+  setDraftFiles(key: string, files: LocalFile[]) {
+    this.store.setState(({ draftFiles }) => ({ draftFiles: { ...draftFiles, [key]: files } }))
   }
 
   private messagesOf = (id: string) => this.store.getState().messages[id] ?? []

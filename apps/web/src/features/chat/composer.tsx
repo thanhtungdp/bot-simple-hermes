@@ -1,38 +1,57 @@
+import type { Conversation } from '@simple/contracts'
 import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
 import { IconButton } from '@simple/ui-web'
-import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef } from 'react'
+import { type ClipboardEvent, type KeyboardEvent, useEffect, useId, useRef } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMedia } from '../../lib/use-media'
+import { placeKey } from '../../store/chat-store'
 import { DraftStrip } from '../files/draft-strip'
 import { useDraftFiles } from '../files/pick-files'
+import { MentionMenu } from './mention-menu'
+import { useMentions } from './mentions'
 
-export function Composer({ conversationId, name }: { conversationId: string; name: string }) {
+export function Composer({
+  conversation,
+  threadId = null,
+  placeholder,
+}: {
+  conversation: Conversation
+  threadId?: string | null
+  placeholder: string
+}) {
   const { t } = useLocale()
   const engine = useEngine()
-  const text = useChat((state) => state.drafts[conversationId] ?? '')
+  const place = { conversationId: conversation.id, threadId }
+  const key = placeKey(place)
+  const text = useChat((state) => state.drafts[key] ?? '')
   const hasKeyboard = useMedia('(hover: hover) and (pointer: fine)')
   const input = useRef<HTMLTextAreaElement>(null)
   const picker = useRef<HTMLInputElement>(null)
-  const draft = useDraftFiles(conversationId)
+  const draft = useDraftFiles(place)
+  const menuId = useId()
+  const setText = (next: string) => engine.setDraft(key, next)
+  const mentions = useMentions(conversation, text, input, setText)
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH
   const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong
 
   // Đổi kênh thì đưa con trỏ vào ô nhập.
   useEffect(() => {
     if (hasKeyboard) input.current?.focus()
-  }, [conversationId, hasKeyboard])
+  }, [key, hasKeyboard])
 
   const send = () => {
     if (!canSend) return
-    engine.send(conversationId, text.trim(), draft.files)
+    engine.send(place, text.trim(), draft.files)
     draft.clear()
-    engine.setDraft(conversationId, '')
+    setText('')
     input.current?.focus()
   }
   /** Bộ gõ tiếng Việt dùng Enter để chốt chữ, nên bỏ qua khi đang ghép chữ. */
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    if (event.nativeEvent.isComposing) return
+    if (!event.shiftKey && mentions.onKey(event.key)) return event.preventDefault()
+    if (event.key !== 'Enter' || event.shiftKey) return
     if (!hasKeyboard) return
     event.preventDefault()
     send()
@@ -55,7 +74,14 @@ export function Composer({ conversationId, name }: { conversationId: string; nam
           </p>
         )}
         <DraftStrip draft={draft} />
-        <div className="flex items-end gap-1 rounded-[26px] border border-field-line bg-surface p-1 focus-within:border-accent">
+        <div className="relative flex items-end gap-1 rounded-[26px] border border-field-line bg-surface p-1 focus-within:border-accent">
+          <MentionMenu
+            id={menuId}
+            conversation={conversation}
+            options={mentions.options}
+            active={mentions.active}
+            onPick={mentions.pick}
+          />
           <input
             ref={picker}
             type="file"
@@ -76,11 +102,19 @@ export function Composer({ conversationId, name }: { conversationId: string; nam
             ref={input}
             rows={1}
             value={text}
-            onChange={(event) => engine.setDraft(conversationId, event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value)
+              mentions.track()
+            }}
+            onSelect={mentions.track}
+            aria-controls={menuId}
+            aria-activedescendant={
+              mentions.options.length > 0 ? `${menuId}-${mentions.active}` : undefined
+            }
             onKeyDown={onKeyDown}
             onPaste={onPaste}
             aria-label={t('chat.messageLabel')}
-            placeholder={t('chat.placeholder', { name })}
+            placeholder={placeholder}
             className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base outline-none placeholder:truncate"
           />
           <IconButton

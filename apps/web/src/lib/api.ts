@@ -11,6 +11,7 @@ import type {
   Invite,
   Me,
   Message,
+  Person,
   Run,
 } from '@simple/contracts'
 
@@ -104,6 +105,9 @@ export interface NewServer {
 type Connected = { server: AgentServer; profiles: AgentProfile[] }
 export type NewAgent = Omit<Agent, 'id' | 'enabled'>
 
+export type MemberChange = Partial<
+  Record<'addUsers' | 'removeUsers' | 'addAgents' | 'removeAgents', string[]>
+>
 export type NewAccount = {
   token: string
   name: string
@@ -136,10 +140,20 @@ export const api = {
   revokeInvite: (id: string) => request('DELETE', `/v1/invites/${id}`),
 
   conversations: () => request<List<Conversation>>('GET', '/v1/conversations'),
+  createChannel: (body: { title: string; memberIds: string[]; agentIds: string[] }) =>
+    request<Conversation>('POST', '/v1/conversations', body),
+  renameChannel: (id: string, title: string) =>
+    request<Conversation>('PATCH', `/v1/conversations/${id}`, { title }),
+  members: (id: string) => request<List<Person>>('GET', `/v1/conversations/${id}/members`),
+  changeMembers: (id: string, change: MemberChange) =>
+    request('POST', `/v1/conversations/${id}/members`, change),
+  people: () => request<List<Person>>('GET', '/v1/users'),
   messages: (id: string, range: { afterSeq?: number; beforeSeq?: number; limit: number }) =>
     request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query(range)}`),
-  sendMessage: (id: string, body: { text: string; clientId: string; fileIds: string[] }) =>
-    request<Message>('POST', `/v1/conversations/${id}/messages`, body),
+  sendMessage: (
+    id: string,
+    body: { text: string; clientId: string; fileIds: string[]; threadId: string | null },
+  ) => request<Message>('POST', `/v1/conversations/${id}/messages`, body),
   uploadFile: (
     id: string,
     file: { name: string; mime: string },

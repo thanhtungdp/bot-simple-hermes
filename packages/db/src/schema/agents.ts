@@ -52,6 +52,8 @@ export const agentRuns = pgTable(
     triggerMessageId: uuid('trigger_message_id')
       .notNull()
       .references(() => messages.id, { onDelete: 'cascade' }),
+    /** Mỗi chủ đề trong kênh là một mạch riêng của bot. Cuộc nhắn riêng thì để trống. */
+    threadId: uuid('thread_id').references(() => messages.id, { onDelete: 'cascade' }),
     requestedBy: uuid('requested_by').references(() => users.id),
     status: text('status', {
       enum: ['queued', 'running', 'waiting', 'completed', 'failed', 'stopped'],

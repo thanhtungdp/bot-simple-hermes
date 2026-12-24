@@ -104,7 +104,7 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Cài bằng một lệnh
 - [x] Năm theme tối giản và màn hình chọn theme
 - [ ] Bốn theme Liquid
-- [ ] Kênh nhóm có cả người và bot
+- [x] Kênh nhóm có cả người và bot, gọi bot bằng @, trả lời theo chủ đề
 - [x] Mời đồng nghiệp bằng link, vai trò, khóa tài khoản
 - [ ] Phân quyền dùng bot và duyệt lệnh
 - [ ] Ứng dụng iOS và Android bằng React Native

@@ -1,4 +1,4 @@
-import type { Conversation, Run } from '@simple/contracts'
+import type { AgentLook, Run } from '@simple/contracts'
 import { clockTime, dayLabel } from '@simple/i18n'
 import { Button, Icon, toast } from '@simple/ui-web'
 import { memo } from 'react'
@@ -13,10 +13,11 @@ import { ApprovalCard } from './approval-card'
 import { moodOf } from './bot-status'
 import { BotText } from './bot-text'
 import { MyRow, TheirRow } from './bubble'
+import { MentionText } from './mention-text'
 import { RunSteps } from './run-steps'
+import { ActivityRow, ThreadLink } from './thread-link'
 import type { TimelineItem } from './timeline'
-
-type AgentLook = Conversation['agent']
+import { useAgentLook } from './use-agent-look'
 
 function Time({ at }: { at: string }) {
   const { locale } = useLocale()
@@ -27,7 +28,7 @@ function Time({ at }: { at: string }) {
   )
 }
 
-function RunRow({ run, agent }: { run: Run; agent: AgentLook }) {
+function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
   const { t } = useLocale()
   const engine = useEngine()
   const live = useChat((state) => state.live[run.id])
@@ -129,15 +130,66 @@ function PendingRow({ message }: { message: PendingMessage }) {
   )
 }
 
-export const TimelineRow = memo(function TimelineRow({
-  item,
-  agent,
-}: {
+interface RowProps {
   item: TimelineItem
-  agent: AgentLook
+  conversationId: string
+  showNames: boolean
+}
+
+function RunItem({ run }: { run: Run }) {
+  return <RunRow run={run} agent={useAgentLook(run.conversationId, run.agentId)} />
+}
+
+function MessageRow({
+  item,
+  showNames,
+}: {
+  item: Extract<TimelineItem, { type: 'message' }>
+  showNames: boolean
 }) {
-  const { locale } = useLocale()
   const me = useMe()
+  const { message, run, first, thread } = item
+  const { sender, files, text } = message
+  const agent = useAgentLook(message.conversationId, sender.kind === 'agent' ? sender.id : null)
+  const footer = thread && <ThreadLink message={message} thread={thread} />
+  if (sender.id === me.id) {
+    return (
+      <MyRow footer={footer}>
+        {files.length > 0 && <MessageFiles files={files} mine />}
+        <MentionText text={text} mentions={message.mentions} />
+        <Time at={message.createdAt} />
+      </MyRow>
+    )
+  }
+  return (
+    <TheirRow
+      agent={agent}
+      name={sender.name}
+      showFace={first}
+      showName={showNames}
+      mood="idle"
+      footer={footer}
+    >
+      {run && <RunSteps steps={run.steps} startOpen={false} />}
+      {sender.kind === 'agent' ? (
+        <BotText text={text} />
+      ) : (
+        <span className="whitespace-pre-wrap">
+          <MentionText text={text} mentions={message.mentions} />
+        </span>
+      )}
+      {files.length > 0 && (
+        <div className={text ? 'mt-2' : undefined}>
+          <MessageFiles files={files} mine={false} />
+        </div>
+      )}
+      <Time at={message.createdAt} />
+    </TheirRow>
+  )
+}
+
+export const TimelineRow = memo(function TimelineRow({ item, showNames }: RowProps) {
+  const { locale } = useLocale()
   if (item.type === 'day') {
     return (
       <p className="py-2 text-center text-[12px] font-semibold text-muted">
@@ -145,54 +197,29 @@ export const TimelineRow = memo(function TimelineRow({
       </p>
     )
   }
-  if (item.type === 'run') return <RunRow run={item.run} agent={agent} />
+  if (item.type === 'run') return <RunItem run={item.run} />
   if (item.type === 'pending') return <PendingRow message={item.message} />
-
-  const { message, run, first } = item
-  if (message.sender.id === me.id) {
-    return (
-      <MyRow>
-        {message.files.length > 0 && <MessageFiles files={message.files} mine />}
-        {message.text}
-        <Time at={message.createdAt} />
-      </MyRow>
-    )
+  if (item.type === 'activity') {
+    return <ActivityRow threadId={item.threadId} message={item.message} />
   }
-  const isAgent = message.sender.kind === 'agent'
-  return (
-    <TheirRow
-      agent={isAgent ? agent : null}
-      name={message.sender.name}
-      showFace={first}
-      mood="idle"
-    >
-      {run && <RunSteps steps={run.steps} startOpen={false} />}
-      {isAgent ? (
-        <BotText text={message.text} />
-      ) : (
-        <span className="whitespace-pre-wrap">{message.text}</span>
-      )}
-      {message.files.length > 0 && (
-        <div className={message.text ? 'mt-2' : undefined}>
-          <MessageFiles files={message.files} mine={false} />
-        </div>
-      )}
-      <Time at={message.createdAt} />
-    </TheirRow>
-  )
+  return <MessageRow item={item} showNames={showNames} />
 }, sameRow)
 
 /** Danh sách được dựng lại mỗi khi có tin mới, nên so nội dung thay vì so đối tượng bọc ngoài. */
-function sameRow(
-  before: { item: TimelineItem; agent: AgentLook },
-  after: { item: TimelineItem; agent: AgentLook },
-): boolean {
+function sameRow(before: RowProps, after: RowProps): boolean {
   const [a, b] = [before.item, after.item]
-  if (before.agent !== after.agent || a.key !== b.key) return false
+  if (before.conversationId !== after.conversationId || a.key !== b.key) return false
   if (a.type === 'message' && b.type === 'message') {
-    return a.message === b.message && a.run === b.run && a.first === b.first
+    return (
+      a.message === b.message &&
+      a.run === b.run &&
+      a.first === b.first &&
+      a.thread?.count === b.thread?.count &&
+      a.thread?.last === b.thread?.last &&
+      a.thread?.run === b.thread?.run
+    )
   }
   if (a.type === 'run' && b.type === 'run') return a.run === b.run
   if (a.type === 'pending' && b.type === 'pending') return a.message === b.message
-  return a.type === 'day' && b.type === 'day'
+  return a.type === b.type
 }

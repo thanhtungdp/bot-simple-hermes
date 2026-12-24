@@ -35,6 +35,7 @@ export function startBridge(services: Services, hub: Hub, log: Logger) {
     if (hub.isEmpty()) return
     const notice = JSON.parse(payload) as LiveNotice
     if (notice.type === 'access') hub.recheck(notice.userId)
+    if (notice.type === 'conversations') hub.publish(notice.userIds, { type: 'conversations' })
     if (notice.type === 'text') await publish(notice.conversationId, notice)
     if (notice.type === 'run') {
       const run = await findRun(db, notice.runId)

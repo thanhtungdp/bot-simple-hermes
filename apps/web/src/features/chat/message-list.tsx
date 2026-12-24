@@ -4,11 +4,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { VList, type VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { buildTimeline, type TimelineItem } from './timeline'
+import { buildChannelTimeline, buildTimeline, inThread, type TimelineItem } from './timeline'
 import { TimelineRow } from './timeline-row'
 
 const NEAR_BOTTOM = 80
 const LOAD_OLDER_AT = 600
+/** Ít hơn mức này thì màn hình chưa đầy, không cuộn được để tải thêm. */
+const MIN_ROWS = 25
 const NO_MESSAGES: never[] = []
 
 /** Tin cũ được chèn lên đầu thì phải giữ nguyên chỗ đang đọc. */
@@ -36,27 +38,47 @@ function LiveWatcher({ runIds, onGrow }: { runIds: string[]; onGrow: () => void 
   return null
 }
 
-export function MessageList({ conversation }: { conversation: Conversation }) {
-  const { t } = useLocale()
-  const engine = useEngine()
-  const { id, agent } = conversation
+/** Đúng phần thuộc về nơi đang xem: cả cuộc nhắn riêng, luồng chính của kênh, hoặc một chủ đề. */
+function useItems({ id, kind }: Conversation, threadId: string | null): TimelineItem[] {
   const messages = useChat((state) => state.messages[id]) ?? NO_MESSAGES
   const runs = useChat((state) => state.runs[id]) ?? NO_MESSAGES
   const allPending = useChat((state) => state.pending)
+  return useMemo(() => {
+    const pending = allPending.filter(
+      (item) => item.conversationId === id && (item.threadId ?? null) === threadId,
+    )
+    if (threadId) {
+      return buildTimeline(
+        inThread(messages, threadId),
+        runs.filter((run) => run.threadId === threadId),
+        pending,
+      )
+    }
+    if (kind === 'channel') return buildChannelTimeline(messages, runs, pending)
+    return buildTimeline(messages, runs, pending)
+  }, [messages, runs, allPending, id, kind, threadId])
+}
+
+export function MessageList({
+  conversation,
+  threadId = null,
+}: {
+  conversation: Conversation
+  threadId?: string | null
+}) {
+  const { t } = useLocale()
+  const engine = useEngine()
+  const { id, kind } = conversation
   const list = useRef<VListHandle>(null)
   const following = useRef(true)
   const [away, setAway] = useState(false)
 
-  const items = useMemo(
-    () =>
-      buildTimeline(
-        messages,
-        runs,
-        allPending.filter((item) => item.conversationId === id),
-      ),
-    [messages, runs, allPending, id],
-  )
+  const items = useItems(conversation, threadId)
   const prepended = usePrepended(items)
+  // Trang tin của kênh có thể gồm toàn trả lời trong chủ đề, nên luồng chính phải tải thêm cho đủ.
+  useEffect(() => {
+    if (!threadId && items.length > 0 && items.length < MIN_ROWS) void engine.loadOlder(id)
+  }, [engine, id, threadId, items.length])
   const activeIds = items.flatMap((item) => (item.type === 'run' ? [item.run.id] : []))
   const pendingCount = items.filter((item) => item.type === 'pending').length
 
@@ -85,7 +107,7 @@ export function MessageList({ conversation }: { conversation: Conversation }) {
     if (!handle) return
     following.current = handle.scrollSize - handle.viewportSize - offset < NEAR_BOTTOM
     setAway(!following.current)
-    if (offset < LOAD_OLDER_AT) void engine.loadOlder(id)
+    if (offset < LOAD_OLDER_AT && !threadId) void engine.loadOlder(id)
   }
 
   return (
@@ -100,7 +122,7 @@ export function MessageList({ conversation }: { conversation: Conversation }) {
               item.type === 'message' && !item.first ? 'pt-1' : 'pt-3',
             )}
           >
-            <TimelineRow item={item} agent={agent} />
+            <TimelineRow item={item} conversationId={id} showNames={kind === 'channel'} />
           </div>
         ))}
       </VList>

@@ -1,9 +1,7 @@
 import type { BotMood } from '@simple/brand'
-import type { Conversation } from '@simple/contracts'
+import type { AgentLook } from '@simple/contracts'
 import { Avatar, BotFace, cx } from '@simple/ui-web'
 import type { ReactNode } from 'react'
-
-type AgentLook = NonNullable<Conversation['agent']>
 
 /** Hàng của phía bên kia: hình đại diện chỉ hiện ở tin đầu của một cụm. */
 export function TheirRow(props: {
@@ -11,6 +9,9 @@ export function TheirRow(props: {
   name: string
   mood?: BotMood
   showFace: boolean
+  /** Kênh nhóm cần thấy tên người gửi. */
+  showName?: boolean
+  footer?: ReactNode
   children: ReactNode
 }) {
   const { agent, name, mood } = props
@@ -24,9 +25,16 @@ export function TheirRow(props: {
             <Avatar name={name} size={36} />
           ))}
       </div>
-      <div className="min-w-0 max-w-[88%] rounded-bubble rounded-tl-md bg-bubble-them px-3.5 py-2.5 wrap-anywhere">
-        <span className="sr-only">{name}: </span>
-        {props.children}
+      <div className="flex min-w-0 max-w-[88%] flex-col items-start">
+        <div className="max-w-full rounded-bubble rounded-tl-md bg-bubble-them px-3.5 py-2.5 wrap-anywhere">
+          {props.showName && props.showFace ? (
+            <p className="text-[13px] font-semibold text-accent">{name}</p>
+          ) : (
+            <span className="sr-only">{name}: </span>
+          )}
+          {props.children}
+        </div>
+        {props.footer}
       </div>
     </div>
   )

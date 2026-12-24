@@ -4,9 +4,26 @@ import type { PendingMessage } from '../../store/chat-store'
 
 export type TimelineItem =
   | { type: 'day'; key: string; at: string }
-  | { type: 'message'; key: string; message: Message; run: Run | undefined; first: boolean }
+  | {
+      type: 'message'
+      key: string
+      message: Message
+      run: Run | undefined
+      first: boolean
+      /** Có khi tin này nằm ở luồng chính của kênh, chỗ mở được chủ đề. */
+      thread?: ThreadSummary
+    }
+  /** Chủ đề có tin mới nhưng tin mở đầu đã trôi lên trên. */
+  | { type: 'activity'; key: string; threadId: string; message: Message }
   | { type: 'run'; key: string; run: Run }
   | { type: 'pending'; key: string; message: PendingMessage }
+
+export interface ThreadSummary {
+  count: number
+  last: Message | undefined
+  /** Việc chưa xong hoặc bị lỗi trong chủ đề. */
+  run: Run | undefined
+}
 
 const GROUP_MS = 5 * 60_000
 const isActive = ({ status }: Run) => (ACTIVE_RUN_STATUSES as readonly string[]).includes(status)
@@ -47,3 +64,60 @@ export function buildTimeline(
 }
 
 export const activeRun = (runs: Run[] | undefined) => runs?.find(isActive)
+
+/** Phần thuộc về một chủ đề, hoặc tất cả khi là cuộc nhắn riêng. */
+export const inThread = (messages: Message[], threadId: string) =>
+  messages.filter((message) => message.id === threadId || message.threadId === threadId)
+
+/**
+ * Luồng chính của kênh nhóm. Tin trả lời được gom vào tin mở đầu. Nếu sau tin mở đầu đã có tin
+ * khác thì thêm một dòng báo ở chỗ có trả lời mới nhất, để không ai bỏ lỡ.
+ */
+export function buildChannelTimeline(
+  messages: Message[],
+  runs: Run[],
+  pending: PendingMessage[],
+): TimelineItem[] {
+  const threads = new Map<string, ThreadSummary>()
+  const change = (id: string, next: (old: ThreadSummary) => Partial<ThreadSummary>) => {
+    const old = threads.get(id) ?? { count: 0, last: undefined, run: undefined }
+    threads.set(id, { ...old, ...next(old) })
+  }
+  for (const message of messages) {
+    if (!message.threadId) continue
+    change(message.threadId, ({ count }) => ({ count: count + 1, last: message }))
+  }
+  for (const run of runs) {
+    if (run.threadId && (isActive(run) || run.status === 'failed')) {
+      change(run.threadId, () => ({ run }))
+    }
+  }
+
+  const main = messages.filter((message) => !message.threadId)
+  const lastMain = main.at(-1)
+  const byAnchor = new Map<string, TimelineItem[]>()
+  const orphans: TimelineItem[] = []
+  for (const [threadId, { last }] of threads) {
+    if (!last || lastMain?.id === threadId) continue
+    const before = main.findLast((message) => message.seq < last.seq)
+    if (before?.id === threadId) continue
+    const item: TimelineItem = {
+      type: 'activity',
+      key: `activity-${last.id}`,
+      threadId,
+      message: last,
+    }
+    if (!before) orphans.push(item)
+    else byAnchor.set(before.id, [...(byAnchor.get(before.id) ?? []), item])
+  }
+
+  const items: TimelineItem[] = [...orphans]
+  for (const item of buildTimeline(main, [], pending)) {
+    if (item.type !== 'message') items.push(item)
+    else {
+      const thread = threads.get(item.message.id) ?? { count: 0, last: undefined, run: undefined }
+      items.push({ ...item, thread }, ...(byAnchor.get(item.message.id) ?? []))
+    }
+  }
+  return items
+}

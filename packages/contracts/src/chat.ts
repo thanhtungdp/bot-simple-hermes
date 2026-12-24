@@ -8,6 +8,9 @@ export const ConversationKind = z.enum(['direct', 'channel'])
 
 export const SenderKind = z.enum(['user', 'agent', 'webhook', 'system'])
 
+export const Mention = z.object({ kind: z.enum(['user', 'agent']), id: Id, name: z.string() })
+export type Mention = z.infer<typeof Mention>
+
 export const Message = z.object({
   id: Id,
   conversationId: Id,
@@ -15,17 +18,27 @@ export const Message = z.object({
   sender: z.object({ kind: SenderKind, id: Id.nullable(), name: z.string() }),
   text: z.string(),
   files: z.array(FileInfo).default([]),
+  threadId: Id.nullable()
+    .default(null)
+    .describe('Tin mở đầu chủ đề mà tin này trả lời. Chỉ có trong kênh nhóm.'),
+  mentions: z.array(Mention).default([]).describe('Những người và bot được gọi bằng @ trong kênh.'),
   clientId: z.string().nullable(),
   runId: Id.nullable(),
   createdAt: Timestamp,
 })
 export type Message = z.infer<typeof Message>
 
+export const AgentLook = Agent.pick({ id: true, name: true, role: true, color: true, shape: true })
+export type AgentLook = z.infer<typeof AgentLook>
+
 export const Conversation = z.object({
   id: Id,
   kind: ConversationKind,
   title: z.string(),
-  agent: Agent.pick({ id: true, name: true, role: true, color: true, shape: true }).nullable(),
+  agent: AgentLook.nullable().describe('Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng.'),
+  agents: z.array(AgentLook).describe('Mọi bot có mặt ở đây.'),
+  memberCount: z.number().int(),
+  createdBy: Id.nullable(),
   lastSeq: z.number().int(),
   lastReadSeq: z.number().int(),
   lastMessage: Message.nullable(),
@@ -33,4 +46,5 @@ export const Conversation = z.object({
 })
 export type Conversation = z.infer<typeof Conversation>
 
+export const ChannelTitle = z.string().trim().min(1).max(120)
 export const MessageText = z.string().trim().min(1).max(MAX_MESSAGE_LENGTH)

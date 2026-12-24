@@ -1,6 +1,6 @@
 import type { Message, Run } from '@simple/contracts'
 import { expect, it } from 'vitest'
-import { buildTimeline } from './timeline'
+import { buildChannelTimeline, buildTimeline } from './timeline'
 
 const message = (seq: number, createdAt: string, extra: Partial<Message> = {}): Message => ({
   id: `m${seq}`,
@@ -9,6 +9,8 @@ const message = (seq: number, createdAt: string, extra: Partial<Message> = {}): 
   sender: { kind: 'user', id: 'u', name: 'Anh' },
   text: String(seq),
   files: [],
+  threadId: null,
+  mentions: [],
   clientId: null,
   runId: null,
   createdAt,
@@ -19,6 +21,8 @@ const run = (id: string, triggerMessageId: string, status: Run['status']): Run =
   conversationId: 'c',
   agentId: 'a',
   triggerMessageId,
+  threadId: null,
+  requestedBy: null,
   title: '',
   status,
   error: null,
@@ -35,6 +39,7 @@ it('việc lỗi nằm dưới tin đã giao, việc đang chạy nằm cuối, 
       {
         clientId: 'p',
         conversationId: 'c',
+        threadId: null,
         text: '',
         files: [],
         createdAt: '',
@@ -65,4 +70,26 @@ it('gom tin liền nhau của cùng một người, sang ngày mới thì có m�
     'day',
     true,
   ])
+})
+
+it('kênh nhóm: trả lời gom vào tin mở đầu, chủ đề đã trôi lên thì có dòng báo', () => {
+  const at = (minute: number) => `2026-12-24T08:0${minute}:00Z`
+  const list = [
+    message(1, at(0)),
+    message(2, at(1), { threadId: 'm1' }),
+    message(3, at(2)),
+    message(4, at(3), { threadId: 'm1' }),
+    message(5, at(4), { threadId: 'm3' }),
+    message(6, at(5), { threadId: 'cu' }),
+  ]
+  const items = buildChannelTimeline(list, [{ ...run('r', 'm4', 'running'), threadId: 'm1' }], [])
+  expect(items.map((item) => item.key)).toEqual([
+    'day-m1',
+    'm1',
+    'm3',
+    'activity-m4',
+    'activity-m6',
+  ])
+  expect(items[1]).toMatchObject({ thread: { count: 2, last: { id: 'm4' }, run: { id: 'r' } } })
+  expect(items[2]).toMatchObject({ thread: { count: 1, last: { id: 'm5' } } })
 })

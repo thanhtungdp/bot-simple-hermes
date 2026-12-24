@@ -2,7 +2,7 @@ import { MAX_FILES_PER_MESSAGE } from '@simple/contracts/limits'
 import { toast } from '@simple/ui-web'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import type { LocalFile } from '../../store/chat-store'
+import { type LocalFile, type Place, placeKey } from '../../store/chat-store'
 import { kindOf } from './file-kind'
 
 const NO_FILES: LocalFile[] = []
@@ -23,11 +23,12 @@ async function measure(file: File): Promise<{ width: number | null; height: numb
   }
 }
 
-export function useDraftFiles(conversationId: string) {
+export function useDraftFiles(place: Place) {
   const { t } = useLocale()
   const engine = useEngine()
-  const files = useChat((state) => state.draftFiles[conversationId]) ?? NO_FILES
-  const current = () => engine.store.getState().draftFiles[conversationId] ?? NO_FILES
+  const key = placeKey(place)
+  const files = useChat((state) => state.draftFiles[key]) ?? NO_FILES
+  const current = () => engine.store.getState().draftFiles[key] ?? NO_FILES
 
   return {
     files,
@@ -48,16 +49,16 @@ export function useDraftFiles(conversationId: string) {
         toast(t('files.tooMany', { max: MAX_FILES_PER_MESSAGE }))
         engine.files.drop(all.slice(MAX_FILES_PER_MESSAGE))
       }
-      engine.setDraftFiles(conversationId, all.slice(0, MAX_FILES_PER_MESSAGE))
+      engine.setDraftFiles(key, all.slice(0, MAX_FILES_PER_MESSAGE))
     },
     remove(file: LocalFile) {
       engine.files.drop([file])
       engine.setDraftFiles(
-        conversationId,
+        key,
         current().filter((item) => item.key !== file.key),
       )
     },
-    clear: () => engine.setDraftFiles(conversationId, []),
+    clear: () => engine.setDraftFiles(key, []),
   }
 }
 
