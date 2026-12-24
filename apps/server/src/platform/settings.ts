@@ -1,3 +1,4 @@
+import type { SystemSettings } from '@simple/contracts'
 import { type Db, settings, type Tx } from '@simple/db'
 import { eq } from 'drizzle-orm'
 
@@ -12,11 +13,19 @@ interface Settings {
     password: string | null
     from: string
   } | null
+  system: SystemSettings
+  /** Đổi mỗi lần khôi phục, để app biết bản sao tin nhắn trên máy không còn đúng. */
+  history: string | null
+  /** Bản mới nhất mà lần kiểm tra gần đây thấy. */
+  latestVersion: { version: string; checkedAt: string } | null
 }
 
 const DEFAULTS: Settings = {
   organization: { name: '', logo: null },
   mail: null,
+  system: { nightlyBackup: true, timeZone: 'Asia/Ho_Chi_Minh', checkUpdates: true },
+  history: null,
+  latestVersion: null,
 }
 
 export async function readSetting<K extends keyof Settings>(

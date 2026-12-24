@@ -13,6 +13,7 @@ import { OrganizationProvider } from './organization'
 import { SessionProvider, useSession } from './session'
 import { Shell } from './shell'
 
+const WelcomePage = lazy(() => import('../features/setup/welcome-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
 
 applyTheme()
@@ -54,6 +55,7 @@ export function App() {
                   <Route path="/join" element={<AccountFromLinkPage kind="join" />} />
                   <Route path="/reset" element={<ResetPage />} />
                   <Route element={<SignedIn />}>
+                    <Route path="/welcome" element={<WelcomePage />} />
                     <Route element={<Shell />}>
                       <Route path="/" element={<ChatPage />} />
                       <Route path="/c/:id" element={<ChatPage />} />

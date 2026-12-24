@@ -3,6 +3,7 @@ import type {
   Agent,
   AgentProfile,
   AgentServer,
+  Backup,
   Colleague,
   Conversation,
   Emoji,
@@ -20,6 +21,8 @@ import type {
   Profile,
   Reaction,
   Run,
+  System,
+  SystemSettings,
 } from '@simple/contracts'
 
 export class ApiError extends Error {
@@ -163,7 +166,16 @@ export const api = {
     request<SentLink>('POST', '/v1/invites', body),
   revokeInvite: (id: string) => request('DELETE', `/v1/invites/${id}`),
 
-  conversations: () => request<List<Conversation>>('GET', '/v1/conversations'),
+  system: () => request<System>('GET', '/v1/system'),
+  saveSystem: (change: Partial<SystemSettings>) => request('PATCH', '/v1/system', change),
+  checkVersion: () => request('POST', '/v1/system/check-version', {}),
+  startUpdate: () => request('POST', '/v1/system/update', {}),
+  backups: () => request<List<Backup>>('GET', '/v1/backups'),
+  startBackup: () => request('POST', '/v1/backups', {}),
+  startRestore: (id: string) => request('POST', `/v1/backups/${id}/restore`, {}),
+
+  conversations: () =>
+    request<List<Conversation> & { history: string | null }>('GET', '/v1/conversations'),
   createChannel: (body: { title: string; memberIds: string[]; agentIds: string[] }) =>
     request<Conversation>('POST', '/v1/conversations', body),
   renameChannel: (id: string, title: string) =>

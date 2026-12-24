@@ -5,7 +5,8 @@ import { buildOpenApi } from './http/openapi'
 import { createRegistry } from './kernel/registry'
 import { operations } from './modules'
 import { createSetupLink } from './modules/auth'
-import { migrate } from './platform/bootstrap'
+import { createBackup } from './modules/system'
+import { migrate, startRuntime } from './platform/bootstrap'
 import { loadConfig } from './platform/config'
 import { VERSION } from './version'
 
@@ -27,6 +28,17 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
         .limit(1)
       if (owner) throw new Error('Bản cài này đã có chủ sở hữu')
       console.log(await createSetupLink(database.db, config.PUBLIC_URL))
+    } finally {
+      await database.close()
+    }
+  },
+
+  /** Kịch bản cập nhật trên máy chủ gọi trước khi thay bản mới. */
+  backup: async () => {
+    const { services, database } = await startRuntime('cli')
+    try {
+      const { id } = await createBackup(services, 'before-update')
+      console.log(`Đã sao lưu: ${id}`)
     } finally {
       await database.close()
     }

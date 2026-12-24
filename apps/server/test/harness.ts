@@ -1,3 +1,6 @@
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { Writable } from 'node:stream'
 import { PERMISSIONS, type Permission, type Role } from '@simple/contracts'
 import { createDatabase, users } from '@simple/db'
@@ -34,6 +37,7 @@ export async function createHarness(env: Record<string, string> = {}) {
     DATABASE_URL: inject('databaseUrl'),
     APP_SECRET: Buffer.alloc(32, 7).toString('base64'),
     PUBLIC_URL: 'https://simple.test',
+    DATA_DIR: await mkdtemp(join(tmpdir(), 'simple-')),
     ...env,
   })
   const database = createDatabase(config.DATABASE_URL, { max: 10 })

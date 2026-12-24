@@ -25,6 +25,9 @@ export function createMemoryStorage(): Storage & { keys: () => string[] } {
         contentRange: `bytes ${from}-${end}/${data.length}`,
       }
     },
+    list: async function* () {
+      for (const [key, data] of objects) yield { key, size: data.length }
+    },
     delete: async (key) => void objects.delete(key),
   }
 }

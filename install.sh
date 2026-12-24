@@ -24,6 +24,7 @@ fail() {
   exit 1
 }
 
+ARGS=("$@")
 while [ $# -gt 0 ]; do
   case $1 in
     --domain) DOMAIN=${2:?Thiếu tên miền} && shift 2 ;;
@@ -35,6 +36,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [[ $DOMAIN =~ ^[A-Za-z0-9.-]*$ ]] || fail "Tên miền chỉ gồm chữ, số, dấu chấm và gạch ngang, không kèm https://"
+[[ $DIR =~ ^/[A-Za-z0-9._/-]+$ ]] || fail "Thư mục phải là đường dẫn đầy đủ, chỉ gồm chữ, số, gạch và dấu chấm"
 [[ $PORT =~ ^[0-9]+$ ]] || fail "Cổng phải là số"
 if $BEHIND_PROXY && [ -z "$DOMAIN" ]; then fail "--behind-proxy cần có --domain"; fi
 
@@ -45,7 +47,9 @@ command -v docker >/dev/null || fail "Máy chưa có Docker. Cách cài: https:/
 docker compose version >/dev/null 2>&1 || fail "Docker chưa có phần Compose v2"
 docker info >/dev/null 2>&1 || fail "Không dùng được Docker. Chạy lại bằng sudo"
 
-if [ -d "$DIR/.git" ]; then
+if [ -n "${SIMPLE_INSTALLER_FRESH:-}" ]; then
+  :
+elif [ -d "$DIR/.git" ]; then
   say "Lấy bản mới nhất"
   git -C "$DIR" pull --ff-only
 else
@@ -53,6 +57,11 @@ else
   git clone --depth 1 "$REPO" "$DIR"
 fi
 cd "$DIR"
+
+# Từ đây dùng bản install.sh vừa tải, vì cách cài có thể đã đổi.
+if [ -z "${SIMPLE_INSTALLER_FRESH:-}" ]; then
+  SIMPLE_INSTALLER_FRESH=1 exec bash "$DIR/install.sh" "${ARGS[@]}"
+fi
 
 port_busy() { ss -Hltn "sport = :$1" 2>/dev/null | grep -q .; }
 
@@ -107,6 +116,38 @@ docker compose up -d --wait --wait-timeout 180 || {
   fail "Có phần chưa chạy được. Xem lý do bằng: cd $DIR && docker compose logs --tail 50"
 }
 
+# Nút Cập nhật trong trang Hệ thống. Máy không có systemd thì cập nhật bằng cách chạy lại lệnh này.
+enable_update_button() {
+  [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] || return 1
+  cat >/etc/systemd/system/simple-update.service <<UNIT
+[Unit]
+Description=Cap nhat Simple
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/bin/env bash $DIR/docker/update.sh
+TimeoutStartSec=3600
+UNIT
+  cat >/etc/systemd/system/simple-update.path <<UNIT
+[Unit]
+Description=Cho yeu cau cap nhat Simple
+
+[Path]
+PathExists=$DIR/data/control/update.request
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload && systemctl enable --now simple-update.path && touch data/host/updater
+}
+if enable_update_button >/dev/null 2>&1; then
+  say "Đã bật nút Cập nhật trong Cài đặt, mục Hệ thống"
+else
+  rm -f data/host/updater 2>/dev/null || true
+fi
+
 URL=$(sed -n 's/^PUBLIC_URL=//p' .env)
 if link=$(docker compose exec -T api node dist/cli.js setup-link 2>/dev/null); then
   say "Xong. Mở link này để tạo tài khoản chủ sở hữu, link chỉ dùng được một lần:"
@@ -114,4 +155,4 @@ if link=$(docker compose exec -T api node dist/cli.js setup-link 2>/dev/null); t
 else
   say "Xong. Simple đang chạy ở $URL"
 fi
-printf '\nCấu hình và khóa nằm ở %s/.env. Hãy sao lưu file này cùng dữ liệu.\n' "$DIR"
+printf '\nBản sao lưu mỗi đêm nằm ở %s/data/backups. Hãy chép thư mục đó và file %s/.env sang máy khác.\n' "$DIR" "$DIR"

@@ -9,6 +9,7 @@ const STATUS: Record<ErrorCode, number> = {
   idempotency_mismatch: 422,
   payload_too_large: 413,
   rate_limited: 429,
+  maintenance: 503,
   internal: 500,
 }
 

@@ -29,7 +29,7 @@ const KINDS = {
     invalid: 'setup.invalid',
     newLink: 'setup.newLink',
     create: api.setup,
-    next: '/settings/agents',
+    next: '/welcome',
   },
   /** Người được mời vào công ty. */
   join: {

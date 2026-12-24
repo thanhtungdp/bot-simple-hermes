@@ -1,6 +1,7 @@
 import { listen } from '@simple/db'
 import { createJobs } from './jobs'
 import { removeUnsentFiles } from './modules/files'
+import { beat, createMaintenance } from './modules/system'
 import { onShutdown, startRuntime } from './platform/bootstrap'
 import { cleanup } from './platform/cleanup'
 import { LIVE_CHANNEL } from './platform/live'
@@ -10,6 +11,8 @@ const POLL_MS = 5_000
 /** Thông báo đẩy hẹn giờ vài giây sau, nên cần nhịp riêng nhanh hơn. */
 const PUSH_MS = 1_000
 const CLEANUP_MS = 3_600_000
+const MAINTENANCE_MS = 2_000
+const BEAT_MS = 20_000
 
 const { services, database, log } = await startRuntime('worker')
 const jobs = createJobs(services, log)
@@ -35,13 +38,24 @@ const poll = setInterval(drain, POLL_MS)
 const pushTimer = setInterval(() => run(jobs.push), PUSH_MS)
 const cleanTimer = setInterval(clean, CLEANUP_MS)
 clean()
+
+/** Nghỉ hết việc nền. Dùng khi tắt Worker và trước khi thay dữ liệu bằng một bản sao lưu. */
+const stopWork = async () => {
+  for (const timer of [poll, pushTimer, cleanTimer]) clearInterval(timer)
+  await Promise.all(listeners.map((listener) => listener.close()))
+  await jobs.close()
+}
+const maintenance = createMaintenance(services, log, {
+  pause: stopWork,
+  // Docker tự chạy lại Worker.
+  restart: () => process.exit(0),
+})
+setInterval(() => run(maintenance.tick), MAINTENANCE_MS)
+setInterval(() => run(() => beat(services.config)), BEAT_MS)
+run(() => beat(services.config))
 log.info('worker đã chạy')
 
 onShutdown(log, async () => {
-  clearInterval(poll)
-  clearInterval(pushTimer)
-  clearInterval(cleanTimer)
-  await Promise.all(listeners.map((listener) => listener.close()))
-  await jobs.close()
+  await stopWork()
   await database.close()
 })

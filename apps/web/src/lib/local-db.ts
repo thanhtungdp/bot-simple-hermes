@@ -7,6 +7,7 @@ interface Schema extends DBSchema {
   messages: { key: [string, number]; value: Message }
   pending: { key: string; value: PendingMessage }
   blobs: { key: string; value: Blob }
+  meta: { key: string; value: string | null }
 }
 
 const nameFor = (userId: string) => `simple-${userId}`
@@ -14,14 +15,19 @@ const rangeOf = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_
 
 /** Bản sao trên máy: mở lại kênh thấy ngay, và tin chưa gửi không mất khi đóng app. */
 export async function openLocalDb(userId: string) {
-  const db = await openDB<Schema>(nameFor(userId), 2, {
-    upgrade(next) {
+  const db = await openDB<Schema>(nameFor(userId), 3, {
+    upgrade(next, from) {
+      if (from === 2) {
+        next.createObjectStore('meta')
+        return
+      }
       // Đổi cấu trúc thì xóa bản sao cũ, dữ liệu sẽ được tải lại từ máy chủ.
       for (const name of Array.from(next.objectStoreNames)) next.deleteObjectStore(name)
       next.createObjectStore('conversations', { keyPath: 'id' })
       next.createObjectStore('messages', { keyPath: ['conversationId', 'seq'] })
       next.createObjectStore('pending', { keyPath: 'clientId' })
       next.createObjectStore('blobs')
+      next.createObjectStore('meta')
     },
   })
   return {
@@ -45,6 +51,17 @@ export async function openLocalDb(userId: string) {
     async saveMessages(items: Message[]) {
       const tx = db.transaction('messages', 'readwrite')
       await Promise.all([...items.map((item) => tx.store.put(item)), tx.done])
+    },
+    /** Máy chủ vừa khôi phục dữ liệu cũ thì tin đã lưu trên máy không còn đúng. */
+    async forgetIfRestored(history: string | null) {
+      const tx = db.transaction(['messages', 'meta'], 'readwrite')
+      const meta = tx.objectStore('meta')
+      const restored = ((await meta.get('history')) ?? null) !== history
+      if (restored) {
+        await Promise.all([tx.objectStore('messages').clear(), meta.put(history, 'history')])
+      }
+      await tx.done
+      return restored
     },
     clearMessages: (conversationId: string) => db.delete('messages', rangeOf(conversationId)),
     pending: () => db.getAll('pending'),

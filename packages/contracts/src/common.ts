@@ -14,6 +14,7 @@ export const ERROR_CODES = [
   'idempotency_mismatch',
   'payload_too_large',
   'rate_limited',
+  'maintenance',
   'internal',
 ] as const
 

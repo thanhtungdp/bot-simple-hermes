@@ -15,7 +15,13 @@ const PLACE = { conversationId: ROOM, threadId: null }
 function createServer() {
   const messages: Message[] = []
   const uploads: Message['files'] = []
-  const state = { offline: false, loseReply: false, refuse: false, calls: 0 }
+  const state = {
+    offline: false,
+    loseReply: false,
+    refuse: false,
+    calls: 0,
+    history: null as string | null,
+  }
   const post = (
     text: string,
     clientId: string | null = null,
@@ -60,7 +66,7 @@ function createServer() {
   const api = {
     conversations: async () => {
       reach()
-      return { items: [room()] }
+      return { items: [room()], history: state.history }
     },
     messages: async (
       _id: string,
@@ -127,6 +133,18 @@ beforeEach(async () => {
 })
 
 describe('đồng bộ', () => {
+  it('máy chủ khôi phục bản cũ thì bỏ tin đã lưu trên máy', async () => {
+    for (let i = 1; i <= 3; i++) server.post(`tin ${i}`)
+    const engine = createEngine()
+    await engine.sync()
+    await engine.open(ROOM)
+    server.messages.length = 1
+    server.state.history = 'lan-khoi-phuc'
+    await engine.sync()
+    expect(texts(engine)).toEqual(['tin 1'])
+    expect(await db.recentMessages(ROOM, 10)).toHaveLength(1)
+  })
+
   it('tải lùi tới đúng tin tìm thấy', async () => {
     for (let i = 1; i <= 600; i++) server.post(`tin ${i}`)
     const engine = createEngine()

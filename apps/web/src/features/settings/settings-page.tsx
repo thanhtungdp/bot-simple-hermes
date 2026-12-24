@@ -8,6 +8,7 @@ import { MailCard } from './mail-card'
 import { OrganizationCard } from './organization-card'
 import { PeopleTab } from './people-tab'
 import { ProfileTab } from './profile-tab'
+import { SystemTab } from './system-tab'
 import { TextTab } from './text-tab'
 
 export default function SettingsPage() {
@@ -27,6 +28,7 @@ export default function SettingsPage() {
   }
   if (permissions.includes('system.manage')) {
     tabs.push({ id: 'organization', icon: 'building', label: t('organization.title') })
+    tabs.push({ id: 'system', icon: 'server', label: t('system.title') })
   }
   const current = tabs.find((item) => item.id === tab)?.id ?? 'profile'
 
@@ -64,6 +66,7 @@ export default function SettingsPage() {
               <MailCard />
             </>
           )}
+          {current === 'system' && <SystemTab />}
           {current === 'agents' && <AgentsTab />}
         </div>
       </main>

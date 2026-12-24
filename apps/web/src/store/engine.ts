@@ -58,8 +58,8 @@ export class ChatEngine {
   /** Gọi mỗi lần nối được: lấy phần đã lỡ rồi gửi các tin đang chờ. */
   sync = async () => {
     await this.guard(async () => {
-      await this.refreshConversations()
       const open = Object.keys(this.store.getState().messages)
+      await this.refreshConversations()
       await Promise.all(open.flatMap((id) => [this.catchUp(id), this.loadRuns(id)]))
     })
     const { pending } = this.store.getState()
@@ -87,13 +87,16 @@ export class ChatEngine {
   }
 
   async refreshConversations() {
-    const [{ items }, agents, active] = await Promise.all([
+    const [{ items, history }, agents, active] = await Promise.all([
       this.api.conversations(),
       this.api.agents(),
       this.api.activeRuns(),
       this.loadApprovals(),
       this.loadPeople(),
     ])
+    if (await this.db.forgetIfRestored(history)) {
+      this.store.setState({ messages: {}, reachedStart: {}, runs: {} })
+    }
     this.store.setState({ conversations: items, agents: agents.items, ready: true })
     this.keepActiveRuns(active.items)
     await this.db.saveConversations(items)

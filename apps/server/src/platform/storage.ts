@@ -1,6 +1,7 @@
 import { request as httpRequest, type IncomingHttpHeaders, type IncomingMessage } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import type { Readable } from 'node:stream'
+import { text } from 'node:stream/consumers'
 import { pipeline } from 'node:stream/promises'
 import { AwsV4Signer } from 'aws4fetch'
 import type { Config } from './config'
@@ -17,7 +18,11 @@ export interface Storage {
   /** `range` là giá trị của header Range. Trả về `undefined` khi không có file. */
   get(key: string, range?: string): Promise<StoredObject | undefined>
   delete(key: string): Promise<void>
+  /** Mọi file trong kho cùng dung lượng. */
+  list(): AsyncIterable<{ key: string; size: number }>
 }
+
+const tag = (xml: string, name: string) => new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml)?.[1]
 
 const TIMEOUT_MS = 60_000
 
@@ -27,13 +32,13 @@ export function createS3Storage(config: Config): Storage {
 
   const send = async (
     method: 'GET' | 'PUT' | 'DELETE',
-    key: string,
+    path: string,
     headers: Record<string, string> = {},
     body?: Readable | Buffer,
   ): Promise<IncomingMessage> => {
     const signed = await new AwsV4Signer({
       method,
-      url: `${base}/${key}`,
+      url: `${base}${path}`,
       headers: { ...headers, 'x-amz-content-sha256': 'UNSIGNED-PAYLOAD' },
       service: 's3',
       region: config.S3_REGION,
@@ -67,10 +72,10 @@ export function createS3Storage(config: Config): Storage {
   return {
     async put(key, body, size, mime) {
       const headers = { 'content-length': String(size), 'content-type': mime }
-      await expect(await send('PUT', key, headers, body), 'lưu')
+      await expect(await send('PUT', `/${key}`, headers, body), 'lưu')
     },
     async get(key, range) {
-      const response = await send('GET', key, range ? { range } : {})
+      const response = await send('GET', `/${key}`, range ? { range } : {})
       if (response.statusCode === 404) {
         response.resume()
         return undefined
@@ -83,9 +88,24 @@ export function createS3Storage(config: Config): Storage {
       }
     },
     async delete(key) {
-      const response = await send('DELETE', key)
+      const response = await send('DELETE', `/${key}`)
       if (response.statusCode === 404) response.resume()
       else await expect(response, 'xóa')
+    },
+    async *list() {
+      let next: string | undefined
+      do {
+        const query = new URLSearchParams({ 'list-type': '2' })
+        if (next) query.set('continuation-token', next)
+        const response = await send('GET', `?${query}`)
+        if (response.statusCode !== 200) await expect(response, 'liệt kê')
+        const page = await text(response)
+        for (const [, item = ''] of page.matchAll(/<Contents>(.*?)<\/Contents>/gs)) {
+          // Tên file trong kho do app đặt, chỉ gồm chữ, số, gạch ngang và gạch chéo.
+          yield { key: tag(item, 'Key') ?? '', size: Number(tag(item, 'Size')) }
+        }
+        next = tag(page, 'NextContinuationToken')
+      } while (next)
     },
   }
 }

@@ -31,6 +31,13 @@ const Env = z.object({
   S3_BUCKET: z.string().default('simple'),
   S3_ACCESS_KEY: z.string().default(''),
   S3_SECRET_KEY: z.string().default(''),
+  /** Chứa bản sao lưu và trạng thái bảo trì, nằm trên đĩa của máy chủ. */
+  DATA_DIR: z.string().default('/data'),
+  /** Lệnh đứng trước pg_dump, pg_restore và psql, khi chúng không nằm sẵn trong máy. */
+  PG_TOOLS_PREFIX: z.string().default(''),
+  UPDATE_CHECK_URL: z
+    .url()
+    .default('https://raw.githubusercontent.com/thanhtungdp/bot-simple-hermes/main/package.json'),
   MIGRATIONS_DIR: z.string().optional(),
 })
 

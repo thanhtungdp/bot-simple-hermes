@@ -19,5 +19,10 @@ export function createDatabase(url: string, options: { max?: number } = {}): Dat
     connectionTimeoutMillis: 5_000,
     statement_timeout: 30_000,
   })
+  // PostgreSQL cắt kết nối (khởi động lại, khôi phục dữ liệu) thì câu lệnh đang chạy tự báo lỗi.
+  // Không nghe sự kiện này, Node sẽ tắt cả tiến trình.
+  const ignore = () => {}
+  pool.on('error', ignore)
+  pool.on('connect', (client) => client.on('error', ignore))
   return { db: drizzle(pool, { schema }), pool, close: () => pool.end() }
 }

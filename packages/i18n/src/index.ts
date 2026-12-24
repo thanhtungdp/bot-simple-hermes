@@ -34,6 +34,9 @@ export function shortTime(iso: string, locale: Locale, now = new Date()): string
 export const clockTime = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 
+export const momentLabel = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+
 export const dayLabel = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(
     new Date(iso),

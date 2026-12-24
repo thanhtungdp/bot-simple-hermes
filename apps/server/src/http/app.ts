@@ -11,6 +11,7 @@ import { createAuth, registerAuthRoutes } from '../modules/auth'
 import { registerFiles } from '../modules/files'
 import { registerInboundHooks } from '../modules/inbound-hooks'
 import { registerOrganization } from '../modules/organization'
+import { registerMaintenanceGate } from '../modules/system'
 import { registerAvatars } from '../modules/users'
 import type { Logger } from '../platform/logger'
 import type { Services } from '../platform/services'
@@ -64,6 +65,7 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
 
   registerErrors(app)
   registerRequestLog(app)
+  registerMaintenanceGate(app, services)
   registerAuth(app, services, auth)
   await app.register(helmet, { contentSecurityPolicy: false })
   await app.register(rateLimit, {
