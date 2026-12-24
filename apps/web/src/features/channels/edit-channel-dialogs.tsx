@@ -6,6 +6,7 @@ import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
+import { ChannelLookFields } from './channel-look-fields'
 import { NOBODY, PeoplePicker } from './people-picker'
 
 interface Props {
@@ -50,11 +51,12 @@ export function AddToChannelDialog({
 export function RenameChannelDialog({ conversation, onClose }: Props) {
   const { t } = useLocale()
   const [title, setTitle] = useState(conversation.title)
+  const [look, setLook] = useState(conversation.look)
   const { busy, error, run } = useTask()
   const submit = (event: FormEvent) => {
     event.preventDefault()
     void run(async () => {
-      await api.renameChannel(conversation.id, title.trim())
+      await api.updateChannel(conversation.id, { title: title.trim(), look })
       onClose()
     })
   }
@@ -68,6 +70,7 @@ export function RenameChannelDialog({ conversation, onClose }: Props) {
           value={title}
           onChange={setTitle}
         />
+        <ChannelLookFields name={title} value={look} onChange={setLook} />
         <FormError message={error ? describeError(t, error) : undefined} />
         <Button type="submit" loading={busy}>
           {t('common.save')}

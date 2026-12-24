@@ -18,6 +18,8 @@ export function RoomPanel(props: {
   /** Trạng thái hoặc nút, nằm cuối hàng đầu. */
   aside?: ReactNode
   onClose: () => void
+  /** Mở cài đặt của bot, cạnh nút ghim. */
+  onSettings?: (() => void) | undefined
   /** Phần riêng của từng loại, nằm trên phần chung. */
   children?: ReactNode
   footer?: ReactNode
@@ -56,7 +58,7 @@ export function RoomPanel(props: {
             </div>
             {props.aside}
           </div>
-          <QuickActions conversation={conversation} />
+          <QuickActions conversation={conversation} onSettings={props.onSettings} />
           {props.children}
           <BoardSection conversationId={conversation.id} />
           <SharedSections conversationId={conversation.id} onShowAll={setStorage} />

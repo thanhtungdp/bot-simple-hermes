@@ -5,7 +5,7 @@ import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 
-function Quick(props: { icon: IconName; label: string; on: boolean; onClick: () => void }) {
+function Quick(props: { icon: IconName; label: string; on?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -27,7 +27,14 @@ function Quick(props: { icon: IconName; label: string; on: boolean; onClick: () 
 }
 
 /** Tắt thông báo và ghim lên đầu. Chỉ áp dụng cho người đang bấm. */
-export function QuickActions({ conversation }: { conversation: Conversation }) {
+export function QuickActions({
+  conversation,
+  onSettings,
+}: {
+  conversation: Conversation
+  /** Chỉ có khi người này được sửa bot. */
+  onSettings?: (() => void) | undefined
+}) {
   const { t } = useLocale()
   const engine = useEngine()
   const { id, muted, pinned } = conversation
@@ -52,6 +59,7 @@ export function QuickActions({ conversation }: { conversation: Conversation }) {
         on={pinned}
         onClick={() => change({ pinned: !pinned })}
       />
+      {onSettings && <Quick icon="settings" label={t('room.botSettings')} onClick={onSettings} />}
     </div>
   )
 }

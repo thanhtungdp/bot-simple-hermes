@@ -122,3 +122,48 @@ it('không ai tự nâng quyền hoặc cấp thứ mình không có', async () 
     false,
   ])
 })
+
+it('cấp riêng một bot cho một người, và nhật ký ghi rõ ai làm với ai', async () => {
+  const botId = await restrictedBot()
+  const path = `/v1/accounts/${mai.user.id}/agents`
+  const seen = async () =>
+    (await h.call(mai.token, 'GET', '/v1/agents')).body.items.map(({ id }: Agent) => id)
+  const grant = await h.call(owner.token, 'POST', path, { agentId: botId, allowed: true })
+  expect(grant.body.agentIds).toEqual([botId])
+  expect(await seen()).toContain(botId)
+  await h.call(owner.token, 'POST', path, { agentId: botId, allowed: false })
+  expect(await seen()).not.toContain(botId)
+  expect((await h.call(mai.token, 'POST', path, { agentId: botId, allowed: true })).status).toBe(
+    403,
+  )
+
+  await h.services.db.update(agents).set({ access: 'everyone' }).where(eq(agents.id, botId))
+  const open = await h.call(owner.token, 'POST', path, { agentId: botId, allowed: false })
+  expect(open.status).toBe(400)
+
+  const log = await h.call(owner.token, 'GET', `/v1/audit?area=admin&userId=${owner.user.id}`)
+  expect(log.body.items[0]).toMatchObject({
+    operation: 'groups.setAgentForAccount',
+    userName: owner.user.name,
+    targetName: mai.user.name,
+  })
+})
+
+it('chọn nhiều người vào nhóm một lần, không đụng được người ngang cấp', async () => {
+  const an = await h.createUser('member')
+  const { body } = await create(owner, ['approvals.decide'])
+  const path = `/v1/permission-groups/${body.id}/members`
+  const set = (who: Someone, people: Someone[]) =>
+    h.call(who.token, 'POST', path, { userIds: people.map(({ user }) => user.id) })
+  expect((await set(owner, [mai, an])).status).toBe(200)
+  expect(await permissions(an)).toContain('approvals.decide')
+  expect((await set(owner, [an])).status).toBe(200)
+  expect(await permissions(mai)).not.toContain('approvals.decide')
+  expect((await set(owner, [an, owner])).status).toBe(403)
+  expect((await set(an, [])).status).toBe(403)
+  const [everyone] = await groups()
+  const all = await h.call(owner.token, 'POST', `/v1/permission-groups/${everyone?.id}/members`, {
+    userIds: [],
+  })
+  expect(all.status).toBe(400)
+})

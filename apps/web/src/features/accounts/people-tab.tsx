@@ -1,81 +1,19 @@
 import type { Account, Invite, PermissionGroup } from '@simple/contracts'
 import { dayLabel } from '@simple/i18n'
-import { Button, cx, Icon, Spinner, toast } from '@simple/ui-web'
+import { Button, Spinner, Tabs, toast } from '@simple/ui-web'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
-import { PersonFace } from '../people/person-face'
+import { Card } from '../settings/card'
 import { AccountDialog } from './account-dialog'
-import { Card } from './card'
+import { AccountsTable } from './accounts-table'
 import { GroupsCard } from './groups-card'
 import { InviteDialog } from './invite-dialog'
+import { LogDialog } from './log-dialog'
 
 const ROW = 'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-row px-4 py-3 text-left'
-
-/** Màn hình hẹp thì vai trò xuống dòng, nhường chỗ cho tên và email. */
-const NARROW_ROLE = 'block truncate text-sm min-[600px]:hidden'
-
-/** Thành viên có nhóm quyền thì tên nhóm nói rõ hơn vai trò. */
-const groupNames = ({ role, groupIds }: Account, groups: PermissionGroup[]) =>
-  role === 'member' && groupIds.length > 0
-    ? groups
-        .filter(({ id }) => groupIds.includes(id))
-        .map(({ name }) => name)
-        .join(', ')
-    : undefined
-
-function AccountRow({
-  account,
-  groups,
-  onOpen,
-}: {
-  account: Account
-  groups: PermissionGroup[]
-  onOpen: () => void
-}) {
-  const { t } = useLocale()
-  const me = useMe()
-  const disabled = account.disabledAt !== null
-  const canManage = account.manageable
-  const role = disabled
-    ? t('people.disabled')
-    : (groupNames(account, groups) ?? t(`role.${account.role}`))
-  return (
-    <li>
-      <button
-        type="button"
-        disabled={!canManage}
-        onClick={onOpen}
-        className={cx(ROW, canManage && 'hover:bg-hover')}
-      >
-        <span className={disabled ? 'opacity-45' : undefined}>
-          <PersonFace id={account.id} name={account.name} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">
-            {account.name}
-            {account.id === me.id && ` (${t('chat.you')})`}
-          </span>
-          <span className={cx(NARROW_ROLE, disabled ? 'text-danger' : 'text-muted')}>{role}</span>
-          <span className="block truncate text-sm text-muted">{account.email}</span>
-        </span>
-        <span
-          className={cx(
-            'shrink-0 text-sm max-[599px]:hidden',
-            disabled ? 'text-danger' : 'text-muted',
-          )}
-        >
-          {role}
-        </span>
-        <span className={cx('text-muted', !canManage && 'invisible')}>
-          <Icon name="next" size={18} />
-        </span>
-      </button>
-    </li>
-  )
-}
 
 export function PeopleTab() {
   const { t, locale } = useLocale()
@@ -85,6 +23,9 @@ export function PeopleTab() {
   const [error, setError] = useState<unknown>()
   const [inviting, setInviting] = useState(false)
   const [openId, setOpenId] = useState<string>()
+  const [logOpen, setLogOpen] = useState(false)
+  const [tab, setTab] = useState<'people' | 'groups'>('people')
+  const canAudit = useMe().permissions.includes('audit.read')
 
   const load = useCallback(async () => {
     try {
@@ -108,28 +49,26 @@ export function PeopleTab() {
     await load()
   }
   const opened = accounts?.find((item) => item.id === openId)
-  return (
-    <>
+  const people = (
+    <div className="flex flex-col gap-5">
       <Card
         title={t('people.title')}
         action={
-          <Button icon="plus" onClick={() => setInviting(true)}>
-            {t('people.invite')}
-          </Button>
+          <span className="flex flex-wrap gap-2">
+            {canAudit && (
+              <Button icon="clock" variant="secondary" onClick={() => setLogOpen(true)}>
+                {t('history.title')}
+              </Button>
+            )}
+            <Button icon="plus" onClick={() => setInviting(true)}>
+              {t('people.invite')}
+            </Button>
+          </span>
         }
       >
         {error !== undefined && <p className="text-danger">{describeError(t, error)}</p>}
         {!accounts && !error && <Spinner />}
-        <ul className="flex flex-col gap-2">
-          {accounts?.map((account) => (
-            <AccountRow
-              key={account.id}
-              account={account}
-              groups={groups}
-              onOpen={() => setOpenId(account.id)}
-            />
-          ))}
-        </ul>
+        {accounts && <AccountsTable accounts={accounts} groups={groups} onOpen={setOpenId} />}
       </Card>
       {invites.length > 0 && (
         <Card title={t('people.pending')}>
@@ -151,7 +90,26 @@ export function PeopleTab() {
           </ul>
         </Card>
       )}
-      <GroupsCard groups={groups} onChanged={load} />
+    </div>
+  )
+  return (
+    <>
+      <div>
+        <Tabs
+          label={t('people.title')}
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: 'people', label: t('people.title'), content: people },
+            {
+              value: 'groups',
+              label: t('groups.title'),
+              content: <GroupsCard groups={groups} onChanged={load} />,
+            },
+          ]}
+        />
+      </div>
+      {logOpen && <LogDialog onClose={() => setLogOpen(false)} />}
       {inviting && <InviteDialog onClose={() => setInviting(false)} onDone={() => void load()} />}
       {opened && (
         <AccountDialog

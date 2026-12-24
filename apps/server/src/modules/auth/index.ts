@@ -1,6 +1,7 @@
 import { createOwnerAccount } from './operations/create-owner-account'
 import { createPasswordLink } from './operations/create-password-link'
 import { join } from './operations/join'
+import { listSignIns } from './operations/list-sign-ins'
 import { requestReset } from './operations/request-reset'
 import { resetPassword } from './operations/reset-password'
 
@@ -14,4 +15,5 @@ export const authOperations = [
   createPasswordLink,
   requestReset,
   resetPassword,
+  listSignIns,
 ]

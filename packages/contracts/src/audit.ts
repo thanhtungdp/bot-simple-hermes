@@ -11,8 +11,22 @@ export const AuditEntry = z.object({
   actorKind: z.string(),
   actorId: Id.nullable(),
   userId: Id.nullable(),
+  userName: z.string().nullable(),
+  /** Tên người, bot hoặc nhóm quyền bị tác động. */
+  targetName: z.string().nullable(),
   outcome: z.enum(['ok', 'denied']),
   traceId: z.string(),
   createdAt: Timestamp,
 })
 export type AuditEntry = z.infer<typeof AuditEntry>
+
+export const SignIn = z.object({
+  id: Id,
+  userId: Id,
+  userName: z.string(),
+  outcome: z.enum(['ok', 'wrongPassword', 'disabled']),
+  ipAddress: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  createdAt: Timestamp,
+})
+export type SignIn = z.infer<typeof SignIn>

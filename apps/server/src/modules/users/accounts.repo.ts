@@ -1,5 +1,5 @@
 import type { Account, Role } from '@simple/contracts'
-import { permissionGroupMembers, permissionGroups, users } from '@simple/db'
+import { agentUsers, permissionGroupMembers, permissionGroups, users } from '@simple/db'
 import { asc, eq } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
@@ -20,14 +20,20 @@ export async function findAccounts(ctx: OperationContext, id?: string): Promise<
     .innerJoin(permissionGroups, eq(permissionGroups.id, permissionGroupMembers.groupId))
     .where(id ? eq(permissionGroupMembers.userId, id) : undefined)
     .orderBy(asc(permissionGroups.name))
+  const grants = await tx
+    .select()
+    .from(agentUsers)
+    .where(id ? eq(agentUsers.userId, id) : undefined)
   const managers = new Set(await findUsersWith(tx, 'users.manage'))
   const rank = await actorRank(ctx)
   return rows.map((row) => ({
     ...row,
     avatar: row.image,
     groupIds: memberships.filter(({ userId }) => userId === row.id).map(({ groupId }) => groupId),
+    agentIds: grants.filter(({ userId }) => userId === row.id).map(({ agentId }) => agentId),
     manageable: rank > rankOf(row.role, managers.has(row.id)),
     disabledAt: row.disabledAt?.toISOString() ?? null,
+    lastSeenAt: row.lastSeenAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
   }))
 }

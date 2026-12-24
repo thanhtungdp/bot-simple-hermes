@@ -4,7 +4,7 @@ import { Id, Timestamp } from './common'
 import { Emoji } from './emoji'
 import { FileGroup, FileInfo } from './files'
 import { MAX_MESSAGE_LENGTH, MESSAGE_TTLS } from './limits'
-import { Topic } from './topics'
+import { Topic, TopicIcon } from './topics'
 import { Person, WallpaperId } from './users'
 
 export const ConversationKind = z.enum(['direct', 'channel'])
@@ -115,10 +115,23 @@ export type SharedFile = z.infer<typeof SharedFile>
 export const SharedLink = SharedFile.omit({ file: true }).extend({ url: z.string() })
 export type SharedLink = z.infer<typeof SharedLink>
 
+/** Hình đại diện của kênh nhóm. */
+export const ChannelLook = z.object({
+  icon: z
+    .union([z.literal(['users', 'letters']), TopicIcon])
+    .describe('Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên.'),
+  color: z
+    .string()
+    .regex(/^[a-z]{1,20}$/)
+    .describe('Tên màu đơn sắc hoặc gradient trong bộ màu của Simple.'),
+})
+export type ChannelLook = z.infer<typeof ChannelLook>
+
 export const Conversation = z.object({
   id: Id,
   kind: ConversationKind,
   title: z.string(),
+  look: ChannelLook.nullable().default(null).describe('Rỗng là hình mặc định.'),
   agent: AgentLook.nullable().describe('Bot của cuộc nhắn riêng với bot.'),
   peer: Person.nullable()
     .default(null)

@@ -8,7 +8,8 @@ import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
-import { ConfirmDialog } from './confirm-dialog'
+import { ConfirmDialog } from '../settings/confirm-dialog'
+import { PeoplePicker } from './people-picker'
 
 const PERMISSIONS: PermissionGroup['permissions'] = [
   'channels.create',
@@ -36,6 +37,7 @@ export function GroupDialog({
   const [name, setName] = useState(group?.name ?? '')
   const [permissions, setPermissions] = useState(group?.permissions ?? [])
   const [agentIds, setAgentIds] = useState(group?.agentIds ?? [])
+  const [memberIds, setMemberIds] = useState(group?.memberIds ?? [])
   const [deleting, setDeleting] = useState(false)
   const { busy, error, run } = useTask()
 
@@ -47,7 +49,12 @@ export function GroupDialog({
     event.preventDefault()
     void run(async () => {
       const body = { name: name.trim(), permissions, agentIds }
-      await (group ? api.updateGroup(group.id, body) : api.createGroup(body))
+      const id = group ? group.id : (await api.createGroup(body)).id
+      if (group) await api.updateGroup(id, body)
+      const before = group?.memberIds ?? []
+      const changed =
+        memberIds.length !== before.length || memberIds.some((m) => !before.includes(m))
+      if (!group?.isDefault && changed) await api.setGroupMembers(id, memberIds)
       await finish()
     })
   }
@@ -103,6 +110,7 @@ export function GroupDialog({
         {limited.length > 0 && (
           <fieldset>
             <legend className="mb-1 text-sm font-semibold">{t('groups.bots')}</legend>
+            <p className="text-[13px] text-muted">{t('groups.openBots')}</p>
             {limited.map(({ id, name: label, color, shape }) => (
               <Checkbox
                 key={id}
@@ -117,6 +125,9 @@ export function GroupDialog({
               />
             ))}
           </fieldset>
+        )}
+        {!group?.isDefault && (
+          <PeoplePicker label={t('groups.people')} value={memberIds} onChange={setMemberIds} />
         )}
         <FormError message={error ? describeError(t, error) : undefined} />
         <div className="flex flex-wrap gap-2">

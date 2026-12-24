@@ -7,8 +7,8 @@ import { api, type SentLink } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
+import { SecretLink } from '../settings/secret-link'
 import { RoleSelect } from './role-select'
-import { SecretLink } from './secret-link'
 
 export function InviteDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { t } = useLocale()

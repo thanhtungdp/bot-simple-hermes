@@ -32,11 +32,16 @@ export const auditLog = pgTable(
     actorKind: text('actor_kind').notNull(),
     actorId: uuid('actor_id'),
     userId: uuid('user_id'),
+    /** Người, bot hoặc nhóm quyền bị tác động, khi thao tác có nói rõ. */
+    targetId: uuid('target_id'),
     outcome: text('outcome', { enum: ['ok', 'denied'] }).notNull(),
     traceId: text('trace_id').notNull(),
     createdAt: createdAt(),
   },
-  (t) => [index('audit_log_operation_idx').on(t.operation, t.id)],
+  (t) => [
+    index('audit_log_operation_idx').on(t.operation, t.id),
+    index('audit_log_user_idx').on(t.userId, t.id),
+  ],
 )
 
 export const idempotencyKeys = pgTable(

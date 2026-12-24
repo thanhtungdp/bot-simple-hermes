@@ -1,6 +1,7 @@
 import { personColor } from '@simple/brand'
 
-const initials = (name: string) => {
+/** Hai chữ cái đầu, theo cách gọi tên tiếng Việt. */
+export const initialsOf = (name: string) => {
   const words = name.trim().split(/\s+/)
   const picked = words.length > 1 ? [words.at(-2), words.at(-1)] : words
   return picked.map((word) => word?.[0]?.toUpperCase() ?? '').join('')
@@ -32,7 +33,7 @@ export function Avatar(props: { name: string; size?: number; image?: string }) {
         backgroundColor: personColor(name),
       }}
     >
-      {initials(name)}
+      {initialsOf(name)}
     </span>
   )
 }

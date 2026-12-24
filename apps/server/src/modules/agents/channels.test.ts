@@ -140,6 +140,21 @@ describe('kênh nhóm', () => {
     expect(root.threadId).toBeNull()
   })
 
+  it('quản lý đổi được icon và màu mà không đụng tới tên', async () => {
+    const { title } = (await h.call(owner.token, 'GET', '/v1/conversations')).body.items.find(
+      (item: { id: string }) => base().endsWith(item.id),
+    )
+    const look = { icon: '🚀', color: 'sunset' }
+    const change = (body: object) => h.call(owner.token, 'PATCH', base(), { ...body })
+    expect((await change({ look })).body).toMatchObject({ title, look })
+    expect((await change({ title: 'Tên mới' })).body).toMatchObject({ title: 'Tên mới', look })
+    expect((await change({ look: null })).body.look).toBeNull()
+    expect((await change({ look: { icon: 'chữ', color: 'sunset' } })).status).toBe(400)
+    expect((await change({ look: { icon: '🚀', color: 'url(x)' } })).status).toBe(400)
+    expect((await change({})).status).toBe(400)
+    expect((await h.call(mai.token, 'PATCH', base(), { look })).status).toBe(403)
+  })
+
   it('ai cũng thêm được người, chỉ người tạo hoặc quản trị bớt được người khác', async () => {
     const tuan = await h.createUser('member')
     const change = async (who: Someone, body: object) =>

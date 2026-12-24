@@ -29,7 +29,7 @@ export function VoiceSetupDialog({
   const navigate = useNavigate()
   const servers = () => {
     onClose()
-    void navigate('/settings/bots')
+    void navigate('/settings/agents')
   }
   return (
     <Dialog

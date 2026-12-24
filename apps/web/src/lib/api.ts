@@ -5,10 +5,12 @@ import type {
   AgentProfile,
   AgentServer,
   AgentSkill,
+  AuditEntry,
   Backup,
   BoardItem,
   BotChat,
   BotToken,
+  ChannelLook,
   Colleague,
   Conversation,
   Emoji,
@@ -35,6 +37,7 @@ import type {
   SharedFile,
   SharedFilter,
   SharedLink,
+  SignIn,
   System,
   SystemSettings,
   Topic,
@@ -157,6 +160,7 @@ export type AgentChange = Partial<Omit<Agent, 'id' | 'serverId' | 'profile'>> & 
 
 export type TopicChange = Partial<Pick<Topic, 'title' | 'icon' | 'pinned' | 'closed'>>
 
+export type HistoryPage = { userId?: string; before?: string; limit: number }
 export type GroupInput = Pick<PermissionGroup, 'name' | 'permissions' | 'agentIds'>
 
 export type MemberChange = Partial<
@@ -205,11 +209,19 @@ export const api = {
     request<Account>('POST', `/v1/accounts/${id}/disabled`, { disabled }),
   setGroups: (id: string, groupIds: string[]) =>
     request<Account>('POST', `/v1/accounts/${id}/groups`, { groupIds }),
+  setAccountAgent: (id: string, agentId: string, allowed: boolean) =>
+    request<Account>('POST', `/v1/accounts/${id}/agents`, { agentId, allowed }),
+  signOutEverywhere: (id: string) => request('POST', `/v1/accounts/${id}/sign-out`, {}),
+  signIns: (page: HistoryPage) => request<List<SignIn>>('GET', `/v1/sign-ins?${query(page)}`),
+  audit: (page: HistoryPage & { area: 'all' | 'admin' }) =>
+    request<List<AuditEntry>>('GET', `/v1/audit?${query(page)}`),
   accountAccess: (id: string) => request<Access>('GET', `/v1/accounts/${id}/access`),
   permissionGroups: () => request<List<PermissionGroup>>('GET', '/v1/permission-groups'),
-  createGroup: (body: GroupInput) => request('POST', '/v1/permission-groups', body),
+  createGroup: (body: GroupInput) => request<{ id: string }>('POST', '/v1/permission-groups', body),
   updateGroup: (id: string, body: GroupInput) =>
     request('PATCH', `/v1/permission-groups/${id}`, body),
+  setGroupMembers: (id: string, userIds: string[]) =>
+    request('POST', `/v1/permission-groups/${id}/members`, { userIds }),
   deleteGroup: (id: string) => request('DELETE', `/v1/permission-groups/${id}`),
   passwordLink: (id: string) => request<SentLink>('POST', `/v1/accounts/${id}/password-link`, {}),
   invite: (body: { label: string; email?: string; role: GrantableRole }) =>
@@ -228,8 +240,8 @@ export const api = {
     request<List<Conversation> & { history: string | null }>('GET', '/v1/conversations'),
   createChannel: (body: { title: string; memberIds: string[]; agentIds: string[] }) =>
     request<Conversation>('POST', '/v1/conversations', body),
-  renameChannel: (id: string, title: string) =>
-    request<Conversation>('PATCH', `/v1/conversations/${id}`, { title }),
+  updateChannel: (id: string, body: { title: string; look: ChannelLook | null }) =>
+    request<Conversation>('PATCH', `/v1/conversations/${id}`, body),
   members: (id: string) => request<List<Person>>('GET', `/v1/conversations/${id}/members`),
   changeMembers: (id: string, change: MemberChange) =>
     request('POST', `/v1/conversations/${id}/members`, change),

@@ -65,9 +65,11 @@ export const Account = Colleague.extend({
   phone: z.string(),
   role: Role,
   groupIds: z.array(Id),
+  agentIds: z.array(Id).describe('Các bot giới hạn được cấp riêng cho người này.'),
   /** Bên đang xem có được quản lý người này không. */
   manageable: z.boolean(),
   disabledAt: Timestamp.nullable(),
+  lastSeenAt: Timestamp.nullable().describe('Lần gần nhất dùng app, sai lệch vài phút.'),
   createdAt: Timestamp,
 })
 export type Account = z.infer<typeof Account>

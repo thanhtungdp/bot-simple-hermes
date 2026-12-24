@@ -63,6 +63,7 @@ export function createServer() {
     pinned: false,
     wallpaper: null,
     ttlHours: null,
+    look: null,
     topicsEnabled: state.topicsEnabled,
     topics: [],
     createdAt: new Date(0).toISOString(),

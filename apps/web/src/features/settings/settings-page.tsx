@@ -3,11 +3,11 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
+import { PeopleTab } from '../accounts/people-tab'
 import { PushCard } from '../notifications/push-card'
 import { AgentsTab } from './agents-tab'
 import { MailCard } from './mail-card'
 import { OrganizationCard } from './organization-card'
-import { PeopleTab } from './people-tab'
 import { ProfileTab } from './profile-tab'
 import { SettingsList } from './settings-list'
 import { SystemTab } from './system-tab'
@@ -89,7 +89,15 @@ function WideSettings({ sections, current }: { sections: Section[][]; current: s
         </div>
       </nav>
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto wall p-4 sm:p-6">
-        <div className="mx-auto flex max-w-160 flex-col gap-5">{PAGES[current]}</div>
+        <div
+          className={cx(
+            'mx-auto flex flex-col gap-5',
+            // Bảng người dùng có nhiều cột nên cần rộng hơn các trang khác.
+            current === 'people' ? 'max-w-280' : 'max-w-160',
+          )}
+        >
+          {PAGES[current]}
+        </div>
       </main>
     </div>
   )

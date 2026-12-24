@@ -87,6 +87,7 @@ export async function findConversations(
     pinned,
     wallpaper,
     ttlHours: MessageTtl.nullable().parse(conversation.ttlHours),
+    look: conversation.look,
     topicsEnabled: conversation.topicsEnabled,
     topics: topics.get(conversation.id) ?? [],
     createdAt: conversation.createdAt.toISOString(),

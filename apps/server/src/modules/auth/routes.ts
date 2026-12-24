@@ -7,9 +7,11 @@ import { createOwnerAccount } from './operations/create-owner-account'
 import { join } from './operations/join'
 import { requestReset } from './operations/request-reset'
 import { resetPassword } from './operations/reset-password'
+import { recordSignIn } from './sign-ins'
 
+const SIGN_IN = '/auth/sign-in/email'
 /** Danh sách đóng: phần còn lại của Better Auth không mở ra ngoài. */
-const EXPOSED = ['/auth/sign-in/email', '/auth/sign-out', '/auth/change-password']
+const EXPOSED = [SIGN_IN, '/auth/sign-out', '/auth/change-password']
 
 /** Địa chỉ thật do Fastify xác định, ghi đè giá trị mà máy khách tự gửi. */
 export function authHeaders(request: FastifyRequest): Headers {
@@ -48,6 +50,7 @@ export function registerAuthRoutes(app: FastifyInstance, services: Services, aut
           body: JSON.stringify(request.body ?? {}),
         }),
       )
+      if (path === SIGN_IN) await recordSignIn(services, request, response.status)
       reply.status(response.status)
       for (const [name, value] of response.headers) {
         if (name !== 'set-cookie') reply.header(name, value)

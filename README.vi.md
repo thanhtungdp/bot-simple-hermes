@@ -38,7 +38,7 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.12 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
+Bản 0.13 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
 (một năm dữ liệu) trên hai nhân xử lý: 95% lần mở nhóm xong trong 0,07 giây.
 
 |                              |                                                                                                             |
@@ -165,6 +165,8 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Gọi thoại với bot, nói chen vào để ngắt lời
 - [x] Xem và điều khiển màn hình của bot
 - [x] Gợi ý và cài giúp màn hình bot, gọi thoại khi Hermes chưa có
+- [x] Bảng người dùng, chọn bot cho từng người, lịch sử đăng nhập và nhật ký
+- [x] Icon nhóm với màu đơn sắc hoặc gradient
 - [ ] Mini app và sơ đồ trách nhiệm
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes

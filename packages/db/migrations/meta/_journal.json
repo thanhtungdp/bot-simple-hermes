@@ -127,6 +127,20 @@
       "when": 1798124651303,
       "tag": "0017_spoken_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798130784669,
+      "tag": "0018_sign_ins",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798131072940,
+      "tag": "0019_channel_look",
+      "breakpoints": true
     }
   ]
 }

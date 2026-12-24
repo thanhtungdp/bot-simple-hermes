@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { usePreview } from '../../app/preview'
-import { Card } from './card'
+import { Card } from '../settings/card'
 import { GroupDialog } from './group-dialog'
 
 /** Danh sách nhóm quyền. Nhóm mặc định đứng đầu và áp dụng cho mọi người. */

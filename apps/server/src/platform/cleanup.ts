@@ -1,4 +1,4 @@
-import { auditLog, type Db, idempotencyKeys, outbox } from '@simple/db'
+import { auditLog, type Db, idempotencyKeys, outbox, signIns } from '@simple/db'
 import { and, isNotNull, lt } from 'drizzle-orm'
 import type { Config } from './config'
 
@@ -12,4 +12,5 @@ export async function cleanup(db: Db, config: Config) {
     .delete(outbox)
     .where(and(isNotNull(outbox.dispatchedAt), lt(outbox.createdAt, daysAgo(30))))
   await db.delete(auditLog).where(lt(auditLog.createdAt, daysAgo(config.AUDIT_RETENTION_DAYS)))
+  await db.delete(signIns).where(lt(signIns.createdAt, daysAgo(config.AUDIT_RETENTION_DAYS)))
 }

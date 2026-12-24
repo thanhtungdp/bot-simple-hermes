@@ -27,6 +27,8 @@ export const conversations = pgTable(
     id: id(),
     kind: text('kind', { enum: ['direct', 'channel'] }).notNull(),
     title: text('title').notNull(),
+    /** Icon và màu của kênh. Trống là hình nhiều người mặc định. */
+    look: jsonb('look').$type<{ icon: string; color: string }>(),
     /** Có giá trị khi đây là cuộc nhắn riêng giữa `createdBy` và một bot. */
     agentId: uuid('agent_id').references((): AnyPgColumn => agents.id),
     /** Hai mã người xếp theo thứ tự, để hai người chỉ có một cuộc nhắn riêng. */

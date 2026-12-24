@@ -1,6 +1,6 @@
-import { type AuditSource, EVENT_SCHEMAS } from '@simple/contracts'
+import { type AuditSource, EVENT_SCHEMAS, Id } from '@simple/contracts'
 import { auditLog, type Tx } from '@simple/db'
-import type { z } from 'zod'
+import { z } from 'zod'
 import type { Logger } from '../platform/logger'
 import { appendEvent } from '../platform/outbox'
 import type { Services } from '../platform/services'
@@ -17,12 +17,15 @@ export interface CallMeta {
   idempotencyKey?: string
 }
 
-const auditRow = (op: AnyOperation, meta: CallMeta, outcome: 'ok' | 'denied') => ({
+const Target = z.object({ id: Id })
+
+const auditRow = (op: AnyOperation, meta: CallMeta, outcome: 'ok' | 'denied', input: unknown) => ({
   operation: op.name,
   source: meta.source,
   actorKind: meta.principal.kind,
   actorId: meta.principal.id,
   userId: meta.principal.userId,
+  targetId: Target.safeParse(input).data?.id ?? null,
   outcome,
   traceId: meta.traceId,
 })
@@ -68,7 +71,7 @@ export async function execute(
   meta: CallMeta,
 ): Promise<unknown> {
   if (op.permission && !meta.principal.permissions.has(op.permission)) {
-    await services.db.insert(auditLog).values(auditRow(op, meta, 'denied'))
+    await services.db.insert(auditLog).values(auditRow(op, meta, 'denied', rawInput))
     throw new AppError('forbidden', `Thiếu quyền ${op.permission}`)
   }
   const input = parseInput(op, rawInput)
@@ -87,7 +90,9 @@ export async function execute(
       const result = op.output.parse(await op.handler(createContext(op, meta, services, tx), input))
 
       if (claim) await storeIdempotentResponse(tx, claim, result)
-      if (op.kind === 'mutation') await tx.insert(auditLog).values(auditRow(op, meta, 'ok'))
+      if (op.kind === 'mutation') {
+        await tx.insert(auditLog).values(auditRow(op, meta, 'ok', input))
+      }
       return result
     },
     { accessMode: op.kind === 'query' ? 'read only' : 'read write' },

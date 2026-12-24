@@ -9,6 +9,7 @@ import { setReading } from './operations/set-reading'
 import { setRole } from './operations/set-role'
 import { setTheme } from './operations/set-theme'
 import { setWallpaper } from './operations/set-wallpaper'
+import { signOutEverywhere } from './operations/sign-out-everywhere'
 import { updateProfile } from './operations/update-profile'
 
 export { getAccount } from './accounts.repo'
@@ -29,4 +30,5 @@ export const userOperations = [
   revokeInvite,
   setRole,
   setDisabled,
+  signOutEverywhere,
 ]

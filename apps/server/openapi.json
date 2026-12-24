@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.12.0"
+    "version": "0.13.0"
   },
   "security": [
     {
@@ -48,6 +48,164 @@
                   "required": [
                     "url",
                     "sent"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sign-ins": {
+      "get": {
+        "operationId": "auth.listSignIns",
+        "summary": "Lịch sử đăng nhập kèm địa chỉ mạng và thiết bị, mới nhất trước",
+        "tags": [
+          "auth"
+        ],
+        "x-permission": "audit.read",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Id của dòng cuối trang trước",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "userId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "userName": {
+                            "type": "string"
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "ok",
+                              "wrongPassword",
+                              "disabled"
+                            ]
+                          },
+                          "ipAddress": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "userAgent": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "userName",
+                          "outcome",
+                          "ipAddress",
+                          "userAgent",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
                   ],
                   "additionalProperties": false
                 }
@@ -1033,6 +1191,15 @@
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             }
                           },
+                          "agentIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "description": "Các bot giới hạn được cấp riêng cho người này."
+                          },
                           "manageable": {
                             "type": "boolean"
                           },
@@ -1047,6 +1214,19 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "lastSeenAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Lần gần nhất dùng app, sai lệch vài phút."
                           },
                           "createdAt": {
                             "type": "string",
@@ -1063,8 +1243,10 @@
                           "phone",
                           "role",
                           "groupIds",
+                          "agentIds",
                           "manageable",
                           "disabledAt",
+                          "lastSeenAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -1485,6 +1667,15 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
                     },
+                    "agentIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "description": "Các bot giới hạn được cấp riêng cho người này."
+                    },
                     "manageable": {
                       "type": "boolean"
                     },
@@ -1499,6 +1690,19 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "lastSeenAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Lần gần nhất dùng app, sai lệch vài phút."
                     },
                     "createdAt": {
                       "type": "string",
@@ -1515,8 +1719,10 @@
                     "phone",
                     "role",
                     "groupIds",
+                    "agentIds",
                     "manageable",
                     "disabledAt",
+                    "lastSeenAt",
                     "createdAt"
                   ],
                   "additionalProperties": false
@@ -1669,6 +1875,15 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
                     },
+                    "agentIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "description": "Các bot giới hạn được cấp riêng cho người này."
+                    },
                     "manageable": {
                       "type": "boolean"
                     },
@@ -1683,6 +1898,19 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "lastSeenAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Lần gần nhất dùng app, sai lệch vài phút."
                     },
                     "createdAt": {
                       "type": "string",
@@ -1699,9 +1927,105 @@
                     "phone",
                     "role",
                     "groupIds",
+                    "agentIds",
                     "manageable",
                     "disabledAt",
+                    "lastSeenAt",
                     "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/{id}/sign-out": {
+      "post": {
+        "operationId": "users.signOutEverywhere",
+        "summary": "Đăng xuất một người khỏi mọi thiết bị. Khóa API của họ vẫn dùng được",
+        "tags": [
+          "users"
+        ],
+        "x-permission": "users.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
                   ],
                   "additionalProperties": false
                 }
@@ -2343,6 +2667,15 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
                     },
+                    "agentIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "description": "Các bot giới hạn được cấp riêng cho người này."
+                    },
                     "manageable": {
                       "type": "boolean"
                     },
@@ -2357,6 +2690,19 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "lastSeenAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Lần gần nhất dùng app, sai lệch vài phút."
                     },
                     "createdAt": {
                       "type": "string",
@@ -2373,9 +2719,344 @@
                     "phone",
                     "role",
                     "groupIds",
+                    "agentIds",
                     "manageable",
                     "disabledAt",
+                    "lastSeenAt",
                     "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/{id}/agents": {
+      "post": {
+        "operationId": "groups.setAgentForAccount",
+        "summary": "Cho hoặc thôi cho một người dùng một bot giới hạn",
+        "tags": [
+          "groups"
+        ],
+        "x-permission": "users.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "allowed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "agentId",
+                  "allowed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "avatar": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "admin",
+                        "member"
+                      ]
+                    },
+                    "groupIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "agentIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "description": "Các bot giới hạn được cấp riêng cho người này."
+                    },
+                    "manageable": {
+                      "type": "boolean"
+                    },
+                    "disabledAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastSeenAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Lần gần nhất dùng app, sai lệch vài phút."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "title",
+                    "avatar",
+                    "email",
+                    "phone",
+                    "role",
+                    "groupIds",
+                    "agentIds",
+                    "manageable",
+                    "disabledAt",
+                    "lastSeenAt",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/permission-groups/{id}/members": {
+      "post": {
+        "operationId": "groups.setMembers",
+        "summary": "Chọn những người trong một nhóm quyền, thay toàn bộ danh sách cũ",
+        "tags": [
+          "groups"
+        ],
+        "x-permission": "users.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userIds": {
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": [
+                  "userIds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
                   ],
                   "additionalProperties": false
                 }
@@ -2619,6 +3300,48 @@
                     },
                     "title": {
                       "type": "string"
+                    },
+                    "look": {
+                      "default": null,
+                      "description": "Rỗng là hình mặc định.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "users",
+                                    "letters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 16,
+                                  "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                  "description": "Một biểu tượng cảm xúc"
+                                }
+                              ],
+                              "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,20}$",
+                              "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agent": {
                       "anyOf": [
@@ -3425,6 +4148,7 @@
                     "id",
                     "kind",
                     "title",
+                    "look",
                     "agent",
                     "peer",
                     "agents",
@@ -3523,6 +4247,48 @@
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "look": {
+                            "default": null,
+                            "description": "Rỗng là hình mặc định.",
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "icon": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "users",
+                                          "letters"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "maxLength": 16,
+                                        "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                        "description": "Một biểu tượng cảm xúc"
+                                      }
+                                    ],
+                                    "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                                  },
+                                  "color": {
+                                    "type": "string",
+                                    "pattern": "^[a-z]{1,20}$",
+                                    "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                                  }
+                                },
+                                "required": [
+                                  "icon",
+                                  "color"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "agent": {
                             "anyOf": [
@@ -4329,6 +5095,7 @@
                           "id",
                           "kind",
                           "title",
+                          "look",
                           "agent",
                           "peer",
                           "agents",
@@ -4459,6 +5226,48 @@
                     },
                     "title": {
                       "type": "string"
+                    },
+                    "look": {
+                      "default": null,
+                      "description": "Rỗng là hình mặc định.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "users",
+                                    "letters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 16,
+                                  "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                  "description": "Một biểu tượng cảm xúc"
+                                }
+                              ],
+                              "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,20}$",
+                              "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agent": {
                       "anyOf": [
@@ -5265,6 +6074,7 @@
                     "id",
                     "kind",
                     "title",
+                    "look",
                     "agent",
                     "peer",
                     "agents",
@@ -7913,7 +8723,7 @@
     "/v1/conversations/{id}": {
       "patch": {
         "operationId": "chat.renameChannel",
-        "summary": "Đổi tên kênh nhóm",
+        "summary": "Đổi tên, icon và màu của kênh nhóm",
         "tags": [
           "chat"
         ],
@@ -7941,7 +8751,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -7951,11 +8761,49 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 120
+                  },
+                  "look": {
+                    "description": "Gửi null để về hình mặc định",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "icon": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "users",
+                                  "letters"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "maxLength": 16,
+                                "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                "description": "Một biểu tượng cảm xúc"
+                              }
+                            ],
+                            "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^[a-z]{1,20}$",
+                            "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                          }
+                        },
+                        "required": [
+                          "icon",
+                          "color"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
-                "required": [
-                  "title"
-                ],
+                "required": [],
                 "additionalProperties": false
               }
             }
@@ -7983,6 +8831,48 @@
                     },
                     "title": {
                       "type": "string"
+                    },
+                    "look": {
+                      "default": null,
+                      "description": "Rỗng là hình mặc định.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "users",
+                                    "letters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 16,
+                                  "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                  "description": "Một biểu tượng cảm xúc"
+                                }
+                              ],
+                              "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,20}$",
+                              "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agent": {
                       "anyOf": [
@@ -8789,6 +9679,7 @@
                     "id",
                     "kind",
                     "title",
+                    "look",
                     "agent",
                     "peer",
                     "agents",
@@ -9185,6 +10076,48 @@
                     "title": {
                       "type": "string"
                     },
+                    "look": {
+                      "default": null,
+                      "description": "Rỗng là hình mặc định.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "users",
+                                    "letters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 16,
+                                  "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                  "description": "Một biểu tượng cảm xúc"
+                                }
+                              ],
+                              "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,20}$",
+                              "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -9990,6 +10923,7 @@
                     "id",
                     "kind",
                     "title",
+                    "look",
                     "agent",
                     "peer",
                     "agents",
@@ -10146,6 +11080,48 @@
                     "title": {
                       "type": "string"
                     },
+                    "look": {
+                      "default": null,
+                      "description": "Rỗng là hình mặc định.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "users",
+                                    "letters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 16,
+                                  "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                  "description": "Một biểu tượng cảm xúc"
+                                }
+                              ],
+                              "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,20}$",
+                              "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -10951,6 +11927,7 @@
                     "id",
                     "kind",
                     "title",
+                    "look",
                     "agent",
                     "peer",
                     "agents",
@@ -11443,6 +12420,48 @@
                     "title": {
                       "type": "string"
                     },
+                    "look": {
+                      "default": null,
+                      "description": "Rỗng là hình mặc định.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "users",
+                                    "letters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 16,
+                                  "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                  "description": "Một biểu tượng cảm xúc"
+                                }
+                              ],
+                              "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,20}$",
+                              "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -12248,6 +13267,7 @@
                     "id",
                     "kind",
                     "title",
+                    "look",
                     "agent",
                     "peer",
                     "agents",
@@ -15255,6 +16275,48 @@
                     "title": {
                       "type": "string"
                     },
+                    "look": {
+                      "default": null,
+                      "description": "Rỗng là hình mặc định.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "users",
+                                    "letters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 16,
+                                  "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
+                                  "description": "Một biểu tượng cảm xúc"
+                                }
+                              ],
+                              "description": "Một emoji, `users` là hình nhiều người, `letters` là chữ cái đầu của tên."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,20}$",
+                              "description": "Tên màu đơn sắc hoặc gradient trong bộ màu của Simple."
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -16060,6 +17122,7 @@
                     "id",
                     "kind",
                     "title",
+                    "look",
                     "agent",
                     "peer",
                     "agents",
@@ -25208,7 +26271,7 @@
     "/v1/audit": {
       "get": {
         "operationId": "audit.list",
-        "summary": "Nhật ký thao tác, mới nhất trước",
+        "summary": "Nhật ký thao tác, mới nhất trước. Không chứa nội dung tin nhắn",
         "tags": [
           "audit"
         ],
@@ -25246,6 +26309,20 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "`admin`: bỏ việc nhắn tin hằng ngày, vẫn giữ thao tác bị từ chối.",
+              "type": "string",
+              "enum": [
+                "all",
+                "admin"
+              ]
             }
           },
           {
@@ -25329,6 +26406,18 @@
                               }
                             ]
                           },
+                          "userName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "targetName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "outcome": {
                             "type": "string",
                             "enum": [
@@ -25352,6 +26441,8 @@
                           "actorKind",
                           "actorId",
                           "userId",
+                          "userName",
+                          "targetName",
                           "outcome",
                           "traceId",
                           "createdAt"

@@ -31,6 +31,8 @@ export const users = pgTable(
       .notNull()
       .default({ size: 17, font: 'be', bold: false, clear: false }),
     disabledAt: at('disabled_at'),
+    /** Lần gần nhất dùng app, ghi cách nhau vài phút. */
+    lastSeenAt: at('last_seen_at'),
     createdAt: createdAt(),
     updatedAt: at('updated_at').notNull().defaultNow(),
   },
@@ -41,6 +43,23 @@ const userId = () =>
   uuid('user_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' })
+
+/** Lịch sử đăng nhập. Email không có tài khoản thì không ghi, vì có thể là mật khẩu gõ nhầm ô. */
+export const signIns = pgTable(
+  'sign_ins',
+  {
+    id: id(),
+    userId: userId(),
+    outcome: text('outcome', { enum: ['ok', 'wrongPassword', 'disabled'] }).notNull(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('sign_ins_user_idx').on(t.userId, t.id),
+    index('sign_ins_created_idx').on(t.createdAt),
+  ],
+)
 
 /** Ba bảng dưới do Better Auth quản lý. */
 export const sessions = pgTable(

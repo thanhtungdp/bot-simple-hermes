@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CHANNEL_GRADIENTS, CHANNEL_INK, CHANNEL_SOLIDS } from './channel-colors'
 import { FILE_COLORS } from './file-colors'
 import { THEMES, type ThemeTokens } from './themes'
 import { WALLPAPERS, type Wallpaper } from './wallpapers'
@@ -59,4 +60,15 @@ it.each<Wallpaper>(WALLPAPERS)(
 
 it.each(Object.entries(FILE_COLORS))('hình file %s: chữ trắng đọc rõ', (_, color) => {
   expect(contrast('#FFFFFF', color)).toBeGreaterThanOrEqual(4.5)
+})
+
+describe('icon nhóm', () => {
+  it.each(Object.entries({ ...CHANNEL_SOLIDS, ...CHANNEL_GRADIENTS }))(
+    'chữ trắng đọc được trên nền %s',
+    (_name, background) => {
+      for (const color of colorsIn(background)) {
+        expect(contrast(CHANNEL_INK, color)).toBeGreaterThanOrEqual(4)
+      }
+    },
+  )
 })

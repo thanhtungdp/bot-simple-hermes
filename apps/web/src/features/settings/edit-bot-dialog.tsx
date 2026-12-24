@@ -1,13 +1,13 @@
-import type { Agent, Emoji, Person } from '@simple/contracts'
+import type { Agent, Emoji } from '@simple/contracts'
 import { REACTIONS } from '@simple/contracts/limits'
-import { Button, Checkbox, Dialog, Select, Spinner, Switch, toast } from '@simple/ui-web'
+import { Button, Dialog, Select, Switch, toast } from '@simple/ui-web'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
+import { PeoplePicker } from '../accounts/people-picker'
 import { FormError } from '../auth/form-error'
-import { PersonFace } from '../people/person-face'
 import { Section } from '../room/section'
 import { BotLookFields, trimmed } from './bot-look-fields'
 import { BotTokenCard } from './bot-token'
@@ -17,45 +17,6 @@ import { VoiceField } from './voice-field'
 
 const BUSY_MODES = ['queue', 'steer', 'interrupt'] as const
 const MEMORIES = ['thread', 'channel'] as const
-
-/** Chọn những người được dùng một bot giới hạn. */
-function AllowedPeople({
-  value,
-  onChange,
-}: {
-  value: string[]
-  onChange: (value: string[]) => void
-}) {
-  const { t } = useLocale()
-  const [people, setPeople] = useState<Person[]>()
-  useEffect(() => {
-    api.people().then(
-      ({ items }) => setPeople(items),
-      (error) => toast(describeError(t, error)),
-    )
-  }, [t])
-  if (!people) return <Spinner />
-  return (
-    <fieldset className="max-h-64 overflow-y-auto rounded-2xl bg-row px-4 py-2">
-      <legend className="sr-only">{t('bots.allowed')}</legend>
-      {people.map(({ id, name }) => (
-        <Checkbox
-          key={id}
-          checked={value.includes(id)}
-          onChange={(checked) =>
-            onChange(checked ? [...value, id] : value.filter((item) => item !== id))
-          }
-          label={
-            <>
-              <PersonFace id={id} name={name} size={30} />
-              <span className="truncate">{name}</span>
-            </>
-          }
-        />
-      ))}
-    </fieldset>
-  )
-}
 
 /** Cảm xúc bot tự thả, hoặc không thả gì. */
 function ReactionSelect(props: {
@@ -140,7 +101,7 @@ export function EditBotDialog({
           onChange={setAccess}
         />
         {access === 'restricted' && userIds && (
-          <AllowedPeople value={userIds} onChange={setUserIds} />
+          <PeoplePicker label={t('bots.allowed')} value={userIds} onChange={setUserIds} />
         )}
         <Select
           label={t('bots.approver')}
