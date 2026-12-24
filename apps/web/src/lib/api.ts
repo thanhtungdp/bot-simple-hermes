@@ -89,6 +89,7 @@ export const api = {
   markRead: (id: string, seq: number) => request('POST', `/v1/conversations/${id}/read`, { seq }),
 
   runs: (id: string) => request<List<Run>>('GET', `/v1/conversations/${id}/runs?limit=50`),
+  activeRuns: () => request<List<Run>>('GET', '/v1/runs/active'),
   stopRun: (id: string) => request<Run>('POST', `/v1/runs/${id}/stop`, {}),
   retryRun: (id: string) => request<Run>('POST', `/v1/runs/${id}/retry`, {}),
   decide: (id: string, decision: string) =>

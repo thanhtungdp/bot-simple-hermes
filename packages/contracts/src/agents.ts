@@ -39,7 +39,6 @@ export type AgentServer = z.infer<typeof AgentServer>
 
 export const RunStatus = z.enum(['queued', 'running', 'waiting', 'completed', 'failed', 'stopped'])
 export type RunStatus = z.infer<typeof RunStatus>
-export const ACTIVE_RUN_STATUSES = ['queued', 'running', 'waiting'] as const
 
 export const RunStep = z.object({
   id: Id,
@@ -64,6 +63,8 @@ export const Run = z.object({
   conversationId: Id,
   agentId: Id,
   triggerMessageId: Id,
+  /** Phần đầu của tin đã giao việc. */
+  title: z.string(),
   status: RunStatus,
   error: z.string().nullable(),
   steps: z.array(RunStep),

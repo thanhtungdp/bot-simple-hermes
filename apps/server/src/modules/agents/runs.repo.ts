@@ -1,25 +1,37 @@
 import { ACTIVE_RUN_STATUSES, type Run } from '@simple/contracts'
-import { agentRuns, approvals, type Db, runSteps, type Tx } from '@simple/db'
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { agentRuns, approvals, type Db, members, messages, runSteps, type Tx } from '@simple/db'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+
+const TITLE_LENGTH = 160
+const MAX_ACTIVE = 200
 
 type RunRow = typeof agentRuns.$inferSelect
 
 async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
   if (rows.length === 0) return []
   const ids = rows.map((row) => row.id)
-  const [steps, prompts] = await Promise.all([
-    db.select().from(runSteps).where(inArray(runSteps.runId, ids)).orderBy(asc(runSteps.id)),
-    db
-      .select()
-      .from(approvals)
-      .where(and(inArray(approvals.runId, ids), isNull(approvals.decidedAt)))
-      .orderBy(asc(approvals.id)),
-  ])
+  // Lần lượt, vì trong một giao dịch chỉ có một kết nối.
+  const steps = await db
+    .select()
+    .from(runSteps)
+    .where(inArray(runSteps.runId, ids))
+    .orderBy(asc(runSteps.id))
+  const prompts = await db
+    .select()
+    .from(approvals)
+    .where(and(inArray(approvals.runId, ids), isNull(approvals.decidedAt)))
+    .orderBy(asc(approvals.id))
+  const triggerIds = rows.map((row) => row.triggerMessageId)
+  const triggers = await db
+    .select({ id: messages.id, title: sql<string>`left(${messages.text}, ${TITLE_LENGTH})` })
+    .from(messages)
+    .where(inArray(messages.id, triggerIds))
   return rows.map((row) => ({
     id: row.id,
     conversationId: row.conversationId,
     agentId: row.agentId,
     triggerMessageId: row.triggerMessageId,
+    title: triggers.find((message) => message.id === row.triggerMessageId)?.title ?? '',
     status: row.status,
     error: row.error,
     steps: steps.filter((step) => step.runId === row.id),
@@ -49,4 +61,23 @@ export async function findRuns(
     .orderBy(desc(agentRuns.id))
     .limit(query.limit)
   return hydrate(tx, rows.reverse())
+}
+
+export async function findActiveRunsOf(tx: Tx, userId: string): Promise<Run[]> {
+  const mine = tx
+    .select({ id: members.conversationId })
+    .from(members)
+    .where(eq(members.userId, userId))
+  const rows = await tx
+    .select()
+    .from(agentRuns)
+    .where(
+      and(
+        inArray(agentRuns.conversationId, mine),
+        inArray(agentRuns.status, [...ACTIVE_RUN_STATUSES]),
+      ),
+    )
+    .orderBy(asc(agentRuns.id))
+    .limit(MAX_ACTIVE)
+  return hydrate(tx, rows)
 }

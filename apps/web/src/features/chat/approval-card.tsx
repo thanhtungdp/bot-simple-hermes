@@ -46,7 +46,7 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
         <p className="font-semibold">{approval.title}</p>
       </div>
       {approval.detail && (
-        <pre className="max-h-40 overflow-auto rounded-xl bg-field p-3 font-mono text-[13px] whitespace-pre-wrap wrap-anywhere">
+        <pre className="max-h-40 overflow-auto rounded-xl bg-secondary p-3 font-mono text-[13px] whitespace-pre-wrap wrap-anywhere">
           {approval.detail}
         </pre>
       )}

@@ -8,11 +8,11 @@ import { activeRun } from './timeline'
 
 const SHOWN = 20
 
-function HistoryRow({ run, title }: { run: Run; title: string }) {
+function HistoryRow({ run }: { run: Run }) {
   const { t, locale } = useLocale()
   return (
-    <li className="flex flex-col gap-0.5 rounded-2xl bg-field px-4 py-3">
-      <span className="truncate font-semibold">{title}</span>
+    <li className="flex flex-col gap-0.5 rounded-2xl bg-wall/60 px-4 py-3">
+      <span className="truncate font-semibold">{run.title}</span>
       <span className="flex justify-between text-sm text-muted">
         <span className={cx(run.status === 'failed' && 'text-danger')}>
           {t(`run.${run.status}`)}
@@ -33,7 +33,6 @@ export function BotPanel({
   const { t } = useLocale()
   const { id, agent } = conversation
   const runs = useChat((state) => state.runs[id])
-  const messages = useChat((state) => state.messages[id])
   if (!agent) return null
   const active = activeRun(runs)
   const recent = (runs ?? []).toReversed().slice(0, SHOWN)
@@ -59,11 +58,7 @@ export function BotPanel({
         {recent.length === 0 && <p className="text-muted">{t('run.noHistory')}</p>}
         <ul className="flex flex-col gap-2">
           {recent.map((run) => (
-            <HistoryRow
-              key={run.id}
-              run={run}
-              title={messages?.find((m) => m.id === run.triggerMessageId)?.text ?? agent.name}
-            />
+            <HistoryRow key={run.id} run={run} />
           ))}
         </ul>
       </div>

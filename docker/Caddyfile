@@ -1,0 +1,34 @@
+# SITE_ADDRESS là tên miền thì Caddy tự xin và gia hạn chứng chỉ HTTPS.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	@api path /v1/* /auth/* /mcp /mcp/* /hooks/* /docs /docs/* /openapi.json /health/* /ws
+	handle @api {
+		reverse_proxy api:3000 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		root * /srv
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy no-referrer
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+			-Server
+		}
+		@shell not path /assets/*
+		header @shell Cache-Control no-cache
+
+		handle /assets/* {
+			# File đã bị thay ở bản mới thì trả 404 và không được lưu lại.
+			@found file
+			header @found Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle {
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}

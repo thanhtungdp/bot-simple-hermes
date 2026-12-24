@@ -7,6 +7,8 @@ x-server: &server
     DATABASE_URL: postgresql://simple:${POSTGRES_PASSWORD:?Cần POSTGRES_PASSWORD trong .env}@postgres:5432/simple
     APP_SECRET: ${APP_SECRET:?Cần APP_SECRET trong .env}
     PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    # Chỉ dịch vụ web gọi tới api, nên địa chỉ người dùng mà nó chuyển sang là tin được.
+    TRUST_PROXY: "true"
     LOG_LEVEL: ${LOG_LEVEL:-info}
     WEBHOOK_ALLOW_INTERNAL: ${WEBHOOK_ALLOW_INTERNAL:-}
   logging: &logging
@@ -43,7 +45,6 @@ services:
 
   api:
     <<: *server
-    ports: ["127.0.0.1:${API_PORT:-8080}:3000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -59,5 +60,25 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
 
+  web:
+    image: simple-web:${SIMPLE_VERSION:-dev}
+    build: { context: ., dockerfile: docker/web.Dockerfile }
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes: [caddy-data:/data, caddy-config:/config]
+    depends_on:
+      api: { condition: service_healthy }
+    logging: *logging
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+
 volumes:
   postgres:
+  caddy-data:
+  caddy-config:

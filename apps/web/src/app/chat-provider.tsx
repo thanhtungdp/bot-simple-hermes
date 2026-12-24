@@ -39,6 +39,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       })
       dispose = () => {
         connection.close()
+        next.close()
         db.close()
       }
       setEngine(next)

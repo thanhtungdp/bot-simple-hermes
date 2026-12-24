@@ -18,6 +18,7 @@ const run = (id: string, triggerMessageId: string, status: Run['status']): Run =
   conversationId: 'c',
   agentId: 'a',
   triggerMessageId,
+  title: '',
   status,
   error: null,
   steps: [],

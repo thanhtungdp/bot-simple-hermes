@@ -1,4 +1,5 @@
-import { ACTIVE_RUN_STATUSES, type Message, type Run } from '@simple/contracts'
+import type { Message, Run } from '@simple/contracts'
+import { ACTIVE_RUN_STATUSES } from '@simple/contracts/limits'
 import type { PendingMessage } from '../../store/chat-store'
 
 export type TimelineItem =

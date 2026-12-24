@@ -1,4 +1,4 @@
-import { MAX_MESSAGE_LENGTH } from '@simple/contracts'
+import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
 import { IconButton } from '@simple/ui-web'
 import { type KeyboardEvent, useEffect, useRef } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'

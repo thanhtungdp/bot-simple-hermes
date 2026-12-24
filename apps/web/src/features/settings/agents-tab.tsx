@@ -49,7 +49,7 @@ export function AgentsTab() {
           {servers?.map((server) => (
             <li
               key={server.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl bg-field px-4 py-3"
+              className="flex flex-wrap items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3"
             >
               <span className="text-accent">
                 <Icon name="connect" />
@@ -83,7 +83,7 @@ export function AgentsTab() {
         )}
         <ul className="flex flex-col gap-2">
           {agents.map((agent) => (
-            <li key={agent.id} className="flex items-center gap-3 rounded-2xl bg-field px-4 py-3">
+            <li key={agent.id} className="flex items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3">
               <BotFace color={agent.color} shape={agent.shape} />
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{agent.name}</span>

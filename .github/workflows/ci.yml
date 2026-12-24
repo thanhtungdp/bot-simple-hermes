@@ -46,3 +46,4 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: docker build -f docker/Dockerfile -t simple-server:ci .
+      - run: docker build -f docker/web.Dockerfile -t simple-web:ci .

@@ -25,17 +25,17 @@ const COMPONENTS: Components = {
       {children}
     </ol>
   ),
-  h1: ({ children }) => <h3 className="mt-3 text-lg font-bold">{children}</h3>,
-  h2: ({ children }) => <h4 className="mt-3 text-base font-bold">{children}</h4>,
-  h3: ({ children }) => <h5 className="mt-2 font-bold">{children}</h5>,
+  h1: ({ children }) => <h3 className="not-first:mt-3 text-lg font-bold">{children}</h3>,
+  h2: ({ children }) => <h4 className="not-first:mt-3 text-base font-bold">{children}</h4>,
+  h3: ({ children }) => <h5 className="not-first:mt-2 font-bold">{children}</h5>,
   blockquote: ({ children }) => (
     <blockquote className="my-2 border-l-3 border-accent pl-3 text-muted">{children}</blockquote>
   ),
   pre: ({ children }) => (
-    <pre className="my-2 overflow-x-auto rounded-xl bg-field p-3 text-[13px]">{children}</pre>
+    <pre className="my-2 overflow-x-auto rounded-xl bg-secondary p-3 text-[13px]">{children}</pre>
   ),
   code: ({ children }) => (
-    <code className="rounded bg-field px-1 font-mono text-[0.9em]">{children}</code>
+    <code className="rounded bg-secondary px-1 font-mono text-[0.9em]">{children}</code>
   ),
   table: ({ children }) => (
     <div className="my-2 overflow-x-auto rounded-xl border border-line">
@@ -43,7 +43,10 @@ const COMPONENTS: Components = {
     </div>
   ),
   th: ({ children, style }) => (
-    <th style={style} className="border-b border-line bg-field px-3 py-2 text-left font-semibold">
+    <th
+      style={style}
+      className="border-b border-line bg-secondary px-3 py-2 text-left font-semibold"
+    >
       {children}
     </th>
   ),

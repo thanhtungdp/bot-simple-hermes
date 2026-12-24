@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import type { Conversation, Message } from '@simple/contracts'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { type Api, ApiError, NetworkError } from '../lib/api'
 import { type LocalDb, openLocalDb } from '../lib/local-db'
 import { createChatStore } from './chat-store'
@@ -61,6 +61,7 @@ function createServer() {
       return { items: messages.filter((m) => m.seq < beforeSeq).slice(-limit) }
     },
     agents: async () => ({ items: [] }),
+    activeRuns: async () => ({ items: [] }),
     runs: async () => ({ items: [] }),
     sendMessage: async (_id: string, body: { text: string; clientId: string }) => {
       reach()
@@ -104,6 +105,19 @@ describe('đồng bộ', () => {
     await settle()
     expect(texts(engine)).toEqual(['người khác gửi', 'viết lúc mất mạng', 'tin thứ hai'])
     expect(engine.store.getState().pending).toEqual([])
+  })
+
+  it('gửi hỏng khi đường thời gian thực vẫn sống thì tự gửi lại', async () => {
+    const engine = createEngine()
+    const { store } = engine
+    await engine.sync()
+    store.setState({ link: 'online' })
+    server.state.offline = true
+    engine.send(ROOM, 'chờ chút')
+    await vi.waitFor(() => expect(store.getState().pending[0]?.state).toBe('waiting'))
+    server.state.offline = false
+    await vi.waitFor(() => expect(server.messages).toHaveLength(1), 3000)
+    engine.close()
   })
 
   it('máy chủ đã nhận nhưng câu trả lời bị mất: vẫn chỉ một tin', async () => {

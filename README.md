@@ -9,11 +9,16 @@ Cần Docker.
 ```sh
 cp .env.example .env    # điền POSTGRES_PASSWORD và APP_SECRET
 docker compose up -d --build
-docker compose exec api node dist/cli.js owner --name "Tên anh" --email ban@congty.vn
+docker compose exec api node dist/cli.js setup-link
 ```
 
-Lệnh cuối tạo chủ sở hữu và in ra một khóa API đủ quyền.
+Lệnh cuối in ra một link dùng một lần để tạo chủ sở hữu. Tạo xong, vào Cài đặt, Kết nối agent,
+nhập địa chỉ và tài khoản dashboard Hermes để nối bot. Simple không lưu mật khẩu Hermes.
 
+Có tên miền thì đặt `SITE_ADDRESS`, `PUBLIC_URL`, `HTTP_PORT` và `HTTPS_PORT` như ghi trong
+`.env.example`, HTTPS được cấp tự động.
+
+- Ứng dụng: http://localhost:8080
 - Trang tài liệu API: http://localhost:8080/docs
 - Mô tả OpenAPI: http://localhost:8080/openapi.json
 - Máy chủ MCP: http://localhost:8080/mcp, dùng cùng khóa API
@@ -24,7 +29,7 @@ Cần Node 22.12 trở lên, pnpm 10 và một PostgreSQL.
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev      # giao diện ở http://localhost:8080, API ở cổng 3000
 pnpm check    # lint, cấu trúc mã, kiểu dữ liệu, kiểm thử
 ```
 

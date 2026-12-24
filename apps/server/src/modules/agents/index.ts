@@ -1,6 +1,7 @@
 import { connectServer } from './operations/connect-server'
 import { createAgent } from './operations/create-agent'
 import { decide } from './operations/decide'
+import { listActiveRuns } from './operations/list-active-runs'
 import { listAgents } from './operations/list-agents'
 import { listProfiles } from './operations/list-profiles'
 import { listRuns } from './operations/list-runs'
@@ -22,6 +23,7 @@ export const agentOperations = [
   listAgents,
   openConversation,
   listRuns,
+  listActiveRuns,
   stopRun,
   retryRun,
   decide,

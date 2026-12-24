@@ -56,7 +56,9 @@ export function ChatPage() {
           {conversation && panelOpen && (
             <div
               className={
-                columns === 3 ? 'w-90 shrink-0' : 'absolute inset-y-0 right-0 z-10 w-full max-w-90'
+                columns === 3
+                  ? 'w-90 shrink-0'
+                  : 'absolute inset-y-0 right-0 z-10 w-full sm:max-w-90'
               }
             >
               <BotPanel conversation={conversation} onClose={closePanel} />

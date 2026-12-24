@@ -9,6 +9,7 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
 import { moodOf } from './bot-status'
+import { previewOf } from './preview'
 import { activeRun } from './timeline'
 
 const rowClass = 'flex min-h-18 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left'
@@ -42,7 +43,9 @@ function ConversationRow({ id }: { id: string }) {
         </span>
         <span className="flex items-center justify-between gap-2">
           <span className="truncate text-sm text-muted">
-            {run ? t(`run.${run.status}`) : draft || (last ? mine + last.text : item.agent?.role)}
+            {run
+              ? t(`run.${run.status}`)
+              : draft || (last ? mine + previewOf(last.text) : item.agent?.role)}
           </span>
           {unread > 0 && (
             <span className="min-w-5 shrink-0 rounded-full bg-accent px-1.5 text-center text-[12px] font-bold text-on-accent">
@@ -123,7 +126,7 @@ export function ConversationList() {
       className="flex h-full min-w-0 flex-col border-line bg-surface sm:border-r"
     >
       <h1 className="px-5 pt-5 pb-3 text-2xl font-bold">{t('nav.chat')}</h1>
-      <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-field px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
+      <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-secondary px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
         <Icon name="search" size={18} />
         <input
           type="search"

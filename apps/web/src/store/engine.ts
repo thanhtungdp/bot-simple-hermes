@@ -8,10 +8,17 @@ const PAGE = 50
 const CATCH_UP_PAGE = 200
 /** Thiếu nhiều hơn mức này thì tải lại trang cuối cho nhanh, phần giữa tải khi cuộn lên. */
 const MAX_GAP = 400
+const MAX_RETRY_MS = 30_000
+
+/** Lỗi sẽ tự hết: mất mạng, máy chủ đang khởi động lại, hoặc đang bị giới hạn tốc độ. */
+const isTransient = (error: unknown) =>
+  !(error instanceof ApiError) || error.status >= 500 || error.status === 429
 
 /** Nơi duy nhất thay đổi trạng thái chat: đồng bộ với máy chủ, bản sao trên máy và tin chờ gửi. */
 export class ChatEngine {
   private readonly queues = new Map<string, Promise<void>>()
+  private retryTimer: ReturnType<typeof setTimeout> | undefined
+  private failures = 0
 
   constructor(
     private readonly api: Api,
@@ -36,13 +43,38 @@ export class ChatEngine {
       const open = Object.keys(this.store.getState().messages)
       await Promise.all(open.flatMap((id) => [this.catchUp(id), this.loadRuns(id)]))
     })
-    const ids = new Set(this.store.getState().pending.map((item) => item.conversationId))
+    const { pending } = this.store.getState()
+    if (pending.length === 0 && !this.retryTimer) this.failures = 0
+    const ids = new Set(pending.map((item) => item.conversationId))
     for (const id of ids) this.flush(id)
   }
 
+  close() {
+    clearTimeout(this.retryTimer)
+  }
+
+  /**
+   * Yêu cầu hỏng trong khi đường thời gian thực vẫn sống thì sẽ không có lần nối lại nào,
+   * nên phải tự hẹn đồng bộ lại. Khi đường đó đã đứt thì lần nối sau lo việc này.
+   */
+  private syncLater() {
+    if (this.retryTimer || this.store.getState().link !== 'online') return
+    const delay = Math.min(MAX_RETRY_MS, 1000 * 2 ** this.failures)
+    this.failures += 1
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = undefined
+      void this.sync()
+    }, delay)
+  }
+
   async refreshConversations() {
-    const [{ items }, agents] = await Promise.all([this.api.conversations(), this.api.agents()])
+    const [{ items }, agents, active] = await Promise.all([
+      this.api.conversations(),
+      this.api.agents(),
+      this.api.activeRuns(),
+    ])
     this.store.setState({ conversations: items, agents: agents.items, ready: true })
+    this.keepActiveRuns(active.items)
     await this.db.saveConversations(items)
   }
 
@@ -101,6 +133,17 @@ export class ChatEngine {
         await this.db.saveMessages(items)
       }),
     )
+  }
+
+  /** Kênh chưa mở chỉ cần biết việc đang chạy, để danh sách hiện đúng trạng thái của bot. */
+  private keepActiveRuns(active: Run[]) {
+    const { messages, runs } = this.store.getState()
+    const opened = Object.entries(runs).filter(([id]) => messages[id])
+    const unopened = Object.groupBy(
+      active.filter((run) => !messages[run.conversationId]),
+      (run) => run.conversationId,
+    )
+    this.store.setState({ runs: { ...unopened, ...Object.fromEntries(opened) } as typeof runs })
   }
 
   private async loadRuns(id: string) {
@@ -183,11 +226,13 @@ export class ChatEngine {
         try {
           const { text, clientId } = item
           this.receiveMessage(await this.api.sendMessage(conversationId, { text, clientId }))
+          this.failures = 0
         } catch (error) {
-          const refused = error instanceof ApiError && error.status !== 401 && error.status !== 429
-          this.patchPending(item.clientId, refused ? 'failed' : 'waiting')
-          if (error instanceof ApiError && error.status === 401) this.onSignedOut()
-          if (!refused) return
+          const signedOut = error instanceof ApiError && error.status === 401
+          const waits = signedOut || isTransient(error)
+          this.patchPending(item.clientId, waits ? 'waiting' : 'failed')
+          if (signedOut) return this.onSignedOut()
+          if (waits) return this.syncLater()
         }
       }
     })
@@ -248,13 +293,13 @@ export class ChatEngine {
     return next
   }
 
-  /** Lỗi mạng được bỏ qua ở đây vì lần nối sau sẽ đồng bộ lại. */
   private async guard(task: () => Promise<void>) {
     try {
       await task()
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) this.onSignedOut()
-      else if (error instanceof ApiError) throw error
+      else if (isTransient(error)) this.syncLater()
+      else throw error
     }
   }
 }

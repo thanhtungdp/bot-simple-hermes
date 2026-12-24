@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { Agent } from './agents'
 import { Id, Timestamp } from './common'
-
-export const MAX_MESSAGE_LENGTH = 20_000
+import { MAX_MESSAGE_LENGTH } from './limits'
 
 export const ConversationKind = z.enum(['direct', 'channel'])
 

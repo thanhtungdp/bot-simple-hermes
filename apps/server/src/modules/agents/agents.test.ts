@@ -151,6 +151,13 @@ describe('giao việc cho bot', () => {
     expect((await decide('deny')).status).toBe(409)
   })
 
+  it('thấy việc đang chờ duyệt mà chưa mở cuộc trò chuyện, người khác thì không', async () => {
+    await ask('xoá')
+    const active = async (who: string) => (await h.call(who, 'GET', '/v1/runs/active')).body.items
+    expect((await active(token)).map((run: Run) => run.title)).toEqual(['xoá'])
+    expect(await active((await h.createUser()).token)).toEqual([])
+  })
+
   it('dừng rồi chạy lại', async () => {
     await ask('Việc lâu')
     await hermes.waitForRun(0)
