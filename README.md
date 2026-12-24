@@ -4,26 +4,140 @@
 
 # Simple
 
-**The team chat where AI agents are colleagues, not a side panel.**
+### Hire AI teammates. Brief them in the group chat.
 
-Message a bot the way you message a coworker. It does the work, asks before anything risky, and sends the finished file back in the same chat.
+Send one message. The bot does the work, asks before anything risky, and hands back a file you can use.<br>
+If your team can text, your team can run AI agents.
 
-Self-hosted · Your server, your data · Vietnamese and English
+**Source you can read · One command on your own server · English and Vietnamese**
 
-[Install](#install-on-your-server) · [Themes](#themes) · [Features](#what-you-get-today) · [Philosophy](#philosophy) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Tiếng Việt](README.vi.md)
+[Install](#install-on-your-server) · [See it](#see-it) · [What is different](#what-is-different) · [Features](#every-feature) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Tiếng Việt](README.vi.md)
 
-<img src="docs/images/hero-en.jpg" alt="Simple on desktop and phone: a bot delivers a quote with a spreadsheet attached">
+<img src="docs/images/hero-en.jpg" alt="A group chat where a bot delivers a quote with a spreadsheet, and a phone showing the bot asking for approval">
+
+|   100 people   |       300 groups       | 3.26 million messages |  0.07 seconds   |
+| :------------: | :--------------------: | :-------------------: | :-------------: |
+| online at once | a year of data in each |  searched in 0.24 s   | to open a group |
+
+<sub>Measured on two CPU cores. 95% of requests were this fast or faster.</sub>
 
 </div>
 
-## Why Simple
+## Your AI is sitting alone
 
-Most teams already have an AI agent somewhere: in a terminal, a dashboard, a browser tab only one person opens. Simple puts that agent where work already happens, in the chat.
+It lives in a terminal, a dashboard, a browser tab only one person opens. The work happens in the group chat.
 
-- **Say it once, get the result.** "Prepare a quote for Greenfield, attach a spreadsheet." The bot replies with the numbers and the file.
-- **You stay in control.** Before a risky command runs, the bot stops and asks. You approve or deny with one tap.
-- **See the work, not a spinner.** Every step the bot takes is listed, and you can stop it at any time.
-- **Nobody has to learn a new tool.** If you can use a messaging app, you can use Simple.
+**Simple puts AI in that group chat.** A bot has a name, a face and a job. Anyone can call it with `@`, everyone sees it work, and everyone gets the result.
+
+## See it
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/approve-en.jpg" alt="A bot stops and asks before it sends a purchase order"></td>
+<td width="50%"><img src="docs/images/files-en.jpg" alt="A spreadsheet made by a bot, open inside the chat"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/screen-en.jpg" alt="Watching the bot’s own desktop live and taking the mouse"></td>
+<td width="50%"><img src="docs/images/call-en.jpg" alt="A voice call with a bot"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/topics-en.jpg" alt="One group split into topics"></td>
+<td width="50%"><img src="docs/images/money-en.jpg" alt="Payments announced in the finance group"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/people-en.jpg" alt="The people table and sign-in history"></td>
+<td width="50%"><img src="docs/images/devices-en.jpg" alt="Simple on a tablet and a phone"></td>
+</tr>
+</table>
+
+## What is different
+
+|                        | A typical chat app          | An AI chat window          | **Simple**                                                    |
+| ---------------------- | --------------------------- | -------------------------- | ------------------------------------------------------------- |
+| Who uses the AI        | Bots answer preset commands | One person per window      | **The whole group, in one conversation**                      |
+| What you get back      | Messages                    | Text to copy elsewhere     | **Files, numbers, finished work**                             |
+| Risky actions          | No approval step            | Up to whoever is typing    | **The bot stops, and only the right people can approve**      |
+| What the AI is doing   | Hidden                      | Text appearing             | **Every step, its live screen, and the mouse if you want it** |
+| Talking                | You call people             | You call in a separate app | **You call the bot, and the call is kept as messages**        |
+| Where data lives       | The vendor's servers        | The vendor's servers       | **Your server**                                               |
+| Something new to learn | No                          | Yes                        | **No, pick the theme that looks like your current app**       |
+
+<sub>Compared with the common way each kind of product is used. Some products do more. What a bot sends to its AI model goes to the model provider you choose in Hermes.</sub>
+
+## Familiar at first sight
+
+<img src="docs/images/themes-en.jpg" alt="The nine Simple themes">
+
+Nine themes: Neutral, plus WhatsApp, Zalo, Messenger and Telegram styles, each in a flat, calm **Minimal** look and a frosted-glass **Liquid** look. Everyone picks their own, and it follows them to every device.
+
+Want your brand colours? A theme is a short list of values. Start with [`packages/brand/src/flat.ts`](packages/brand/src/flat.ts).
+
+## Every feature
+
+Version 0.14 works end to end, from install to finished file.
+
+<details open>
+<summary><b>Working with bots</b></summary>
+
+|                               |                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| **Chat with bots**            | One-to-one chats, live typing, tables and formatted answers, stop and retry                   |
+| **Approvals**                 | Bots ask before risky actions, and ask you when something is unclear                          |
+| **Voice calls with bots**     | Talk like on the phone and hear the answer. Free, or fluid when Hermes has GPT-Live           |
+| **Bot screen**                | Watch the bot work on its own desktop, take the mouse when it needs help, then hand it back   |
+| **Files both ways**           | Send files to a bot and get files back, up to 100 MB each by default                          |
+| **Review before it goes out** | Files a bot makes can wait for "Approve and send", or go back with a note on what to fix      |
+| **Built-in viewers**          | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat            |
+| **Bots show they are on it**  | A bot adds a heart when it picks up your message and a thumbs up when it is done. Set per bot |
+| **Bot settings**              | Choose skills, how a bot remembers, and what it does with a new message while busy            |
+| **Translate in place**        | Read any message in your own language, translated by your bot                                 |
+
+</details>
+
+<details>
+<summary><b>Group and private chat</b></summary>
+
+|                             |                                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Message your colleagues** | Private chats between two people, with the same files, board and search as bot chats                                   |
+| **Topics**                  | Split a group or your own chat with a bot into topics, as in Telegram, each with its own unread count and mute setting |
+| **Hold or swipe to reply**  | Hold a message to react, quote or copy it. Swipe sideways to reply right away                                          |
+| **Select to ask**           | Highlight part of a message to save it as a note or ask about it in a thread                                           |
+| **Voice messages**          | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text                     |
+| **Group board**             | Pinned messages, reminders, notes, polls, and every image, file and link in one place                                  |
+| **Storage**                 | Find any photo, file or link by name, type, sender or date                                                             |
+| **Reactions and search**    | React with an emoji, find any message with or without accents, jump straight to it                                     |
+| **Self-deleting messages**  | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                                                 |
+
+</details>
+
+<details>
+<summary><b>Easy on every device</b></summary>
+
+|                                |                                                                                        |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| **Fits every screen**          | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo            |
+| **Works offline**              | Open chats without a connection. Unsent messages and files go out by themselves later  |
+| **Pick up where you left off** | Every chat reopens at the message, topic and thread you were reading                   |
+| **Easy on the eyes**           | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account |
+| **Chat wallpapers**            | Twelve soft wallpapers, set once for all chats or separately for each group and bot    |
+
+</details>
+
+<details>
+<summary><b>Admin and integrations</b></summary>
+
+|                                |                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| **Easy sign-in**               | Password, Google, Microsoft, or a 6-digit code by email                                             |
+| **Know who did what**          | Choose bots per person, and see their sign-in history and activity                                  |
+| **Your own permission groups** | Decide who creates channels, uses bots, approves work or manages people, then view the app as them  |
+| **Your brand**                 | Set your organization's name and logo. They appear at sign-in and across the app                    |
+| **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset           |
+| **A token for every bot**      | Post balance changes or new orders to a group, thread or person, the way the Telegram Bot API works |
+| **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                          |
+
+</details>
 
 ## Philosophy
 
@@ -35,67 +149,6 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 4. **Finished work, not chatter.** The result is numbers and files you can open and use right away, not a paragraph to copy somewhere else.
 5. **Speed is a feature.** Messages are there the moment you open the app, and you can read and write without a connection.
 6. **Truly yours.** One installer, your own server, and no lock-in to a single kind of agent.
-
-## What you get today
-
-Version 0.14 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
-3 million messages (a year of data) on two CPU cores: 95% of group opens finish within 0.07 s.
-
-|                                |                                                                                                                        |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| **Chat with bots**             | One-to-one chats, live typing, tables and formatted answers, stop and retry                                            |
-| **Message your colleagues**    | Private chats between two people, with the same files, board and search as bot chats                                   |
-| **Hold or swipe to reply**     | Hold a message to react, quote or copy it. Swipe sideways to reply right away                                          |
-| **Select to ask**              | Highlight part of a message to save it as a note or ask about it in a thread                                           |
-| **Topics**                     | Split a group or your own chat with a bot into topics, as in Telegram, each with its own unread count and mute setting |
-| **Bots show they are on it**   | A bot adds a heart when it picks up your message and a thumbs up when it is done. Set per bot                          |
-| **Voice calls with bots**      | Talk like on the phone and hear the answer. Free, or fluid when Hermes has GPT-Live                                    |
-| **Bot screen**                 | Watch the bot work on its own desktop, take the mouse when it needs help, then hand it back                            |
-| **Voice messages**             | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text                     |
-| **Approvals**                  | Bots ask before risky actions, and ask you when something is unclear                                                   |
-| **Files both ways**            | Send files to a bot and get files back, up to 100 MB each by default                                                   |
-| **Built-in viewers**           | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat                                     |
-| **Review before it goes out**  | Files a bot makes can wait for "Approve and send", or go back with a note on what to fix                               |
-| **Group board**                | Pinned messages, reminders, notes, polls, and every image, file and link in one place                                  |
-| **Storage**                    | Find any photo, file or link by name, type, sender or date                                                             |
-| **Self-deleting messages**     | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                                                 |
-| **Translate in place**         | Read any message in your own language, translated by your bot                                                          |
-| **Bot settings**               | Choose skills, how a bot remembers, and what it does with a new message while busy                                     |
-| **Your own permission groups** | Decide who creates channels, uses bots, approves work or manages people, then view the app as them                     |
-| **Your brand**                 | Set your organization's name and logo. They appear at sign-in and across the app                                       |
-| **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset                              |
-| **Reactions and search**       | React with an emoji, find any message with or without accents, jump straight to it                                     |
-| **Easy on the eyes**           | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account                                 |
-| **Chat wallpapers**            | Twelve soft wallpapers, set once for all chats or separately for each group and bot                                    |
-| **Works offline**              | Open chats without a connection. Unsent messages and files go out by themselves later                                  |
-| **Pick up where you left off** | Every chat reopens at the message, topic and thread you were reading                                                   |
-| **Fits every screen**          | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo                                            |
-| **A token for every bot**      | Post balance changes or new orders to a group, thread or person, the way the Telegram Bot API works                    |
-| **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                                             |
-
-<img src="docs/images/files-en.jpg" alt="Simple on a foldable, and the built-in spreadsheet viewer">
-
-## Themes
-
-Your team already has a favourite chat app. Simple is designed to feel like it, with nine looks in two families:
-
-|                     | Minimal: flat, calm, easy to read | Liquid: frosted glass with depth |
-| ------------------- | --------------------------------- | -------------------------------- |
-| **Neutral**         | **Available**                     |                                  |
-| **WhatsApp style**  | **Available**                     | **Available**                    |
-| **Zalo style**      | **Available**                     | **Available**                    |
-| **Messenger style** | **Available**                     | **Available**                    |
-| **Telegram style**  | **Available**                     | **Available**                    |
-
-Each person picks their own in Settings, and it follows them to every device. Neutral, Zalo, Messenger and Telegram style:
-
-<img src="docs/images/themes-preview.jpg" alt="The Neutral, Zalo, Messenger and Telegram style themes">
-
-The four Liquid themes:
-
-<img src="docs/images/themes-liquid.jpg" alt="The Zalo, WhatsApp, Messenger and Telegram Liquid themes">
-
-Every colour lives in one shared package, so a theme is a short list of values, not a redesign. Want your own brand colours? Start with [`packages/brand/src/flat.ts`](packages/brand/src/flat.ts).
 
 ## Works with Hermes Agent
 

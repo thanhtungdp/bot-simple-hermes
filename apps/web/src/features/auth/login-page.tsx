@@ -54,13 +54,15 @@ export function LoginPage() {
           required
           value={password}
           onChange={setPassword}
+          aside={
+            <Link
+              to="/forgot"
+              className="flex min-h-9 items-center text-sm font-semibold text-accent"
+            >
+              {t('forgot.link')}
+            </Link>
+          }
         />
-        <Link
-          to="/forgot"
-          className="-my-2 flex min-h-11 items-center self-end font-semibold text-accent"
-        >
-          {t('forgot.link')}
-        </Link>
         <FormError
           message={describeSignInError(t, error, 'password') ?? describeReturn(t, search)}
         />

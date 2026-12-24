@@ -11,15 +11,18 @@ export interface FieldShellProps {
   label: string
   hint?: string
   error?: string
+  /** Đứng ngang nhãn, sát mép phải. Nằm sau ô nhập nên phím Tab vẫn tới ô nhập trước. */
+  aside?: ReactNode
   children: ReactNode
 }
 
 /** Nhãn, ô nhập, gợi ý và lỗi được nối với nhau để trình đọc màn hình đọc đủ. */
-export function FieldShell({ label, hint, error, children }: FieldShellProps) {
+export function FieldShell({ label, hint, error, aside, children }: FieldShellProps) {
   return (
-    <Field.Root invalid={Boolean(error)} className="flex flex-col gap-1.5">
+    <Field.Root invalid={Boolean(error)} className="relative flex flex-col gap-1.5">
       <Field.Label className="text-sm font-semibold">{label}</Field.Label>
       {children}
+      {aside && <span className="absolute -top-2 right-0">{aside}</span>}
       {hint && !error && (
         <Field.Description className="text-[13px] text-muted">{hint}</Field.Description>
       )}
@@ -39,6 +42,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   value: string
   onChange: (value: string) => void
   trailing?: ReactNode
+  aside?: ReactNode
 }
 
 export function TextField({
@@ -47,12 +51,13 @@ export function TextField({
   error,
   onChange,
   trailing,
+  aside,
   className,
   defaultValue: _,
   ...rest
 }: TextFieldProps) {
   return (
-    <FieldShell label={label} hint={hint} error={error}>
+    <FieldShell label={label} hint={hint} error={error} aside={aside}>
       <span className="relative block">
         <Field.Control
           {...rest}
