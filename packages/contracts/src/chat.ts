@@ -58,6 +58,11 @@ export const Message = z.object({
   createdAt: Timestamp,
   expiresAt: Timestamp.nullable().default(null).describe('Tin tự xóa sau giờ này.'),
   erased: z.boolean().default(false).describe('Tin đã tự xóa, không còn nội dung và file.'),
+  replies: z
+    .number()
+    .int()
+    .optional()
+    .describe('Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.'),
 })
 export type Message = z.infer<typeof Message>
 

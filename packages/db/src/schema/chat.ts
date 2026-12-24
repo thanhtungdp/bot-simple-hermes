@@ -130,7 +130,9 @@ export const messages = pgTable(
       .on(t.expiresAt)
       .where(sql`${t.expiresAt} is not null and ${t.erasedAt} is null`),
     index('messages_review_idx').on(t.id).where(sql`${t.reviewStatus} = 'waiting'`),
-    index('messages_search_idx').using('gin', searchable(t.text)),
+    // `search_key` là chữ đã bỏ dấu, PostgreSQL tự tính (bản nâng cấp 0016). Không khai báo thành cột
+    // ở đây để các câu đọc tin không phải tải nó về.
+    index('messages_search_idx').using('gin', sql`search_key gin_trgm_ops`),
   ],
 )
 

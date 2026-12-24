@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "security": [
     {
@@ -3249,6 +3249,12 @@
                               "default": false,
                               "description": "Tin đã tự xóa, không còn nội dung và file.",
                               "type": "boolean"
+                            },
+                            "replies": {
+                              "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -4141,6 +4147,12 @@
                                     "default": false,
                                     "description": "Tin đã tự xóa, không còn nội dung và file.",
                                     "type": "boolean"
+                                  },
+                                  "replies": {
+                                    "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
@@ -5065,6 +5077,12 @@
                               "default": false,
                               "description": "Tin đã tự xóa, không còn nội dung và file.",
                               "type": "boolean"
+                            },
+                            "replies": {
+                              "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -5330,6 +5348,36 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "topicId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Chỉ lấy tin của topic này. `general` là topic chung.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                {
+                  "type": "string",
+                  "const": "general"
+                }
+              ]
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Chỉ lấy luồng trả lời của tin này, gồm cả tin mở đầu.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
           {
@@ -5845,6 +5893,12 @@
                             "default": false,
                             "description": "Tin đã tự xóa, không còn nội dung và file.",
                             "type": "boolean"
+                          },
+                          "replies": {
+                            "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -6526,6 +6580,12 @@
                       "default": false,
                       "description": "Tin đã tự xóa, không còn nội dung và file.",
                       "type": "boolean"
+                    },
+                    "replies": {
+                      "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -6891,7 +6951,7 @@
     "/v1/conversations/{conversationId}/reactions": {
       "get": {
         "operationId": "chat.listReactions",
-        "summary": "Cảm xúc của mọi tin từ một số thứ tự trở đi, để đồng bộ lại sau khi mất mạng",
+        "summary": "Cảm xúc của các tin trong một khoảng số thứ tự, để đồng bộ lại sau khi mất mạng",
         "tags": [
           "chat"
         ],
@@ -6913,6 +6973,16 @@
             "required": false,
             "schema": {
               "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "toSeq",
+            "in": "query",
+            "required": false,
+            "schema": {
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
@@ -7596,6 +7666,12 @@
                             "default": false,
                             "description": "Tin đã tự xóa, không còn nội dung và file.",
                             "type": "boolean"
+                          },
+                          "replies": {
+                            "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -8496,6 +8572,12 @@
                               "default": false,
                               "description": "Tin đã tự xóa, không còn nội dung và file.",
                               "type": "boolean"
+                            },
+                            "replies": {
+                              "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -9685,6 +9767,12 @@
                               "default": false,
                               "description": "Tin đã tự xóa, không còn nội dung và file.",
                               "type": "boolean"
+                            },
+                            "replies": {
+                              "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -10634,6 +10722,12 @@
                               "default": false,
                               "description": "Tin đã tự xóa, không còn nội dung và file.",
                               "type": "boolean"
+                            },
+                            "replies": {
+                              "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -11919,6 +12013,12 @@
                               "default": false,
                               "description": "Tin đã tự xóa, không còn nội dung và file.",
                               "type": "boolean"
+                            },
+                            "replies": {
+                              "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -15719,6 +15819,12 @@
                               "default": false,
                               "description": "Tin đã tự xóa, không còn nội dung và file.",
                               "type": "boolean"
+                            },
+                            "replies": {
+                              "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -18123,6 +18229,12 @@
                                 "default": false,
                                 "description": "Tin đã tự xóa, không còn nội dung và file.",
                                 "type": "boolean"
+                              },
+                              "replies": {
+                                "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
                               }
                             },
                             "required": [
@@ -18800,6 +18912,12 @@
                       "default": false,
                       "description": "Tin đã tự xóa, không còn nội dung và file.",
                       "type": "boolean"
+                    },
+                    "replies": {
+                      "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -24423,6 +24541,12 @@
                         "default": false,
                         "description": "Tin đã tự xóa, không còn nội dung và file.",
                         "type": "boolean"
+                      },
+                      "replies": {
+                        "description": "Số tin trong luồng trả lời của tin này. Chỉ có khi đọc danh sách tin.",
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [

@@ -80,6 +80,8 @@ export function buildChannelTimeline(
   messages: Message[],
   runs: Run[],
   pending: PendingMessage[],
+  /** Đang xem một đoạn cũ: phần trả lời mới hơn chưa tải, nên lấy số đếm của máy chủ. */
+  partial = false,
 ): TimelineItem[] {
   const threads = new Map<string, ThreadSummary>()
   const change = (id: string, next: (old: ThreadSummary) => Partial<ThreadSummary>) => {
@@ -121,6 +123,12 @@ export function buildChannelTimeline(
     if (item.type !== 'message') items.push(item)
     else {
       const thread = threads.get(item.message.id) ?? { count: 0, last: undefined, run: undefined }
+      const { replies = 0 } = item.message
+      if (partial && replies > thread.count) {
+        items.push({ ...item, thread: { ...thread, count: replies, last: undefined } })
+        items.push(...(byAnchor.get(item.message.id) ?? []))
+        continue
+      }
       items.push({ ...item, thread }, ...(byAnchor.get(item.message.id) ?? []))
     }
   }

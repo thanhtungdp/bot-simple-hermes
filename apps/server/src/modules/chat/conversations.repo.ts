@@ -51,10 +51,11 @@ export async function findConversations(
       ),
     )
     .orderBy(newestFirst, desc(conversations.id))
-  const last = await toMessages(
+  const lastMessages = await toMessages(
     tx,
     rows.flatMap((row) => row.message ?? []),
   )
+  const last = new Map(lastMessages.map((message) => [message.id, message]))
   const channels = rows.flatMap(({ conversation }) =>
     conversation.kind === 'channel' ? conversation.id : [],
   )
@@ -81,7 +82,7 @@ export async function findConversations(
     createdBy: conversation.createdBy,
     lastSeq: conversation.lastSeq,
     lastReadSeq,
-    lastMessage: last.find((item) => item.id === message?.id) ?? null,
+    lastMessage: last.get(message?.id ?? '') ?? null,
     muted,
     pinned,
     wallpaper,

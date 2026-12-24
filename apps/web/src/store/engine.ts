@@ -5,19 +5,24 @@ import { BoardStore } from './board-store'
 import type { ChatStore } from './chat-store'
 import { Drafts } from './drafts'
 import { concealIn } from './expiry'
+import { History, PAGE } from './history'
 import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
 import { MessageReactions } from './message-reactions'
 import { isTransient, Outbox } from './outbox'
 import { OutgoingFiles } from './outgoing-files'
+import { firstSpan, type Span } from './span'
 import { losingTopics } from './topics'
 import { Trail } from './trail'
 import { Translator } from './translator'
 import { Typing } from './typing'
 
-const PAGE = 50
 const CATCH_UP_PAGE = 200
-/** Thiếu nhiều hơn mức này thì tải lại trang cuối cho nhanh, phần giữa tải khi cuộn lên. */
+/** Thiếu nhiều hơn mức này thì lấy lại trang cuối cho nhanh, phần giữa tải khi cuộn lên. */
 const MAX_GAP = 400
+/** Số cuộc trò chuyện mở gần nhất còn giữ tin trong bộ nhớ. */
+const KEEP_ROOMS = 8
+/** Số tin cuối của mỗi cuộc trò chuyện được lưu trên máy. */
+const KEEP_ON_DEVICE = 200
 const MAX_RETRY_MS = 30_000
 const EXPIRY_MS = 30_000
 
@@ -41,6 +46,9 @@ export class ChatEngine {
   private readonly queues = new Map<string, Promise<void>>()
   private retryTimer: ReturnType<typeof setTimeout> | undefined
   private failures = 0
+  /** Mở gần nhất nằm cuối. */
+  private recent: string[] = []
+  readonly history: History
   readonly files: OutgoingFiles
   readonly reactions: MessageReactions
   readonly board: BoardStore
@@ -60,6 +68,10 @@ export class ChatEngine {
   ) {
     this.files = new OutgoingFiles(api, db, store)
     this.reactions = new MessageReactions(api, db, store)
+    this.history = new History(api, store, {
+      inOrder: (id, task) => this.inOrder(`sync:${id}`, task),
+      guard: (task) => this.guard(task),
+    })
     this.board = new BoardStore(api, store)
     this.translator = new Translator(api, store)
     this.drafts = new Drafts(store)
@@ -100,12 +112,15 @@ export class ChatEngine {
     await this.db.eraseExpired()
   }
 
-  /** Gọi mỗi lần nối được: lấy phần đã lỡ rồi gửi các tin đang chờ. */
+  /**
+   * Gọi mỗi lần nối được: lấy phần đã lỡ rồi gửi các tin đang chờ. Chỉ tải lại nơi đang mở, vì các
+   * nơi khác sẽ tự lấy phần còn thiếu lúc được mở lại.
+   */
   sync = async () => {
     await this.guard(async () => {
-      const open = Object.keys(this.store.getState().messages)
       await this.refreshConversations()
-      await Promise.all(open.map((id) => this.loadRoom(id)))
+      const current = this.recent.at(-1)
+      if (current) await this.loadRoom(current)
     })
     const { pending } = this.store.getState()
     if (pending.length === 0 && !this.retryTimer) this.failures = 0
@@ -143,7 +158,7 @@ export class ChatEngine {
       this.loadPeople(),
     ])
     if (await this.db.forgetIfRestored(history)) {
-      this.store.setState({ messages: {}, reachedStart: {}, runs: {} })
+      this.store.setState({ messages: {}, tails: {}, windows: {}, runs: {} })
     }
     const before = this.store.getState().conversations
     this.store.setState({ conversations: items, agents: agents.items, ready: true })
@@ -157,7 +172,7 @@ export class ChatEngine {
     const open = Boolean(this.store.getState().messages[id])
     await this.inOrder(`sync:${id}`, async () => {
       await this.db.clearMessages(id)
-      if (open) this.patchMessages(id, () => [])
+      this.forget([id])
     })
     if (open) await this.catchUp(id)
   }
@@ -188,13 +203,33 @@ export class ChatEngine {
   }
 
   open(id: string) {
+    this.recent = [...this.recent.filter((item) => item !== id), id]
+    this.forget(this.recent.splice(0, this.recent.length - KEEP_ROOMS))
     return this.guard(async () => {
       if (!this.store.getState().messages[id]) {
         const local = await this.db.recentMessages(id, PAGE)
-        this.patchMessages(id, () => local)
+        // Trong lúc đọc máy, lần mở khác có thể đã tải xong.
+        if (!this.store.getState().messages[id]) {
+          this.patchMessages(id, () => local)
+          this.setTail(id, firstSpan(local))
+        }
       }
       await this.loadRoom(id)
     })
+  }
+
+  /** Bỏ tin khỏi bộ nhớ. Bản sao trên máy vẫn còn nên mở lại vẫn thấy ngay. */
+  private forget(ids: string[]) {
+    if (ids.length === 0) return
+    const without = <T>(record: Record<string, T>) =>
+      Object.fromEntries(Object.entries(record).filter(([id]) => !ids.includes(id)))
+    this.store.setState(({ messages, tails, windows }) => ({
+      messages: without(messages),
+      tails: without(tails),
+      windows: Object.fromEntries(
+        Object.entries(windows).filter(([, window]) => !ids.includes(window.conversationId)),
+      ),
+    }))
   }
 
   private async loadRoom(id: string) {
@@ -217,8 +252,7 @@ export class ChatEngine {
       if (last === undefined || (target !== undefined && target - last > MAX_GAP)) {
         const { items } = await this.api.messages(id, { limit: PAGE })
         await this.db.clearMessages(id)
-        this.patchMessages(id, () => items)
-        this.setReachedStart(id, items.length < PAGE)
+        this.replaceTail(id, items)
         return this.db.saveMessages(items)
       }
       for (let after = last; ; ) {
@@ -231,46 +265,21 @@ export class ChatEngine {
       }
       await this.reactions.refresh(id)
       await this.refreshReviews(id)
+      await this.db.trimMessages(id, KEEP_ON_DEVICE)
     })
-  }
-
-  /** Tải lùi tới khi có tin mang số thứ tự này, để nhảy tới một kết quả tìm kiếm. */
-  async loadUntil(id: string, seq: number) {
-    for (;;) {
-      const first = this.messagesOf(id)[0]?.seq
-      if (first === undefined || first <= seq) return
-      await this.loadOlder(id, CATCH_UP_PAGE)
-      if (this.messagesOf(id)[0]?.seq === first) return
-    }
   }
 
   setSearch(search: string) {
     this.store.setState({ search })
   }
 
-  /** Tin của một topic nằm rải rác, nên tải từng trang lớn cho tới khi đủ đầy màn hình. */
-  fill = (id: string) => this.loadOlder(id, CATCH_UP_PAGE)
-
-  loadOlder(id: string, limit = PAGE) {
-    return this.guard(() =>
-      this.inOrder(`sync:${id}`, async () => {
-        const first = this.messagesOf(id)[0]?.seq
-        if (first === undefined || this.store.getState().reachedStart[id]) return
-        const { items } = await this.api.messages(id, { beforeSeq: first, limit })
-        this.patchMessages(id, (current) => mergeMessages(current, items))
-        this.setReachedStart(id, items.length < limit)
-        await this.db.saveMessages(items)
-      }),
-    )
-  }
-
-  /** Kênh chưa mở chỉ cần biết việc đang chạy, để danh sách hiện đúng trạng thái của bot. */
+  /** Nơi không đang mở chỉ cần biết việc đang chạy, để danh sách hiện đúng trạng thái của bot. */
   private keepActiveRuns(active: Run[]) {
-    const { messages, runs } = this.store.getState()
-    const opened = Object.entries(runs).filter(([id]) => messages[id])
-    const next: typeof runs = Object.fromEntries(opened)
+    const current = this.recent.at(-1)
+    const opened = current && this.store.getState().runs[current]
+    const next: Record<string, Run[]> = opened ? { [current]: opened } : {}
     for (const run of active) {
-      if (messages[run.conversationId]) continue
+      if (opened && run.conversationId === current) continue
       next[run.conversationId] = [...(next[run.conversationId] ?? []), run]
     }
     this.store.setState({ runs: next })
@@ -285,9 +294,8 @@ export class ChatEngine {
   private refreshChannels() {
     return this.guard(async () => {
       await this.refreshConversations()
-      const { conversations, members } = this.store.getState()
-      const known = conversations.filter(({ id }) => members[id])
-      await Promise.all(known.map(({ id }) => this.loadMembers(id)))
+      const current = this.recent.at(-1)
+      if (current && this.store.getState().members[current]) await this.loadMembers(current)
     })
   }
 
@@ -404,8 +412,27 @@ export class ChatEngine {
     }))
   }
 
-  private setReachedStart(id: string, value: boolean) {
-    this.store.setState(({ reachedStart }) => ({ reachedStart: { ...reachedStart, [id]: value } }))
+  private setTail(id: string, tail: Span | undefined) {
+    if (tail) this.store.setState(({ tails }) => ({ tails: { ...tails, [id]: tail } }))
+  }
+
+  /** Lỡ quá nhiều tin: phần cuối bắt đầu lại từ trang mới nhất. Đoạn cũ đang đọc thì giữ nguyên. */
+  private replaceTail(id: string, items: Message[]) {
+    this.store.setState(({ messages, tails, windows }) => {
+      const kept = Object.entries(windows).filter(
+        ([, { conversationId, span }]) => conversationId !== id || span.to !== null,
+      )
+      const reading = kept.some(([, { conversationId }]) => conversationId === id)
+      const old = reading ? (messages[id] ?? []) : []
+      return {
+        messages: { ...messages, [id]: mergeMessages(old, items) },
+        tails: {
+          ...tails,
+          [id]: { from: items[0]?.seq ?? 0, to: null, start: items.length < PAGE },
+        },
+        windows: Object.fromEntries(kept),
+      }
+    })
   }
 
   private dropLive(runId: string) {

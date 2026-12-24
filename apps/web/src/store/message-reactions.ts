@@ -3,6 +3,7 @@ import type { Api } from '../lib/api'
 import type { LocalDb } from '../lib/local-db'
 import type { ChatStore } from './chat-store'
 import { saveLastEmoji } from './last-emoji'
+import { within } from './span'
 
 /** Bấm vào cảm xúc mình đã thả thì gỡ, chưa thả thì thêm. */
 export function toggled(reactions: Reaction[], emoji: Emoji, me: Person, on: boolean): Reaction[] {
@@ -19,7 +20,7 @@ export const hasReacted = (reactions: Reaction[], emoji: Emoji, userId: string) 
 
 /**
  * Cảm xúc đổi cả ở những tin cũ, nên không đi theo số thứ tự của tin. Đang nối thì nhận từng thay
- * đổi. Nối lại sau khi mất mạng thì hỏi lại một lần cho mọi tin đang có.
+ * đổi. Nối lại sau khi mất mạng thì hỏi lại một lần cho những đoạn đang có.
  */
 export class MessageReactions {
   constructor(
@@ -49,13 +50,25 @@ export class MessageReactions {
   }
 
   async refresh(conversationId: string) {
-    const messages = this.store.getState().messages[conversationId] ?? []
-    const first = messages[0]?.seq
-    if (first === undefined) return
-    const { items } = await this.api.reactions(conversationId, first)
-    const latest = new Map(messages.map(({ id }): [string, Reaction[]] => [id, []]))
-    for (const { messageId, reactions } of items) latest.set(messageId, reactions)
-    this.set(conversationId, latest)
+    const { messages, tails, windows } = this.store.getState()
+    const all = messages[conversationId] ?? []
+    const spans = Object.values(windows).flatMap((window) =>
+      window.conversationId === conversationId ? window.span : [],
+    )
+    const tail = tails[conversationId]
+    if (tail) spans.push(tail)
+    // Chỉ hỏi đúng những đoạn đang có, vì giữa chúng có thể là hàng nghìn tin chưa tải.
+    await Promise.all(
+      spans.map(async (span) => {
+        const held = within(all, span)
+        const first = held[0]?.seq
+        if (first === undefined) return
+        const { items } = await this.api.reactions(conversationId, first, span.to ?? undefined)
+        const latest = new Map(held.map(({ id }): [string, Reaction[]] => [id, []]))
+        for (const { messageId, reactions } of items) latest.set(messageId, reactions)
+        this.set(conversationId, latest)
+      }),
+    )
   }
 
   /** Tin không đổi thì giữ nguyên đối tượng cũ, để màn hình không vẽ lại. */

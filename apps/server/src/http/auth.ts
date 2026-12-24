@@ -21,12 +21,28 @@ export function isSameOrigin(request: FastifyRequest, publicUrl: string): boolea
   return request.headers.origin === new URL(publicUrl).origin
 }
 
+/**
+ * Mở app là gửi nhiều yêu cầu cùng lúc với một cookie, nên chúng dùng chung một lần kiểm tra. Kiểm tra
+ * xong là bỏ, nên khóa tài khoản hay đổi quyền vẫn có hiệu lực ngay ở yêu cầu sau.
+ */
+function shared<T>(check: (request: FastifyRequest) => Promise<T>) {
+  const running = new Map<string, Promise<T>>()
+  return (request: FastifyRequest, key: string): Promise<T> => {
+    const current = running.get(key)
+    if (current) return current
+    const next = check(request).finally(() => running.delete(key))
+    running.set(key, next)
+    return next
+  }
+}
+
 export function createAuthenticator(services: Services, auth: Auth) {
+  const bySession = shared((request) => authenticateSession(services, auth, authHeaders(request)))
   return async (request: FastifyRequest): Promise<Principal | null> => {
     const token = bearer(request)
     if (token) return authenticateApiKey(services, token)
-    if (!request.headers.cookie) return null
-    return authenticateSession(services, auth, authHeaders(request))
+    const { cookie } = request.headers
+    return cookie ? bySession(request, cookie) : null
   }
 }
 
@@ -35,6 +51,7 @@ export function registerAuth(app: FastifyInstance, services: Services, auth: Aut
   const authenticate = createAuthenticator(services, auth)
   app.decorateRequest('principal', null)
   app.addHook('onRequest', async (request) => {
+    if (request.url.startsWith('/health/')) return
     request.principal = await authenticate(request)
     if (
       request.principal?.kind === 'user' &&

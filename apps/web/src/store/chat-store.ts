@@ -14,6 +14,7 @@ import type {
 } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 import { readLastEmoji } from './last-emoji'
+import type { Span } from './span'
 
 /** File người dùng đã chọn. Nội dung nằm riêng trong `OutgoingFiles`, tìm theo `key`. */
 export interface LocalFile {
@@ -69,7 +70,10 @@ export interface ChatState {
   conversations: Conversation[]
   agents: Agent[]
   messages: Record<string, Message[]>
-  reachedStart: Record<string, boolean>
+  /** Phần cuối liền mạch của từng cuộc trò chuyện đã mở. */
+  tails: Record<string, Span>
+  /** Đoạn riêng của một nơi, theo `placeKey`: tin cũ đang xem, hoặc phần của một topic hay luồng. */
+  windows: Record<string, { conversationId: string; span: Span }>
   runs: Record<string, Run[]>
   live: Record<string, LiveText>
   /** Những người đang gõ. */
@@ -110,7 +114,8 @@ export const createChatStore = () =>
     conversations: [],
     agents: [],
     messages: {},
-    reachedStart: {},
+    tails: {},
+    windows: {},
     runs: {},
     live: {},
     typing: [],

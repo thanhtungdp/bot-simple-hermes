@@ -83,7 +83,10 @@ export function ChatPage() {
   const conversation = useChat((state) => state.conversations.find((item) => item.id === id))
   // Luồng trả lời nằm trong topic của tin mở đầu.
   const rootTopic = useChat(
-    (state) => state.messages[id ?? '']?.find((message) => message.id === threadId)?.topicId,
+    (state) =>
+      state.messages[id ?? '']?.find(
+        (message) => message.id === threadId || message.threadId === threadId,
+      )?.topicId,
   )
   const topic = conversation && topicAt(conversation, threadId ? rootTopic : topicId)
   const [panelOpen, setPanel] = useState(columns === 3 && (engine.trail.panelOpen ?? true))

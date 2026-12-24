@@ -1,5 +1,6 @@
 import type { Conversation, Topic } from '@simple/contracts'
 import { IconButton, Spinner } from '@simple/ui-web'
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
@@ -20,7 +21,7 @@ import { useMarkRead } from './use-mark-read'
 
 function EmptyThread({ conversation }: { conversation: Conversation }) {
   const { t } = useLocale()
-  const loaded = useChat((state) => state.reachedStart[conversation.id])
+  const loaded = useChat((state) => state.tails[conversation.id]?.start)
   const online = useChat((state) => state.link === 'online')
   const { agent, peer, title } = conversation
   const words = agent ? 'chat' : peer ? 'person' : undefined
@@ -88,7 +89,8 @@ export function ThreadView(props: {
 }) {
   const { conversation, topic, showBack, panelOpen, onTogglePanel } = props
   const { id, title, agent, peer, lastSeq } = conversation
-  const place = { conversationId: id, threadId: null, topicId: topicKey(topic) }
+  const topicId = topicKey(topic)
+  const place = useMemo(() => ({ conversationId: id, threadId: null, topicId }), [id, topicId])
   const { t } = useLocale()
   const navigate = useNavigate()
   const me = useMe()

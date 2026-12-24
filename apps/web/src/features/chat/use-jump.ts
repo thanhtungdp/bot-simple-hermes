@@ -1,7 +1,8 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import type { VListHandle } from 'virtua'
-import { useEngine } from '../../app/chat-provider'
+import { useChat, useEngine } from '../../app/chat-provider'
+import type { Place } from '../../store/chat-store'
 import type { TimelineItem } from './timeline'
 
 const FLASH_MS = 2_400
@@ -27,11 +28,12 @@ export function holdSteady(place: () => void) {
 }
 
 /**
- * Nhảy tới tin có số thứ tự ghi trên địa chỉ (`?at=123`), tải thêm tin cũ nếu cần, rồi tô sáng.
+ * Nhảy tới tin có số thứ tự ghi trên địa chỉ (`?at=123`), tải đoạn quanh nó nếu cần, rồi tô sáng.
  * Bấm lại đúng kết quả đó vẫn nhảy, vì mỗi lần chuyển trang có một mã riêng.
  */
-export function useJump(id: string, items: TimelineItem[], list: RefObject<VListHandle | null>) {
+export function useJump(place: Place, items: TimelineItem[], list: RefObject<VListHandle | null>) {
   const engine = useEngine()
+  const loaded = useChat((state) => Boolean(state.tails[place.conversationId]))
   const [params] = useSearchParams()
   const { key } = useLocation()
   const target = Number(params.get('at')) || null
@@ -39,9 +41,10 @@ export function useJump(id: string, items: TimelineItem[], list: RefObject<VList
   const [flash, setFlash] = useState<number | null>(null)
   const pending = target !== null && done.current !== key
 
+  // Chạy lại khi bấm đúng kết quả cũ
   useEffect(() => {
-    if (target !== null) void engine.loadUntil(id, target)
-  }, [engine, id, target, key])
+    if (target !== null && loaded) void engine.history.around(place, target)
+  }, [engine, place, target, key, loaded])
 
   const index = pending
     ? items.findIndex((item) => item.type === 'message' && item.message.seq === target)

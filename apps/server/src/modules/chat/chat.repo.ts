@@ -1,6 +1,6 @@
 import type { FileInfo, Mention, Message, Quote, Reaction } from '@simple/contracts'
 import { conversations, type Db, messages, type Tx } from '@simple/db'
-import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import { attachFiles, filesOfMessages } from '../files'
 import { isErased, quotesOf } from './quotes.repo'
@@ -63,26 +63,6 @@ export async function toMessages(tx: Db | Tx, rows: MessageRow[]): Promise<Messa
       quote: quotes.get(row.replyToId ?? ''),
     }),
   )
-}
-
-export async function findMessages(
-  tx: Tx,
-  query: { conversationId: string; afterSeq?: number; beforeSeq?: number; limit: number },
-) {
-  const forward = query.afterSeq !== undefined
-  const rows = await tx
-    .select()
-    .from(messages)
-    .where(
-      and(
-        eq(messages.conversationId, query.conversationId),
-        query.afterSeq === undefined ? undefined : gt(messages.seq, query.afterSeq),
-        query.beforeSeq === undefined ? undefined : lt(messages.seq, query.beforeSeq),
-      ),
-    )
-    .orderBy(forward ? asc(messages.seq) : desc(messages.seq))
-    .limit(query.limit)
-  return toMessages(tx, forward ? rows : rows.reverse())
 }
 
 export interface NewMessage {

@@ -31,7 +31,7 @@ const message = (seq: number, reactions: Reaction[] = []): Message => ({
 
 async function setup(messages: Message[], api: Partial<Api>) {
   const store = createChatStore()
-  store.setState({ messages: { c: messages } })
+  store.setState({ messages: { c: messages }, tails: { c: { from: 0, to: null, start: true } } })
   const db = await openLocalDb(crypto.randomUUID())
   const reactions = new MessageReactions(api as Api, db, store)
   return { reactions, all: () => store.getState().messages.c ?? [] }

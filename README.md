@@ -38,7 +38,8 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.7 works end to end, from install to finished file.
+Version 0.8 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
+3 million messages (a year of data) on two CPU cores: 95% of group opens finish within 0.07 s.
 
 |                                |                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |

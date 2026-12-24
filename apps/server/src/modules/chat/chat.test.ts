@@ -48,6 +48,28 @@ describe('nhắn tin', () => {
     expect(await texts('?afterSeq=3')).toEqual(['4'])
   })
 
+  it('đọc riêng một luồng trả lời, gồm cả tin mở đầu và số tin trả lời', async () => {
+    const { token } = await h.createUser()
+    const { body: channel } = await h.call(token, 'POST', '/v1/conversations', { title: 'Kho' })
+    const url = `/v1/conversations/${channel.id}/messages`
+    const post = async (text: string, threadId?: string) =>
+      (await h.call(token, 'POST', url, { text, threadId })).body
+    const root = await post('gốc')
+    await post('khác')
+    await post('một', root.id)
+    await post('khác nữa')
+    await post('hai', root.id)
+    const read = async (query: string) =>
+      (await h.call(token, 'GET', `${url}?threadId=${root.id}${query}`)).body.items
+    const texts = (items: { text: string }[]) => items.map(({ text }) => text)
+    const all = await read('')
+    expect(texts(all)).toEqual(['gốc', 'một', 'hai'])
+    expect(all[0].replies).toBe(2)
+    expect(texts(await read('&limit=2'))).toEqual(['một', 'hai'])
+    expect(texts(await read(`&afterSeq=${root.seq}`))).toEqual(['một', 'hai'])
+    expect(texts(await read('&beforeSeq=5&limit=2'))).toEqual(['gốc', 'một'])
+  })
+
   it('người ngoài không đọc và không gửi được', async () => {
     const owner = await h.createUser()
     const url = await conversation(owner.token)

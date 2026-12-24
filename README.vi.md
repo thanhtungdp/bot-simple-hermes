@@ -38,7 +38,8 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.7 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.8 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
+(một năm dữ liệu) trên hai nhân xử lý: 95% lần mở nhóm xong trong 0,07 giây.
 
 |                              |                                                                                         |
 | ---------------------------- | --------------------------------------------------------------------------------------- |

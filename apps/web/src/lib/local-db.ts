@@ -14,6 +14,9 @@ interface Schema extends DBSchema {
 const nameFor = (userId: string) => `simple-${userId}`
 const rangeOf = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER])
 
+const isNext = (later: Message | undefined, message: Message) =>
+  !later || later.seq === message.seq + 1
+
 /** Bản sao trên máy: mở lại kênh thấy ngay, và tin chưa gửi không mất khi đóng app. */
 export async function openLocalDb(userId: string) {
   const db = await openDB<Schema>(nameFor(userId), 4, {
@@ -45,7 +48,8 @@ export async function openLocalDb(userId: string) {
       let cursor = await db
         .transaction('messages')
         .store.openCursor(rangeOf(conversationId), 'prev')
-      while (cursor && found.length < limit) {
+      // Chỉ lấy phần cuối liền mạch. Tin cũ lẻ tẻ nằm trước một chỗ hở thì bỏ qua.
+      while (cursor && found.length < limit && isNext(found.at(-1), cursor.value)) {
         found.push(cursor.value)
         cursor = await cursor.continue()
       }
@@ -54,6 +58,17 @@ export async function openLocalDb(userId: string) {
     async saveMessages(items: Message[]) {
       const tx = db.transaction('messages', 'readwrite')
       await Promise.all([...items.map((item) => tx.store.put(item)), tx.done])
+    },
+    /** Mỗi cuộc trò chuyện chỉ giữ phần cuối trên máy, để dùng cả năm cũng không đầy bộ nhớ. */
+    async trimMessages(conversationId: string, keep: number) {
+      const tx = db.transaction('messages', 'readwrite')
+      let cursor = await tx.store.openKeyCursor(rangeOf(conversationId), 'prev')
+      if (cursor) cursor = await cursor.advance(keep)
+      if (cursor) {
+        const [, seq] = cursor.key
+        await tx.store.delete(IDBKeyRange.bound([conversationId, 0], [conversationId, seq]))
+      }
+      await tx.done
     },
     /** Máy chủ vừa khôi phục dữ liệu cũ thì tin đã lưu trên máy không còn đúng. */
     async forgetIfRestored(history: string | null) {

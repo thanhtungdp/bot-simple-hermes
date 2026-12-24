@@ -57,6 +57,13 @@ export class NetworkError extends Error {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 type List<T> = { items: T[] }
+export interface PageRange {
+  afterSeq?: number
+  beforeSeq?: number
+  topicId?: string
+  threadId?: string
+  limit: number
+}
 type SharedRange = SharedFilter & { before?: string; limit: number }
 
 /** Khi xem thử như người khác thì chỉ được đọc. Lời nhắn này hiện khi bấm vào việc sẽ thay đổi dữ liệu. */
@@ -241,8 +248,8 @@ export const api = {
     topicId: string | null
   }) => request('POST', `/v1/conversations/${conversationId}/typing`, place),
   people: () => request<List<Colleague>>('GET', '/v1/users'),
-  messages: (id: string, range: { afterSeq?: number; beforeSeq?: number; limit: number }) =>
-    request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query(range)}`),
+  messages: (id: string, range: PageRange) =>
+    request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query({ ...range })}`),
   sendMessage: (
     id: string,
     body: {
@@ -286,10 +293,10 @@ export const api = {
       emoji,
       on,
     }),
-  reactions: (id: string, fromSeq: number) =>
+  reactions: (id: string, fromSeq: number, toSeq?: number) =>
     request<List<{ messageId: string; reactions: Reaction[] }>>(
       'GET',
-      `/v1/conversations/${id}/reactions?${query({ fromSeq })}`,
+      `/v1/conversations/${id}/reactions?${query({ fromSeq, toSeq })}`,
     ),
   search: (q: string, before?: string) =>
     request<List<Message>>('GET', `/v1/search?${query({ q, before })}`),

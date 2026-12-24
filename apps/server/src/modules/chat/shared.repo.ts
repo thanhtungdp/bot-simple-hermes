@@ -3,7 +3,7 @@ import { FILE_GROUPS } from '@simple/contracts/file-groups'
 import { files, messages, type Tx } from '@simple/db'
 import { and, desc, eq, gt, gte, isNotNull, isNull, like, lt, not, or, sql } from 'drizzle-orm'
 import { toFileInfo } from '../files'
-import { containsAll } from './search.repo'
+import { containsAll, mentionsAll } from './search.repo'
 
 interface Page extends SharedFilter {
   conversationId: string
@@ -74,7 +74,7 @@ export async function findLinks(tx: Tx, input: Page): Promise<SharedLink[]> {
         eq(messages.conversationId, conversationId),
         or(like(messages.text, '%https://%'), like(messages.text, '%http://%')),
         before ? lt(messages.id, before) : undefined,
-        containsAll(messages.text, words),
+        mentionsAll(words),
         matching(input),
       ),
     )

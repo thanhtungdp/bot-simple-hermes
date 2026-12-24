@@ -1,6 +1,6 @@
 import type { Emoji, Reaction } from '@simple/contracts'
 import { agents, type Db, messageReactions, messages, type Tx, users } from '@simple/db'
-import { and, asc, eq, gte, inArray, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm'
 import { notifyLive } from '../../platform/live'
 
 type Row = { messageId: string; emoji: string; id: string; name: string }
@@ -36,14 +36,24 @@ export async function reactionsOf(db: Db | Tx, messageIds: string[]) {
   return grouped(rows)
 }
 
-export async function reactionsSince(tx: Tx, conversationId: string, fromSeq: number) {
+export async function reactionsBetween(
+  tx: Tx,
+  range: { conversationId: string; fromSeq: number; toSeq?: number | undefined },
+) {
+  const { conversationId, fromSeq, toSeq } = range
   const rows = await tx
     .select(COLUMNS)
     .from(messageReactions)
     .innerJoin(messages, eq(messages.id, messageReactions.messageId))
     .leftJoin(users, eq(users.id, messageReactions.userId))
     .leftJoin(agents, eq(agents.id, messageReactions.agentId))
-    .where(and(eq(messages.conversationId, conversationId), gte(messages.seq, fromSeq)))
+    .where(
+      and(
+        eq(messages.conversationId, conversationId),
+        gte(messages.seq, fromSeq),
+        toSeq === undefined ? undefined : lte(messages.seq, toSeq),
+      ),
+    )
     .orderBy(asc(messageReactions.createdAt))
   return grouped(rows)
 }

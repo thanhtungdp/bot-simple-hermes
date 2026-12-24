@@ -1,6 +1,8 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
+import { type Place, placeKey } from '../../store/chat-store'
+import { covers, spanOf } from '../../store/span'
 import type { TimelineItem } from './timeline'
 import { holdSteady } from './use-jump'
 
@@ -23,13 +25,14 @@ function anchorAt(items: TimelineItem[], from: number) {
  * `skip` khi sắp nhảy tới một tin cụ thể.
  */
 export function useResume(
-  id: string,
-  key: string,
+  place: Place,
   items: TimelineItem[],
   list: RefObject<VListHandle | null>,
   skip: boolean,
 ) {
   const engine = useEngine()
+  const id = place.conversationId
+  const key = placeKey(place)
   const { trail } = engine
   const [spot] = useState(() => (skip ? undefined : trail.spotOf(key)))
   const [measured] = useState(() => trail.measuredOf(key))
@@ -40,15 +43,16 @@ export function useResume(
   latest.current = items
 
   const target = waiting.current && spot ? spot.seq : null
-  const loaded = useChat((state) => Boolean(state.messages[id]?.length))
+  const loaded = useChat((state) => Boolean(state.tails[id]))
   useEffect(() => {
-    if (target !== null && loaded) void engine.loadUntil(id, target)
-  }, [engine, id, target, loaded])
-  const reached = useChat(
-    (state) =>
-      target !== null &&
-      (state.reachedStart[id] || (state.messages[id]?.[0]?.seq ?? Infinity) <= target),
-  )
+    if (target !== null && loaded) void engine.history.around(place, target)
+  }, [engine, place, target, loaded])
+  const span = useChat((state) => spanOf(state, place))
+  const reached = target !== null && covers(span, target)
+  /** Đang xem đoạn cũ thì tin cuối thật của cuộc trò chuyện nằm ngoài danh sách. */
+  const end = useChat((state) => (span?.to ? (state.messages[id]?.at(-1)?.seq ?? 0) : 0))
+  const beyond = useRef(end)
+  beyond.current = end
 
   const release = useRef<() => void>(undefined)
   const ready = reached && items.length > 0
@@ -69,7 +73,10 @@ export function useResume(
       if (!handle || waiting.current) return
       const anchor = anchorAt(latest.current, handle.findItemIndex(offset))
       if (!anchor) return
-      const last = anchorAt(latest.current, latest.current.length - 1)?.seq ?? 0
+      const last = Math.max(
+        beyond.current,
+        anchorAt(latest.current, latest.current.length - 1)?.seq ?? 0,
+      )
       const before = trail.spotOf(key)?.seen ?? last
       const spotNow = {
         seq: anchor.seq,
