@@ -28,7 +28,11 @@ export const changeMembers = defineOperation({
     if (removesOthers || input.removeAgents.length > 0) assertChannelManager(ctx, channel)
 
     await addMembers(ctx.tx, input.id, input.addUsers)
-    await addAgents(ctx.tx, input.id, input.addAgents)
+    await addAgents(ctx.tx, {
+      conversationId: input.id,
+      userId: ctx.userId,
+      agentIds: input.addAgents,
+    })
     // Người vừa bị bớt cũng phải thấy danh sách của mình đổi.
     const affected = await findMembers(ctx.tx, input.id)
     await removeMembers(ctx.tx, input.id, input.removeUsers)

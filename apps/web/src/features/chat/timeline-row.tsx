@@ -30,6 +30,7 @@ function Time({ at }: { at: string }) {
 
 function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
   const { t } = useLocale()
+  const me = useMe()
   const engine = useEngine()
   const live = useChat((state) => state.live[run.id])
   const act = async (task: Promise<Run>) => {
@@ -63,13 +64,14 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
           <BotText text={live.start > 0 ? `… ${live.text}` : live.text} />
         </div>
       )}
-      {run.approval && <ApprovalCard key={run.approval.id} approval={run.approval} />}
+      {run.approval && <ApprovalCard key={run.approval.id} run={run} approval={run.approval} />}
       <div className="mt-2">
-        {ended ? (
+        {ended && run.requestedBy === me.id && (
           <Button variant="secondary" icon="retry" onClick={() => act(api.retryRun(run.id))}>
             {t('run.retry')}
           </Button>
-        ) : (
+        )}
+        {!ended && (
           <Button variant="secondary" icon="stop" onClick={() => act(api.stopRun(run.id))}>
             {t('run.stop')}
           </Button>
@@ -108,10 +110,18 @@ function PendingRow({ message }: { message: PendingMessage }) {
               <span className="font-semibold text-danger">
                 {message.reason || t('message.failed')}
               </span>
-              <Button variant="quiet" onClick={() => engine.retry(message.clientId)}>
+              <Button
+                variant="quiet"
+                className="shrink-0"
+                onClick={() => engine.retry(message.clientId)}
+              >
                 {t('common.retry')}
               </Button>
-              <Button variant="quiet" onClick={() => engine.discard(message.clientId)}>
+              <Button
+                variant="quiet"
+                className="shrink-0"
+                onClick={() => engine.discard(message.clientId)}
+              >
                 {t('common.delete')}
               </Button>
             </>

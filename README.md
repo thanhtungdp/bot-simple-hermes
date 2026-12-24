@@ -106,7 +106,7 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [ ] Four Liquid themes
 - [x] Group channels with people and bots, @mentions and threads
 - [x] Invite links, roles, disabling accounts
-- [ ] Who may use each bot and approve its actions
+- [x] Choose who may use each bot and who approves its actions
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes
 

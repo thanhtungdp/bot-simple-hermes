@@ -8,6 +8,8 @@ export type LiveMessage =
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
   /** Có kênh mới, đổi tên kênh hoặc đổi thành viên, app cần tải lại danh sách. */
   | { type: 'conversations' }
+  /** Danh sách lệnh chờ quản trị duyệt vừa đổi. */
+  | { type: 'approvals' }
   /** Vai trò hoặc quyền của chính người này vừa đổi. */
   | { type: 'me' }
   /** Nhịp đều đặn để app biết kết nối còn sống. */

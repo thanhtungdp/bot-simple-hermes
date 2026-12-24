@@ -1,15 +1,9 @@
-import {
-  findMentions,
-  Id,
-  MAX_FILES_PER_MESSAGE,
-  MAX_MESSAGE_LENGTH,
-  Message,
-} from '@simple/contracts'
+import { Id, MAX_FILES_PER_MESSAGE, MAX_MESSAGE_LENGTH, Message } from '@simple/contracts'
 import { z } from 'zod'
 import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { assertMember } from '../../../platform/membership'
-import { assertThread, findMentionable } from '../channel.repo'
+import { assertThread, resolveMentions } from '../channel.repo'
 import { appendMessage } from '../chat.repo'
 
 export const sendMessage = defineOperation({
@@ -45,13 +39,10 @@ export const sendMessage = defineOperation({
     }
     await assertMember(ctx.tx, input.conversationId, ctx.userId)
     if (input.threadId) await assertThread(ctx.tx, input.conversationId, input.threadId)
-    const people = input.text.includes('@')
-      ? await findMentionable(ctx.tx, input.conversationId)
-      : []
-    const targets = findMentions(input.text, people).map(({ target }) => target)
+    const mentions = await resolveMentions(ctx.tx, { ...input, userId: ctx.userId })
     const { message, created } = await appendMessage(ctx.tx, {
       ...input,
-      mentions: [...new Set(targets)],
+      mentions,
       sender: { kind: 'user', id: ctx.userId, name: ctx.principal.name },
     })
     if (created) await ctx.emit('message.created', message)

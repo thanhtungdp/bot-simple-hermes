@@ -1,17 +1,34 @@
+import type { MessageKey } from '@simple/i18n'
 import { cx, Icon, type IconName, Logo } from '@simple/ui-web'
 import { NavLink, Outlet, useMatch } from 'react-router'
 import { useColumns } from '../lib/use-media'
+import { useChat } from './chat-provider'
 import { useLocale } from './locale'
+import { useMe } from './session'
 
-const ITEMS = [
-  { to: '/', icon: 'chat', label: 'nav.chat' },
-  { to: '/settings', icon: 'settings', label: 'nav.settings' },
-] as const satisfies { to: string; icon: IconName; label: string }[]
+interface NavItem {
+  to: string
+  icon: IconName
+  label: MessageKey
+  count?: number
+}
+
+function useNavItems(): NavItem[] {
+  const decides = useMe().permissions.includes('approvals.decide')
+  const count = useChat((state) => state.approvals.length)
+  return [
+    { to: '/', icon: 'chat', label: 'nav.chat' },
+    ...(decides
+      ? [{ to: '/approvals', icon: 'shield' as const, label: 'nav.approvals' as const, count }]
+      : []),
+    { to: '/settings', icon: 'settings', label: 'nav.settings' },
+  ]
+}
 
 function NavItems({ vertical }: { vertical: boolean }) {
   const { t } = useLocale()
   const inChat = useMatch('/c/:id/*')
-  return ITEMS.map((item) => (
+  return useNavItems().map((item) => (
     <NavLink
       key={item.to}
       to={item.to}
@@ -26,7 +43,14 @@ function NavItems({ vertical }: { vertical: boolean }) {
         )
       }
     >
-      <Icon name={item.icon} />
+      <span className="relative">
+        <Icon name={item.icon} />
+        {Boolean(item.count) && (
+          <span className="absolute -top-1.5 -right-3 min-w-4.5 rounded-full bg-danger px-1 text-center text-[11px] leading-4.5 font-bold text-on-signal">
+            {item.count}
+          </span>
+        )}
+      </span>
       {t(item.label)}
     </NavLink>
   ))

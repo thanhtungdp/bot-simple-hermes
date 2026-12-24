@@ -10,6 +10,8 @@ export type LiveNotice =
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
   /** Có yêu cầu dừng hoặc câu trả lời mới cho lượt chạy này. */
   | { type: 'control'; runId: string }
+  /** Có lệnh mới chờ quản trị duyệt, hoặc vừa có người quyết định. */
+  | { type: 'approvals' }
   /** Danh sách cuộc trò chuyện của những người này vừa đổi. */
   | { type: 'conversations'; userIds: string[] }
   /** Quyền hoặc trạng thái tài khoản vừa đổi, các màn hình đang mở phải kiểm tra lại. */

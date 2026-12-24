@@ -1,8 +1,9 @@
 import { Conversation, Id } from '@simple/contracts'
 import { z } from 'zod'
+import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
+import { usableAgents } from '../../../platform/agent-access'
 import { openAgentConversation } from '../../chat'
-import { getAgent } from '../agents.repo'
 
 export const openConversation = defineOperation({
   name: 'agents.openConversation',
@@ -13,7 +14,8 @@ export const openConversation = defineOperation({
   permission: 'chat.write',
   http: { method: 'POST', path: '/v1/agents/:agentId/conversation' },
   handler: async (ctx, { agentId }) => {
-    const agent = await getAgent(ctx.tx, agentId)
+    const agent = (await usableAgents(ctx.tx, ctx.userId)).find(({ id }) => id === agentId)
+    if (!agent) throw notFound('bot')
     return openAgentConversation(ctx.tx, { agentId, title: agent.name, userId: ctx.userId })
   },
 })

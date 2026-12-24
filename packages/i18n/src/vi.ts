@@ -218,6 +218,26 @@ export const vi = {
   'thread.activity': '{name} trả lời trong “{title}”',
   'thread.activityOld': '{name} trả lời trong một chủ đề cũ',
   'mention.label': 'Chọn người hoặc bot để gọi',
+
+  'nav.approvals': 'Duyệt',
+  'approvals.title': 'Chờ duyệt',
+  'approvals.empty': 'Không có lệnh nào đang chờ.',
+  'approvals.for': '{name} giao: {task}',
+  'approval.waitManager': 'Đang chờ quản trị duyệt.',
+  'approval.waitRequester': 'Đang chờ người giao việc trả lời.',
+  'bots.access': 'Ai được dùng',
+  'bots.accessHint': 'Chủ sở hữu và quản trị luôn dùng được mọi bot.',
+  'bots.everyone': 'Mọi người',
+  'bots.restricted': 'Chỉ người được chọn',
+  'bots.allowed': 'Người được dùng',
+  'bots.approver': 'Ai duyệt lệnh rủi ro',
+  'bots.approverManagers': 'Quản trị',
+  'bots.approverRequester': 'Người giao việc',
+  'bots.approverManagersHint': 'Lệnh hiện ở mục Duyệt của chủ sở hữu và quản trị.',
+  'bots.approverRequesterHint':
+    'Người giao việc tự duyệt. Chỉ nên chọn khi bot không làm được việc nguy hiểm.',
+  'bots.enabled': 'Đang bật',
+  'bots.off': 'Đang tắt',
 } as const
 
 export type MessageKey = keyof typeof vi

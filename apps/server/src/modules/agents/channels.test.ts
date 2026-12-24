@@ -1,4 +1,5 @@
 import type { Agent, Conversation, Message, Run } from '@simple/contracts'
+import { agentRuns } from '@simple/db'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createHarness, type Harness } from '../../../test/harness'
 import { MOCK_KEY, type MockHermes, startMockHermes } from '../../../test/mock-hermes'
@@ -26,6 +27,8 @@ const createBot = async (serverId: string, name: string): Promise<Agent> => {
 }
 
 beforeEach(async () => {
+  // Lượt còn dở của bài trước trỏ tới máy chủ đã tắt, để lại thì Worker cứ thử nối.
+  await h.services.db.delete(agentRuns)
   hermes = await startMockHermes()
   jobs = createJobs(h.services, h.log)
   owner = await h.createUser('owner')

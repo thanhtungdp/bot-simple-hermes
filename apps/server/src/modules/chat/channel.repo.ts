@@ -1,4 +1,4 @@
-import type { AgentLook, Mentionable } from '@simple/contracts'
+import { type AgentLook, findMentions, type Mentionable } from '@simple/contracts'
 import {
   agents,
   conversationAgents,
@@ -12,6 +12,7 @@ import {
 import { and, asc, count, eq, inArray, isNull } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
+import { usableAgents } from '../../platform/agent-access'
 import { assertMember } from '../../platform/membership'
 
 export async function agentsOfChannels(db: Db | Tx, ids: string[]) {
@@ -85,14 +86,19 @@ export async function addMembers(tx: Tx, conversationId: string, userIds: string
     .onConflictDoNothing()
 }
 
-export async function addAgents(tx: Tx, conversationId: string, agentIds: string[]) {
+/** Chỉ đưa vào kênh được những bot mà chính mình được dùng. */
+export async function addAgents(
+  tx: Tx,
+  {
+    conversationId,
+    userId,
+    agentIds,
+  }: { conversationId: string; userId: string; agentIds: string[] },
+) {
   const ids = [...new Set(agentIds)]
   if (ids.length === 0) return
-  const enabled = await tx
-    .select({ id: agents.id })
-    .from(agents)
-    .where(and(inArray(agents.id, ids), eq(agents.enabled, true)))
-  if (enabled.length < ids.length) throw notFound('bot')
+  const usable = new Set((await usableAgents(tx, userId)).map(({ id }) => id))
+  if (ids.some((id) => !usable.has(id))) throw notFound('bot')
   await tx
     .insert(conversationAgents)
     .values(ids.map((agentId) => ({ conversationId, agentId })))
@@ -124,19 +130,45 @@ export async function removeAgents(tx: Tx, conversationId: string, agentIds: str
     )
 }
 
-/** Những ai gọi được bằng @ ở đây. Cuộc nhắn riêng với bot thì không cần gọi. */
-export async function findMentionable(tx: Tx, conversationId: string): Promise<Mentionable[]> {
+/**
+ * Tìm những ai được gọi bằng @. Cuộc nhắn riêng thì mọi tin đều giao cho bot của nó.
+ * Bot mà người gửi không được dùng thì từ chối ngay, thay vì để họ chờ một câu trả lời không tới.
+ */
+export async function resolveMentions(
+  tx: Tx,
+  input: { conversationId: string; userId: string; text: string },
+): Promise<Mentionable[]> {
   const [row] = await tx
-    .select({ kind: conversations.kind })
+    .select({ kind: conversations.kind, agent: agents })
     .from(conversations)
-    .where(eq(conversations.id, conversationId))
-  if (row?.kind !== 'channel') return []
-  const people = await findMembers(tx, conversationId)
-  const bots = (await agentsOfChannels(tx, [conversationId])).get(conversationId) ?? []
-  return [
+    .leftJoin(agents, eq(agents.id, conversations.agentId))
+    .where(eq(conversations.id, input.conversationId))
+  if (row?.agent) {
+    await assertUsable(tx, input.userId, [row.agent])
+    return []
+  }
+  if (row?.kind !== 'channel' || !input.text.includes('@')) return []
+  const people = await findMembers(tx, input.conversationId)
+  const bots = (await agentsOfChannels(tx, [input.conversationId])).get(input.conversationId) ?? []
+  const everyone: Mentionable[] = [
     ...bots.map(({ id, name }) => ({ kind: 'agent' as const, id, name })),
     ...people.map((person) => ({ kind: 'user' as const, ...person })),
   ]
+  const called = [...new Set(findMentions(input.text, everyone).map(({ target }) => target))]
+  await assertUsable(
+    tx,
+    input.userId,
+    called.filter(({ kind }) => kind === 'agent'),
+  )
+  return called
+}
+
+async function assertUsable(tx: Tx, userId: string, wanted: { id: string; name: string }[]) {
+  if (wanted.length === 0) return
+  const usable = new Set((await usableAgents(tx, userId)).map(({ id }) => id))
+  const refused = wanted.find(({ id }) => !usable.has(id))
+  if (refused)
+    throw new AppError('forbidden', `Bạn chưa được dùng ${refused.name}, hoặc bot đang tắt`)
 }
 
 /** Chủ đề chỉ có một tầng: luôn trả lời vào tin mở đầu nằm ở luồng chính của kênh. */

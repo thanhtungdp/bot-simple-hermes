@@ -1,4 +1,4 @@
-import type { AgentServer } from '@simple/contracts'
+import type { Agent, AgentServer } from '@simple/contracts'
 import { BotFace, Button, Icon, Spinner } from '@simple/ui-web'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -8,9 +8,14 @@ import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { Card } from './card'
 import { CreateBotDialog } from './create-bot-dialog'
+import { EditBotDialog } from './edit-bot-dialog'
 import { ServerDialog } from './server-dialog'
 
-type Open = { type: 'connect' } | { type: 'reconnect'; server: AgentServer } | { type: 'bot' }
+type Open =
+  | { type: 'connect' }
+  | { type: 'reconnect'; server: AgentServer }
+  | { type: 'bot' }
+  | { type: 'edit'; agent: Agent }
 
 export function AgentsTab() {
   const { t } = useLocale()
@@ -83,12 +88,30 @@ export function AgentsTab() {
         )}
         <ul className="flex flex-col gap-2">
           {agents.map((agent) => (
-            <li key={agent.id} className="flex items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3">
-              <BotFace color={agent.color} shape={agent.shape} />
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{agent.name}</span>
-                <span className="block truncate text-sm text-muted">{agent.role}</span>
-              </span>
+            <li key={agent.id}>
+              <button
+                type="button"
+                onClick={() => setOpen({ type: 'edit', agent })}
+                className="flex w-full items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3 text-left hover:bg-hover"
+              >
+                <BotFace
+                  color={agent.color}
+                  shape={agent.shape}
+                  mood={agent.enabled ? 'idle' : 'sleep'}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{agent.name}</span>
+                  <span className="block truncate text-sm text-muted">{agent.role}</span>
+                </span>
+                {(!agent.enabled || agent.access === 'restricted') && (
+                  <span className="shrink-0 text-sm text-muted">
+                    {t(agent.enabled ? 'bots.restricted' : 'bots.off')}
+                  </span>
+                )}
+                <span className="text-muted">
+                  <Icon name="next" size={18} />
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -101,6 +124,13 @@ export function AgentsTab() {
             await load()
             setOpen(open.type === 'connect' && agents.length === 0 ? { type: 'bot' } : undefined)
           }}
+        />
+      )}
+      {open?.type === 'edit' && (
+        <EditBotDialog
+          agent={open.agent}
+          onClose={close}
+          onSaved={() => engine.refreshConversations()}
         />
       )}
       {open?.type === 'bot' && servers && (

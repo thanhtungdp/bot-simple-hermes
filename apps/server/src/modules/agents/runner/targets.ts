@@ -1,6 +1,7 @@
 import type { Message } from '@simple/contracts'
-import { agentRuns, agents, conversations, messages, type Tx } from '@simple/db'
-import { and, eq, inArray, or } from 'drizzle-orm'
+import { agentRuns, conversations, messages, type Tx } from '@simple/db'
+import { and, eq, or } from 'drizzle-orm'
+import { usableAgents } from '../../../platform/agent-access'
 import { agentsOfChannels } from '../../chat'
 
 /** Cả chủ đề chỉ có một người nói chuyện với một bot thì tin tiếp theo không cần @ nữa. */
@@ -44,10 +45,7 @@ export async function findTargets(tx: Tx, message: Message) {
     const present = (await agentsOfChannels(tx, [conversation.id])).get(conversation.id) ?? []
     wanted = wanted.filter((id) => present.some((agent) => agent.id === id))
   }
-  if (wanted.length === 0) return { agentIds: [], threadId }
-  const enabled = await tx
-    .select({ id: agents.id })
-    .from(agents)
-    .where(and(inArray(agents.id, wanted), eq(agents.enabled, true)))
-  return { agentIds: enabled.map(({ id }) => id), threadId }
+  if (wanted.length === 0 || !message.sender.id) return { agentIds: [], threadId }
+  const usable = await usableAgents(tx, message.sender.id)
+  return { agentIds: usable.map(({ id }) => id).filter((id) => wanted.includes(id)), threadId }
 }

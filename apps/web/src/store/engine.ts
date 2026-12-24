@@ -88,10 +88,16 @@ export class ChatEngine {
       this.api.conversations(),
       this.api.agents(),
       this.api.activeRuns(),
+      this.loadApprovals(),
     ])
     this.store.setState({ conversations: items, agents: agents.items, ready: true })
     this.keepActiveRuns(active.items)
     await this.db.saveConversations(items)
+  }
+
+  async loadApprovals() {
+    const { items } = await this.api.approvals()
+    this.store.setState({ approvals: items })
   }
 
   /** Cuộc nhắn riêng với một bot, tạo mới nếu chưa có. */
@@ -192,6 +198,7 @@ export class ChatEngine {
 
   receive = (event: LiveMessage) => {
     if (event.type === 'resync') void this.sync()
+    if (event.type === 'approvals') void this.guard(() => this.loadApprovals())
     if (event.type === 'conversations') void this.refreshChannels()
     if (event.type === 'message') this.receiveMessage(event.message)
     if (event.type === 'run') this.receiveRun(event.run)

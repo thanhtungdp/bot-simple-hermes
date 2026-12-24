@@ -1,7 +1,7 @@
 import { Id, Run } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
-import { recordDecision } from '../control.repo'
+import { recordDecision } from '../approvals.repo'
 
 export const decide = defineOperation({
   name: 'agents.decide',
@@ -9,11 +9,12 @@ export const decide = defineOperation({
   kind: 'mutation',
   input: z.object({ id: Id, decision: z.string().trim().min(1).max(4000) }),
   output: Run,
-  permission: 'approvals.decide',
+  // Ai được quyết định còn tùy bot và người giao việc, `recordDecision` kiểm tra.
+  permission: 'chat.write',
   http: { method: 'POST', path: '/v1/approvals/:id/decide' },
   emits: ['approval.decided'],
   handler: async (ctx, { id, decision }) => {
-    const { run, approval } = await recordDecision(ctx.tx, { id, decision, userId: ctx.userId })
+    const { run, approval } = await recordDecision(ctx, { id, decision })
     await ctx.emit('approval.decided', {
       approvalId: id,
       runId: run.id,

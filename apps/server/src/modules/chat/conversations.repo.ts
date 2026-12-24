@@ -74,7 +74,7 @@ export async function insertChannel(
     .returning({ id: conversations.id })
   if (!row) throw new Error('Không tạo được kênh')
   await addMembers(tx, row.id, [input.userId, ...input.memberIds])
-  await addAgents(tx, row.id, input.agentIds)
+  await addAgents(tx, { ...input, conversationId: row.id })
   return getConversation(tx, input.userId, row.id)
 }
 

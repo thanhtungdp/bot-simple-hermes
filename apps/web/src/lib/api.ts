@@ -11,6 +11,7 @@ import type {
   Invite,
   Me,
   Message,
+  PendingApproval,
   Person,
   Run,
 } from '@simple/contracts'
@@ -103,7 +104,10 @@ export interface NewServer {
   maxConcurrentRuns: number
 }
 type Connected = { server: AgentServer; profiles: AgentProfile[] }
-export type NewAgent = Omit<Agent, 'id' | 'enabled'>
+export type NewAgent = Omit<Agent, 'id' | 'enabled' | 'access' | 'approver'>
+export type AgentChange = Partial<Omit<Agent, 'id' | 'serverId' | 'profile'>> & {
+  userIds?: string[]
+}
 
 export type MemberChange = Partial<
   Record<'addUsers' | 'removeUsers' | 'addAgents' | 'removeAgents', string[]>
@@ -173,11 +177,14 @@ export const api = {
   activeRuns: () => request<List<Run>>('GET', '/v1/runs/active'),
   stopRun: (id: string) => request<Run>('POST', `/v1/runs/${id}/stop`, {}),
   retryRun: (id: string) => request<Run>('POST', `/v1/runs/${id}/retry`, {}),
+  approvals: () => request<List<PendingApproval>>('GET', '/v1/approvals'),
   decide: (id: string, decision: string) =>
     request<Run>('POST', `/v1/approvals/${id}/decide`, { decision }),
 
   agents: () => request<List<Agent>>('GET', '/v1/agents'),
   createAgent: (body: NewAgent) => request<Agent>('POST', '/v1/agents', body),
+  updateAgent: (id: string, body: AgentChange) => request<Agent>('PATCH', `/v1/agents/${id}`, body),
+  agentUsers: (id: string) => request<{ userIds: string[] }>('GET', `/v1/agents/${id}/users`),
   openAgent: (id: string) => request<Conversation>('POST', `/v1/agents/${id}/conversation`, {}),
   servers: () => request<List<AgentServer>>('GET', '/v1/agent-servers'),
   connectServer: (body: NewServer) => request<Connected>('POST', '/v1/agent-servers', body),

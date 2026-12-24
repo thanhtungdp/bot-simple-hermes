@@ -4,6 +4,11 @@ import { Id, Timestamp } from './common'
 export const BotShape = z.enum(['round', 'square', 'hex'])
 export type BotShape = z.infer<typeof BotShape>
 
+/** `restricted` là chỉ những người được chọn. Quản trị luôn dùng được mọi bot. */
+export const AgentAccess = z.enum(['everyone', 'restricted'])
+/** Ai duyệt lệnh rủi ro: chính người giao việc, hoặc phải là quản trị. */
+export const AgentApprover = z.enum(['requester', 'managers'])
+
 export const Agent = z.object({
   id: Id,
   serverId: Id,
@@ -13,6 +18,8 @@ export const Agent = z.object({
   color: z.string(),
   shape: BotShape,
   enabled: z.boolean(),
+  access: AgentAccess,
+  approver: AgentApprover,
 })
 export type Agent = z.infer<typeof Agent>
 

@@ -1,6 +1,6 @@
 import type { Run } from '@simple/contracts'
 import { agentRuns, approvals, runSteps, type Tx } from '@simple/db'
-import { and, eq, isNull } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import { notifyLive } from '../../platform/live'
 import { assertMember } from '../../platform/membership'
@@ -8,7 +8,7 @@ import { findRun } from './runs.repo'
 
 type RunRow = typeof agentRuns.$inferSelect
 
-async function reload(tx: Tx, id: string): Promise<Run> {
+export async function reloadRun(tx: Tx, id: string): Promise<Run> {
   const run = await findRun(tx, id)
   if (!run) throw notFound('lượt chạy')
   await notifyLive(tx, { type: 'run', conversationId: run.conversationId, runId: id })
@@ -34,7 +34,7 @@ export async function requestStop(tx: Tx, run: RunRow): Promise<Run> {
   } else if (!run.finishedAt) {
     await tx.update(agentRuns).set({ stopRequestedAt: now }).where(eq(agentRuns.id, run.id))
   }
-  return reload(tx, run.id)
+  return reloadRun(tx, run.id)
 }
 
 export async function requeueRun(tx: Tx, run: RunRow): Promise<Run> {
@@ -56,25 +56,5 @@ export async function requeueRun(tx: Tx, run: RunRow): Promise<Run> {
       finishedAt: null,
     })
     .where(eq(agentRuns.id, run.id))
-  return reload(tx, run.id)
-}
-
-export async function recordDecision(
-  tx: Tx,
-  input: { id: string; decision: string; userId: string },
-) {
-  const [approval] = await tx.select().from(approvals).where(eq(approvals.id, input.id))
-  if (!approval) throw notFound('yêu cầu duyệt')
-  const run = await getOwnRun(tx, approval.runId, input.userId)
-  if (run.finishedAt) throw new AppError('conflict', 'Lượt này đã kết thúc')
-  if (approval.choices.length > 0 && !approval.choices.includes(input.decision)) {
-    throw new AppError('bad_request', 'Lựa chọn không có trong yêu cầu')
-  }
-  const updated = await tx
-    .update(approvals)
-    .set({ decision: input.decision, decidedBy: input.userId, decidedAt: new Date() })
-    .where(and(eq(approvals.id, input.id), isNull(approvals.decidedAt)))
-    .returning({ id: approvals.id })
-  if (updated.length === 0) throw new AppError('conflict', 'Yêu cầu này đã có người trả lời')
-  return { run: await reload(tx, run.id), approval }
+  return reloadRun(tx, run.id)
 }

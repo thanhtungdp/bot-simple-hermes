@@ -18,6 +18,8 @@ beforeAll(async () => {
 afterAll(() => h.close())
 
 beforeEach(async () => {
+  // Lượt còn dở của bài trước trỏ tới máy chủ đã tắt, để lại thì Worker cứ thử nối.
+  await h.services.db.delete(agentRuns)
   hermes = await startMockHermes()
   jobs = createJobs(h.services, h.log)
   token = (await h.createUser()).token

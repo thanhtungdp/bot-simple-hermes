@@ -1,6 +1,6 @@
 import type { Agent, AgentServer } from '@simple/contracts'
-import { agentServers, agents, type Tx } from '@simple/db'
-import { asc, eq } from 'drizzle-orm'
+import { agentServers, agents, agentUsers, type Tx, users } from '@simple/db'
+import { asc, eq, inArray } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 
 export const toServer = (row: typeof agentServers.$inferSelect): AgentServer => ({
@@ -44,12 +44,40 @@ export async function insertAgent(tx: Tx, values: typeof agents.$inferInsert): P
   return row
 }
 
-export async function findAgents(tx: Tx): Promise<Agent[]> {
-  return tx.select().from(agents).orderBy(asc(agents.id))
-}
-
 export async function getAgent(tx: Tx, id: string): Promise<Agent> {
   const [row] = await tx.select().from(agents).where(eq(agents.id, id))
   if (!row) throw notFound('bot')
   return row
+}
+
+/** Danh sách cho người quản lý, gồm cả bot đang tắt. */
+export const findAgents = (tx: Tx): Promise<Agent[]> =>
+  tx.select().from(agents).orderBy(asc(agents.id))
+
+export async function updateAgent(
+  tx: Tx,
+  id: string,
+  change: Partial<typeof agents.$inferInsert>,
+): Promise<Agent> {
+  if (Object.values(change).every((value) => value === undefined)) return getAgent(tx, id)
+  const [row] = await tx.update(agents).set(change).where(eq(agents.id, id)).returning()
+  if (!row) throw notFound('bot')
+  return row
+}
+
+export async function findAgentUsers(tx: Tx, agentId: string): Promise<string[]> {
+  const rows = await tx
+    .select({ id: agentUsers.userId })
+    .from(agentUsers)
+    .where(eq(agentUsers.agentId, agentId))
+  return rows.map(({ id }) => id)
+}
+
+export async function replaceAgentUsers(tx: Tx, agentId: string, userIds: string[]) {
+  await tx.delete(agentUsers).where(eq(agentUsers.agentId, agentId))
+  const ids = [...new Set(userIds)]
+  if (ids.length === 0) return
+  const known = await tx.select({ id: users.id }).from(users).where(inArray(users.id, ids))
+  if (known.length < ids.length) throw notFound('người dùng')
+  await tx.insert(agentUsers).values(ids.map((userId) => ({ agentId, userId })))
 }

@@ -5,6 +5,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   uniqueIndex,
   uuid,
@@ -36,8 +37,28 @@ export const agents = pgTable('agents', {
   color: text('color').notNull(),
   shape: text('shape', { enum: ['round', 'square', 'hex'] }).notNull(),
   enabled: boolean('enabled').notNull().default(true),
+  access: text('access', { enum: ['everyone', 'restricted'] })
+    .notNull()
+    .default('everyone'),
+  approver: text('approver', { enum: ['requester', 'managers'] })
+    .notNull()
+    .default('managers'),
   createdAt: createdAt(),
 })
+
+/** Những người được dùng một bot có `access` là `restricted`. */
+export const agentUsers = pgTable(
+  'agent_users',
+  {
+    agentId: uuid('agent_id')
+      .notNull()
+      .references(() => agents.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.agentId, t.userId] })],
+)
 
 export const agentRuns = pgTable(
   'agent_runs',

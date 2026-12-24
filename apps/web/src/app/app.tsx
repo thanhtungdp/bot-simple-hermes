@@ -1,6 +1,7 @@
 import { applyTheme, Spinner, ToastProvider } from '@simple/ui-web'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { ApprovalsPage } from '../features/approvals/approvals-page'
 import { AccountFromLinkPage } from '../features/auth/account-from-link-page'
 import { LoginPage } from '../features/auth/login-page'
 import { ResetPage } from '../features/auth/reset-page'
@@ -53,6 +54,7 @@ export function App() {
                     <Route path="/" element={<ChatPage />} />
                     <Route path="/c/:id" element={<ChatPage />} />
                     <Route path="/c/:id/t/:threadId" element={<ChatPage />} />
+                    <Route path="/approvals" element={<ApprovalsPage />} />
                     <Route path="/settings/:tab?" element={<SettingsPage />} />
                   </Route>
                 </Route>

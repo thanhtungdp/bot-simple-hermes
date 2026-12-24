@@ -1,8 +1,9 @@
-import { Agent, BotShape, Id } from '@simple/contracts'
+import { Agent, Id } from '@simple/contracts'
 import { z } from 'zod'
 import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { checkServer, endpointOf } from '../adapters'
+import { AgentProfileFields } from '../agent-fields'
 import { getServer, insertAgent } from '../agents.repo'
 
 export const createAgent = defineOperation({
@@ -16,10 +17,8 @@ export const createAgent = defineOperation({
       .regex(/^[\w-]{1,64}$/, 'Tên profile chỉ gồm chữ, số, gạch ngang và gạch dưới')
       .nullable()
       .default(null),
-    name: z.string().trim().min(1).max(60),
-    role: z.string().trim().max(120).default(''),
-    color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-    shape: BotShape,
+    ...AgentProfileFields,
+    role: AgentProfileFields.role.default(''),
   }),
   output: Agent,
   permission: 'agents.manage',

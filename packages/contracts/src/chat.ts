@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Agent } from './agents'
+import { Agent, Approval } from './agents'
 import { Id, Timestamp } from './common'
 import { FileInfo } from './files'
 import { MAX_MESSAGE_LENGTH } from './limits'
@@ -30,6 +30,17 @@ export type Message = z.infer<typeof Message>
 
 export const AgentLook = Agent.pick({ id: true, name: true, role: true, color: true, shape: true })
 export type AgentLook = z.infer<typeof AgentLook>
+
+/** Lệnh đang chờ quản trị duyệt, kèm đủ thông tin để quyết định mà không cần mở cuộc trò chuyện. */
+export const PendingApproval = Approval.extend({
+  runId: Id,
+  agent: AgentLook,
+  requestedBy: z.string(),
+  /** Phần đầu của tin đã giao việc. */
+  task: z.string(),
+  createdAt: Timestamp,
+})
+export type PendingApproval = z.infer<typeof PendingApproval>
 
 export const Conversation = z.object({
   id: Id,

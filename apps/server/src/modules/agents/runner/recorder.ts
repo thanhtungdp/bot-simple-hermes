@@ -54,6 +54,7 @@ export function recordPrompt(db: Db, loaded: LoadedRun, prompt: AgentPrompt) {
       .onConflictDoNothing()
       .returning({ id: approvals.id })
     if (!created) return
+    await notifyLive(tx, { type: 'approvals' })
     await tx.update(agentRuns).set({ status: 'waiting' }).where(eq(agentRuns.id, loaded.run.id))
     await appendEvent(
       tx,
@@ -80,10 +81,12 @@ export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) 
       .update(runSteps)
       .set({ status: outcome.status === 'completed' ? 'done' : 'failed' })
       .where(and(eq(runSteps.runId, loaded.run.id), eq(runSteps.status, 'running')))
-    await tx
+    const dropped = await tx
       .update(approvals)
       .set({ decidedAt: new Date() })
       .where(and(eq(approvals.runId, loaded.run.id), isNull(approvals.decidedAt)))
+      .returning({ id: approvals.id })
+    if (dropped.length > 0) await notifyLive(tx, { type: 'approvals' })
 
     if (outcome.status === 'completed') {
       if (outcome.text.trim() || outcome.fileIds.length > 0) {

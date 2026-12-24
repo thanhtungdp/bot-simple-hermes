@@ -10,7 +10,7 @@ import { setTheme } from './operations/set-theme'
 
 export { takeInvite } from './invites.repo'
 export { findManaged } from './manage'
-export { createUser, endSessions, findActiveUser, findUserByEmail } from './users.repo'
+export { createUser, endSessions, findActiveUser, findPeople, findUserByEmail } from './users.repo'
 export const userOperations = [
   me,
   setLocale,

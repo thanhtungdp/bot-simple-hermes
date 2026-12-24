@@ -1,4 +1,4 @@
-import type { Agent, Conversation, Message, Person, Run } from '@simple/contracts'
+import type { Agent, Conversation, Message, PendingApproval, Person, Run } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 
 /** File người dùng đã chọn. Nội dung nằm riêng trong `OutgoingFiles`, tìm theo `key`. */
@@ -49,6 +49,8 @@ export interface ChatState {
   reachedStart: Record<string, boolean>
   runs: Record<string, Run[]>
   live: Record<string, LiveText>
+  /** Lệnh chờ quản trị duyệt trong cả công ty. Người khác luôn thấy rỗng. */
+  approvals: PendingApproval[]
   /** Người trong từng kênh đã mở. */
   members: Record<string, Person[]>
   pending: PendingMessage[]
@@ -69,6 +71,7 @@ export const createChatStore = () =>
     reachedStart: {},
     runs: {},
     live: {},
+    approvals: [],
     members: {},
     pending: [],
     drafts: {},
