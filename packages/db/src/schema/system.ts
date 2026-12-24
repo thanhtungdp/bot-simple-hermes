@@ -1,0 +1,48 @@
+import { sql } from 'drizzle-orm'
+import { index, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core'
+import { at, createdAt, id } from './columns'
+
+/** Sự kiện được ghi cùng giao dịch với dữ liệu, Worker đọc ra để gửi webhook. */
+export const outbox = pgTable(
+  'outbox',
+  {
+    id: id(),
+    type: text('type').notNull(),
+    payload: jsonb('payload').notNull(),
+    traceId: text('trace_id').notNull(),
+    dispatchedAt: at('dispatched_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('outbox_pending_idx').on(t.id).where(sql`${t.dispatchedAt} is null`)],
+)
+
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    id: id(),
+    operation: text('operation').notNull(),
+    source: text('source', { enum: ['app', 'api', 'mcp', 'hook', 'system'] }).notNull(),
+    actorKind: text('actor_kind').notNull(),
+    actorId: uuid('actor_id'),
+    userId: uuid('user_id'),
+    outcome: text('outcome', { enum: ['ok', 'denied'] }).notNull(),
+    traceId: text('trace_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('audit_log_operation_idx').on(t.operation, t.id)],
+)
+
+export const idempotencyKeys = pgTable(
+  'idempotency_keys',
+  {
+    actorId: uuid('actor_id').notNull(),
+    key: text('key').notNull(),
+    requestHash: text('request_hash').notNull(),
+    response: jsonb('response'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.actorId, t.key] }),
+    index('idempotency_created_idx').on(t.createdAt),
+  ],
+)

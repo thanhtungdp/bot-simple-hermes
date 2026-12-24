@@ -1,0 +1,23 @@
+# Một image dùng chung cho api, worker và lệnh quản trị.
+FROM node:24-alpine AS build
+WORKDIR /repo
+RUN npm install -g pnpm@10.28.0
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/server/package.json apps/server/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/db/package.json packages/db/
+RUN pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm --filter @simple/server build \
+  && pnpm --filter @simple/server deploy --prod --legacy /out
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production MIGRATIONS_DIR=/app/migrations
+COPY --from=build /out/package.json ./
+COPY --from=build /out/node_modules ./node_modules
+COPY --from=build /repo/apps/server/dist ./dist
+COPY --from=build /repo/packages/db/migrations ./migrations
+USER node
+EXPOSE 3000
+CMD ["node", "--enable-source-maps", "dist/api.js"]

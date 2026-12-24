@@ -1,0 +1,40 @@
+import { z } from 'zod'
+
+const csv = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean),
+  )
+
+const Env = z.object({
+  DATABASE_URL: z.url(),
+  APP_SECRET: z
+    .base64()
+    .refine((value) => Buffer.from(value, 'base64').length === 32, 'phải là 32 byte dạng base64'),
+  PUBLIC_URL: z.url().default('http://localhost:8080'),
+  HOST: z.string().default('0.0.0.0'),
+  PORT: z.coerce.number().int().default(3000),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
+  LOG_DIR: z.string().optional(),
+  LOG_RETENTION_DAYS: z.coerce.number().int().min(1).default(14),
+  AUDIT_RETENTION_DAYS: z.coerce.number().int().min(1).default(365),
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(600),
+  TRUST_PROXY: z.stringbool().default(false),
+  WEBHOOK_ALLOW_INTERNAL: csv,
+  MIGRATIONS_DIR: z.string().optional(),
+})
+
+export type Config = z.infer<typeof Env>
+
+export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
+  const present = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''))
+  const parsed = Env.safeParse(present)
+  if (parsed.success) return parsed.data
+  // Chỉ nêu tên biến sai, không in giá trị.
+  const details = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n')
+  throw new Error(`Cấu hình chưa đúng:\n${details}`)
+}

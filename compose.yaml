@@ -1,0 +1,63 @@
+name: simple
+
+x-server: &server
+  image: simple-server:${SIMPLE_VERSION:-dev}
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql://simple:${POSTGRES_PASSWORD:?Cần POSTGRES_PASSWORD trong .env}@postgres:5432/simple
+    APP_SECRET: ${APP_SECRET:?Cần APP_SECRET trong .env}
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    WEBHOOK_ALLOW_INTERNAL: ${WEBHOOK_ALLOW_INTERNAL:-}
+  logging: &logging
+    driver: json-file
+    options: { max-size: 50m, max-file: "5" }
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: simple
+      POSTGRES_DB: simple
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Cần POSTGRES_PASSWORD trong .env}
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U simple -d simple -h 127.0.0.1]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  migrate:
+    <<: *server
+    build: { context: ., dockerfile: docker/Dockerfile }
+    restart: "no"
+    command: [node, dist/cli.js, migrate]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *server
+    ports: ["127.0.0.1:${API_PORT:-8080}:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:3000/health/ready]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  worker:
+    <<: *server
+    command: [node, --enable-source-maps, dist/worker.js]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  postgres:
