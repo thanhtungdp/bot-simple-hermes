@@ -43,6 +43,7 @@ describe('MCP', () => {
     const names = (await reader.listTools()).tools.map((t) => t.name)
     expect(names).toEqual([
       'users_me',
+      'users_list',
       'chat_list_conversations',
       'chat_list_messages',
       'files_get',

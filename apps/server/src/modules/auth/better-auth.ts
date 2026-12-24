@@ -1,8 +1,10 @@
 import { accounts, sessions, users, uuidv7, verifications } from '@simple/db'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { APIError } from 'better-auth/api'
 import type { Config } from '../../platform/config'
 import type { Services } from '../../platform/services'
+import { findActiveUser } from '../users'
 
 export const CLIENT_IP_HEADER = 'x-simple-client-ip'
 export const MIN_PASSWORD = 10
@@ -36,6 +38,17 @@ export function createAuth({ db, config }: Pick<Services, 'db'> & { config: Conf
       // Tài khoản chỉ được tạo qua link thiết lập hoặc lời mời.
       disableSignUp: true,
       minPasswordLength: MIN_PASSWORD,
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          before: async ({ userId }) => {
+            if (!(await findActiveUser(db, userId))) {
+              throw new APIError('FORBIDDEN', { message: 'Tài khoản đang bị khóa' })
+            }
+          },
+        },
+      },
     },
     session: { expiresIn: 30 * DAY, updateAge: DAY },
     rateLimit: {

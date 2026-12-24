@@ -27,7 +27,14 @@ export function LoginPage() {
     })
   }
   const wrong = error instanceof ApiError && [400, 401].includes(error.status)
-  const message = wrong ? t('login.wrong') : error ? describeError(t, error) : undefined
+  const disabled = error instanceof ApiError && error.status === 403
+  const message = wrong
+    ? t('login.wrong')
+    : disabled
+      ? t('login.disabled')
+      : error
+        ? describeError(t, error)
+        : undefined
   return (
     <AuthLayout title={t('login.title')}>
       <form onSubmit={submit} className="flex flex-col gap-4">

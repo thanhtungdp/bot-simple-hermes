@@ -4,6 +4,8 @@ import type { Principal } from '../../kernel/principal'
 import type { Services } from '../../platform/services'
 import { type Auth, CLIENT_IP_HEADER } from './better-auth'
 import { createOwnerAccount } from './operations/create-owner-account'
+import { join } from './operations/join'
+import { resetPassword } from './operations/reset-password'
 
 /** Danh sách đóng: phần còn lại của Better Auth không mở ra ngoài. */
 const EXPOSED = ['/auth/sign-in/email', '/auth/sign-out', '/auth/change-password']
@@ -19,13 +21,20 @@ export function authHeaders(request: FastifyRequest): Headers {
   return headers
 }
 
-const SETUP: Principal = {
+/** Người chưa đăng nhập, cầm một link dùng một lần. */
+const LINK_HOLDER: Principal = {
   kind: 'system',
   id: '00000000-0000-0000-0000-000000000000',
   userId: null,
-  name: 'Thiết lập',
+  name: 'Người mở link',
   permissions: new Set(),
 }
+
+const LINK_ROUTES = [
+  ['/auth/setup', createOwnerAccount],
+  ['/auth/join', join],
+  ['/auth/reset', resetPassword],
+] as const
 
 export function registerAuthRoutes(app: FastifyInstance, services: Services, auth: Auth) {
   for (const path of EXPOSED) {
@@ -46,15 +55,17 @@ export function registerAuthRoutes(app: FastifyInstance, services: Services, aut
     })
   }
 
-  app.post(
-    '/auth/setup',
-    { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
-    async (request) =>
-      execute(services, createOwnerAccount, request.body, {
-        principal: SETUP,
-        source: 'system',
-        traceId: request.id,
-        log: request.log as never,
-      }),
-  )
+  for (const [path, operation] of LINK_ROUTES) {
+    app.post(
+      path,
+      { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
+      async (request) =>
+        execute(services, operation, request.body, {
+          principal: LINK_HOLDER,
+          source: 'system',
+          traceId: request.id,
+          log: request.log as never,
+        }),
+    )
+  }
 }

@@ -1,4 +1,5 @@
 import type {
+  Account,
   Agent,
   AgentProfile,
   AgentServer,
@@ -6,6 +7,8 @@ import type {
   ErrorCode,
   ErrorResponse,
   FileInfo,
+  GrantableRole,
+  Invite,
   Me,
   Message,
   Run,
@@ -101,6 +104,14 @@ export interface NewServer {
 type Connected = { server: AgentServer; profiles: AgentProfile[] }
 export type NewAgent = Omit<Agent, 'id' | 'enabled'>
 
+export type NewAccount = {
+  token: string
+  name: string
+  email: string
+  password: string
+  locale: string
+}
+
 export const api = {
   me: () => request<Me>('GET', '/v1/me'),
   setLocale: (locale: Me['locale']) => request('POST', '/v1/me/locale', { locale }),
@@ -108,8 +119,21 @@ export const api = {
   signIn: (email: string, password: string) =>
     request('POST', '/auth/sign-in/email', { email, password }),
   signOut: () => request('POST', '/auth/sign-out', {}),
-  setup: (body: { token: string; name: string; email: string; password: string; locale: string }) =>
-    request('POST', '/auth/setup', body),
+  setup: (body: NewAccount) => request('POST', '/auth/setup', body),
+  join: (body: NewAccount) => request('POST', '/auth/join', body),
+  resetPassword: (token: string, password: string) =>
+    request('POST', '/auth/reset', { token, password }),
+
+  accounts: () => request<List<Account> & { invites: Invite[] }>('GET', '/v1/accounts'),
+  setRole: (id: string, role: GrantableRole) =>
+    request<Account>('POST', `/v1/accounts/${id}/role`, { role }),
+  setDisabled: (id: string, disabled: boolean) =>
+    request<Account>('POST', `/v1/accounts/${id}/disabled`, { disabled }),
+  passwordLink: (id: string) =>
+    request<{ url: string }>('POST', `/v1/accounts/${id}/password-link`, {}),
+  invite: (label: string, role: GrantableRole) =>
+    request<{ url: string }>('POST', '/v1/invites', { label, role }),
+  revokeInvite: (id: string) => request('DELETE', `/v1/invites/${id}`),
 
   conversations: () => request<List<Conversation>>('GET', '/v1/conversations'),
   messages: (id: string, range: { afterSeq?: number; beforeSeq?: number; limit: number }) =>

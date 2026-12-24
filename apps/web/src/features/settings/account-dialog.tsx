@@ -1,0 +1,103 @@
+import type { Account } from '@simple/contracts'
+import { Avatar, Button, Dialog } from '@simple/ui-web'
+import { useState } from 'react'
+import { useLocale } from '../../app/locale'
+import { api } from '../../lib/api'
+import { describeError } from '../../lib/describe-error'
+import { useTask } from '../../lib/use-task'
+import { FormError } from '../auth/form-error'
+import { RoleSelect } from './role-select'
+import { SecretLink } from './secret-link'
+
+export function AccountDialog({
+  account,
+  onClose,
+  onChanged,
+}: {
+  account: Account
+  onClose: () => void
+  onChanged: (account: Account) => void
+}) {
+  const { t } = useLocale()
+  const [link, setLink] = useState<string>()
+  const [confirming, setConfirming] = useState(false)
+  const { busy, error, run } = useTask()
+  const disabled = account.disabledAt !== null
+
+  const update = (task: Promise<Account>) =>
+    run(async () => {
+      onChanged(await task)
+      setConfirming(false)
+    })
+  return (
+    <Dialog open onClose={onClose} title={account.name} closeLabel={t('common.close')}>
+      <div className="flex flex-col gap-5">
+        <div className="flex items-center gap-3">
+          <Avatar name={account.name} size={56} />
+          <div className="min-w-0">
+            <p className="truncate">{account.email}</p>
+            <p className={disabled ? 'text-danger' : 'text-muted'}>
+              {t(disabled ? 'people.disabled' : `role.${account.role}`)}
+            </p>
+          </div>
+        </div>
+        {!disabled && account.role !== 'owner' && (
+          <RoleSelect
+            value={account.role}
+            disabled={busy}
+            onChange={(role) => void update(api.setRole(account.id, role))}
+          />
+        )}
+        {link && <SecretLink url={link} hint={t('people.passwordLinkHint')} />}
+        <FormError message={error ? describeError(t, error) : undefined} />
+        {confirming ? (
+          <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
+            <p>{t('people.disableConfirm', { name: account.name })}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="danger"
+                loading={busy}
+                onClick={() => update(api.setDisabled(account.id, true))}
+              >
+                {t('people.disable')}
+              </Button>
+              <Button variant="quiet" onClick={() => setConfirming(false)}>
+                {t('common.cancel')}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {disabled ? (
+              <Button loading={busy} onClick={() => update(api.setDisabled(account.id, false))}>
+                {t('people.enable')}
+              </Button>
+            ) : (
+              <>
+                {!link && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => setLink((await api.passwordLink(account.id)).url))
+                    }
+                  >
+                    {t('people.resetPassword')}
+                  </Button>
+                )}
+                <Button
+                  variant="quiet"
+                  className="text-danger"
+                  disabled={busy}
+                  onClick={() => setConfirming(true)}
+                >
+                  {t('people.disable')}
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </Dialog>
+  )
+}

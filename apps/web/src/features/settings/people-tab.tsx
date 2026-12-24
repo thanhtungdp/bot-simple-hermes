@@ -1,0 +1,130 @@
+import type { Account, Invite } from '@simple/contracts'
+import { outranks } from '@simple/contracts/limits'
+import { dayLabel } from '@simple/i18n'
+import { Avatar, Button, cx, Icon, Spinner, toast } from '@simple/ui-web'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
+import { api } from '../../lib/api'
+import { describeError } from '../../lib/describe-error'
+import { AccountDialog } from './account-dialog'
+import { Card } from './card'
+import { InviteDialog } from './invite-dialog'
+
+const ROW = 'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3 text-left'
+
+function AccountRow({ account, onOpen }: { account: Account; onOpen: () => void }) {
+  const { t } = useLocale()
+  const me = useMe()
+  const disabled = account.disabledAt !== null
+  const canManage = outranks(me.role, account.role)
+  return (
+    <li>
+      <button
+        type="button"
+        disabled={!canManage}
+        onClick={onOpen}
+        className={cx(ROW, canManage && 'hover:bg-hover')}
+      >
+        <span className={disabled ? 'opacity-45' : undefined}>
+          <Avatar name={account.name} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold">
+            {account.name}
+            {account.id === me.id && ` (${t('chat.you')})`}
+          </span>
+          <span className="block truncate text-sm text-muted">{account.email}</span>
+        </span>
+        <span className={cx('shrink-0 text-sm', disabled ? 'text-danger' : 'text-muted')}>
+          {t(disabled ? 'people.disabled' : `role.${account.role}`)}
+        </span>
+        <span className={cx('text-muted', !canManage && 'invisible')}>
+          <Icon name="next" size={18} />
+        </span>
+      </button>
+    </li>
+  )
+}
+
+export function PeopleTab() {
+  const { t, locale } = useLocale()
+  const [accounts, setAccounts] = useState<Account[]>()
+  const [invites, setInvites] = useState<Invite[]>([])
+  const [error, setError] = useState<unknown>()
+  const [inviting, setInviting] = useState(false)
+  const [openId, setOpenId] = useState<string>()
+
+  const load = useCallback(async () => {
+    try {
+      const result = await api.accounts()
+      setAccounts(result.items)
+      setInvites(result.invites)
+      setError(undefined)
+    } catch (failure) {
+      setError(failure)
+    }
+  }, [])
+  useEffect(() => void load(), [load])
+
+  const revoke = async (id: string) => {
+    try {
+      await api.revokeInvite(id)
+    } catch (failure) {
+      toast(describeError(t, failure))
+    }
+    await load()
+  }
+  const opened = accounts?.find((item) => item.id === openId)
+  return (
+    <>
+      <Card
+        title={t('people.title')}
+        action={
+          <Button icon="plus" onClick={() => setInviting(true)}>
+            {t('people.invite')}
+          </Button>
+        }
+      >
+        {error !== undefined && <p className="text-danger">{describeError(t, error)}</p>}
+        {!accounts && !error && <Spinner />}
+        <ul className="flex flex-col gap-2">
+          {accounts?.map((account) => (
+            <AccountRow key={account.id} account={account} onOpen={() => setOpenId(account.id)} />
+          ))}
+        </ul>
+      </Card>
+      {invites.length > 0 && (
+        <Card title={t('people.pending')}>
+          <ul className="flex flex-col gap-2">
+            {invites.map((item) => (
+              <li key={item.id} className={ROW}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{item.label}</span>
+                  <span className="block text-sm text-muted">
+                    {t(`role.${item.role}`)},{' '}
+                    {t('people.expires', { day: dayLabel(item.expiresAt, locale) })}
+                  </span>
+                </span>
+                <Button variant="quiet" onClick={() => revoke(item.id)}>
+                  {t('people.revoke')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {inviting && <InviteDialog onClose={() => setInviting(false)} onDone={() => void load()} />}
+      {opened && (
+        <AccountDialog
+          key={opened.id}
+          account={opened}
+          onClose={() => setOpenId(undefined)}
+          onChanged={(next) =>
+            setAccounts((list) => list?.map((item) => (item.id === next.id ? next : item)))
+          }
+        />
+      )}
+    </>
+  )
+}

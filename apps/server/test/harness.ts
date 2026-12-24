@@ -1,5 +1,5 @@
 import { Writable } from 'node:stream'
-import { PERMISSIONS, type Permission } from '@simple/contracts'
+import { PERMISSIONS, type Permission, type Role } from '@simple/contracts'
 import { createDatabase, users } from '@simple/db'
 import pino from 'pino'
 import { inject } from 'vitest'
@@ -47,7 +47,7 @@ export async function createHarness(env: Record<string, string> = {}) {
   const app = await createApp(services, log)
 
   const createUser = async (
-    role: 'owner' | 'member' = 'owner',
+    role: Role = 'owner',
     permissions: readonly Permission[] = PERMISSIONS,
   ) => {
     const [user] = await services.db

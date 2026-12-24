@@ -2,3 +2,8 @@
 export const MAX_MESSAGE_LENGTH = 20_000
 export const MAX_FILES_PER_MESSAGE = 10
 export const ACTIVE_RUN_STATUSES = ['queued', 'running', 'waiting'] as const
+
+const RANK = { member: 0, admin: 1, owner: 2 }
+type RoleName = keyof typeof RANK
+/** Chỉ quản lý và cấp được vai trò thấp hơn vai trò của mình. */
+export const outranks = (actor: RoleName, target: RoleName) => RANK[actor] > RANK[target]

@@ -3,6 +3,8 @@ import type { LiveMessage } from '@simple/contracts'
 export interface Connection {
   userId: string
   send: (data: string) => void
+  /** Kiểm tra lại phiên, ngắt nếu không còn được phép. */
+  recheck: () => void
 }
 
 /** Các kết nối đang mở trong tiến trình này. */
@@ -24,6 +26,9 @@ export function createHub() {
       for (const userId of userIds) {
         for (const connection of byUser.get(userId) ?? []) connection.send(data)
       }
+    },
+    recheck(userId: string) {
+      for (const connection of byUser.get(userId) ?? []) connection.recheck()
     },
     broadcast(message: LiveMessage) {
       this.publish(byUser.keys(), message)

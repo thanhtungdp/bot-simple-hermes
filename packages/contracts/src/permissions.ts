@@ -26,10 +26,12 @@ export const MCP_FORBIDDEN_PERMISSIONS: ReadonlySet<Permission> = new Set([
   'approvals.decide',
 ])
 
-export const Role = z.enum(['owner', 'member'])
+export const Role = z.enum(['owner', 'admin', 'member'])
 export type Role = z.infer<typeof Role>
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
+  /** Đủ quyền quản trị, nhưng không đụng được tới người ngang cấp hoặc cao hơn. */
+  admin: PERMISSIONS,
   member: ['chat.read', 'chat.write'],
 }

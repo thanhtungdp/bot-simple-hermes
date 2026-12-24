@@ -10,7 +10,7 @@ export const users = pgTable(
     email: text('email').notNull(),
     emailVerified: boolean('email_verified').notNull().default(false),
     image: text('image'),
-    role: text('role', { enum: ['owner', 'member'] }).notNull(),
+    role: text('role', { enum: ['owner', 'admin', 'member'] }).notNull(),
     locale: text('locale', { enum: ['vi', 'en'] })
       .notNull()
       .default('vi'),
@@ -73,10 +73,24 @@ export const verifications = pgTable('verifications', {
   updatedAt: at('updated_at').notNull().defaultNow(),
 })
 
-/** Link dùng một lần, ví dụ link tạo chủ sở hữu sau khi cài. */
+/** Link dùng một lần: tạo chủ sở hữu sau khi cài, hoặc đặt lại mật khẩu cho một người. */
 export const oneTimeTokens = pgTable('one_time_tokens', {
   tokenHash: text('token_hash').primaryKey(),
-  purpose: text('purpose', { enum: ['setup'] }).notNull(),
+  purpose: text('purpose', { enum: ['setup', 'reset'] }).notNull(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  expiresAt: at('expires_at').notNull(),
+  createdAt: createdAt(),
+})
+
+/** Lời mời vào công ty. Dùng xong hoặc thu hồi thì xóa, nhật ký vẫn còn dấu vết. */
+export const invites = pgTable('invites', {
+  id: id(),
+  tokenHash: text('token_hash').notNull().unique(),
+  label: text('label').notNull().default(''),
+  role: text('role', { enum: ['admin', 'member'] }).notNull(),
+  invitedBy: uuid('invited_by')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
   expiresAt: at('expires_at').notNull(),
   createdAt: createdAt(),
 })

@@ -33,7 +33,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           store.setState({ link: 'online' })
           void next.sync()
         },
-        onMessage: next.receive,
+        onMessage: (message) => (message.type === 'me' ? void refresh() : next.receive(message)),
         onDown: () => store.setState({ link: 'offline' }),
         onRejected: (ended) => (ended ? expire() : void refresh()),
       })

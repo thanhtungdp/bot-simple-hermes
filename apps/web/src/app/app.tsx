@@ -1,8 +1,9 @@
 import { applyTheme, Spinner, ToastProvider } from '@simple/ui-web'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { AccountFromLinkPage } from '../features/auth/account-from-link-page'
 import { LoginPage } from '../features/auth/login-page'
-import { SetupPage } from '../features/auth/setup-page'
+import { ResetPage } from '../features/auth/reset-page'
 import { ChatPage } from '../features/chat/chat-page'
 import { ChatProvider } from './chat-provider'
 import { LocaleProvider, useLocale } from './locale'
@@ -44,7 +45,9 @@ export function App() {
             <Suspense fallback={<Waiting />}>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/setup" element={<SetupPage />} />
+                <Route path="/setup" element={<AccountFromLinkPage kind="setup" />} />
+                <Route path="/join" element={<AccountFromLinkPage kind="join" />} />
+                <Route path="/reset" element={<ResetPage />} />
                 <Route element={<SignedIn />}>
                   <Route element={<Shell />}>
                     <Route path="/" element={<ChatPage />} />

@@ -157,6 +157,40 @@ export const vi = {
   'bots.shapeHex': 'Lục giác',
   'bots.created': 'Đã tạo {name}',
   'bots.needServer': 'Nối một máy chủ trước rồi mới tạo được bot.',
+
+  'login.disabled': 'Tài khoản này đang bị khóa. Hỏi người quản trị để mở lại.',
+  'join.title': 'Tham gia cùng mọi người',
+  'join.lead': 'Bạn được mời vào đây. Tạo tài khoản để bắt đầu.',
+  'reset.title': 'Đặt mật khẩu mới',
+  'reset.lead': 'Các thiết bị đang đăng nhập sẽ phải đăng nhập lại.',
+  'reset.done': 'Đã đổi mật khẩu. Đăng nhập lại nhé.',
+  'link.invalid': 'Link này không đúng, đã dùng hoặc đã hết hạn.',
+  'link.askAgain': 'Nhờ người đã gửi tạo cho bạn một link mới.',
+  'link.label': 'Link',
+  'link.copy': 'Chép link',
+  'link.copied': 'Đã chép link',
+  'link.copyByHand': 'Trình duyệt không cho chép. Bấm vào ô link rồi chép tay nhé.',
+  'people.title': 'Người dùng',
+  'people.invite': 'Mời người',
+  'people.inviteWho': 'Mời ai',
+  'people.inviteWhoHint': 'Để bạn nhận ra lời mời này. Người được mời tự điền tên và email.',
+  'people.createLink': 'Tạo link mời',
+  'people.inviteLinkHint':
+    'Gửi link này cho đúng người đó. Dùng được một lần trong 7 ngày và chỉ hiện ở đây lần này.',
+  'people.pending': 'Lời mời chưa dùng',
+  'people.expires': 'hết hạn {day}',
+  'people.revoke': 'Thu hồi',
+  'people.disabled': 'Đã khóa',
+  'people.disable': 'Khóa tài khoản',
+  'people.enable': 'Mở lại tài khoản',
+  'people.disableConfirm':
+    '{name} sẽ bị đăng xuất khỏi mọi thiết bị ngay. Tin nhắn cũ vẫn được giữ.',
+  'people.resetPassword': 'Tạo link đặt lại mật khẩu',
+  'people.passwordLinkHint':
+    'Gửi link này cho đúng người đó. Dùng được một lần trong 24 giờ và chỉ hiện ở đây lần này.',
+  'role.admin': 'Quản trị',
+  'role.adminHint': 'Mời và khóa thành viên, nối máy chủ, tạo bot.',
+  'role.memberHint': 'Trò chuyện và giao việc cho bot.',
 } as const
 
 export type MessageKey = keyof typeof vi

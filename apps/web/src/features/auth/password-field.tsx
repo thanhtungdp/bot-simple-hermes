@@ -19,3 +19,19 @@ export function PasswordField(props: Omit<TextFieldProps, 'type' | 'trailing'>) 
     />
   )
 }
+
+const MIN_PASSWORD = 10
+
+export function NewPasswordField(props: { value: string; onChange: (value: string) => void }) {
+  const { t } = useLocale()
+  return (
+    <PasswordField
+      {...props}
+      label={t('login.password')}
+      hint={t('setup.passwordHint')}
+      autoComplete="new-password"
+      required
+      minLength={MIN_PASSWORD}
+    />
+  )
+}

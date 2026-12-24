@@ -5,7 +5,7 @@ import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import WebSocket from 'ws'
 import { createHarness, type Harness } from '../../../test/harness'
-import { createSetupLink } from './setup-link'
+import { createSetupLink } from './one-time-links'
 
 const ORIGIN = 'https://simple.test'
 const EMAIL = 'chu@congty.vn'
@@ -79,13 +79,52 @@ describe('tạo chủ sở hữu và đăng nhập', () => {
     })
     expect(response.statusCode).toBe(404)
   })
+})
 
-  it('giới hạn dò mật khẩu', async () => {
-    const codes = []
-    for (let i = 0; i < 12; i++) {
-      codes.push((await signIn('sai', { 'x-simple-client-ip': `9.9.9.${i}` })).statusCode)
-    }
-    expect(codes.at(-1)).toBe(429)
+describe('mời người, khóa và đặt lại mật khẩu', () => {
+  const asOwner = async (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object) => {
+    const headers = { cookie, origin: ORIGIN }
+    const response = await h.app.inject({ method, url, headers, payload })
+    return { status: response.statusCode, body: response.json() }
+  }
+  const tokenOf = (url: string) => new URL(url).hash.slice(1)
+  const join = (token: string, email: string) =>
+    post('/auth/join', { token, name: 'Chị Mai', email, password: PASSWORD, locale: 'vi' })
+  const signInAs = (email: string, password = PASSWORD) =>
+    post('/auth/sign-in/email', { email, password })
+
+  it('link mời dùng một lần, thu hồi thì hết dùng được', async () => {
+    const invite = await asOwner('POST', '/v1/invites', { label: 'Mai', role: 'member' })
+    const token = tokenOf(invite.body.url)
+    expect((await join(token, EMAIL)).statusCode).toBe(409)
+    expect((await join(token, 'mai@congty.vn')).statusCode).toBe(200)
+    expect((await join(token, 'khac@congty.vn')).statusCode).toBe(403)
+
+    const second = await asOwner('POST', '/v1/invites', { label: 'Nhầm', role: 'member' })
+    const { invites } = (await asOwner('GET', '/v1/accounts')).body
+    expect(invites).toMatchObject([{ label: 'Nhầm', invitedBy: 'Anh Tùng' }])
+    await asOwner('DELETE', `/v1/invites/${invites[0].id}`)
+    expect((await join(tokenOf(second.body.url), 'nham@congty.vn')).statusCode).toBe(403)
+  })
+
+  it('khóa thì mất quyền ngay, đặt lại mật khẩu thì mật khẩu cũ hết dùng', async () => {
+    const { items } = (await asOwner('GET', '/v1/accounts')).body
+    const mai = items.find((item: { email: string }) => item.email === 'mai@congty.vn')
+    const session = { cookie: cookieOf(await signInAs(mai.email)) }
+    const me = () => h.app.inject({ url: '/v1/me', headers: session })
+    expect((await me()).statusCode).toBe(200)
+
+    await asOwner('POST', `/v1/accounts/${mai.id}/disabled`, { disabled: true })
+    expect((await me()).statusCode).toBe(401)
+    expect((await signInAs(mai.email)).statusCode).toBe(403)
+
+    await asOwner('POST', `/v1/accounts/${mai.id}/disabled`, { disabled: false })
+    const { url } = (await asOwner('POST', `/v1/accounts/${mai.id}/password-link`)).body
+    const body = { token: tokenOf(url), password: 'mat-khau-moi-tinh' }
+    expect((await post('/auth/reset', body)).statusCode).toBe(200)
+    expect((await post('/auth/reset', body)).statusCode).toBe(403)
+    expect((await signInAs(mai.email)).statusCode).toBe(401)
+    expect((await signInAs(mai.email, body.password)).statusCode).toBe(200)
   })
 })
 
@@ -117,5 +156,15 @@ describe('thời gian thực', () => {
   it('từ chối khi chưa đăng nhập hoặc mở từ trang khác', async () => {
     await expect(open({ origin: ORIGIN })).rejects.toThrow('401')
     await expect(open({ cookie, origin: 'https://ke-xau.test' })).rejects.toThrow('403')
+  })
+})
+
+describe('dò mật khẩu', () => {
+  it('thử sai nhiều lần thì bị chặn', async () => {
+    const codes = []
+    for (let i = 0; i < 12; i++) {
+      codes.push((await signIn('sai', { 'x-simple-client-ip': `9.9.9.${i}` })).statusCode)
+    }
+    expect(codes.at(-1)).toBe(429)
   })
 })

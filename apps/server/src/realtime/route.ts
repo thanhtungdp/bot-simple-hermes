@@ -37,24 +37,30 @@ export async function registerRealtime(
       const { userId } = requirePrincipal(request)
       if (!userId) return socket.close()
 
+      const send = (message: LiveMessage) => socket.send(JSON.stringify(message))
+      const checkSession = async () => {
+        const current = await authenticate(request).catch(() => undefined)
+        if (current === null) socket.close(SESSION_ENDED, 'Phiên đã hết')
+        return current
+      }
       const remove = hub.add({
         userId,
         send: (data) => {
           if (socket.bufferedAmount > MAX_BUFFERED) socket.terminate()
           else socket.send(data)
         },
+        recheck: () => void checkSession().then((current) => current && send({ type: 'me' })),
       })
       let alive = true
       socket.on('pong', () => {
         alive = true
       })
-      const timer = setInterval(async () => {
+      const timer = setInterval(() => {
         if (!alive) return socket.terminate()
         alive = false
         socket.ping()
-        socket.send(JSON.stringify({ type: 'beat' } satisfies LiveMessage))
-        const current = await authenticate(request).catch(() => undefined)
-        if (current === null) socket.close(SESSION_ENDED, 'Phiên đã hết')
+        send({ type: 'beat' })
+        void checkSession()
       }, CHECK_MS)
       socket.on('error', (error) => request.log.warn({ err: error }, 'WebSocket lỗi'))
       socket.on('close', () => {

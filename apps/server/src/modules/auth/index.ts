@@ -1,7 +1,10 @@
 import { createOwnerAccount } from './operations/create-owner-account'
+import { createPasswordLink } from './operations/create-password-link'
+import { join } from './operations/join'
+import { resetPassword } from './operations/reset-password'
 
 export { authenticateSession } from './authenticate'
 export { type Auth, createAuth } from './better-auth'
+export { createSetupLink } from './one-time-links'
 export { authHeaders, registerAuthRoutes } from './routes'
-export { createSetupLink } from './setup-link'
-export const authOperations = [createOwnerAccount]
+export const authOperations = [createOwnerAccount, join, createPasswordLink, resetPassword]
