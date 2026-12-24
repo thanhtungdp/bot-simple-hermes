@@ -1,6 +1,7 @@
 import type { Conversation, Mentionable } from '@simple/contracts'
-import { Avatar, BotFace, cx } from '@simple/ui-web'
+import { BotFace, cx } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
+import { PersonFace } from '../people/person-face'
 
 export function MentionMenu(props: {
   id: string
@@ -40,7 +41,7 @@ export function MentionMenu(props: {
             {look ? (
               <BotFace color={look.color} shape={look.shape} size={30} />
             ) : (
-              <Avatar name={option.name} size={30} />
+              <PersonFace id={option.id} name={option.name} size={30} />
             )}
             <span className="truncate font-semibold">{option.name}</span>
             {look && <span className="truncate text-sm text-muted">{look.role}</span>}

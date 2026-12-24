@@ -1,5 +1,5 @@
 import type { Conversation } from '@simple/contracts'
-import { Avatar, BotFace, Button, IconButton, Spinner, toast } from '@simple/ui-web'
+import { BotFace, Button, IconButton, Spinner, toast } from '@simple/ui-web'
 import { type ReactNode, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useChat } from '../../app/chat-provider'
@@ -9,6 +9,7 @@ import { api, type MemberChange } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { ConversationFace } from '../chat/conversation-face'
+import { PersonFace } from '../people/person-face'
 import { AddToChannelDialog, RenameChannelDialog } from './edit-channel-dialogs'
 
 function Row(props: {
@@ -108,7 +109,7 @@ export function ChannelPanel({
           {members?.map((person) => (
             <Row
               key={person.id}
-              face={<Avatar name={person.name} size={36} />}
+              face={<PersonFace id={person.id} name={person.name} size={36} />}
               name={person.id === me.id ? `${person.name} (${t('chat.you')})` : person.name}
               onRemove={
                 canManage && person.id !== me.id

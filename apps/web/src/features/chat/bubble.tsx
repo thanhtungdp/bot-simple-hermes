@@ -1,12 +1,15 @@
 import type { BotMood } from '@simple/brand'
 import type { AgentLook } from '@simple/contracts'
-import { Avatar, BotFace, cx } from '@simple/ui-web'
+import { BotFace, cx } from '@simple/ui-web'
 import type { ReactNode } from 'react'
+import { PersonFace } from '../people/person-face'
 
 /** Hàng của phía bên kia: hình đại diện chỉ hiện ở tin đầu của một cụm. */
 export function TheirRow(props: {
   agent: AgentLook | null
   name: string
+  /** Mã người gửi, để lấy ảnh đại diện. */
+  senderId?: string | null
   mood?: BotMood
   showFace: boolean
   /** Kênh nhóm cần thấy tên người gửi. */
@@ -24,7 +27,7 @@ export function TheirRow(props: {
           (agent ? (
             <BotFace color={agent.color} shape={agent.shape} mood={mood} size={36} />
           ) : (
-            <Avatar name={name} size={36} />
+            <PersonFace id={props.senderId ?? null} name={name} size={36} />
           ))}
       </div>
       <div className="flex min-w-0 max-w-[88%] flex-col items-start">

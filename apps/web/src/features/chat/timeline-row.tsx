@@ -182,6 +182,7 @@ function MessageRow({
     <TheirRow
       agent={agent}
       name={sender.name}
+      senderId={sender.kind === 'user' ? sender.id : null}
       showFace={first}
       showName={showNames}
       mood="idle"

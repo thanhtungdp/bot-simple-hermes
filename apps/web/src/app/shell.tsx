@@ -1,10 +1,11 @@
 import type { MessageKey } from '@simple/i18n'
-import { cx, Icon, type IconName, Logo } from '@simple/ui-web'
+import { cx, Icon, type IconName } from '@simple/ui-web'
 import { NavLink, Outlet, useMatch } from 'react-router'
 import { usePushBridge } from '../features/notifications/use-push-bridge'
 import { useColumns } from '../lib/use-media'
 import { useChat } from './chat-provider'
 import { useLocale } from './locale'
+import { OrganizationLogo } from './organization'
 import { useMe } from './session'
 
 interface NavItem {
@@ -69,7 +70,7 @@ export function Shell() {
           className="pane rail flex w-20 shrink-0 flex-col items-center gap-2 py-4"
         >
           <div className="mb-3">
-            <Logo size={40} />
+            <OrganizationLogo size={44} />
           </div>
           <NavItems vertical />
         </nav>

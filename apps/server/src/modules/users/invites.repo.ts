@@ -8,6 +8,7 @@ const INVITE_DAYS = 7
 const columns = {
   id: invites.id,
   label: invites.label,
+  email: invites.email,
   role: invites.role,
   invitedBy: users.name,
   expiresAt: invites.expiresAt,
@@ -18,7 +19,7 @@ const valid = () => gt(invites.expiresAt, new Date())
 /** Chỉ lưu mã băm, link đầy đủ chỉ có ở lần tạo này. */
 export async function insertInvite(
   tx: Tx,
-  input: { label: string; role: GrantableRole; invitedBy: string },
+  input: { label: string; email: string | null; role: GrantableRole; invitedBy: string },
 ): Promise<string> {
   const token = randomToken()
   const expiresAt = new Date(Date.now() + INVITE_DAYS * 86_400_000)

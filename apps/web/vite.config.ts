@@ -7,7 +7,16 @@ import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const API = process.env.API_URL ?? 'http://localhost:3000'
-const BACKEND = ['/v1', '/auth', '/mcp', '/hooks', '/docs', '/openapi.json', '/health']
+const BACKEND = [
+  '/v1',
+  '/auth',
+  '/mcp',
+  '/hooks',
+  '/docs',
+  '/openapi.json',
+  '/manifest.webmanifest',
+  '/health',
+]
 
 /** Bảng mã, phông chuẩn và bộ giải mã ảnh của trình xem PDF, chỉ tải khi một file cần tới. */
 const pdfAssets = (): Plugin => ({
@@ -31,19 +40,8 @@ export default defineConfig({
     pdfAssets(),
     VitePWA({
       registerType: 'autoUpdate',
-      manifest: {
-        name: 'Simple',
-        short_name: 'Simple',
-        start_url: '/',
-        display: 'standalone',
-        lang: 'vi',
-        icons: [
-          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: '/icons/192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icons/512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
-      },
+      // Máy chủ tự làm manifest, vì tên và biểu tượng app theo từng tổ chức.
+      manifest: false,
       workbox: {
         importScripts: ['/push-worker.js'],
         // Chỉ lưu vỏ app. Dữ liệu và file luôn đi qua API để kiểm tra quyền.

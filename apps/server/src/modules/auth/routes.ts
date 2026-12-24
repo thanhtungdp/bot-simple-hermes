@@ -5,6 +5,7 @@ import type { Services } from '../../platform/services'
 import { type Auth, CLIENT_IP_HEADER } from './better-auth'
 import { createOwnerAccount } from './operations/create-owner-account'
 import { join } from './operations/join'
+import { requestReset } from './operations/request-reset'
 import { resetPassword } from './operations/reset-password'
 
 /** Danh sách đóng: phần còn lại của Better Auth không mở ra ngoài. */
@@ -34,6 +35,7 @@ const LINK_ROUTES = [
   ['/auth/setup', createOwnerAccount],
   ['/auth/join', join],
   ['/auth/reset', resetPassword],
+  ['/auth/forgot', requestReset],
 ] as const
 
 export function registerAuthRoutes(app: FastifyInstance, services: Services, auth: Auth) {

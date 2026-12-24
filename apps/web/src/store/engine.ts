@@ -92,10 +92,16 @@ export class ChatEngine {
       this.api.agents(),
       this.api.activeRuns(),
       this.loadApprovals(),
+      this.loadPeople(),
     ])
     this.store.setState({ conversations: items, agents: agents.items, ready: true })
     this.keepActiveRuns(active.items)
     await this.db.saveConversations(items)
+  }
+
+  async loadPeople() {
+    const { items } = await this.api.people()
+    this.store.setState({ people: Object.fromEntries(items.map((item) => [item.id, item])) })
   }
 
   async loadApprovals() {

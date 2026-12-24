@@ -3,6 +3,7 @@ import type {
   Agent,
   AgentProfile,
   AgentServer,
+  Colleague,
   Conversation,
   Emoji,
   ErrorCode,
@@ -10,10 +11,13 @@ import type {
   FileInfo,
   GrantableRole,
   Invite,
+  MailSettings,
   Me,
   Message,
+  Organization,
   PendingApproval,
   Person,
+  Profile,
   Reaction,
   Run,
 } from '@simple/contracts'
@@ -122,8 +126,13 @@ export type NewAccount = {
   locale: string
 }
 
+/** Link chỉ hiện một lần. `sent` cho biết đã gửi qua email chưa. */
+export type SentLink = { url: string; sent: boolean }
+
 export const api = {
   me: () => request<Me>('GET', '/v1/me'),
+  updateProfile: (change: Partial<Profile> & { avatar?: string | null }) =>
+    request('PATCH', '/v1/me', change),
   setLocale: (locale: Me['locale']) => request('POST', '/v1/me/locale', { locale }),
   setTheme: (theme: string) => request('POST', '/v1/me/theme', { theme }),
   setReading: (reading: Me['reading']) => request('POST', '/v1/me/reading', reading),
@@ -135,15 +144,23 @@ export const api = {
   resetPassword: (token: string, password: string) =>
     request('POST', '/auth/reset', { token, password }),
 
+  forgotPassword: (email: string) => request('POST', '/auth/forgot', { email }),
+
+  organization: () => request<Organization>('GET', '/v1/organization'),
+  updateOrganization: (change: { name?: string; logo?: string | null }) =>
+    request<Organization>('PATCH', '/v1/organization', change),
+  mail: () => request<{ settings: MailSettings | null }>('GET', '/v1/mail'),
+  saveMail: (body: MailSettings & { password?: string }) => request('POST', '/v1/mail', body),
+  turnOffMail: () => request('DELETE', '/v1/mail'),
+
   accounts: () => request<List<Account> & { invites: Invite[] }>('GET', '/v1/accounts'),
   setRole: (id: string, role: GrantableRole) =>
     request<Account>('POST', `/v1/accounts/${id}/role`, { role }),
   setDisabled: (id: string, disabled: boolean) =>
     request<Account>('POST', `/v1/accounts/${id}/disabled`, { disabled }),
-  passwordLink: (id: string) =>
-    request<{ url: string }>('POST', `/v1/accounts/${id}/password-link`, {}),
-  invite: (label: string, role: GrantableRole) =>
-    request<{ url: string }>('POST', '/v1/invites', { label, role }),
+  passwordLink: (id: string) => request<SentLink>('POST', `/v1/accounts/${id}/password-link`, {}),
+  invite: (body: { label: string; email?: string; role: GrantableRole }) =>
+    request<SentLink>('POST', '/v1/invites', body),
   revokeInvite: (id: string) => request('DELETE', `/v1/invites/${id}`),
 
   conversations: () => request<List<Conversation>>('GET', '/v1/conversations'),
@@ -154,7 +171,7 @@ export const api = {
   members: (id: string) => request<List<Person>>('GET', `/v1/conversations/${id}/members`),
   changeMembers: (id: string, change: MemberChange) =>
     request('POST', `/v1/conversations/${id}/members`, change),
-  people: () => request<List<Person>>('GET', '/v1/users'),
+  people: () => request<List<Colleague>>('GET', '/v1/users'),
   messages: (id: string, range: { afterSeq?: number; beforeSeq?: number; limit: number }) =>
     request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query(range)}`),
   sendMessage: (

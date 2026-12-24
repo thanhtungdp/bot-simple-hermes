@@ -16,6 +16,6 @@ export const me = defineOperation({
   handler: async (ctx) => {
     const user = await findActiveUser(ctx.tx, ctx.userId)
     if (!user) throw notFound('người dùng')
-    return { ...user, permissions: [...ctx.principal.permissions] }
+    return { ...user, avatar: user.image, permissions: [...ctx.principal.permissions] }
   },
 })

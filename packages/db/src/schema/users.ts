@@ -9,7 +9,10 @@ export const users = pgTable(
     name: text('name').notNull(),
     email: text('email').notNull(),
     emailVerified: boolean('email_verified').notNull().default(false),
+    /** Mã ảnh đại diện trong kho file. */
     image: text('image'),
+    title: text('title').notNull().default(''),
+    phone: text('phone').notNull().default(''),
     role: text('role', { enum: ['owner', 'admin', 'member'] }).notNull(),
     locale: text('locale', { enum: ['vi', 'en'] })
       .notNull()
@@ -96,6 +99,8 @@ export const invites = pgTable('invites', {
   id: id(),
   tokenHash: text('token_hash').notNull().unique(),
   label: text('label').notNull().default(''),
+  /** Có khi lời mời được gửi qua email. */
+  email: text('email'),
   role: text('role', { enum: ['admin', 'member'] }).notNull(),
   invitedBy: uuid('invited_by')
     .notNull()

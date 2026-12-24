@@ -1,12 +1,13 @@
 import type { Agent, Person } from '@simple/contracts'
 import { searchKey } from '@simple/i18n'
-import { Avatar, BotFace, Checkbox, Spinner, TextField } from '@simple/ui-web'
+import { BotFace, Checkbox, Spinner, TextField } from '@simple/ui-web'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
+import { PersonFace } from '../people/person-face'
 
 export interface Picked {
   users: string[]
@@ -90,7 +91,7 @@ export function PeoplePicker({
               onChange={() => onChange({ ...value, users: toggle(value.users, person.id) })}
               label={
                 <>
-                  <Avatar name={person.name} size={32} />
+                  <PersonFace id={person.id} name={person.name} size={32} />
                   <span className="truncate">{person.name}</span>
                 </>
               }

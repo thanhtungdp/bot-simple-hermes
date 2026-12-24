@@ -4,6 +4,8 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { useColumns } from '../../lib/use-media'
 import { AgentsTab } from './agents-tab'
+import { MailCard } from './mail-card'
+import { OrganizationCard } from './organization-card'
 import { PeopleTab } from './people-tab'
 import { ProfileTab } from './profile-tab'
 import { TextTab } from './text-tab'
@@ -22,6 +24,9 @@ export default function SettingsPage() {
   }
   if (permissions.includes('agents.manage')) {
     tabs.push({ id: 'agents', icon: 'connect', label: t('settings.agents') })
+  }
+  if (permissions.includes('system.manage')) {
+    tabs.push({ id: 'organization', icon: 'building', label: t('organization.title') })
   }
   const current = tabs.find((item) => item.id === tab)?.id ?? 'profile'
 
@@ -53,6 +58,12 @@ export default function SettingsPage() {
           {current === 'profile' && <ProfileTab />}
           {current === 'text' && <TextTab />}
           {current === 'people' && <PeopleTab />}
+          {current === 'organization' && (
+            <>
+              <OrganizationCard />
+              <MailCard />
+            </>
+          )}
           {current === 'agents' && <AgentsTab />}
         </div>
       </main>

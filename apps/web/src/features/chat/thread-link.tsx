@@ -1,9 +1,10 @@
 import type { Message } from '@simple/contracts'
 import { previewOf, shortTime } from '@simple/i18n'
-import { Avatar, BotFace, cx, Icon } from '@simple/ui-web'
+import { BotFace, cx, Icon } from '@simple/ui-web'
 import { Link } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { PersonFace } from '../people/person-face'
 import { moodOf } from './bot-status'
 import type { ThreadSummary } from './timeline'
 import { useAgentLook } from './use-agent-look'
@@ -37,7 +38,7 @@ export function ThreadLink({ message, thread }: { message: Message; thread: Thre
       {agent ? (
         <BotFace color={agent.color} shape={agent.shape} mood={moodOf(run)} size={26} />
       ) : (
-        last && <Avatar name={last.sender.name} size={26} />
+        last && <PersonFace id={last.sender.id} name={last.sender.name} size={26} />
       )}
       <span className="shrink-0 font-semibold text-accent">
         {count > 0 ? t('thread.count', { count }) : agent?.name}

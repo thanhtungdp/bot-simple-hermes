@@ -251,6 +251,67 @@ export const vi = {
   'search.more': 'Xem thêm',
   'search.offline': 'Cần có mạng để tìm trong tin nhắn.',
 
+  'mail.testSubject': 'Simple đã gửi được email',
+  'mail.testBody': 'Thư này báo rằng cài đặt gửi email đã đúng. Bạn không cần làm gì thêm.',
+  'mail.wrongPassword': 'Máy chủ thư không nhận tên đăng nhập hoặc mật khẩu này.',
+  'mail.refused': 'Máy chủ thư từ chối địa chỉ gửi đi này.',
+  'mail.unreachable': 'Không kết nối được máy chủ thư. Kiểm tra lại địa chỉ và cổng.',
+  'mail.inviteSubject': '{name} mời bạn vào nhóm chat',
+  'mail.inviteBody':
+    '{name} mời bạn cùng trò chuyện và giao việc cho bot. Bấm nút bên dưới để tạo tài khoản.',
+  'mail.inviteExpires': 'Link dùng được một lần trong 7 ngày.',
+  'mail.inviteAction': 'Tham gia',
+  'mail.resetSubject': 'Đặt lại mật khẩu',
+  'mail.resetBody': 'Bấm nút bên dưới để đặt mật khẩu mới. Link dùng được một lần trong 24 giờ.',
+  'mail.resetIgnore': 'Nếu bạn không yêu cầu, hãy bỏ qua thư này. Mật khẩu cũ vẫn dùng được.',
+  'mail.resetAction': 'Đặt mật khẩu mới',
+
+  'image.choose': 'Chọn ảnh',
+  'image.change': 'Đổi ảnh',
+  'image.remove': 'Bỏ ảnh',
+  'image.unreadable': 'Không đọc được ảnh này. Hãy chọn ảnh PNG hoặc JPG.',
+
+  'profile.avatar': 'Ảnh đại diện',
+  'profile.avatarHint': 'Mọi người thấy ảnh này cạnh tin nhắn của bạn.',
+  'profile.title': 'Chức danh',
+  'profile.titleExample': 'Ví dụ: Giám đốc',
+  'profile.phone': 'Số điện thoại',
+
+  'organization.title': 'Tổ chức',
+  'organization.logo': 'Logo',
+  'organization.logoHint':
+    'Hiện ở thanh bên, trang đăng nhập và biểu tượng app. Nên dùng ảnh vuông, nền trong suốt.',
+  'organization.name': 'Tên tổ chức',
+  'organization.nameHint': 'Để trống thì hiện tên Simple.',
+
+  'mail.title': 'Gửi email',
+  'mail.hint':
+    'Để gửi lời mời và cho mọi người tự lấy lại mật khẩu. Simple gửi một thư thử tới bạn trước khi lưu.',
+  'mail.host': 'Máy chủ gửi thư (SMTP)',
+  'mail.port': 'Cổng',
+  'mail.from': 'Địa chỉ gửi đi',
+  'mail.username': 'Tên đăng nhập',
+  'mail.password': 'Mật khẩu gửi thư',
+  'mail.passwordHint':
+    'Gmail cần mật khẩu ứng dụng, không phải mật khẩu thường. Simple mã hóa trước khi lưu.',
+  'mail.passwordKeep': 'Đã lưu. Để trống nếu không đổi.',
+  'mail.save': 'Lưu và gửi thử',
+  'mail.saved': 'Đã lưu và gửi thư thử tới bạn',
+  'mail.turnOff': 'Tắt gửi email',
+
+  'forgot.title': 'Quên mật khẩu',
+  'forgot.lead': 'Nhập email của bạn để nhận link đặt mật khẩu mới.',
+  'forgot.submit': 'Gửi link cho tôi',
+  'forgot.sent': 'Kiểm tra email nhé',
+  'forgot.sentHint': 'Nếu email này có tài khoản, link đặt mật khẩu mới sẽ tới trong ít phút.',
+  'forgot.back': 'Quay lại đăng nhập',
+
+  'people.inviteEmail': 'Email',
+  'people.inviteEmailHint':
+    'Điền email thì Simple gửi link giúp bạn. Để trống thì bạn tự gửi link.',
+  'people.sendInvite': 'Gửi lời mời',
+  'people.sentTo': 'Đã gửi tới {email}. Bạn cũng có thể tự gửi link này.',
+
   'push.title': 'Thông báo',
   'push.switch': 'Báo trên máy này, kể cả khi đã đóng app',
   'push.hint': 'Khi bot làm xong, cần duyệt, hoặc có người gọi tên bạn.',

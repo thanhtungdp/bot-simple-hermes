@@ -2,6 +2,13 @@ import { sql } from 'drizzle-orm'
 import { index, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core'
 import { at, createdAt, id } from './columns'
 
+/** Cài đặt chung của cả bản cài, mỗi mục một dòng. */
+export const settings = pgTable('settings', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  updatedAt: at('updated_at').notNull().defaultNow(),
+})
+
 /** Sự kiện được ghi cùng giao dịch với dữ liệu, Worker đọc ra để gửi webhook. */
 export const outbox = pgTable(
   'outbox',

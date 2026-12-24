@@ -3,11 +3,13 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ApprovalsPage } from '../features/approvals/approvals-page'
 import { AccountFromLinkPage } from '../features/auth/account-from-link-page'
+import { ForgotPage } from '../features/auth/forgot-page'
 import { LoginPage } from '../features/auth/login-page'
 import { ResetPage } from '../features/auth/reset-page'
 import { ChatPage } from '../features/chat/chat-page'
 import { ChatProvider } from './chat-provider'
 import { LocaleProvider, useLocale } from './locale'
+import { OrganizationProvider } from './organization'
 import { SessionProvider, useSession } from './session'
 import { Shell } from './shell'
 
@@ -42,26 +44,29 @@ export function App() {
     <LocaleProvider>
       <ToastProvider>
         <BrowserRouter>
-          <SessionProvider>
-            <Suspense fallback={<Waiting />}>
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/setup" element={<AccountFromLinkPage kind="setup" />} />
-                <Route path="/join" element={<AccountFromLinkPage kind="join" />} />
-                <Route path="/reset" element={<ResetPage />} />
-                <Route element={<SignedIn />}>
-                  <Route element={<Shell />}>
-                    <Route path="/" element={<ChatPage />} />
-                    <Route path="/c/:id" element={<ChatPage />} />
-                    <Route path="/c/:id/t/:threadId" element={<ChatPage />} />
-                    <Route path="/approvals" element={<ApprovalsPage />} />
-                    <Route path="/settings/:tab?" element={<SettingsPage />} />
+          <OrganizationProvider>
+            <SessionProvider>
+              <Suspense fallback={<Waiting />}>
+                <Routes>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/forgot" element={<ForgotPage />} />
+                  <Route path="/setup" element={<AccountFromLinkPage kind="setup" />} />
+                  <Route path="/join" element={<AccountFromLinkPage kind="join" />} />
+                  <Route path="/reset" element={<ResetPage />} />
+                  <Route element={<SignedIn />}>
+                    <Route element={<Shell />}>
+                      <Route path="/" element={<ChatPage />} />
+                      <Route path="/c/:id" element={<ChatPage />} />
+                      <Route path="/c/:id/t/:threadId" element={<ChatPage />} />
+                      <Route path="/approvals" element={<ApprovalsPage />} />
+                      <Route path="/settings/:tab?" element={<SettingsPage />} />
+                    </Route>
                   </Route>
-                </Route>
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-          </SessionProvider>
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </SessionProvider>
+          </OrganizationProvider>
         </BrowserRouter>
       </ToastProvider>
     </LocaleProvider>

@@ -1,11 +1,12 @@
 import type { Agent, Person } from '@simple/contracts'
-import { Avatar, Button, Checkbox, Dialog, Select, Spinner, Switch, toast } from '@simple/ui-web'
+import { Button, Checkbox, Dialog, Select, Spinner, Switch, toast } from '@simple/ui-web'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
+import { PersonFace } from '../people/person-face'
 import { BotLookFields, trimmed } from './bot-look-fields'
 
 /** Chọn những người được dùng một bot giới hạn. */
@@ -37,7 +38,7 @@ function AllowedPeople({
           }
           label={
             <>
-              <Avatar name={name} size={30} />
+              <PersonFace id={id} name={name} size={30} />
               <span className="truncate">{name}</span>
             </>
           }

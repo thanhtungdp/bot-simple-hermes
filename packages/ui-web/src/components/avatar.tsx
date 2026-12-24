@@ -6,7 +6,21 @@ const initials = (name: string) => {
   return picked.map((word) => word?.[0]?.toUpperCase() ?? '').join('')
 }
 
-export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
+export function Avatar(props: { name: string; size?: number; image?: string }) {
+  const { name, size = 44, image } = props
+  if (image) {
+    return (
+      <img
+        src={image}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        className="shrink-0 rounded-full object-cover"
+        style={{ width: size, height: size }}
+      />
+    )
+  }
   return (
     <span
       aria-hidden="true"

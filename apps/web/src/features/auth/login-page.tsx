@@ -1,7 +1,8 @@
 import { Button, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useLocale } from '../../app/locale'
+import { useOrganization } from '../../app/organization'
 import { useSession } from '../../app/session'
 import { ApiError, api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
@@ -13,6 +14,7 @@ import { PasswordField } from './password-field'
 export function LoginPage() {
   const { t } = useLocale()
   const { me, refresh } = useSession()
+  const { organization } = useOrganization()
   const from = (useLocation().state as { from?: string } | null)?.from
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -57,6 +59,11 @@ export function LoginPage() {
         <Button type="submit" loading={busy}>
           {t('login.submit')}
         </Button>
+        {organization.mail && (
+          <Link to="/forgot" className="flex min-h-11 items-center justify-center text-accent">
+            {t('forgot.title')}
+          </Link>
+        )}
       </form>
     </AuthLayout>
   )

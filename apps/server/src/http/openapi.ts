@@ -1,8 +1,9 @@
-import { ErrorResponse, EVENT_SCHEMAS, FileInfo, Timestamp } from '@simple/contracts'
+import { ErrorResponse, EVENT_SCHEMAS, FileInfo, Organization, Timestamp } from '@simple/contracts'
 import { z } from 'zod'
 import type { AnyOperation } from '../kernel/operation'
 import type { Registry } from '../kernel/registry'
 import { describeFilePaths } from '../modules/files'
+import { describeOrganizationPaths } from '../modules/organization'
 
 type Json = Record<string, unknown>
 
@@ -98,6 +99,12 @@ function describeWebhooks(): Json {
   )
 }
 
+/** Giữ các phương thức đã khai báo khi một đường dẫn có cả phần công khai lẫn thao tác. */
+const mergeInto = (paths: Record<string, Json>, extra: Record<string, Json>) =>
+  Object.fromEntries(
+    Object.entries(extra).map(([path, methods]) => [path, { ...paths[path], ...methods }]),
+  )
+
 export function buildOpenApi(registry: Registry, version: string): Json {
   const paths: Record<string, Json> = {}
   for (const op of registry.http) {
@@ -109,7 +116,11 @@ export function buildOpenApi(registry: Registry, version: string): Json {
     openapi: '3.1.0',
     info: { title: 'Simple API', version },
     security: [{ apiKey: [] }],
-    paths: { ...paths, ...describeFilePaths(jsonSchema(FileInfo, 'output')) },
+    paths: {
+      ...paths,
+      ...describeFilePaths(jsonSchema(FileInfo, 'output')),
+      ...mergeInto(paths, describeOrganizationPaths(jsonSchema(Organization, 'output'))),
+    },
     webhooks: describeWebhooks(),
     components: {
       securitySchemes: { apiKey: { type: 'http', scheme: 'bearer' } },

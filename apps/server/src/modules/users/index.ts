@@ -8,12 +8,15 @@ import { setLocale } from './operations/set-locale'
 import { setReading } from './operations/set-reading'
 import { setRole } from './operations/set-role'
 import { setTheme } from './operations/set-theme'
+import { updateProfile } from './operations/update-profile'
 
+export { registerAvatars } from './avatars'
 export { takeInvite } from './invites.repo'
 export { findManaged } from './manage'
 export { createUser, endSessions, findActiveUser, findPeople, findUserByEmail } from './users.repo'
 export const userOperations = [
   me,
+  updateProfile,
   setLocale,
   setTheme,
   setReading,

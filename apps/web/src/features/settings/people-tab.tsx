@@ -1,12 +1,13 @@
 import type { Account, Invite } from '@simple/contracts'
 import { outranks } from '@simple/contracts/limits'
 import { dayLabel } from '@simple/i18n'
-import { Avatar, Button, cx, Icon, Spinner, toast } from '@simple/ui-web'
+import { Button, cx, Icon, Spinner, toast } from '@simple/ui-web'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
+import { PersonFace } from '../people/person-face'
 import { AccountDialog } from './account-dialog'
 import { Card } from './card'
 import { InviteDialog } from './invite-dialog'
@@ -27,7 +28,7 @@ function AccountRow({ account, onOpen }: { account: Account; onOpen: () => void 
         className={cx(ROW, canManage && 'hover:bg-hover')}
       >
         <span className={disabled ? 'opacity-45' : undefined}>
-          <Avatar name={account.name} />
+          <PersonFace id={account.id} name={account.name} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">

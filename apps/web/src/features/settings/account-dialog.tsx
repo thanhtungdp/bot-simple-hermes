@@ -1,11 +1,12 @@
 import type { Account } from '@simple/contracts'
-import { Avatar, Button, Dialog } from '@simple/ui-web'
+import { Button, Dialog } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
+import { api, type SentLink } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
+import { PersonFace } from '../people/person-face'
 import { RoleSelect } from './role-select'
 import { SecretLink } from './secret-link'
 
@@ -19,7 +20,7 @@ export function AccountDialog({
   onChanged: (account: Account) => void
 }) {
   const { t } = useLocale()
-  const [link, setLink] = useState<string>()
+  const [link, setLink] = useState<SentLink>()
   const [confirming, setConfirming] = useState(false)
   const { busy, error, run } = useTask()
   const disabled = account.disabledAt !== null
@@ -33,9 +34,14 @@ export function AccountDialog({
     <Dialog open onClose={onClose} title={account.name} closeLabel={t('common.close')}>
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-3">
-          <Avatar name={account.name} size={56} />
+          <PersonFace id={account.id} name={account.name} size={56} />
           <div className="min-w-0">
             <p className="truncate">{account.email}</p>
+            {(account.title || account.phone) && (
+              <p className="truncate text-sm text-muted">
+                {[account.title, account.phone].filter(Boolean).join(', ')}
+              </p>
+            )}
             <p className={disabled ? 'text-danger' : 'text-muted'}>
               {t(disabled ? 'people.disabled' : `role.${account.role}`)}
             </p>
@@ -48,7 +54,16 @@ export function AccountDialog({
             onChange={(role) => void update(api.setRole(account.id, role))}
           />
         )}
-        {link && <SecretLink url={link} hint={t('people.passwordLinkHint')} />}
+        {link && (
+          <SecretLink
+            url={link.url}
+            hint={
+              link.sent
+                ? t('people.sentTo', { email: account.email })
+                : t('people.passwordLinkHint')
+            }
+          />
+        )}
         <FormError message={error ? describeError(t, error) : undefined} />
         {confirming ? (
           <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
@@ -78,9 +93,7 @@ export function AccountDialog({
                   <Button
                     variant="secondary"
                     disabled={busy}
-                    onClick={() =>
-                      run(async () => setLink((await api.passwordLink(account.id)).url))
-                    }
+                    onClick={() => run(async () => setLink(await api.passwordLink(account.id)))}
                   >
                     {t('people.resetPassword')}
                   </Button>

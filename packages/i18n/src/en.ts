@@ -254,6 +254,71 @@ export const en: Record<MessageKey, string> = {
   'search.more': 'Show more',
   'search.offline': 'You need a connection to search messages.',
 
+  'mail.testSubject': 'Simple can send email',
+  'mail.testBody':
+    'This message confirms that your email settings work. There is nothing else to do.',
+  'mail.wrongPassword': 'The mail server rejected this username or password.',
+  'mail.refused': 'The mail server rejected this sender address.',
+  'mail.unreachable': 'Could not reach the mail server. Check the address and port.',
+  'mail.inviteSubject': '{name} invited you to a team chat',
+  'mail.inviteBody':
+    '{name} invited you to chat and hand work to bots. Use the button below to create your account.',
+  'mail.inviteExpires': 'The link works once and expires in 7 days.',
+  'mail.inviteAction': 'Join',
+  'mail.resetSubject': 'Reset your password',
+  'mail.resetBody':
+    'Use the button below to set a new password. The link works once and expires in 24 hours.',
+  'mail.resetIgnore':
+    'If you did not ask for this, ignore this message. Your old password still works.',
+  'mail.resetAction': 'Set a new password',
+
+  'image.choose': 'Choose image',
+  'image.change': 'Change image',
+  'image.remove': 'Remove image',
+  'image.unreadable': 'This image could not be read. Choose a PNG or JPG.',
+
+  'profile.avatar': 'Profile photo',
+  'profile.avatarHint': 'Everyone sees this photo next to your messages.',
+  'profile.title': 'Job title',
+  'profile.titleExample': 'For example: Director',
+  'profile.phone': 'Phone number',
+
+  'organization.title': 'Organization',
+  'organization.logo': 'Logo',
+  'organization.logoHint':
+    'Shown in the sidebar, on the sign-in page and as the app icon. A square image with a transparent background works best.',
+  'organization.name': 'Organization name',
+  'organization.nameHint': 'Leave empty to show Simple.',
+
+  'mail.title': 'Email',
+  'mail.hint':
+    'Sends invites and lets people reset their own passwords. Simple sends you a test message before saving.',
+  'mail.host': 'Mail server (SMTP)',
+  'mail.port': 'Port',
+  'mail.from': 'Sender address',
+  'mail.username': 'Username',
+  'mail.password': 'Mail password',
+  'mail.passwordHint':
+    'Gmail needs an app password, not your usual one. Simple encrypts it before saving.',
+  'mail.passwordKeep': 'Saved. Leave empty to keep it.',
+  'mail.save': 'Save and send a test',
+  'mail.saved': 'Saved. A test message is on its way to you',
+  'mail.turnOff': 'Turn off email',
+
+  'forgot.title': 'Forgot password',
+  'forgot.lead': 'Enter your email to get a link for setting a new password.',
+  'forgot.submit': 'Send me the link',
+  'forgot.sent': 'Check your email',
+  'forgot.sentHint':
+    'If this email has an account, a link to set a new password will arrive in a few minutes.',
+  'forgot.back': 'Back to sign in',
+
+  'people.inviteEmail': 'Email',
+  'people.inviteEmailHint':
+    'Add an email and Simple sends the link for you. Leave empty to send the link yourself.',
+  'people.sendInvite': 'Send invite',
+  'people.sentTo': 'Sent to {email}. You can also share this link yourself.',
+
   'push.title': 'Notifications',
   'push.switch': 'Notify me on this device, even when the app is closed',
   'push.hint': 'When a bot finishes, needs approval, or someone mentions you.',

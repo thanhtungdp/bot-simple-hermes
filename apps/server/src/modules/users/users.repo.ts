@@ -26,13 +26,14 @@ export async function createUser(
 
 export const findPeople = (tx: Tx) =>
   tx
-    .select({ id: users.id, name: users.name })
+    .select({ id: users.id, name: users.name, title: users.title, avatar: users.image })
     .from(users)
     .where(isNull(users.disabledAt))
     .orderBy(asc(users.name))
 
 const toAccount = (row: typeof users.$inferSelect): Account => ({
   ...row,
+  avatar: row.image,
   disabledAt: row.disabledAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString(),
 })

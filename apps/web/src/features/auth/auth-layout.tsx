@@ -1,8 +1,9 @@
 import { BRAND_NAME } from '@simple/brand'
 import { LOCALES } from '@simple/i18n'
-import { cx, Logo } from '@simple/ui-web'
+import { cx } from '@simple/ui-web'
 import type { ReactNode } from 'react'
 import { useLocale } from '../../app/locale'
+import { OrganizationLogo, useOrganization } from '../../app/organization'
 
 export function AuthLayout({
   title,
@@ -14,11 +15,12 @@ export function AuthLayout({
   children: ReactNode
 }) {
   const { locale, setLocale } = useLocale()
+  const { organization } = useOrganization()
   return (
     <main className="flex min-h-full flex-col items-center justify-center gap-6 wall px-4 py-10">
       <div className="flex items-center gap-3">
-        <Logo size={48} />
-        <span className="text-2xl font-bold">{BRAND_NAME}</span>
+        <OrganizationLogo size={48} />
+        <span className="text-2xl font-bold">{organization.name || BRAND_NAME}</span>
       </div>
       <section className="w-full max-w-105 rounded-[28px] bg-surface p-6 shadow-pop sm:p-8">
         <h1 className="text-xl font-bold">{title}</h1>

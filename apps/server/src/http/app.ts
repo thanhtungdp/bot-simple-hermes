@@ -10,6 +10,8 @@ import { operations } from '../modules'
 import { createAuth, registerAuthRoutes } from '../modules/auth'
 import { registerFiles } from '../modules/files'
 import { registerInboundHooks } from '../modules/inbound-hooks'
+import { registerOrganization } from '../modules/organization'
+import { registerAvatars } from '../modules/users'
 import type { Logger } from '../platform/logger'
 import type { Services } from '../platform/services'
 import { startBridge } from '../realtime/bridge'
@@ -93,6 +95,8 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
   registerMcp(app, services, registry)
   registerInboundHooks(app, services)
   await registerFiles(app, services)
+  registerOrganization(app, services)
+  registerAvatars(app, services)
   registerAuthRoutes(app, services, auth)
   await registerRealtime(app, services, auth, hub)
   const bridge = startBridge(services, hub, logger)

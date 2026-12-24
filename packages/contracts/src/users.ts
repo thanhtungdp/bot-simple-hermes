@@ -17,9 +17,27 @@ export const Reading = z.object({
 })
 export type Reading = z.infer<typeof Reading>
 
+/** Phần hồ sơ mỗi người tự điền. */
+export const Profile = z.object({
+  name: z.string().trim().min(1).max(80),
+  title: z.string().trim().max(80),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d][\d .()-]{0,29}$/, 'Số điện thoại chỉ gồm chữ số')
+    .or(z.literal('')),
+})
+export type Profile = z.infer<typeof Profile>
+
+/** Mã ảnh đại diện, đổi ảnh là đổi mã. Trống thì hiện chữ cái đầu của tên. */
+const AvatarId = Id.nullable()
+
 export const Me = z.object({
   id: Id,
   name: z.string(),
+  title: z.string(),
+  phone: z.string(),
+  avatar: AvatarId,
   email: z.string(),
   role: Role,
   locale: z.enum(['vi', 'en']),
@@ -33,9 +51,14 @@ export type Me = z.infer<typeof Me>
 export const Person = z.object({ id: Id, name: z.string() })
 export type Person = z.infer<typeof Person>
 
+/** Một người trong danh bạ công ty. */
+export const Colleague = Person.extend({ title: z.string(), avatar: AvatarId })
+export type Colleague = z.infer<typeof Colleague>
+
 /** Tài khoản nhìn từ phía người quản lý. */
-export const Account = Person.extend({
+export const Account = Colleague.extend({
   email: z.string(),
+  phone: z.string(),
   role: Role,
   disabledAt: Timestamp.nullable(),
   createdAt: Timestamp,
@@ -50,6 +73,8 @@ export const Invite = z.object({
   id: Id,
   /** Ghi chú mời ai, để nhận ra lời mời trong danh sách. */
   label: z.string(),
+  /** Có khi lời mời đã được gửi qua email. */
+  email: z.string().nullable(),
   role: GrantableRole,
   invitedBy: z.string(),
   expiresAt: Timestamp,

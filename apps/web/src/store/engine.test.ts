@@ -74,6 +74,7 @@ function createServer() {
       return { items: messages.filter((m) => m.seq < beforeSeq).slice(-limit) }
     },
     agents: async () => ({ items: [] }),
+    people: async () => ({ items: [] }),
     approvals: async () => ({ items: [] }),
     reactions: async () => ({ items: [] }),
     activeRuns: async () => ({ items: [] }),
