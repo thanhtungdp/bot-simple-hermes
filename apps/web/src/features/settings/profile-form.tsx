@@ -75,7 +75,7 @@ export function ProfileForm({ me }: { me: Me }) {
         />
         <TextField label={t('login.email')} value={me.email} disabled onChange={() => {}} />
         <FormError message={error ? describeError(t, error) : undefined} />
-        <Button type="submit" loading={busy} className="self-start">
+        <Button type="submit" loading={busy} className="self-start max-[599px]:self-stretch">
           {t('common.save')}
         </Button>
       </form>

@@ -13,7 +13,7 @@ function Sample() {
   const { t } = useLocale()
   const bubble = 'max-w-[84%] rounded-bubble border border-bubble-edge px-3.5 py-2.5'
   return (
-    <div className="reading wall-sample mb-6 flex min-h-44 flex-col justify-center gap-2.5 rounded-3xl p-4">
+    <div className="reading wall-sample z-10 mb-6 flex min-h-44 flex-col justify-center gap-2.5 rounded-3xl p-4 [@media(max-width:599px)_and_(min-height:560px)]:sticky [@media(max-width:599px)_and_(min-height:560px)]:top-2">
       <p className={`${bubble} self-start rounded-tl-md bg-bubble-them`}>{t('text.sampleThem')}</p>
       <p className={`${bubble} bubble-me self-end rounded-tr-md`}>{t('text.sampleMe')}</p>
     </div>
@@ -44,7 +44,7 @@ export function TextTab() {
     }
   }
   return (
-    <Card title={t('text.title')}>
+    <Card lead title={t('text.title')}>
       <p className="mb-4 text-sm text-muted">{t('text.hint')}</p>
       <Sample />
       <div className="flex flex-col gap-6">
@@ -55,13 +55,14 @@ export function TextTab() {
             const size = SIZES.find((item) => String(item) === value)
             if (size) void change({ size })
           }}
+          columns={4}
           options={SIZES.map((size) => ({
             value: String(size),
             label: t(`text.size${size}`),
             preview: (
               <span
                 aria-hidden="true"
-                className="grid h-9 w-16 place-items-center font-bold"
+                className="grid h-9 place-items-center font-bold"
                 style={{ fontSize: size }}
               >
                 Aa
@@ -73,13 +74,14 @@ export function TextTab() {
           label={t('text.font')}
           value={reading.font}
           onChange={(font) => void change({ font })}
+          columns={2}
           options={TEXT_FONTS.map(({ id, name, family }) => ({
             value: id,
             label: name,
             preview: (
               <span
                 aria-hidden="true"
-                className="grid h-9 w-28 place-items-center text-lg font-semibold"
+                className="grid h-9 place-items-center text-lg font-semibold"
                 style={{ fontFamily: family }}
               >
                 Tiếng Việt

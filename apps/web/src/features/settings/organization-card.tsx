@@ -26,7 +26,7 @@ export function OrganizationCard() {
     void run(() => save({ name: name.trim() }))
   }
   return (
-    <Card title={t('organization.title')}>
+    <Card lead title={t('organization.title')}>
       <div className="flex flex-col gap-6">
         <ImageField
           label={t('organization.logo')}
@@ -50,7 +50,7 @@ export function OrganizationCard() {
             onChange={setName}
           />
           <FormError message={error ? describeError(t, error) : undefined} />
-          <Button type="submit" loading={busy} className="self-start">
+          <Button type="submit" loading={busy} className="self-start max-[599px]:self-stretch">
             {t('common.save')}
           </Button>
         </form>

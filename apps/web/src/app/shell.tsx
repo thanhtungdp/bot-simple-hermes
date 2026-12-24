@@ -91,12 +91,13 @@ function WideShell() {
 function PhoneShell() {
   const { t } = useLocale()
   const inChat = useMatch('/c/:id/*')
+  const inSection = useMatch('/settings/:tab')
   return (
     <div className="frame flex h-full flex-col">
       <div className="flex min-h-0 flex-1">
         <Outlet />
       </div>
-      {!inChat && (
+      {!inChat && !inSection && (
         <nav
           aria-label={t('nav.main')}
           className="pane rail flex gap-2 border-t border-line px-3 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))]"

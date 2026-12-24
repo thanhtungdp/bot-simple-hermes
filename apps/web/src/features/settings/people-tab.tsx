@@ -14,6 +14,9 @@ import { InviteDialog } from './invite-dialog'
 
 const ROW = 'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-row px-4 py-3 text-left'
 
+/** Màn hình hẹp thì vai trò xuống dòng, nhường chỗ cho tên và email. */
+const NARROW_ROLE = 'block truncate text-sm min-[600px]:hidden'
+
 /** Thành viên có nhóm quyền thì tên nhóm nói rõ hơn vai trò. */
 const groupNames = ({ role, groupIds }: Account, groups: PermissionGroup[]) =>
   role === 'member' && groupIds.length > 0
@@ -36,6 +39,9 @@ function AccountRow({
   const me = useMe()
   const disabled = account.disabledAt !== null
   const canManage = account.manageable
+  const role = disabled
+    ? t('people.disabled')
+    : (groupNames(account, groups) ?? t(`role.${account.role}`))
   return (
     <li>
       <button
@@ -52,12 +58,16 @@ function AccountRow({
             {account.name}
             {account.id === me.id && ` (${t('chat.you')})`}
           </span>
+          <span className={cx(NARROW_ROLE, disabled ? 'text-danger' : 'text-muted')}>{role}</span>
           <span className="block truncate text-sm text-muted">{account.email}</span>
         </span>
-        <span className={cx('shrink-0 text-sm', disabled ? 'text-danger' : 'text-muted')}>
-          {disabled
-            ? t('people.disabled')
-            : (groupNames(account, groups) ?? t(`role.${account.role}`))}
+        <span
+          className={cx(
+            'shrink-0 text-sm max-[599px]:hidden',
+            disabled ? 'text-danger' : 'text-muted',
+          )}
+        >
+          {role}
         </span>
         <span className={cx('text-muted', !canManage && 'invisible')}>
           <Icon name="next" size={18} />

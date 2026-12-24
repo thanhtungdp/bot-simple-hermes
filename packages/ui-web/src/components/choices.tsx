@@ -3,6 +3,7 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import type { ReactNode } from 'react'
+import { cx } from '../cx'
 import { Icon } from './icon'
 
 interface ToggleProps {
@@ -51,6 +52,11 @@ export function Switch({ label, checked, onChange, disabled }: ToggleProps) {
   )
 }
 
+const GRID = {
+  2: 'max-[599px]:grid max-[599px]:grid-cols-2',
+  4: 'max-[599px]:grid max-[599px]:grid-cols-4',
+}
+
 export interface CardOption<T extends string> {
   value: T
   label: string
@@ -64,6 +70,8 @@ export function RadioCards<T extends string>(props: {
   onChange: (value: T) => void
   /** Ẩn chữ khi hình xem trước đã đủ rõ. Trình đọc màn hình vẫn đọc nhãn. */
   hideLabels?: boolean
+  /** Chia đều theo số cột trên điện thoại, để không có thẻ lẻ ở hàng cuối. */
+  columns?: 2 | 4
 }) {
   return (
     <fieldset>
@@ -72,7 +80,7 @@ export function RadioCards<T extends string>(props: {
         value={props.value}
         onValueChange={(value) => props.onChange(value as T)}
         aria-label={props.label}
-        className="flex flex-wrap gap-2"
+        className={cx('flex flex-wrap gap-2', props.columns && GRID[props.columns])}
       >
         {props.options.map((option) => (
           <Radio.Root

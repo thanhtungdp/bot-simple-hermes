@@ -13,7 +13,7 @@ export function PushCard() {
       toast(t('push.testSent'))
     })
   return (
-    <Card title={t('push.title')}>
+    <Card lead title={t('push.title')}>
       {state === 'on' || state === 'off' ? (
         <>
           <Switch
