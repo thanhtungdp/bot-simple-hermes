@@ -14,6 +14,8 @@ const message = (seq: number, createdAt: string, extra: Partial<Message> = {}): 
   reactions: [],
   clientId: null,
   runId: null,
+  expiresAt: null,
+  erased: false,
   createdAt,
   ...extra,
 })
@@ -24,6 +26,7 @@ const run = (id: string, triggerMessageId: string, status: Run['status']): Run =
   triggerMessageId,
   threadId: null,
   requestedBy: null,
+  mergedInto: null,
   title: '',
   status,
   error: null,
@@ -93,4 +96,21 @@ it('kênh nhóm: trả lời gom vào tin mở đầu, chủ đề đã trôi l�
   ])
   expect(items[1]).toMatchObject({ thread: { count: 2, last: { id: 'm4' }, run: { id: 'r' } } })
   expect(items[2]).toMatchObject({ thread: { count: 1, last: { id: 'm5' } } })
+})
+
+it('tin đã tự xóa thì biến mất, trừ khi nó mở đầu một chủ đề còn trả lời', () => {
+  const at = '2026-01-01T00:00:00.000Z'
+  const items = buildChannelTimeline(
+    [
+      message(1, at, { erased: true, text: '' }),
+      message(2, at, { erased: true, text: '' }),
+      message(3, at, { threadId: 'm2' }),
+      message(4, at),
+    ],
+    [],
+    [],
+  )
+  expect(items.flatMap((item) => (item.type === 'message' ? [item.message.seq] : []))).toEqual([
+    2, 4,
+  ])
 })

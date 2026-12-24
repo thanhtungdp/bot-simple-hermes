@@ -2,6 +2,7 @@ import type { Logger } from '../../../platform/logger'
 import { createLoop } from '../../../platform/loop'
 import type { Services } from '../../../platform/services'
 import { executeRun, type RunHandle } from './execute-run'
+import { mergeIntoRunning } from './merge-runs'
 import { claimRuns } from './queue'
 
 export interface Runner {
@@ -17,6 +18,7 @@ export function createRunner(services: Services, log: Logger): Runner {
 
   const tick = createLoop(async () => {
     if (closed) return
+    await mergeIntoRunning(services, log)
     for (const id of await claimRuns(services.db)) {
       if (active.has(id)) continue
       const handle = executeRun(services, id, log)

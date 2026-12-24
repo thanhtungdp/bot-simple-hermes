@@ -43,6 +43,12 @@ export const agents = pgTable('agents', {
   approver: text('approver', { enum: ['requester', 'managers'] })
     .notNull()
     .default('managers'),
+  busyMode: text('busy_mode', { enum: ['queue', 'steer', 'interrupt'] })
+    .notNull()
+    .default('queue'),
+  memory: text('memory', { enum: ['thread', 'channel'] })
+    .notNull()
+    .default('thread'),
   createdAt: createdAt(),
 })
 
@@ -75,6 +81,10 @@ export const agentRuns = pgTable(
       .references(() => messages.id, { onDelete: 'cascade' }),
     /** Mỗi chủ đề trong kênh là một mạch riêng của bot. Cuộc nhắn riêng thì để trống. */
     threadId: uuid('thread_id').references(() => messages.id, { onDelete: 'cascade' }),
+    /** Các lượt cùng mạch thì chạy lần lượt và nối tiếp trí nhớ của nhau. */
+    lane: uuid('lane').notNull(),
+    /** Đã chen vào một lượt đang chạy thay vì chạy riêng. */
+    mergedInto: uuid('merged_into'),
     requestedBy: uuid('requested_by').references(() => users.id),
     status: text('status', {
       enum: ['queued', 'running', 'waiting', 'completed', 'failed', 'stopped'],

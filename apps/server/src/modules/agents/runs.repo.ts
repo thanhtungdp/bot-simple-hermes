@@ -38,6 +38,7 @@ async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
     error: row.error,
     steps: steps.filter((step) => step.runId === row.id),
     approval: prompts.find((prompt) => prompt.runId === row.id) ?? null,
+    mergedInto: row.mergedInto,
     createdAt: row.createdAt.toISOString(),
   }))
 }

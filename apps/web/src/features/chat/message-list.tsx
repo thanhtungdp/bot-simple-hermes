@@ -53,6 +53,7 @@ function useItems({ id, kind }: Conversation, threadId: string | null): Timeline
         inThread(messages, threadId),
         runs.filter((run) => run.threadId === threadId),
         pending,
+        new Set([threadId]),
       )
     }
     if (kind === 'channel') return buildChannelTimeline(messages, runs, pending)

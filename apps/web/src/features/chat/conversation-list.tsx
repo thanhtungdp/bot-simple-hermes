@@ -1,7 +1,7 @@
 import { BOT_COLORS } from '@simple/brand'
 import type { Agent } from '@simple/contracts'
 import { previewOf, searchKey, shortTime } from '@simple/i18n'
-import { BotFace, Button, cx, Icon, IconButton, toast } from '@simple/ui-web'
+import { BotFace, Button, cx, Icon, IconButton, type IconName, toast } from '@simple/ui-web'
 import { useMemo, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
@@ -17,6 +17,14 @@ import { activeRun } from './timeline'
 /** Ngắn hơn mức này thì gần như tin nào cũng khớp. */
 const MIN_SEARCH = 2
 const rowClass = 'flex min-h-18 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left'
+
+function Mark({ icon, label }: { icon: IconName; label: string }) {
+  return (
+    <span role="img" aria-label={label} className="shrink-0 text-muted">
+      <Icon name={icon} size={13} />
+    </span>
+  )
+}
 
 function ConversationRow({ id }: { id: string }) {
   const { t, locale } = useLocale()
@@ -36,6 +44,8 @@ function ConversationRow({ id }: { id: string }) {
   const subtitle = isChannel
     ? t('channel.size', { people: item.memberCount, bots: item.agents.length })
     : item.agent?.role
+  const lastText = last && (last.erased ? t('message.erased') : sender + previewOf(last, t))
+  const preview = lastText ?? subtitle
   const unread = Math.max(0, item.lastSeq - item.lastReadSeq)
   return (
     <NavLink
@@ -45,7 +55,11 @@ function ConversationRow({ id }: { id: string }) {
       <ConversationFace conversation={item} run={run} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
-          <span className="truncate font-semibold">{item.title}</span>
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate font-semibold">{item.title}</span>
+            {item.pinned && <Mark icon="pin" label={t('room.pinned')} />}
+            {item.muted && <Mark icon="bellOff" label={t('room.muted')} />}
+          </span>
           {last && (
             <time dateTime={last.createdAt} className="shrink-0 text-[12px] text-muted">
               {shortTime(last.createdAt, locale)}
@@ -54,12 +68,15 @@ function ConversationRow({ id }: { id: string }) {
         </span>
         <span className="flex items-center justify-between gap-2">
           <span className="truncate text-sm text-muted">
-            {run && !isChannel
-              ? t(`run.${run.status}`)
-              : draft || (last ? sender + previewOf(last, t) : subtitle)}
+            {run && !isChannel ? t(`run.${run.status}`) : draft || preview}
           </span>
           {unread > 0 && (
-            <span className="min-w-5 shrink-0 rounded-full bg-accent px-1.5 text-center text-[12px] font-bold text-on-accent">
+            <span
+              className={cx(
+                'min-w-5 shrink-0 rounded-full px-1.5 text-center text-[12px] font-bold',
+                item.muted ? 'bg-secondary text-muted' : 'bg-accent text-on-accent',
+              )}
+            >
               {unread > 99 ? '99+' : unread}
             </span>
           )}
@@ -125,7 +142,9 @@ export function ConversationList() {
     const key = searchKey(search.trim())
     const opened = new Set(conversations.map((item) => item.agent?.id))
     return {
-      rooms: conversations.filter((item) => searchKey(item.title).includes(key)),
+      rooms: conversations
+        .filter((item) => searchKey(item.title).includes(key))
+        .toSorted((a, b) => Number(b.pinned) - Number(a.pinned)),
       others: agents.filter(
         (item) => item.enabled && !opened.has(item.id) && searchKey(item.name).includes(key),
       ),

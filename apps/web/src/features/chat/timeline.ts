@@ -37,6 +37,8 @@ export function buildTimeline(
   messages: Message[],
   runs: Run[],
   pending: PendingMessage[],
+  /** Tin đã tự xóa vẫn giữ chỗ khi nó mở đầu một chủ đề còn trả lời. */
+  keep: ReadonlySet<string> = new Set(),
 ): TimelineItem[] {
   const items: TimelineItem[] = []
   const byId = new Map(runs.map((run) => [run.id, run]))
@@ -47,6 +49,7 @@ export function buildTimeline(
   )
   let previous: Message | undefined
   for (const message of messages) {
+    if (message.erased && !keep.has(message.id)) continue
     const newDay = !previous || dayOf(previous.createdAt) !== dayOf(message.createdAt)
     if (newDay) items.push({ type: 'day', key: `day-${message.id}`, at: message.createdAt })
     const near =
@@ -84,7 +87,7 @@ export function buildChannelTimeline(
     threads.set(id, { ...old, ...next(old) })
   }
   for (const message of messages) {
-    if (!message.threadId) continue
+    if (!message.threadId || message.erased) continue
     change(message.threadId, ({ count }) => ({ count: count + 1, last: message }))
   }
   for (const run of runs) {
@@ -112,7 +115,7 @@ export function buildChannelTimeline(
   }
 
   const items: TimelineItem[] = [...orphans]
-  for (const item of buildTimeline(main, [], pending)) {
+  for (const item of buildTimeline(main, [], pending, new Set(threads.keys()))) {
     if (item.type !== 'message') items.push(item)
     else {
       const thread = threads.get(item.message.id) ?? { count: 0, last: undefined, run: undefined }

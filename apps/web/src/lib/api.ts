@@ -3,7 +3,9 @@ import type {
   Agent,
   AgentProfile,
   AgentServer,
+  AgentSkill,
   Backup,
+  BoardItem,
   Colleague,
   Conversation,
   Emoji,
@@ -15,12 +17,15 @@ import type {
   MailSettings,
   Me,
   Message,
+  NewBoardItem,
   Organization,
   PendingApproval,
   Person,
   Profile,
   Reaction,
   Run,
+  SharedFile,
+  SharedLink,
   System,
   SystemSettings,
 } from '@simple/contracts'
@@ -113,7 +118,7 @@ export interface NewServer {
   maxConcurrentRuns: number
 }
 type Connected = { server: AgentServer; profiles: AgentProfile[] }
-export type NewAgent = Omit<Agent, 'id' | 'enabled' | 'access' | 'approver'>
+export type NewAgent = Omit<Agent, 'id' | 'enabled' | 'access' | 'approver' | 'busyMode' | 'memory'>
 export type AgentChange = Partial<Omit<Agent, 'id' | 'serverId' | 'profile'>> & {
   userIds?: string[]
 }
@@ -183,6 +188,20 @@ export const api = {
   members: (id: string) => request<List<Person>>('GET', `/v1/conversations/${id}/members`),
   changeMembers: (id: string, change: MemberChange) =>
     request('POST', `/v1/conversations/${id}/members`, change),
+  setPreferences: (id: string, change: { muted?: boolean; pinned?: boolean }) =>
+    request<Conversation>('POST', `/v1/conversations/${id}/preferences`, change),
+  setTtl: (id: string, ttlHours: Conversation['ttlHours']) =>
+    request<Conversation>('POST', `/v1/conversations/${id}/ttl`, { ttlHours }),
+  board: (id: string) => request<List<BoardItem>>('GET', `/v1/conversations/${id}/board`),
+  addToBoard: (id: string, item: NewBoardItem) =>
+    request('POST', `/v1/conversations/${id}/board`, item),
+  removeFromBoard: (itemId: string) => request('DELETE', `/v1/board/${itemId}`),
+  vote: (itemId: string, option: number | null) =>
+    request('POST', `/v1/board/${itemId}/vote`, { option }),
+  sharedFiles: (id: string, range: { kind: 'image' | 'file'; before?: string; limit: number }) =>
+    request<List<SharedFile>>('GET', `/v1/conversations/${id}/files?${query(range)}`),
+  sharedLinks: (id: string, range: { before?: string; limit: number }) =>
+    request<List<SharedLink>>('GET', `/v1/conversations/${id}/links?${query(range)}`),
   people: () => request<List<Colleague>>('GET', '/v1/users'),
   messages: (id: string, range: { afterSeq?: number; beforeSeq?: number; limit: number }) =>
     request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query(range)}`),
@@ -205,6 +224,8 @@ export const api = {
   file: (id: string) => request<FileInfo>('GET', `/v1/files/${id}`),
   markRead: (id: string, seq: number) => request('POST', `/v1/conversations/${id}/read`, { seq }),
 
+  translate: (messageId: string, to: Me['locale']) =>
+    request<{ text: string }>('POST', `/v1/messages/${messageId}/translate`, { to }),
   react: (messageId: string, emoji: Emoji, on: boolean) =>
     request<{ reactions: Reaction[] }>('POST', `/v1/messages/${messageId}/reactions`, {
       emoji,
@@ -235,6 +256,9 @@ export const api = {
   agents: () => request<List<Agent>>('GET', '/v1/agents'),
   createAgent: (body: NewAgent) => request<Agent>('POST', '/v1/agents', body),
   updateAgent: (id: string, body: AgentChange) => request<Agent>('PATCH', `/v1/agents/${id}`, body),
+  skills: (id: string) => request<List<AgentSkill>>('GET', `/v1/agents/${id}/skills`),
+  setSkill: (id: string, name: string, enabled: boolean) =>
+    request('POST', `/v1/agents/${id}/skills`, { name, enabled }),
   agentUsers: (id: string) => request<{ userIds: string[] }>('GET', `/v1/agents/${id}/users`),
   openAgent: (id: string) => request<Conversation>('POST', `/v1/agents/${id}/conversation`, {}),
   servers: () => request<List<AgentServer>>('GET', '/v1/agent-servers'),

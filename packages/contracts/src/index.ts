@@ -1,6 +1,7 @@
 export * from './agents'
 export * from './api-keys'
 export * from './audit'
+export * from './board'
 export * from './chat'
 export * from './common'
 export * from './events'

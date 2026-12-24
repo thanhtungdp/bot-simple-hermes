@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BoardKind } from './board'
 import { Emoji, Message } from './chat'
 import { Id } from './common'
 
@@ -14,6 +15,12 @@ export const EVENT_SCHEMAS = {
     userId: Id,
     emoji: Emoji,
     added: z.boolean(),
+  }),
+  'board.changed': z.object({
+    conversationId: Id,
+    itemId: Id,
+    kind: BoardKind,
+    action: z.enum(['added', 'removed', 'voted']),
   }),
   'conversation.created': z.object({ conversationId: Id, title: z.string() }),
   'run.completed': RunEvent,

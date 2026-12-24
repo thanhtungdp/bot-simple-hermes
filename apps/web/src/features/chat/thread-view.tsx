@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { DropZone } from '../files/drop-zone'
+import { PinnedBar } from '../room/pinned-bar'
 import { Composer } from './composer'
 import { ConversationFace } from './conversation-face'
 import { MessageList } from './message-list'
@@ -45,7 +46,8 @@ export function ThreadView(props: {
   const link = useChat((state) => state.link)
   const hasItems = useChat(
     (state) =>
-      Boolean(state.messages[id]?.length) || state.pending.some((p) => p.conversationId === id),
+      Boolean(state.messages[id]?.some((message) => !message.erased)) ||
+      state.pending.some((p) => p.conversationId === id),
   )
   useMarkRead(id, lastSeq)
 
@@ -76,6 +78,7 @@ export function ThreadView(props: {
           {t(link === 'offline' ? 'network.offline' : 'network.connecting')}
         </p>
       )}
+      <PinnedBar conversationId={id} onOpen={panelOpen ? undefined : onTogglePanel} />
       {hasItems ? (
         <MessageList key={id} conversation={conversation} />
       ) : (

@@ -29,7 +29,7 @@ export async function findTargets(tx: Tx, message: Message) {
     .select()
     .from(conversations)
     .where(eq(conversations.id, message.conversationId))
-  if (!conversation) return { agentIds: [], threadId: null }
+  if (!conversation) return { bots: [], threadId: null }
 
   let wanted: string[]
   let threadId: string | null = null
@@ -45,7 +45,7 @@ export async function findTargets(tx: Tx, message: Message) {
     const present = (await agentsOfChannels(tx, [conversation.id])).get(conversation.id) ?? []
     wanted = wanted.filter((id) => present.some((agent) => agent.id === id))
   }
-  if (wanted.length === 0 || !message.sender.id) return { agentIds: [], threadId }
+  if (wanted.length === 0 || !message.sender.id) return { bots: [], threadId }
   const usable = await usableAgents(tx, message.sender.id)
-  return { agentIds: usable.map(({ id }) => id).filter((id) => wanted.includes(id)), threadId }
+  return { bots: usable.filter(({ id }) => wanted.includes(id)), threadId }
 }

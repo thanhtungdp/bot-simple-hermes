@@ -7,7 +7,12 @@ import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 import { PersonFace } from '../people/person-face'
+import { Section } from '../room/section'
 import { BotLookFields, trimmed } from './bot-look-fields'
+import { SkillList } from './skill-list'
+
+const BUSY_MODES = ['queue', 'steer', 'interrupt'] as const
+const MEMORIES = ['thread', 'channel'] as const
 
 /** Chọn những người được dùng một bot giới hạn. */
 function AllowedPeople({
@@ -62,6 +67,8 @@ export function EditBotDialog({
   const [enabled, setEnabled] = useState(agent.enabled)
   const [access, setAccess] = useState(agent.access)
   const [approver, setApprover] = useState(agent.approver)
+  const [busyMode, setBusyMode] = useState(agent.busyMode)
+  const [memory, setMemory] = useState(agent.memory)
   const [userIds, setUserIds] = useState<string[]>()
   const [loadError, setLoadError] = useState<unknown>()
   const { busy, error, run } = useTask()
@@ -73,7 +80,15 @@ export function EditBotDialog({
   const submit = (event: FormEvent) => {
     event.preventDefault()
     void run(async () => {
-      await api.updateAgent(agent.id, { ...trimmed(look), enabled, access, approver, userIds })
+      await api.updateAgent(agent.id, {
+        ...trimmed(look),
+        enabled,
+        access,
+        approver,
+        busyMode,
+        memory,
+        userIds,
+      })
       await onSaved()
       toast(t('common.saved'))
       onClose()
@@ -109,6 +124,22 @@ export function EditBotDialog({
           value={approver}
           onChange={setApprover}
         />
+        <Select
+          label={t('bots.busy')}
+          hint={busyMode === 'queue' ? undefined : t('bots.busyHint')}
+          options={BUSY_MODES.map((value) => ({ value, label: t(`bots.busy.${value}`) }))}
+          value={busyMode}
+          onChange={setBusyMode}
+        />
+        <Select
+          label={t('bots.memory')}
+          options={MEMORIES.map((value) => ({ value, label: t(`bots.memory.${value}`) }))}
+          value={memory}
+          onChange={setMemory}
+        />
+        <Section title={t('bots.skills')} icon="connect">
+          <SkillList agentId={agent.id} />
+        </Section>
         <Switch label={t('bots.enabled')} checked={enabled} onChange={setEnabled} />
         <FormError message={problem ? describeError(t, problem) : undefined} />
         <Button type="submit" loading={busy} disabled={!userIds}>

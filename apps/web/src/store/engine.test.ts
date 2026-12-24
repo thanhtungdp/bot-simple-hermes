@@ -41,6 +41,8 @@ function createServer() {
       reactions: [],
       clientId,
       runId: null,
+      expiresAt: null,
+      erased: false,
       createdAt: new Date().toISOString(),
     }
     messages.push(message)
@@ -57,6 +59,9 @@ function createServer() {
     lastSeq: messages.length,
     lastReadSeq: 0,
     lastMessage: messages.at(-1) ?? null,
+    muted: false,
+    pinned: false,
+    ttlHours: null,
     createdAt: new Date(0).toISOString(),
   })
   const reach = () => {
@@ -85,6 +90,7 @@ function createServer() {
     reactions: async () => ({ items: [] }),
     activeRuns: async () => ({ items: [] }),
     runs: async () => ({ items: [] }),
+    board: async () => ({ items: [] }),
     sendMessage: async (
       _id: string,
       body: { text: string; clientId: string; fileIds: string[] },
@@ -143,6 +149,23 @@ describe('đồng bộ', () => {
     await engine.sync()
     expect(texts(engine)).toEqual(['tin 1'])
     expect(await db.recentMessages(ROOM, 10)).toHaveLength(1)
+  })
+
+  it('tin hết hạn biến mất khỏi màn hình và khỏi máy, kể cả khi mất mạng', async () => {
+    server.post('còn lại')
+    server.post('bí mật').expiresAt = new Date(Date.now() + 50).toISOString()
+    const engine = createEngine()
+    await engine.sync()
+    await engine.open(ROOM)
+    server.state.offline = true
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    const later = createEngine()
+    await later.hydrate()
+    await later.open(ROOM)
+    expect(texts(later)).toEqual(['còn lại', ''])
+    expect(later.store.getState().conversations[0]?.lastMessage?.erased).toBe(true)
+    expect(JSON.stringify(await db.recentMessages(ROOM, 10))).not.toContain('bí mật')
+    later.close()
   })
 
   it('tải lùi tới đúng tin tìm thấy', async () => {

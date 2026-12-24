@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { attachFiles } from './attachments'
 import { PromptContext } from './events'
 import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
-import { downloadFile, signIn } from './session'
+import { downloadFile, listSkills, setSkill, signIn } from './session'
 import { type HermesSocket, openSocket } from './socket'
 
 const Profiles = z.looseObject({
@@ -72,6 +72,11 @@ async function openSession(socket: HermesSocket, endpoint: AgentEndpoint, run: S
     return createSession(socket, endpoint, run.idempotencyKey)
   }
 }
+
+const Answer = z.looseObject({ text: z.string() })
+const Steered = z.looseObject({ status: z.string() })
+const ASK_TIMEOUT_MS = 90_000
+const MAX_ANSWER_TOKENS = 8_192
 
 /** Nối qua dashboard hoặc Webapp của Hermes, cùng đường mà Hermes Desktop dùng. */
 export const hermesAdapter: AgentAdapter = {
@@ -146,4 +151,25 @@ export const hermesAdapter: AgentAdapter = {
         z.unknown(),
       )
     }),
+
+  steer: (endpoint, externalId, text) =>
+    withSocket(endpoint, async (socket) => {
+      const { session } = parseRef(externalId)
+      await socket.call('session.resume', { session_id: session, omit_messages: true }, z.unknown())
+      const { status } = await socket.call('session.steer', { session_id: session, text }, Steered)
+      return status === 'queued'
+    }),
+
+  ask: (endpoint, { instructions, input }) =>
+    withSocket(endpoint, async (socket) => {
+      const request = {
+        instructions,
+        input,
+        max_tokens: MAX_ANSWER_TOKENS,
+        ...profileParam(endpoint),
+      }
+      return (await socket.call('llm.oneshot', request, Answer, ASK_TIMEOUT_MS)).text
+    }),
+
+  skills: { list: listSkills, set: setSkill },
 }

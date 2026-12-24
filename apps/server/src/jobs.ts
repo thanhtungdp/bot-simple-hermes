@@ -1,4 +1,6 @@
 import { createRunner, queueRuns } from './modules/agents'
+import { sendReminders } from './modules/board'
+import { eraseExpired } from './modules/chat'
 import { createPushSender, queueNotifications } from './modules/notifications'
 import { createWebhookSender, queueWebhooks } from './modules/webhooks'
 import { dispatchEvents } from './platform/dispatcher'
@@ -12,6 +14,8 @@ export interface Jobs {
   drain: () => Promise<void>
   /** Gửi các thông báo đẩy đã đến giờ. */
   push: () => Promise<void>
+  /** Nhắc các việc tới giờ và xóa các tin hết hạn. */
+  onTheClock: () => Promise<void>
   onLive: (payload: string) => void
   close: () => Promise<void>
 }
@@ -30,6 +34,10 @@ export function createJobs(services: Services, log: Logger): Jobs {
   return {
     drain,
     push: createPushSender(services, log),
+    onTheClock: createLoop(async () => {
+      await sendReminders(services.db)
+      await eraseExpired(services)
+    }),
     onLive: (payload) => {
       const notice = JSON.parse(payload) as LiveNotice
       if (notice.type !== 'control') return

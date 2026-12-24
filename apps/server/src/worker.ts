@@ -10,6 +10,8 @@ import { EVENTS_CHANNEL } from './platform/outbox'
 const POLL_MS = 5_000
 /** Thông báo đẩy hẹn giờ vài giây sau, nên cần nhịp riêng nhanh hơn. */
 const PUSH_MS = 1_000
+/** Nhắc hẹn và tin tự xóa không trễ quá chừng này. */
+const CLOCK_MS = 10_000
 const CLEANUP_MS = 3_600_000
 const MAINTENANCE_MS = 2_000
 const BEAT_MS = 20_000
@@ -36,12 +38,13 @@ const listeners = [
 ]
 const poll = setInterval(drain, POLL_MS)
 const pushTimer = setInterval(() => run(jobs.push), PUSH_MS)
+const clockTimer = setInterval(() => run(jobs.onTheClock), CLOCK_MS)
 const cleanTimer = setInterval(clean, CLEANUP_MS)
 clean()
 
 /** Nghỉ hết việc nền. Dùng khi tắt Worker và trước khi thay dữ liệu bằng một bản sao lưu. */
 const stopWork = async () => {
-  for (const timer of [poll, pushTimer, cleanTimer]) clearInterval(timer)
+  for (const timer of [poll, pushTimer, clockTimer, cleanTimer]) clearInterval(timer)
   await Promise.all(listeners.map((listener) => listener.close()))
   await jobs.close()
 }

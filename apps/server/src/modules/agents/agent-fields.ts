@@ -1,4 +1,4 @@
-import { BotShape } from '@simple/contracts'
+import { AgentBusyMode, AgentMemory, BotShape } from '@simple/contracts'
 import { z } from 'zod'
 
 /** Phần tạo bot và sửa bot cùng dùng. */
@@ -7,4 +7,6 @@ export const AgentProfileFields = {
   role: z.string().trim().max(120),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   shape: BotShape,
+  busyMode: AgentBusyMode,
+  memory: AgentMemory,
 }

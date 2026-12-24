@@ -10,6 +10,9 @@ import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { ConversationFace } from '../chat/conversation-face'
 import { PersonFace } from '../people/person-face'
+import { QuickActions } from '../room/quick-actions'
+import { RoomSections } from '../room/room-sections'
+import { Section } from '../room/section'
 import { AddToChannelDialog, RenameChannelDialog } from './edit-channel-dialogs'
 
 function Row(props: {
@@ -90,36 +93,43 @@ export function ChannelPanel({
             {t('channel.add')}
           </Button>
         </div>
-        <h3 className="mt-2 mb-1 px-2 font-semibold">{t('channel.bots')}</h3>
-        {agents.length === 0 && <p className="px-2 text-muted">{t('channel.noBots')}</p>}
-        <ul>
-          {agents.map((agent) => (
-            <Row
-              key={agent.id}
-              face={<BotFace color={agent.color} shape={agent.shape} size={36} />}
-              name={agent.name}
-              detail={agent.role}
-              onRemove={canManage ? () => void change({ removeAgents: [agent.id] }) : undefined}
-            />
-          ))}
-        </ul>
-        <h3 className="mt-4 mb-1 px-2 font-semibold">{t('channel.people')}</h3>
-        {!members && <Spinner />}
-        <ul>
-          {members?.map((person) => (
-            <Row
-              key={person.id}
-              face={<PersonFace id={person.id} name={person.name} size={36} />}
-              name={person.id === me.id ? `${person.name} (${t('chat.you')})` : person.name}
-              onRemove={
-                canManage && person.id !== me.id
-                  ? () => void change({ removeUsers: [person.id] })
-                  : undefined
-              }
-            />
-          ))}
-        </ul>
-        <div className="mt-6 px-2">
+        <QuickActions conversation={conversation} />
+        <Section
+          title={t('channel.members')}
+          icon="users"
+          count={conversation.memberCount + agents.length}
+          startOpen
+        >
+          {agents.length === 0 && <p className="mb-1 text-sm text-muted">{t('channel.noBots')}</p>}
+          <ul className="-mx-2">
+            {agents.map((agent) => (
+              <Row
+                key={agent.id}
+                face={<BotFace color={agent.color} shape={agent.shape} size={36} />}
+                name={agent.name}
+                detail={agent.role}
+                onRemove={canManage ? () => void change({ removeAgents: [agent.id] }) : undefined}
+              />
+            ))}
+          </ul>
+          {!members && <Spinner />}
+          <ul className="-mx-2">
+            {members?.map((person) => (
+              <Row
+                key={person.id}
+                face={<PersonFace id={person.id} name={person.name} size={36} />}
+                name={person.id === me.id ? `${person.name} (${t('chat.you')})` : person.name}
+                onRemove={
+                  canManage && person.id !== me.id
+                    ? () => void change({ removeUsers: [person.id] })
+                    : undefined
+                }
+              />
+            ))}
+          </ul>
+        </Section>
+        <RoomSections conversation={conversation} />
+        <div className="border-t border-line px-2 pt-4">
           {open === 'leave' ? (
             <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
               <p>{t('channel.leaveConfirm')}</p>

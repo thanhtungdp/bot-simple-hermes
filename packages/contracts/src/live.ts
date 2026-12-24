@@ -8,6 +8,8 @@ export type LiveMessage =
   | { type: 'reactions'; conversationId: string; messageId: string; reactions: Reaction[] }
   | { type: 'run'; run: Run }
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
+  /** Bảng tin của cuộc trò chuyện vừa đổi. */
+  | { type: 'board'; conversationId: string }
   /** Có kênh mới, đổi tên kênh hoặc đổi thành viên, app cần tải lại danh sách. */
   | { type: 'conversations' }
   /** Danh sách lệnh chờ quản trị duyệt vừa đổi. */

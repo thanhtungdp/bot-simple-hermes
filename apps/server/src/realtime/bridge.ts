@@ -40,6 +40,7 @@ export function startBridge(services: Services, hub: Hub, log: Logger) {
       hub.publish(await findApprovers(db), { type: 'approvals' })
     }
     if (notice.type === 'conversations') hub.publish(notice.userIds, { type: 'conversations' })
+    if (notice.type === 'board') await publish(notice.conversationId, notice)
     if (notice.type === 'text') await publish(notice.conversationId, notice)
     if (notice.type === 'reactions') {
       const { conversationId, messageId } = notice

@@ -14,10 +14,12 @@ import { moodOf } from './bot-status'
 import { BotText } from './bot-text'
 import { MyRow, TheirRow } from './bubble'
 import { MentionText } from './mention-text'
-import { ReactButton, ReactionChips } from './message-reactions'
+import { MessageActions } from './message-actions'
+import { ReactionChips } from './message-reactions'
 import { RunSteps } from './run-steps'
 import { ActivityRow, ThreadLink } from './thread-link'
 import type { TimelineItem } from './timeline'
+import { Translation } from './translation'
 import { useAgentLook } from './use-agent-look'
 
 function Time({ at }: { at: string }) {
@@ -27,6 +29,10 @@ function Time({ at }: { at: string }) {
       {clockTime(at, locale)}
     </time>
   )
+}
+
+function Erased() {
+  return <em className="opacity-70">{useLocale().t('message.erased')}</em>
 }
 
 function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
@@ -168,12 +174,14 @@ function MessageRow({
       {thread && <ThreadLink message={message} thread={thread} />}
     </>
   )
-  const action = <ReactButton message={message} />
+  const action = message.erased ? null : <MessageActions message={message} />
   if (sender.id === me.id) {
     return (
       <MyRow footer={footer} action={action}>
         {files.length > 0 && <MessageFiles files={files} mine />}
+        {message.erased && <Erased />}
         <MentionText text={text} mentions={message.mentions} />
+        <Translation message={message} />
         <Time at={message.createdAt} />
       </MyRow>
     )
@@ -190,6 +198,7 @@ function MessageRow({
       action={action}
     >
       {run && <RunSteps steps={run.steps} startOpen={false} />}
+      {message.erased && <Erased />}
       {sender.kind === 'agent' ? (
         <BotText text={text} />
       ) : (
@@ -197,6 +206,7 @@ function MessageRow({
           <MentionText text={text} mentions={message.mentions} />
         </span>
       )}
+      <Translation message={message} />
       {files.length > 0 && (
         <div className={text ? 'mt-2' : undefined}>
           <MessageFiles files={files} mine={false} />

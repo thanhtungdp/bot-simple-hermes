@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { Agent, Approval } from './agents'
 import { Id, Timestamp } from './common'
 import { FileInfo } from './files'
-import { MAX_MESSAGE_LENGTH, REACTIONS } from './limits'
+import { MAX_MESSAGE_LENGTH, MESSAGE_TTLS, REACTIONS } from './limits'
 import { Person } from './users'
 
 export const ConversationKind = z.enum(['direct', 'channel'])
@@ -34,6 +34,8 @@ export const Message = z.object({
   clientId: z.string().nullable(),
   runId: Id.nullable(),
   createdAt: Timestamp,
+  expiresAt: Timestamp.nullable().default(null).describe('Tin tự xóa sau giờ này.'),
+  erased: z.boolean().default(false).describe('Tin đã tự xóa, không còn nội dung và file.'),
 })
 export type Message = z.infer<typeof Message>
 
@@ -51,6 +53,21 @@ export const PendingApproval = Approval.extend({
 })
 export type PendingApproval = z.infer<typeof PendingApproval>
 
+/** Số giờ mà tin mới được giữ lại: 1 ngày, 7 ngày hoặc 90 ngày. */
+export const MessageTtl = z.union(MESSAGE_TTLS.map((hours) => z.literal(hours)))
+
+export const SharedFile = z.object({
+  file: FileInfo,
+  messageId: Id,
+  seq: z.number().int(),
+  senderName: z.string(),
+  createdAt: Timestamp,
+})
+export type SharedFile = z.infer<typeof SharedFile>
+
+export const SharedLink = SharedFile.omit({ file: true }).extend({ url: z.string() })
+export type SharedLink = z.infer<typeof SharedLink>
+
 export const Conversation = z.object({
   id: Id,
   kind: ConversationKind,
@@ -62,6 +79,10 @@ export const Conversation = z.object({
   lastSeq: z.number().int(),
   lastReadSeq: z.number().int(),
   lastMessage: Message.nullable(),
+  /** Hai lựa chọn riêng của người đang xem. */
+  muted: z.boolean().describe('Chỉ báo khi được gọi bằng @.'),
+  pinned: z.boolean().describe('Luôn nằm trên đầu danh sách.'),
+  ttlHours: MessageTtl.nullable(),
   createdAt: Timestamp,
 })
 export type Conversation = z.infer<typeof Conversation>

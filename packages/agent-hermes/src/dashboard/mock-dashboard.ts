@@ -13,6 +13,12 @@ export async function startMockDashboard() {
     epoch: 'dot-1',
     renewSession: false,
     prompts: [] as Params[],
+    /** Lượt đã xong thì Hermes không nhận lời chen vào nữa. */
+    steer: 'queued',
+    skills: [
+      { name: 'excel', description: 'Đọc bảng tính', category: 'office', enabled: true },
+      { name: 'web', description: 'Tìm trên mạng', category: null, enabled: false },
+    ],
     receipt: { status: 'started', outcome: null as string | null, result: undefined as unknown },
   }
   const calls: { method: string; params: Params }[] = []
@@ -45,6 +51,12 @@ export async function startMockDashboard() {
     if (url.pathname === '/api/fs/download' && url.searchParams.get('session_id') === 'p1') {
       if (url.searchParams.get('path') !== '/tmp/bao gia.csv') return json(404, {})
       return response.writeHead(200, { 'content-type': 'text/csv; charset=utf-8' }).end('Mẫu,Giá')
+    }
+    if (url.pathname === '/api/skills') return json(200, state.skills)
+    if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {
+      const { name, enabled } = JSON.parse(body)
+      state.skills = state.skills.map((item) => (item.name === name ? { ...item, enabled } : item))
+      return json(200, { ok: true })
     }
     json(404, {})
   })
@@ -85,6 +97,10 @@ export async function startMockDashboard() {
         return { ref_text: `@file:attachments/${params.name}` }
       case 'prompt.receipt':
         return { admission_id: params.admission_id, execution_generation: 7, ...state.receipt }
+      case 'session.steer':
+        return { status: state.steer }
+      case 'llm.oneshot':
+        return { text: `[${params.input}]` }
       default:
         return {}
     }

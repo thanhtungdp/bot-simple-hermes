@@ -29,6 +29,8 @@ export const conversations = pgTable(
     agentId: uuid('agent_id').references((): AnyPgColumn => agents.id),
     lastSeq: bigint('last_seq', { mode: 'number' }).notNull().default(0),
     createdBy: uuid('created_by').references(() => users.id),
+    /** Tin mới tự xóa sau số giờ này. Trống là giữ mãi. */
+    ttlHours: integer('ttl_hours'),
     createdAt: createdAt(),
   },
   (t) => [
@@ -48,6 +50,8 @@ export const members = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     lastReadSeq: bigint('last_read_seq', { mode: 'number' }).notNull().default(0),
+    muted: boolean('muted').notNull().default(false),
+    pinned: boolean('pinned').notNull().default(false),
     joinedAt: createdAt(),
   },
   (t) => [
@@ -92,12 +96,18 @@ export const messages = pgTable(
     clientId: text('client_id'),
     /** Lượt chạy đã tạo ra tin này, dùng để xem lại các bước bot đã làm. */
     runId: uuid('run_id'),
+    expiresAt: at('expires_at'),
+    /** Đã xóa nội dung. Dòng này còn lại để số thứ tự không bị hở. */
+    erasedAt: at('erased_at'),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex('messages_seq_key').on(t.conversationId, t.seq),
     index('messages_thread_idx').on(t.threadId, t.seq).where(sql`${t.threadId} is not null`),
     uniqueIndex('messages_client_key').on(t.conversationId, t.senderId, t.clientId),
+    index('messages_expiry_idx')
+      .on(t.expiresAt)
+      .where(sql`${t.expiresAt} is not null and ${t.erasedAt} is null`),
     index('messages_search_idx').using('gin', searchable(t.text)),
   ],
 )

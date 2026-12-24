@@ -16,7 +16,7 @@ export function Popover(props: {
         <Base.Positioner side="top" sideOffset={4} collisionPadding={8} className="z-50">
           <Base.Popup
             aria-label={props.label}
-            className="animate-pop rounded-full border border-line bg-surface p-1 shadow-pop outline-none"
+            className="animate-pop rounded-[26px] border border-line bg-surface p-1 shadow-pop outline-none"
           >
             {props.children}
           </Base.Popup>

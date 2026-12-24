@@ -34,7 +34,7 @@ async function start(
       const { externalId } = await adapter.start(endpoint, {
         idempotencyKey: `simple-${run.id}-${run.attempt}`,
         sessionId: run.threadId
-          ? `simple-${run.threadId}-${run.agentId}`
+          ? `simple-${run.lane}-${run.agentId}`
           : `simple-${run.conversationId}`,
         previous,
         // Trí nhớ riêng của một người không được lộ ra trong kênh nhóm.

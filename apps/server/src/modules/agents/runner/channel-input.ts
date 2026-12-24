@@ -13,7 +13,7 @@ type MessageRow = typeof messages.$inferSelect
 export async function buildInput(
   db: Db,
   trigger: MessageRow,
-  previousTriggerId: string | null,
+  { previousTriggerId, wholeChannel }: { previousTriggerId: string | null; wholeChannel: boolean },
 ): Promise<string> {
   const [conversation] = await db
     .select()
@@ -28,6 +28,11 @@ export async function buildInput(
         .where(eq(messages.id, previousTriggerId))
     : []
   const { threadId } = trigger
+  // Bot nhớ cả kênh thành một mạch thì phần đã lỡ nằm ở mọi chủ đề.
+  const everywhere = wholeChannel && previous !== undefined
+  const inScope = threadId
+    ? or(eq(messages.id, threadId), eq(messages.threadId, threadId))
+    : isNull(messages.threadId)
   const recent = await db
     .select({ name: messages.senderName, kind: messages.senderKind, text: messages.text })
     .from(messages)
@@ -35,9 +40,7 @@ export async function buildInput(
       and(
         eq(messages.conversationId, trigger.conversationId),
         lt(messages.seq, trigger.seq),
-        threadId
-          ? or(eq(messages.id, threadId), eq(messages.threadId, threadId))
-          : isNull(messages.threadId),
+        everywhere ? undefined : inScope,
         previous ? gt(messages.seq, previous.seq) : undefined,
         // Bot đã nhớ câu trả lời của chính nó.
         previous ? ne(messages.senderKind, 'agent') : undefined,

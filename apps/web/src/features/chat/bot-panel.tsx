@@ -3,6 +3,9 @@ import { shortTime } from '@simple/i18n'
 import { BotFace, cx, IconButton } from '@simple/ui-web'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { QuickActions } from '../room/quick-actions'
+import { RoomSections } from '../room/room-sections'
+import { Section } from '../room/section'
 import { moodOf } from './bot-status'
 import { activeRun } from './timeline'
 
@@ -45,7 +48,7 @@ export function BotPanel({
         <h2 className="font-bold">{t('chat.info')}</h2>
         <IconButton icon="close" label={t('common.close')} onClick={onClose} />
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
         <div className="flex flex-col items-center gap-1 py-4 text-center">
           <BotFace color={agent.color} shape={agent.shape} mood={moodOf(active)} size={96} />
           <p className="mt-2 text-lg font-bold">{agent.name}</p>
@@ -54,13 +57,16 @@ export function BotPanel({
             {t(active ? `run.${active.status}` : 'run.idle')}
           </p>
         </div>
-        <h3 className="mt-4 mb-2 font-semibold">{t('run.history')}</h3>
-        {recent.length === 0 && <p className="text-muted">{t('run.noHistory')}</p>}
-        <ul className="flex flex-col gap-2">
-          {recent.map((run) => (
-            <HistoryRow key={run.id} run={run} />
-          ))}
-        </ul>
+        <QuickActions conversation={conversation} />
+        <Section title={t('run.history')} icon="retry" startOpen>
+          {recent.length === 0 && <p className="text-muted">{t('run.noHistory')}</p>}
+          <ul className="flex flex-col gap-2">
+            {recent.map((run) => (
+              <HistoryRow key={run.id} run={run} />
+            ))}
+          </ul>
+        </Section>
+        <RoomSections conversation={conversation} />
       </div>
     </aside>
   )

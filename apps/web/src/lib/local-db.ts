@@ -1,10 +1,11 @@
 import type { Conversation, Message } from '@simple/contracts'
 import { type DBSchema, deleteDB, openDB } from 'idb'
 import type { PendingMessage } from '../store/chat-store'
+import { conceal } from '../store/expiry'
 
 interface Schema extends DBSchema {
   conversations: { key: string; value: Conversation }
-  messages: { key: [string, number]; value: Message }
+  messages: { key: [string, number]; value: Message; indexes: { expiresAt: string } }
   pending: { key: string; value: PendingMessage }
   blobs: { key: string; value: Blob }
   meta: { key: string; value: string | null }
@@ -15,16 +16,18 @@ const rangeOf = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_
 
 /** Bản sao trên máy: mở lại kênh thấy ngay, và tin chưa gửi không mất khi đóng app. */
 export async function openLocalDb(userId: string) {
-  const db = await openDB<Schema>(nameFor(userId), 3, {
-    upgrade(next, from) {
-      if (from === 2) {
-        next.createObjectStore('meta')
+  const db = await openDB<Schema>(nameFor(userId), 4, {
+    upgrade(next, from, _to, tx) {
+      if (from === 3) {
+        tx.objectStore('messages').createIndex('expiresAt', 'expiresAt')
         return
       }
       // Đổi cấu trúc thì xóa bản sao cũ, dữ liệu sẽ được tải lại từ máy chủ.
       for (const name of Array.from(next.objectStoreNames)) next.deleteObjectStore(name)
       next.createObjectStore('conversations', { keyPath: 'id' })
-      next.createObjectStore('messages', { keyPath: ['conversationId', 'seq'] })
+      next
+        .createObjectStore('messages', { keyPath: ['conversationId', 'seq'] })
+        .createIndex('expiresAt', 'expiresAt')
       next.createObjectStore('pending', { keyPath: 'clientId' })
       next.createObjectStore('blobs')
       next.createObjectStore('meta')
@@ -62,6 +65,17 @@ export async function openLocalDb(userId: string) {
       }
       await tx.done
       return restored
+    },
+    /** Xóa nội dung các tin tự xóa đã tới giờ, ở cả những cuộc trò chuyện chưa mở. */
+    async eraseExpired() {
+      const tx = db.transaction('messages', 'readwrite')
+      const due = IDBKeyRange.upperBound(new Date().toISOString())
+      let cursor = await tx.store.index('expiresAt').openCursor(due)
+      while (cursor) {
+        await cursor.update(conceal(cursor.value))
+        cursor = await cursor.continue()
+      }
+      await tx.done
     },
     clearMessages: (conversationId: string) => db.delete('messages', rangeOf(conversationId)),
     pending: () => db.getAll('pending'),

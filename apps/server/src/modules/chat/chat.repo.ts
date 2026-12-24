@@ -5,7 +5,13 @@ import { notFound } from '../../kernel/errors'
 import { attachFiles, filesOfMessages } from '../files'
 import { reactionsOf } from './reactions.repo'
 
+const HOUR_MS = 3_600_000
+
 type MessageRow = typeof messages.$inferSelect
+
+/** Tới giờ là coi như đã xóa, dù Worker chưa kịp dọn. */
+const isErased = ({ erasedAt, expiresAt }: MessageRow) =>
+  erasedAt !== null || (expiresAt !== null && expiresAt <= new Date())
 
 const toMessage = (
   row: MessageRow,
@@ -16,14 +22,14 @@ const toMessage = (
   conversationId: row.conversationId,
   seq: row.seq,
   sender: { kind: row.senderKind, id: row.senderId, name: row.senderName },
-  text: row.text,
-  files,
+  ...(isErased(row)
+    ? { text: '', files: [], mentions: [], reactions: [], erased: true }
+    : { text: row.text, files, mentions: row.mentions, reactions, erased: false }),
   threadId: row.threadId,
-  mentions: row.mentions,
-  reactions,
   clientId: row.clientId,
   runId: row.runId,
   createdAt: row.createdAt.toISOString(),
+  expiresAt: row.expiresAt?.toISOString() ?? null,
 })
 
 /** Kèm file và cảm xúc của từng tin. */
@@ -74,7 +80,7 @@ export async function appendMessage(
   input: NewMessage,
 ): Promise<{ message: Message; created: boolean }> {
   const [conversation] = await tx
-    .select({ lastSeq: conversations.lastSeq })
+    .select({ lastSeq: conversations.lastSeq, ttlHours: conversations.ttlHours })
     .from(conversations)
     .where(eq(conversations.id, input.conversationId))
     .for('update')
@@ -104,6 +110,9 @@ export async function appendMessage(
       mentions: input.mentions,
       clientId: input.clientId,
       runId: input.runId,
+      expiresAt: conversation.ttlHours
+        ? new Date(Date.now() + conversation.ttlHours * HOUR_MS)
+        : null,
     })
     .returning()
   if (!row) throw new Error('Không lưu được tin nhắn')

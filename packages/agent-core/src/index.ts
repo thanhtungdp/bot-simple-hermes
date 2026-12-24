@@ -89,6 +89,24 @@ export interface AgentAdapter {
     prompt: Pick<AgentPrompt, 'kind' | 'externalId' | 'context'>,
     answer: string,
   ): Promise<void>
+
+  /** Ba phần dưới tùy máy chủ có hỗ trợ hay không. */
+
+  /** Chen thêm lời vào lượt đang chạy. Trả về `false` khi lượt đó vừa xong nên không chen được. */
+  steer?(endpoint: AgentEndpoint, externalId: string, text: string): Promise<boolean>
+  /** Hỏi mô hình một câu, không thuộc cuộc trò chuyện nào và không dùng công cụ. */
+  ask?(endpoint: AgentEndpoint, question: { instructions: string; input: string }): Promise<string>
+  skills?: {
+    list(endpoint: AgentEndpoint): Promise<AgentSkill[]>
+    set(endpoint: AgentEndpoint, name: string, enabled: boolean): Promise<void>
+  }
+}
+
+export interface AgentSkill {
+  name: string
+  description: string
+  category: string | null
+  enabled: boolean
 }
 
 export type AgentErrorCode = 'unauthorized' | 'busy' | 'unreachable' | 'gone' | 'rejected'

@@ -1,16 +1,20 @@
 import type { Conversation, LiveMessage, Message, Run } from '@simple/contracts'
 import { type Api, ApiError } from '../lib/api'
 import type { LocalDb } from '../lib/local-db'
+import { BoardStore } from './board-store'
 import type { ChatStore, LocalFile, PendingMessage, Place } from './chat-store'
+import { concealIn } from './expiry'
 import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
 import { MessageReactions } from './message-reactions'
 import { OutgoingFiles } from './outgoing-files'
+import { Translator } from './translator'
 
 const PAGE = 50
 const CATCH_UP_PAGE = 200
 /** Thiếu nhiều hơn mức này thì tải lại trang cuối cho nhanh, phần giữa tải khi cuộn lên. */
 const MAX_GAP = 400
 const MAX_RETRY_MS = 30_000
+const EXPIRY_MS = 30_000
 
 /** Lỗi sẽ tự hết: mất mạng, máy chủ đang khởi động lại, hoặc đang bị giới hạn tốc độ. */
 const isTransient = (error: unknown) =>
@@ -22,6 +26,9 @@ const upgraded = (item: Conversation): Conversation => ({
   agents: item.agents ?? (item.agent ? [item.agent] : []),
   memberCount: item.memberCount ?? 1,
   createdBy: item.createdBy ?? null,
+  muted: item.muted ?? false,
+  pinned: item.pinned ?? false,
+  ttlHours: item.ttlHours ?? null,
 })
 
 /** Nơi duy nhất thay đổi trạng thái chat: đồng bộ với máy chủ, bản sao trên máy và tin chờ gửi. */
@@ -31,6 +38,9 @@ export class ChatEngine {
   private failures = 0
   readonly files: OutgoingFiles
   readonly reactions: MessageReactions
+  readonly board: BoardStore
+  readonly translator: Translator
+  private expiryTimer: ReturnType<typeof setInterval> | undefined
 
   constructor(
     private readonly api: Api,
@@ -41,9 +51,13 @@ export class ChatEngine {
   ) {
     this.files = new OutgoingFiles(api, db, store)
     this.reactions = new MessageReactions(api, db, store)
+    this.board = new BoardStore(api, store)
+    this.translator = new Translator(api, store)
   }
 
   async hydrate() {
+    await this.db.eraseExpired()
+    this.expiryTimer = setInterval(() => void this.hideExpired(), EXPIRY_MS)
     const [conversations, pending] = await Promise.all([this.db.conversations(), this.db.pending()])
     const waiting = pending.map((item) =>
       item.state === 'sending' ? { ...item, state: 'waiting' as const } : item,
@@ -53,6 +67,13 @@ export class ChatEngine {
       pending: waiting,
       ready: conversations.length > 0,
     })
+    concealIn(this.store)
+  }
+
+  /** Tin hết hạn thì biến mất trên máy đúng giờ, kể cả khi đang mất mạng. */
+  private async hideExpired() {
+    concealIn(this.store)
+    await this.db.eraseExpired()
   }
 
   /** Gọi mỗi lần nối được: lấy phần đã lỡ rồi gửi các tin đang chờ. */
@@ -60,7 +81,7 @@ export class ChatEngine {
     await this.guard(async () => {
       const open = Object.keys(this.store.getState().messages)
       await this.refreshConversations()
-      await Promise.all(open.flatMap((id) => [this.catchUp(id), this.loadRuns(id)]))
+      await Promise.all(open.map((id) => this.loadRoom(id)))
     })
     const { pending } = this.store.getState()
     if (pending.length === 0 && !this.retryTimer) this.failures = 0
@@ -70,6 +91,7 @@ export class ChatEngine {
 
   close() {
     clearTimeout(this.retryTimer)
+    clearInterval(this.expiryTimer)
   }
 
   /**
@@ -128,15 +150,18 @@ export class ChatEngine {
         const local = await this.db.recentMessages(id, PAGE)
         this.patchMessages(id, () => local)
       }
-      const channel = this.store
-        .getState()
-        .conversations.some((item) => item.id === id && item.kind === 'channel')
-      await Promise.all([
-        this.catchUp(id),
-        this.loadRuns(id),
-        ...(channel ? [this.loadMembers(id)] : []),
-      ])
+      await this.loadRoom(id)
     })
+  }
+
+  private async loadRoom(id: string) {
+    const room = this.store.getState().conversations.find((item) => item.id === id)
+    await Promise.all([
+      this.catchUp(id),
+      this.loadRuns(id),
+      this.board.load(id),
+      room?.kind === 'channel' && this.loadMembers(id),
+    ])
   }
 
   /** Lần lượt theo từng cuộc trò chuyện để hai lần đồng bộ không ghi đè nhau. */
@@ -228,6 +253,9 @@ export class ChatEngine {
     if (event.type === 'approvals') void this.guard(() => this.loadApprovals())
     if (event.type === 'conversations') void this.refreshChannels()
     if (event.type === 'message') this.receiveMessage(event.message)
+    if (event.type === 'board') {
+      void this.guard(() => this.board.refresh(event.conversationId))
+    }
     if (event.type === 'reactions') this.reactions.receive(event)
     if (event.type === 'run') this.receiveRun(event.run)
     if (event.type === 'text') {
@@ -336,6 +364,14 @@ export class ChatEngine {
         }
       }
     })
+  }
+
+  /** Tắt thông báo, ghim lên đầu, hẹn giờ tự xóa: máy chủ trả về bản mới của cuộc trò chuyện. */
+  async changeConversation(change: Promise<Conversation>) {
+    const next = await change
+    this.store.setState(({ conversations }) => ({
+      conversations: conversations.map((item) => (item.id === next.id ? next : item)),
+    }))
   }
 
   markRead(id: string) {

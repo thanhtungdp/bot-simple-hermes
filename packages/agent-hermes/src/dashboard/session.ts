@@ -4,6 +4,7 @@ import {
   type AgentEndpoint,
   AgentError,
   type AgentLogin,
+  type AgentSkill,
   type OutputFile,
 } from '@simple/agent-core'
 import { z } from 'zod'
@@ -92,11 +93,20 @@ export async function signIn(baseUrl: string, login: AgentLogin): Promise<string
 }
 
 /** Gọi Hermes bằng phiên đã lưu. Hermes có thể gia hạn phiên trong bất kỳ lời gọi nào. */
-async function callSignedIn(endpoint: AgentEndpoint, path: string, method: 'GET' | 'POST') {
+async function callSignedIn(
+  endpoint: AgentEndpoint,
+  path: string,
+  method: 'GET' | 'POST' | 'PUT',
+  body?: object,
+) {
   const cookies = Cookies.parse(JSON.parse(endpoint.credential))
   const response = await call(`${endpoint.baseUrl}${path}`, {
     method,
-    headers: { cookie: cookieHeader(cookies) },
+    headers: {
+      cookie: cookieHeader(cookies),
+      ...(body && { 'content-type': 'application/json' }),
+    },
+    body: body && JSON.stringify(body),
   })
   if ([301, 302, 303, 307, 401].includes(response.status)) {
     throw new AgentError('unauthorized', 'Phiên đăng nhập Hermes đã hết, cần kết nối lại')
@@ -115,6 +125,37 @@ export async function mintTicket(endpoint: AgentEndpoint): Promise<string> {
     throw new AgentError('unauthorized', 'Tài khoản Hermes này không được phép kết nối')
   }
   return (await readJson(response, Ticket)).ticket
+}
+
+const Skills = z.array(
+  z.looseObject({
+    name: z.string(),
+    description: z.string().default(''),
+    category: z.string().nullish(),
+    enabled: z.boolean(),
+  }),
+)
+
+const profileQuery = ({ profile }: AgentEndpoint) =>
+  profile ? `?${new URLSearchParams({ profile })}` : ''
+
+export async function listSkills(endpoint: AgentEndpoint): Promise<AgentSkill[]> {
+  const response = await callSignedIn(endpoint, `/api/skills${profileQuery(endpoint)}`, 'GET')
+  return (await readJson(response, Skills)).map(({ name, description, category, enabled }) => ({
+    name,
+    description,
+    category: category ?? null,
+    enabled,
+  }))
+}
+
+export async function setSkill(endpoint: AgentEndpoint, name: string, enabled: boolean) {
+  const path = `/api/skills/toggle${profileQuery(endpoint)}`
+  const response = await callSignedIn(endpoint, path, 'PUT', { name, enabled })
+  await response.body?.cancel()
+  if (!response.ok) {
+    throw new AgentError('rejected', `Hermes không cho đổi skill này (mã ${response.status})`)
+  }
 }
 
 export async function downloadFile(

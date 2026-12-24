@@ -2,7 +2,7 @@ import type { Readable } from 'node:stream'
 import { buffer } from 'node:stream/consumers'
 import type { FileInfo } from '@simple/contracts'
 import { files } from '@simple/db'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import sharp from 'sharp'
 import type { Logger } from '../../platform/logger'
 import type { Services } from '../../platform/services'
@@ -54,6 +54,19 @@ export async function storeFile(
 
 export async function removeUnsentFiles({ db, storage }: Services) {
   for (const id of await findUnsentFiles(db, new Date(Date.now() - UNSENT_MS))) {
+    await storage.delete(fileKey(id))
+    await storage.delete(previewKey(id))
+    await db.delete(files).where(eq(files.id, id))
+  }
+}
+
+/** Xóa hẳn file của những tin đã hết hạn. */
+export async function removeFilesOf({ db, storage }: Services, messageIds: string[]) {
+  const rows = await db
+    .select({ id: files.id })
+    .from(files)
+    .where(inArray(files.messageId, messageIds))
+  for (const { id } of rows) {
     await storage.delete(fileKey(id))
     await storage.delete(previewKey(id))
     await db.delete(files).where(eq(files.id, id))

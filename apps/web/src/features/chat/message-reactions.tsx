@@ -1,14 +1,12 @@
 import type { Emoji, Message } from '@simple/contracts'
-import { REACTIONS } from '@simple/contracts/limits'
-import { cx, IconButton, Popover, toast } from '@simple/ui-web'
-import { useState } from 'react'
+import { cx, toast } from '@simple/ui-web'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
 import { hasReacted } from '../../store/message-reactions'
 
-function useToggle(message: Message) {
+export function useToggleReaction(message: Message) {
   const { t } = useLocale()
   const me = useMe()
   const engine = useEngine()
@@ -25,7 +23,7 @@ function useToggle(message: Message) {
 export function ReactionChips({ message }: { message: Message }) {
   const { t } = useLocale()
   const { id } = useMe()
-  const toggle = useToggle(message)
+  const toggle = useToggleReaction(message)
   const { reactions = [] } = message
   if (reactions.length === 0) return null
   return (
@@ -51,51 +49,5 @@ export function ReactionChips({ message }: { message: Message }) {
         )
       })}
     </div>
-  )
-}
-
-export function ReactButton({ message }: { message: Message }) {
-  const { t } = useLocale()
-  const { id } = useMe()
-  const toggle = useToggle(message)
-  const [open, setOpen] = useState(false)
-  return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      label={t('reaction.add')}
-      trigger={
-        <IconButton
-          icon="smile"
-          label={t('reaction.add')}
-          className={cx(
-            // Điện thoại hẹp: vùng chạm vẫn 44px nhưng lấn vào lề, để dành chỗ cho tin nhắn.
-            'text-muted transition-opacity focus-visible:opacity-100 max-sm:-mx-2',
-            open
-              ? 'opacity-100'
-              : 'opacity-0 group-hover/row:opacity-100 [@media(hover:none)]:opacity-55',
-          )}
-        />
-      }
-    >
-      <div className="flex">
-        {REACTIONS.map((emoji) => (
-          <button
-            key={emoji}
-            type="button"
-            aria-label={t(`reaction.${emoji}`)}
-            aria-pressed={hasReacted(message.reactions ?? [], emoji, id)}
-            title={t(`reaction.${emoji}`)}
-            onClick={() => {
-              setOpen(false)
-              void toggle(emoji)
-            }}
-            className="grid size-11 place-items-center rounded-full text-[22px] hover:bg-hover aria-pressed:bg-selected"
-          >
-            {emoji}
-          </button>
-        ))}
-      </div>
-    </Popover>
   )
 }

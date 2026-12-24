@@ -8,6 +8,7 @@ export const LIVE_CHANNEL = 'simple_live'
 export type LiveNotice =
   | { type: 'run'; conversationId: string; runId: Run['id'] }
   | { type: 'reactions'; conversationId: string; messageId: string }
+  | { type: 'board'; conversationId: string }
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
   /** Có yêu cầu dừng hoặc câu trả lời mới cho lượt chạy này. */
   | { type: 'control'; runId: string }

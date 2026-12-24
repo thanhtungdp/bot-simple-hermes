@@ -9,6 +9,19 @@ export const AgentAccess = z.enum(['everyone', 'restricted'])
 /** Ai duyệt lệnh rủi ro: chính người giao việc, hoặc phải là quản trị. */
 export const AgentApprover = z.enum(['requester', 'managers'])
 
+/** Có tin mới trong lúc bot đang làm việc cũ: chờ, chen vào việc đang làm, hoặc bỏ việc cũ. */
+export const AgentBusyMode = z.enum(['queue', 'steer', 'interrupt'])
+/** Trong kênh nhóm, bot nhớ riêng từng chủ đề hay nối cả kênh thành một mạch. */
+export const AgentMemory = z.enum(['thread', 'channel'])
+
+export const AgentSkill = z.object({
+  name: z.string(),
+  description: z.string(),
+  category: z.string().nullable(),
+  enabled: z.boolean(),
+})
+export type AgentSkill = z.infer<typeof AgentSkill>
+
 export const Agent = z.object({
   id: Id,
   serverId: Id,
@@ -20,6 +33,8 @@ export const Agent = z.object({
   enabled: z.boolean(),
   access: AgentAccess,
   approver: AgentApprover,
+  busyMode: AgentBusyMode,
+  memory: AgentMemory,
 })
 export type Agent = z.infer<typeof Agent>
 
@@ -79,6 +94,7 @@ export const Run = z.object({
   error: z.string().nullable(),
   steps: z.array(RunStep),
   approval: Approval.nullable(),
+  mergedInto: Id.nullable().describe('Lượt đang làm mà tin này được chen vào.'),
   createdAt: Timestamp,
 })
 export type Run = z.infer<typeof Run>

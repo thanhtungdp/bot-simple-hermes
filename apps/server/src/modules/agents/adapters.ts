@@ -9,7 +9,9 @@ import type { AgentServerKind } from '@simple/contracts'
 import { agentServers } from '@simple/db'
 import { eq } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
+import type { OperationContext } from '../../kernel/operation'
 import type { Services } from '../../platform/services'
+import { getAgent, getServer } from './agents.repo'
 
 /** Thêm loại máy chủ bot mới thì đăng ký adapter ở đây. */
 const ADAPTERS: Record<AgentServerKind, AgentAdapter> = {
@@ -36,7 +38,7 @@ export const endpointOf = (
 })
 
 /** Lỗi do địa chỉ hay thông tin đăng nhập phải hiện ra ngay tại màn hình nhập. */
-async function explain<T>(task: () => Promise<T>): Promise<T> {
+export async function explain<T>(task: () => Promise<T>): Promise<T> {
   try {
     return await task()
   } catch (error) {
@@ -60,3 +62,13 @@ export const signInServer = (kind: AgentServerKind, baseUrl: string, login: Agen
 
 export const checkServer = (kind: AgentServerKind, endpoint: AgentEndpoint) =>
   explain(() => adapterFor(kind).check(endpoint))
+
+export async function skillsOf({ tx, services }: OperationContext, agentId: string) {
+  const { serverId, profile } = await getAgent(tx, agentId)
+  const server = await getServer(tx, serverId)
+  const { skills } = adapterFor(server.kind)
+  if (!skills) {
+    throw new AppError('bad_request', 'Chọn skill cần nối Hermes bằng tài khoản dashboard')
+  }
+  return { skills, endpoint: endpointOf(server, profile, services) }
+}

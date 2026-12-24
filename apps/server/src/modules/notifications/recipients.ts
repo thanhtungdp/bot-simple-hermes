@@ -10,13 +10,11 @@ const READ_GRACE_MS = 3_000
 
 type Notice = Pick<QueuedPush, 'kind' | 'refId'> & { userIds: (string | null)[] }
 
-const memberIds = async (tx: Tx, conversationId: string) =>
-  (
-    await tx
-      .select({ id: members.userId })
-      .from(members)
-      .where(eq(members.conversationId, conversationId))
-  ).map(({ id }) => id)
+const membersOf = (tx: Tx, conversationId: string) =>
+  tx
+    .select({ id: members.userId, muted: members.muted })
+    .from(members)
+    .where(eq(members.conversationId, conversationId))
 
 /** Những người đã mở đầu hoặc trả lời trong chủ đề. */
 const threadPeople = async (tx: Tx, threadId: string) =>
@@ -42,14 +40,17 @@ async function readersOf(tx: Tx, message: Message): Promise<(string | null)[]> {
     .select({ kind: conversations.kind })
     .from(conversations)
     .where(eq(conversations.id, conversationId))
-  const people = await memberIds(tx, conversationId)
-  if (conversation?.kind === 'direct') return people
+  const everyone = await membersOf(tx, conversationId)
+  const called = message.mentions.filter(({ kind }) => kind === 'user').map(({ id }) => id)
+  // Đã tắt thông báo thì chỉ còn báo khi có người gọi đích danh.
+  const people = everyone.flatMap(({ id, muted }) => (muted && !called.includes(id) ? [] : id))
+  // Tin của hệ thống là lời nhắc hẹn, cả nhóm đều cần biết.
+  if (conversation?.kind === 'direct' || sender.kind === 'system') return people
 
   if (sender.kind === 'agent') {
     const requester = runId && (await findRunWithAgent(tx, runId))?.run.requestedBy
     return people.filter((id) => id === requester)
   }
-  const called = message.mentions.filter(({ kind }) => kind === 'user').map(({ id }) => id)
   const following = threadId ? await threadPeople(tx, threadId) : []
   return people.filter((id) => called.includes(id) || following.includes(id))
 }

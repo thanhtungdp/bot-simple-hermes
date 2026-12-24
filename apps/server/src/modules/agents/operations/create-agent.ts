@@ -19,6 +19,8 @@ export const createAgent = defineOperation({
       .default(null),
     ...AgentProfileFields,
     role: AgentProfileFields.role.default(''),
+    busyMode: AgentProfileFields.busyMode.default('queue'),
+    memory: AgentProfileFields.memory.default('thread'),
   }),
   output: Agent,
   permission: 'agents.manage',

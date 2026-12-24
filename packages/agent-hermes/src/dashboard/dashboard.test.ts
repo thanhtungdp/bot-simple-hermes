@@ -207,3 +207,21 @@ it('tin sau nối tiếp phiên cũ, phiên đã mất thì mở phiên mới', 
   await start('k3', [], externalId.replace('"p1"', '"mat"'))
   expect(await hermes.called('session.create')).toMatchObject({ request_id: 'k3' })
 })
+
+it('chen lời vào lượt đang chạy, và báo khi lượt đó đã xong', async () => {
+  const { externalId } = await start()
+  expect(await hermesAdapter.steer?.(endpoint, externalId, 'thêm VAT')).toBe(true)
+  expect(await hermes.called('session.steer')).toMatchObject({ session_id: 'p1', text: 'thêm VAT' })
+  hermes.state.steer = 'rejected'
+  expect(await hermesAdapter.steer?.(endpoint, externalId, 'nữa')).toBe(false)
+})
+
+it('bật tắt skill và hỏi nhanh một câu', async () => {
+  const { skills, ask } = hermesAdapter
+  await skills?.set(endpoint, 'web', true)
+  expect(await skills?.list(endpoint)).toMatchObject([
+    { name: 'excel', category: 'office', enabled: true },
+    { name: 'web', category: null, enabled: true },
+  ])
+  expect(await ask?.(endpoint, { instructions: 'Dịch', input: 'hi' })).toBe('[hi]')
+})

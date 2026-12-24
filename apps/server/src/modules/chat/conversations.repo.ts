@@ -1,4 +1,4 @@
-import type { Conversation } from '@simple/contracts'
+import { type Conversation, MessageTtl } from '@simple/contracts'
 import { agents, conversations, members, messages, type Tx } from '@simple/db'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
@@ -17,6 +17,8 @@ export async function findConversations(
     .select({
       conversation: conversations,
       lastReadSeq: members.lastReadSeq,
+      muted: members.muted,
+      pinned: members.pinned,
       agent: agents,
       message: messages,
     })
@@ -43,7 +45,7 @@ export async function findConversations(
   )
   const bots = await agentsOfChannels(tx, channels)
   const counts = await countMembers(tx, channels)
-  return rows.map(({ conversation, lastReadSeq, agent, message }) => ({
+  return rows.map(({ conversation, lastReadSeq, muted, pinned, agent, message }) => ({
     id: conversation.id,
     kind: conversation.kind,
     title: agent?.name ?? conversation.title,
@@ -54,6 +56,9 @@ export async function findConversations(
     lastSeq: conversation.lastSeq,
     lastReadSeq,
     lastMessage: last.find((item) => item.id === message?.id) ?? null,
+    muted,
+    pinned,
+    ttlHours: MessageTtl.nullable().parse(conversation.ttlHours),
     createdAt: conversation.createdAt.toISOString(),
   }))
 }

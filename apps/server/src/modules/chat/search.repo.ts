@@ -1,6 +1,6 @@
 import type { Message } from '@simple/contracts'
 import { files, members, messages, type Tx } from '@simple/db'
-import { type AnyColumn, and, desc, eq, inArray, lt, sql } from 'drizzle-orm'
+import { type AnyColumn, and, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm'
 import { unionAll } from 'drizzle-orm/pg-core'
 import { toMessages } from './chat.repo'
 
@@ -37,6 +37,7 @@ export async function searchMessages(
     )
   const visible = and(
     inArray(messages.conversationId, mine),
+    or(isNull(messages.expiresAt), gt(messages.expiresAt, new Date())),
     input.before ? lt(messages.id, input.before) : undefined,
   )
   // Tìm riêng từng bảng rồi mới gộp, để mỗi bên dùng được chỉ mục của mình.

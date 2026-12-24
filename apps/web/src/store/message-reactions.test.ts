@@ -21,6 +21,8 @@ const message = (seq: number, reactions: Reaction[] = []): Message => ({
   reactions,
   clientId: null,
   runId: null,
+  expiresAt: null,
+  erased: false,
   createdAt: new Date(0).toISOString(),
 })
 

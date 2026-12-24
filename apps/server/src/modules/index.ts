@@ -3,6 +3,7 @@ import { agentOperations } from './agents'
 import { apiKeyOperations } from './api-keys'
 import { auditOperations } from './audit'
 import { authOperations } from './auth'
+import { boardOperations } from './board'
 import { chatOperations } from './chat'
 import { fileOperations } from './files'
 import { inboundHookOperations } from './inbound-hooks'
@@ -17,6 +18,7 @@ export const operations: readonly AnyOperation[] = [
   ...authOperations,
   ...userOperations,
   ...chatOperations,
+  ...boardOperations,
   ...fileOperations,
   ...agentOperations,
   ...apiKeyOperations,

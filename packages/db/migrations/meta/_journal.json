@@ -71,6 +71,20 @@
       "when": 1798106846276,
       "tag": "0009_organization_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798107889215,
+      "tag": "0010_board_and_expiry",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798107969219,
+      "tag": "0011_bot_lanes",
+      "breakpoints": true
     }
   ]
 }

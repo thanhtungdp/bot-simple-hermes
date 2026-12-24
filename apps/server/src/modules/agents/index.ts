@@ -8,10 +8,13 @@ import { listApprovals } from './operations/list-approvals'
 import { listProfiles } from './operations/list-profiles'
 import { listRuns } from './operations/list-runs'
 import { listServers } from './operations/list-servers'
+import { listSkills } from './operations/list-skills'
 import { openConversation } from './operations/open-conversation'
 import { reconnectServer } from './operations/reconnect-server'
 import { retryRun } from './operations/retry-run'
+import { setSkill } from './operations/set-skill'
 import { stopRun } from './operations/stop-run'
+import { translate } from './operations/translate'
 import { updateAgent } from './operations/update-agent'
 
 export { findApprovers } from './approvals.repo'
@@ -34,4 +37,7 @@ export const agentOperations = [
   retryRun,
   decide,
   listApprovals,
+  listSkills,
+  setSkill,
+  translate,
 ]

@@ -110,6 +110,7 @@ async function startRun(who: Someone, approver: 'managers' | 'requester' = 'mana
       agentId: agent?.id ?? '',
       triggerMessageId: trigger.id,
       threadId: trigger.id,
+      lane: trigger.id,
       requestedBy: who.user.id,
       status: 'waiting',
     })

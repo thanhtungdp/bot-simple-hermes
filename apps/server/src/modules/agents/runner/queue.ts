@@ -1,5 +1,5 @@
 import { Message } from '@simple/contracts'
-import { agentRuns, agentServers, agents, type Db, messages } from '@simple/db'
+import { agentRuns, agentServers, agents, type Db, messages, type Tx } from '@simple/db'
 import {
   and,
   asc,
@@ -18,6 +18,7 @@ import { alias } from 'drizzle-orm/pg-core'
 import type { Subscriber } from '../../../platform/dispatcher'
 import { notifyLive } from '../../../platform/live'
 import { filesOfMessages } from '../../files'
+import { requestStop } from '../control.repo'
 import { buildInput } from './channel-input'
 import { findTargets } from './targets'
 
@@ -30,24 +31,47 @@ export const queueRuns: Subscriber = async (tx, events) => {
     if (event.type !== 'message.created') continue
     const message = Message.parse(event.payload)
     if (message.sender.kind !== 'user') continue
-    const { agentIds, threadId } = await findTargets(tx, message)
-    for (const agentId of agentIds) {
+    const { bots, threadId } = await findTargets(tx, message)
+    for (const { id: agentId, memory, busyMode } of bots) {
+      const { conversationId } = message
+      const lane = memory === 'channel' ? conversationId : (threadId ?? conversationId)
+      const work = { agentId, lane, requestedBy: message.sender.id }
+      if (busyMode === 'interrupt') await stopEarlier(tx, work)
       const [run] = await tx
         .insert(agentRuns)
         .values({
-          conversationId: message.conversationId,
-          agentId,
+          ...work,
+          conversationId,
           triggerMessageId: message.id,
           threadId,
-          requestedBy: message.sender.id,
         })
         .onConflictDoNothing()
         .returning({ id: agentRuns.id })
       if (!run) continue
-      const { conversationId } = message
       await notifyLive(tx, { type: 'run', conversationId, runId: run.id })
     }
   }
+}
+
+/** Bot bỏ việc cũ để làm việc mới. Chỉ bỏ việc của chính người vừa nhắn, không đụng việc người khác. */
+async function stopEarlier(
+  tx: Tx,
+  { agentId, lane, requestedBy }: { agentId: string; lane: string; requestedBy: string | null },
+) {
+  if (!requestedBy) return
+  const earlier = await tx
+    .select()
+    .from(agentRuns)
+    .where(
+      and(
+        eq(agentRuns.agentId, agentId),
+        eq(agentRuns.lane, lane),
+        eq(agentRuns.requestedBy, requestedBy),
+        isNull(agentRuns.finishedAt),
+      ),
+    )
+    .for('update')
+  for (const run of earlier) await requestStop(tx, run)
 }
 
 const inProgress = ['running', 'waiting'] as const
@@ -92,9 +116,8 @@ export function claimRuns(db: Db): Promise<string[]> {
           or(isNull(agentRuns.leaseUntil), lte(agentRuns.leaseUntil, now)),
           sql`not exists (
             select 1 from ${agentRuns} as ${sql.identifier('earlier')}
-            where ${earlier.conversationId} = ${agentRuns.conversationId}
-              and ${earlier.agentId} = ${agentRuns.agentId}
-              and ${earlier.threadId} is not distinct from ${agentRuns.threadId}
+            where ${earlier.agentId} = ${agentRuns.agentId}
+              and ${earlier.lane} = ${agentRuns.lane}
               and (${earlier.status} in ('running', 'waiting')
                 or (${earlier.status} = 'queued' and ${earlier.id} < ${agentRuns.id}))
           )`,
@@ -135,9 +158,8 @@ export async function loadRun(db: Db, id: string) {
     .from(agentRuns)
     .where(
       and(
-        eq(agentRuns.conversationId, row.run.conversationId),
+        eq(agentRuns.lane, row.run.lane),
         eq(agentRuns.agentId, row.run.agentId),
-        sql`${agentRuns.threadId} is not distinct from ${row.run.threadId}`,
         lt(agentRuns.id, id),
         isNotNull(agentRuns.externalId),
       ),
@@ -146,7 +168,10 @@ export async function loadRun(db: Db, id: string) {
     .limit(1)
   return {
     ...row,
-    input: await buildInput(db, row.message, last?.triggerId ?? null),
+    input: await buildInput(db, row.message, {
+      previousTriggerId: last?.triggerId ?? null,
+      wholeChannel: row.run.lane === row.run.conversationId,
+    }),
     files: files.get(row.run.triggerMessageId) ?? [],
     previous: last?.externalId ?? null,
   }

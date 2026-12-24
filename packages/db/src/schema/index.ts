@@ -1,4 +1,5 @@
 export * from './agents'
+export * from './board'
 export * from './chat'
 export * from './integrations'
 export * from './notifications'

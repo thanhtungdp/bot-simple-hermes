@@ -10,7 +10,8 @@ const MAX_USERS = 1000
 
 export const updateAgent = defineOperation({
   name: 'agents.update',
-  summary: 'Sửa bot: tên, hình, bật tắt, ai được dùng và ai duyệt lệnh',
+  summary:
+    'Sửa bot: tên, hình, bật tắt, cách nhớ, cách xử lý khi bận, ai được dùng và ai duyệt lệnh',
   kind: 'mutation',
   input: z.object({
     id: Id,

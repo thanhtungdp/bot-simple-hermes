@@ -68,7 +68,10 @@ export function ActivityRow({ threadId, message }: { threadId: string; message: 
       <Icon name="reply" size={14} />
       <span className="truncate">
         {root
-          ? t('thread.activity', { name: message.sender.name, title: previewOf(root, t) })
+          ? t('thread.activity', {
+              name: message.sender.name,
+              title: root.erased ? t('message.erased') : previewOf(root, t),
+            })
           : t('thread.activityOld', { name: message.sender.name })}
       </span>
     </Link>
