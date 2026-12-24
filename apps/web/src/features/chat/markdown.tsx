@@ -39,7 +39,7 @@ const COMPONENTS: Components = {
   ),
   table: ({ children }) => (
     <div className="my-2 overflow-x-auto rounded-xl border border-line">
-      <table className="w-full border-collapse text-sm">{children}</table>
+      <table className="w-full border-collapse text-sm wrap-normal">{children}</table>
     </div>
   ),
   th: ({ children, style }) => (

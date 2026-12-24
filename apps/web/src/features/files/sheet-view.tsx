@@ -73,7 +73,7 @@ function columnWidths({ rows, numeric }: SheetTable): number[] {
   const sample = rows.slice(0, SAMPLE)
   return numeric.map((_, column) => {
     const longest = sample.reduce((most, row) => Math.max(most, row[column]?.length ?? 0), 0)
-    return Math.min(360, Math.max(72, longest * 8 + 26))
+    return Math.min(360, Math.max(72, longest * 9 + 28))
   })
 }
 

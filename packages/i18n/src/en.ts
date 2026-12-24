@@ -94,7 +94,7 @@ export const en: Record<MessageKey, string> = {
   'run.idle': 'Free',
   'run.stop': 'Stop',
   'run.retry': 'Run again',
-  'run.steps': '{count} steps',
+  'run.steps': 'Steps: {count}',
   'run.stepDone': 'done',
   'run.stepRunning': 'in progress',
   'run.stepFailed': 'failed',
