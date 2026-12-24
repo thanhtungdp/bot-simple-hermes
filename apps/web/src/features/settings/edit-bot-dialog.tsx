@@ -26,7 +26,7 @@ function AllowedPeople({
   }, [t])
   if (!people) return <Spinner />
   return (
-    <fieldset className="max-h-64 overflow-y-auto rounded-2xl bg-wall/60 px-4 py-2">
+    <fieldset className="max-h-64 overflow-y-auto rounded-2xl bg-row px-4 py-2">
       <legend className="sr-only">{t('bots.allowed')}</legend>
       {people.map(({ id, name }) => (
         <Checkbox

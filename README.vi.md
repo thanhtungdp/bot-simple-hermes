@@ -38,7 +38,7 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.1 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.3 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 |                              |                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------ |
@@ -46,6 +46,8 @@ Bản 0.1 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 | **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                |
 | **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file               |
 | **Xem file tại chỗ**         | Ảnh, PDF, Excel, CSV, Markdown, văn bản, âm thanh và video, không cần rời khung chat |
+| **Cảm xúc và tìm kiếm**      | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin            |
+| **Dễ đọc**                   | Bốn cỡ chữ, bốn kiểu chữ, chữ đậm và nền rõ, lưu theo tài khoản                      |
 | **Mất mạng vẫn dùng**        | Mở lại tin cũ khi không có mạng. Tin và file chưa gửi sẽ tự gửi sau                  |
 | **Vừa mọi màn hình**         | Điện thoại, máy tính bảng, máy tính, và máy gập như Galaxy Z Fold, Surface Duo       |
 | **Nối với hệ thống của bạn** | REST API có tài liệu OpenAPI, máy chủ MCP và webhook hai chiều                       |
@@ -59,16 +61,20 @@ Mỗi nhóm đã quen một ứng dụng chat. Simple được thiết kế đ�
 |                    | Tối giản: phẳng, dịu mắt, dễ đọc | Liquid: kính mờ, có chiều sâu |
 | ------------------ | -------------------------------- | ----------------------------- |
 | **Trung tính**     | **Đã dùng được**                 |                               |
-| **Kiểu WhatsApp**  | **Đã dùng được**                 | Trong kế hoạch                |
-| **Kiểu Zalo**      | **Đã dùng được**                 | Trong kế hoạch                |
-| **Kiểu Messenger** | **Đã dùng được**                 | Trong kế hoạch                |
-| **Kiểu Telegram**  | **Đã dùng được**                 | Trong kế hoạch                |
+| **Kiểu WhatsApp**  | **Đã dùng được**                 | **Đã dùng được**              |
+| **Kiểu Zalo**      | **Đã dùng được**                 | **Đã dùng được**              |
+| **Kiểu Messenger** | **Đã dùng được**                 | **Đã dùng được**              |
+| **Kiểu Telegram**  | **Đã dùng được**                 | **Đã dùng được**              |
 
 Mỗi người tự chọn trong Cài đặt, và theme đi theo tài khoản trên mọi thiết bị. Trung tính, kiểu Zalo, Messenger và Telegram:
 
 <img src="docs/images/themes-preview.jpg" alt="Theme Trung tính, kiểu Zalo, Messenger và Telegram">
 
-Mọi màu sắc nằm trong một gói dùng chung, nên thêm theme chỉ là khai báo một danh sách ngắn các giá trị, không phải thiết kế lại. Muốn dùng màu thương hiệu của công ty? Bắt đầu từ [`packages/brand/src/themes.ts`](packages/brand/src/themes.ts).
+Bốn theme Liquid:
+
+<img src="docs/images/themes-liquid.jpg" alt="Theme Liquid kiểu Zalo, WhatsApp, Messenger và Telegram">
+
+Mọi màu sắc nằm trong một gói dùng chung, nên thêm theme chỉ là khai báo một danh sách ngắn các giá trị, không phải thiết kế lại. Muốn dùng màu thương hiệu của công ty? Bắt đầu từ [`packages/brand/src/flat.ts`](packages/brand/src/flat.ts).
 
 ## Chạy cùng Hermes Agent
 
@@ -103,7 +109,8 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Chat riêng với bot, duyệt lệnh, file, dùng khi mất mạng
 - [x] Cài bằng một lệnh
 - [x] Năm theme tối giản và màn hình chọn theme
-- [ ] Bốn theme Liquid
+- [x] Bốn theme Liquid
+- [x] Thả cảm xúc, tìm trong mọi tin nhắn, chọn cỡ chữ và kiểu chữ
 - [x] Kênh nhóm có cả người và bot, gọi bot bằng @, trả lời theo chủ đề
 - [x] Mời đồng nghiệp bằng link, vai trò, khóa tài khoản
 - [x] Chọn ai được dùng từng bot và ai duyệt lệnh

@@ -14,6 +14,7 @@ import { moodOf } from './bot-status'
 import { BotText } from './bot-text'
 import { MyRow, TheirRow } from './bubble'
 import { MentionText } from './mention-text'
+import { ReactButton, ReactionChips } from './message-reactions'
 import { RunSteps } from './run-steps'
 import { ActivityRow, ThreadLink } from './thread-link'
 import type { TimelineItem } from './timeline'
@@ -22,7 +23,7 @@ import { useAgentLook } from './use-agent-look'
 function Time({ at }: { at: string }) {
   const { locale } = useLocale()
   return (
-    <time dateTime={at} className="float-right mt-1.5 ml-3 text-[11px] opacity-65">
+    <time dateTime={at} className="float-right mt-1.5 ml-3 text-[0.74em] opacity-65">
       {clockTime(at, locale)}
     </time>
   )
@@ -57,7 +58,7 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
         {t(`run.${run.status}`)}
         {!ended && run.status !== 'waiting' && <Dots />}
       </p>
-      {run.error && <p className="text-sm">{run.error}</p>}
+      {run.error && <p className="text-[0.93em]">{run.error}</p>}
       <RunSteps steps={run.steps} startOpen={!ended} />
       {live?.text && (
         <div className="mt-1 border-t border-line pt-2">
@@ -161,10 +162,16 @@ function MessageRow({
   const { message, run, first, thread } = item
   const { sender, files, text } = message
   const agent = useAgentLook(message.conversationId, sender.kind === 'agent' ? sender.id : null)
-  const footer = thread && <ThreadLink message={message} thread={thread} />
+  const footer = (
+    <>
+      <ReactionChips message={message} />
+      {thread && <ThreadLink message={message} thread={thread} />}
+    </>
+  )
+  const action = <ReactButton message={message} />
   if (sender.id === me.id) {
     return (
-      <MyRow footer={footer}>
+      <MyRow footer={footer} action={action}>
         {files.length > 0 && <MessageFiles files={files} mine />}
         <MentionText text={text} mentions={message.mentions} />
         <Time at={message.createdAt} />
@@ -179,6 +186,7 @@ function MessageRow({
       showName={showNames}
       mood="idle"
       footer={footer}
+      action={action}
     >
       {run && <RunSteps steps={run.steps} startOpen={false} />}
       {sender.kind === 'agent' ? (

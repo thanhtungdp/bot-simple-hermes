@@ -5,6 +5,7 @@ import { me } from './operations/me'
 import { revokeInvite } from './operations/revoke-invite'
 import { setDisabled } from './operations/set-disabled'
 import { setLocale } from './operations/set-locale'
+import { setReading } from './operations/set-reading'
 import { setRole } from './operations/set-role'
 import { setTheme } from './operations/set-theme'
 
@@ -15,6 +16,7 @@ export const userOperations = [
   me,
   setLocale,
   setTheme,
+  setReading,
   listPeople,
   listAccounts,
   invite,

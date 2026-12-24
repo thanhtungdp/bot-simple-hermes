@@ -11,6 +11,7 @@ const message = (seq: number, createdAt: string, extra: Partial<Message> = {}): 
   files: [],
   threadId: null,
   mentions: [],
+  reactions: [],
   clientId: null,
   runId: null,
   createdAt,

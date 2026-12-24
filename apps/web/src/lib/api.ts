@@ -4,6 +4,7 @@ import type {
   AgentProfile,
   AgentServer,
   Conversation,
+  Emoji,
   ErrorCode,
   ErrorResponse,
   FileInfo,
@@ -13,6 +14,7 @@ import type {
   Message,
   PendingApproval,
   Person,
+  Reaction,
   Run,
 } from '@simple/contracts'
 
@@ -124,6 +126,7 @@ export const api = {
   me: () => request<Me>('GET', '/v1/me'),
   setLocale: (locale: Me['locale']) => request('POST', '/v1/me/locale', { locale }),
   setTheme: (theme: string) => request('POST', '/v1/me/theme', { theme }),
+  setReading: (reading: Me['reading']) => request('POST', '/v1/me/reading', reading),
   signIn: (email: string, password: string) =>
     request('POST', '/auth/sign-in/email', { email, password }),
   signOut: () => request('POST', '/auth/sign-out', {}),
@@ -172,6 +175,19 @@ export const api = {
     ),
   file: (id: string) => request<FileInfo>('GET', `/v1/files/${id}`),
   markRead: (id: string, seq: number) => request('POST', `/v1/conversations/${id}/read`, { seq }),
+
+  react: (messageId: string, emoji: Emoji, on: boolean) =>
+    request<{ reactions: Reaction[] }>('POST', `/v1/messages/${messageId}/reactions`, {
+      emoji,
+      on,
+    }),
+  reactions: (id: string, fromSeq: number) =>
+    request<List<{ messageId: string; reactions: Reaction[] }>>(
+      'GET',
+      `/v1/conversations/${id}/reactions?${query({ fromSeq })}`,
+    ),
+  search: (q: string, before?: string) =>
+    request<List<Message>>('GET', `/v1/search?${query({ q, before })}`),
 
   runs: (id: string) => request<List<Run>>('GET', `/v1/conversations/${id}/runs?limit=50`),
   activeRuns: () => request<List<Run>>('GET', '/v1/runs/active'),

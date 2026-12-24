@@ -34,7 +34,7 @@ export function ThreadPanel({
   const found = useThreadRoot(id, threadId)
   return (
     <DropZone place={{ conversationId: id, threadId }}>
-      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 sm:px-4">
+      <header className="pane flex h-16 shrink-0 items-center gap-2 border-b border-line px-2 sm:px-4">
         {fullScreen && <IconButton icon="back" label={t('common.back')} onClick={onClose} />}
         <div className="min-w-0 flex-1 pl-1">
           <h2 className="truncate font-bold">{t('thread.title')}</h2>

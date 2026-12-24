@@ -63,10 +63,10 @@ export function Shell() {
   usePushBridge()
   if (useColumns() > 1) {
     return (
-      <div className="flex h-full pl-[env(safe-area-inset-left)]">
+      <div className="frame flex h-full pl-[env(safe-area-inset-left)]">
         <nav
           aria-label={t('nav.main')}
-          className="flex w-20 shrink-0 flex-col items-center gap-2 bg-rail py-4"
+          className="pane rail flex w-20 shrink-0 flex-col items-center gap-2 py-4"
         >
           <div className="mb-3">
             <Logo size={40} />
@@ -78,14 +78,14 @@ export function Shell() {
     )
   }
   return (
-    <div className="flex h-full flex-col">
+    <div className="frame flex h-full flex-col">
       <div className="flex min-h-0 flex-1">
         <Outlet />
       </div>
       {!inChat && (
         <nav
           aria-label={t('nav.main')}
-          className="flex gap-2 border-t border-line bg-rail px-3 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))]"
+          className="pane rail flex gap-2 border-t border-line px-3 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))]"
         >
           <NavItems vertical={false} />
         </nav>

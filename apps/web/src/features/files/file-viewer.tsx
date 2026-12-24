@@ -59,7 +59,7 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
     <Dialog.Root open={Boolean(file)} onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
         <Dialog.Popup
-          className="fixed inset-0 z-40 flex animate-pop flex-col bg-wall pt-[env(safe-area-inset-top)] outline-none"
+          className="fixed inset-0 z-40 flex animate-pop flex-col wall pt-[env(safe-area-inset-top)] outline-none"
           onKeyDown={(event) => {
             if (event.key === 'ArrowLeft') go(-1)
             if (event.key === 'ArrowRight') go(1)

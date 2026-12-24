@@ -66,7 +66,7 @@ export function ChannelPanel({
   return (
     <aside
       aria-label={t('channel.info')}
-      className="flex h-full w-full flex-col border-line bg-surface sm:border-l"
+      className="pane flex h-full w-full flex-col overflow-hidden border-line sm:border-l"
     >
       <header className="flex h-16 shrink-0 items-center justify-between pr-2 pl-5">
         <h2 className="font-bold">{t('channel.info')}</h2>

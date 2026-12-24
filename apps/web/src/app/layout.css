@@ -4,7 +4,7 @@
 }
 @media (horizontal-viewport-segments: 2) {
   .list-column {
-    width: calc(env(viewport-segment-right 0 0) - 80px);
+    width: calc(env(viewport-segment-right 0 0) - 80px - 2 * var(--frame));
     margin-right: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
   }
 }

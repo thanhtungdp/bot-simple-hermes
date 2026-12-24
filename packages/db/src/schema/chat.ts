@@ -16,6 +16,9 @@ import { agents } from './agents'
 import { at, createdAt, id } from './columns'
 import { users } from './users'
 
+/** Bỏ dấu và chữ hoa bằng hàm khai báo trong bản nâng cấp 0008, để gõ "bao gia" vẫn ra "Báo giá". */
+const searchable = (column: AnyPgColumn) => sql`simple_search_key(${column}) gin_trgm_ops`
+
 export const conversations = pgTable(
   'conversations',
   {
@@ -95,7 +98,23 @@ export const messages = pgTable(
     uniqueIndex('messages_seq_key').on(t.conversationId, t.seq),
     index('messages_thread_idx').on(t.threadId, t.seq).where(sql`${t.threadId} is not null`),
     uniqueIndex('messages_client_key').on(t.conversationId, t.senderId, t.clientId),
+    index('messages_search_idx').using('gin', searchable(t.text)),
   ],
+)
+
+export const messageReactions = pgTable(
+  'message_reactions',
+  {
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => messages.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    emoji: text('emoji').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.messageId, t.userId, t.emoji] })],
 )
 
 /** Nội dung nằm ở kho file. Bảng này giữ thông tin và quyết định ai được xem. */
@@ -121,6 +140,7 @@ export const files = pgTable(
   },
   (t) => [
     index('files_message_idx').on(t.messageId),
+    index('files_search_idx').using('gin', searchable(t.name)),
     index('files_unsent_idx').on(t.createdAt).where(sql`${t.messageId} is null`),
   ],
 )

@@ -74,7 +74,7 @@ export function Composer({
           </p>
         )}
         <DraftStrip draft={draft} />
-        <div className="relative flex items-end gap-1 rounded-[26px] border border-field-line bg-surface p-1 focus-within:border-accent">
+        <div className="pane relative flex items-end gap-1 rounded-[26px] border border-field-line p-1 focus-within:border-accent">
           <MentionMenu
             id={menuId}
             conversation={conversation}
@@ -115,7 +115,7 @@ export function Composer({
             onPaste={onPaste}
             aria-label={t('chat.messageLabel')}
             placeholder={placeholder}
-            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base outline-none placeholder:truncate"
+            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-[max(16px,var(--s-text-size))] leading-normal outline-none placeholder:truncate"
           />
           <IconButton
             filled

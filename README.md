@@ -38,17 +38,19 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.1 works end to end, from install to finished file.
+Version 0.3 works end to end, from install to finished file.
 
-|                          |                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| **Chat with bots**       | One-to-one chats, live typing, tables and formatted answers, stop and retry           |
-| **Approvals**            | Bots ask before risky actions, and ask you when something is unclear                  |
-| **Files both ways**      | Send files to a bot and get files back, up to 100 MB each by default                  |
-| **Built-in viewers**     | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat    |
-| **Works offline**        | Open chats without a connection. Unsent messages and files go out by themselves later |
-| **Fits every screen**    | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo           |
-| **Open to your systems** | REST API with OpenAPI docs, an MCP server, and webhooks in both directions            |
+|                          |                                                                                        |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| **Chat with bots**       | One-to-one chats, live typing, tables and formatted answers, stop and retry            |
+| **Approvals**            | Bots ask before risky actions, and ask you when something is unclear                   |
+| **Files both ways**      | Send files to a bot and get files back, up to 100 MB each by default                   |
+| **Built-in viewers**     | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat     |
+| **Reactions and search** | React with an emoji, find any message with or without accents, jump straight to it     |
+| **Easy on the eyes**     | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account |
+| **Works offline**        | Open chats without a connection. Unsent messages and files go out by themselves later  |
+| **Fits every screen**    | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo            |
+| **Open to your systems** | REST API with OpenAPI docs, an MCP server, and webhooks in both directions             |
 
 <img src="docs/images/files-en.jpg" alt="Simple on a foldable, and the built-in spreadsheet viewer">
 
@@ -59,16 +61,20 @@ Your team already has a favourite chat app. Simple is designed to feel like it, 
 |                     | Minimal: flat, calm, easy to read | Liquid: frosted glass with depth |
 | ------------------- | --------------------------------- | -------------------------------- |
 | **Neutral**         | **Available**                     |                                  |
-| **WhatsApp style**  | **Available now**                 | Planned                          |
-| **Zalo style**      | **Available**                     | Planned                          |
-| **Messenger style** | **Available**                     | Planned                          |
-| **Telegram style**  | **Available**                     | Planned                          |
+| **WhatsApp style**  | **Available**                     | **Available**                    |
+| **Zalo style**      | **Available**                     | **Available**                    |
+| **Messenger style** | **Available**                     | **Available**                    |
+| **Telegram style**  | **Available**                     | **Available**                    |
 
 Each person picks their own in Settings, and it follows them to every device. Neutral, Zalo, Messenger and Telegram style:
 
 <img src="docs/images/themes-preview.jpg" alt="The Neutral, Zalo, Messenger and Telegram style themes">
 
-Every colour lives in one shared package, so a theme is a short list of values, not a redesign. Want your own brand colours? Start with [`packages/brand/src/themes.ts`](packages/brand/src/themes.ts).
+The four Liquid themes:
+
+<img src="docs/images/themes-liquid.jpg" alt="The Zalo, WhatsApp, Messenger and Telegram Liquid themes">
+
+Every colour lives in one shared package, so a theme is a short list of values, not a redesign. Want your own brand colours? Start with [`packages/brand/src/flat.ts`](packages/brand/src/flat.ts).
 
 ## Works with Hermes Agent
 
@@ -103,7 +109,8 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] One-to-one chat with bots, approvals, files, offline
 - [x] One-command installer
 - [x] Five minimal themes and a theme picker
-- [ ] Four Liquid themes
+- [x] Four Liquid themes
+- [x] Reactions, search across all messages, text size and font choices
 - [x] Group channels with people and bots, @mentions and threads
 - [x] Invite links, roles, disabling accounts
 - [x] Choose who may use each bot and who approves its actions

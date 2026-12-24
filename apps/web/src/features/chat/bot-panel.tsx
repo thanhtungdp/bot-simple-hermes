@@ -11,7 +11,7 @@ const SHOWN = 20
 function HistoryRow({ run }: { run: Run }) {
   const { t, locale } = useLocale()
   return (
-    <li className="flex flex-col gap-0.5 rounded-2xl bg-wall/60 px-4 py-3">
+    <li className="flex flex-col gap-0.5 rounded-2xl bg-row px-4 py-3">
       <span className="truncate font-semibold">{run.title}</span>
       <span className="flex justify-between text-sm text-muted">
         <span className={cx(run.status === 'failed' && 'text-danger')}>
@@ -39,7 +39,7 @@ export function BotPanel({
   return (
     <aside
       aria-label={t('chat.info')}
-      className="flex h-full w-full flex-col border-line bg-surface sm:border-l"
+      className="pane flex h-full w-full flex-col overflow-hidden border-line sm:border-l"
     >
       <header className="flex h-16 shrink-0 items-center justify-between pr-2 pl-5">
         <h2 className="font-bold">{t('chat.info')}</h2>

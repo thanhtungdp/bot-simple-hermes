@@ -1,12 +1,17 @@
-import type { FileInfo, Mention, Message } from '@simple/contracts'
+import type { FileInfo, Mention, Message, Reaction } from '@simple/contracts'
 import { conversations, messages, type Tx } from '@simple/db'
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import { attachFiles, filesOfMessages } from '../files'
+import { reactionsOf } from './reactions.repo'
 
 type MessageRow = typeof messages.$inferSelect
 
-const toMessage = (row: MessageRow, files: FileInfo[] = []): Message => ({
+const toMessage = (
+  row: MessageRow,
+  files: FileInfo[] = [],
+  reactions: Reaction[] = [],
+): Message => ({
   id: row.id,
   conversationId: row.conversationId,
   seq: row.seq,
@@ -15,18 +20,18 @@ const toMessage = (row: MessageRow, files: FileInfo[] = []): Message => ({
   files,
   threadId: row.threadId,
   mentions: row.mentions,
+  reactions,
   clientId: row.clientId,
   runId: row.runId,
   createdAt: row.createdAt.toISOString(),
 })
 
-/** Kèm danh sách file của từng tin. */
+/** Kèm file và cảm xúc của từng tin. */
 export async function toMessages(tx: Tx, rows: MessageRow[]): Promise<Message[]> {
-  const files = await filesOfMessages(
-    tx,
-    rows.map((row) => row.id),
-  )
-  return rows.map((row) => toMessage(row, files.get(row.id)))
+  const ids = rows.map((row) => row.id)
+  const files = await filesOfMessages(tx, ids)
+  const reactions = await reactionsOf(tx, ids)
+  return rows.map((row) => toMessage(row, files.get(row.id), reactions.get(row.id)))
 }
 
 export async function findMessages(

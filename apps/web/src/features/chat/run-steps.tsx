@@ -19,7 +19,7 @@ export function RunSteps({ steps, startOpen }: { steps: RunStep[]; startOpen: bo
   const [open, setOpen] = useState(startOpen)
   if (steps.length === 0) return null
   return (
-    <div className="text-sm">
+    <div className="text-[0.93em]">
       <button
         type="button"
         aria-expanded={open}
@@ -42,7 +42,7 @@ export function RunSteps({ steps, startOpen }: { steps: RunStep[]; startOpen: bo
                 {step.label}
                 <span className="sr-only">, {t(LABELS[step.status])}</span>
                 {step.detail && (
-                  <span className="block font-mono text-[12px] wrap-anywhere text-muted">
+                  <span className="block font-mono text-[0.86em] wrap-anywhere text-muted">
                     {step.detail}
                   </span>
                 )}

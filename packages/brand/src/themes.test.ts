@@ -13,6 +13,9 @@ const contrast = (a: string, b: string) => {
   return (light + 0.05) / (dark + 0.05)
 }
 
+/** Nền chuyển màu thì chữ phải đọc được trên mọi màu trong đó. Màu trong suốt thì bỏ qua. */
+const colorsIn = (value: string) => value.match(/#[0-9a-f]{6}/gi) ?? []
+
 const TEXT_PAIRS: [keyof ThemeTokens, keyof ThemeTokens][] = [
   ['ink', 'surface'],
   ['selectedInk', 'selected'],
@@ -35,6 +38,8 @@ const TEXT_PAIRS: [keyof ThemeTokens, keyof ThemeTokens][] = [
 
 describe.each(THEMES)('theme $id', ({ tokens }) => {
   it.each(TEXT_PAIRS)('%s đọc rõ trên nền %s', (text, background) => {
-    expect(contrast(tokens[text], tokens[background])).toBeGreaterThanOrEqual(4.5)
+    for (const color of colorsIn(tokens[background])) {
+      expect(contrast(tokens[text], color), color).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })

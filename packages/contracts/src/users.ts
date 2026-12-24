@@ -4,6 +4,19 @@ import { Permission, Role } from './permissions'
 
 export const ThemeId = z.string().regex(/^[a-z0-9-]{1,40}$/)
 
+export const TEXT_SIZES = [15, 17, 20, 24] as const
+export const TEXT_FONTS = ['be', 'lexend', 'roboto', 'serif'] as const
+
+/** Cách hiện chữ trong khung chat. */
+export const Reading = z.object({
+  size: z.literal(TEXT_SIZES),
+  font: z.enum(TEXT_FONTS),
+  bold: z.boolean(),
+  /** Nền sáng, chữ đậm màu, tin có viền: dễ đọc khi mắt kém hoặc ngoài nắng. */
+  clear: z.boolean(),
+})
+export type Reading = z.infer<typeof Reading>
+
 export const Me = z.object({
   id: Id,
   name: z.string(),
@@ -11,6 +24,7 @@ export const Me = z.object({
   role: Role,
   locale: z.enum(['vi', 'en']),
   theme: ThemeId,
+  reading: Reading,
   permissions: z.array(Permission),
 })
 export type Me = z.infer<typeof Me>

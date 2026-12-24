@@ -54,7 +54,7 @@ export function AgentsTab() {
           {servers?.map((server) => (
             <li
               key={server.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3"
+              className="flex flex-wrap items-center gap-3 rounded-2xl bg-row px-4 py-3"
             >
               <span className="text-accent">
                 <Icon name="connect" />
@@ -92,7 +92,7 @@ export function AgentsTab() {
               <button
                 type="button"
                 onClick={() => setOpen({ type: 'edit', agent })}
-                className="flex w-full items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3 text-left hover:bg-hover"
+                className="flex w-full items-center gap-3 rounded-2xl bg-row px-4 py-3 text-left hover:bg-hover"
               >
                 <BotFace
                   color={agent.color}

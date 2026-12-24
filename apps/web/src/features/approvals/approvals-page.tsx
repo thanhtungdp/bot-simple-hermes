@@ -11,7 +11,7 @@ function ApprovalItem({ approval }: { approval: PendingApproval }) {
   const { t, locale } = useLocale()
   const { agent, requestedBy, task, createdAt } = approval
   return (
-    <li className="flex flex-col gap-3 rounded-[28px] bg-surface p-5">
+    <li className="flex flex-col gap-3 rounded-[28px] bg-card p-5">
       <div className="flex items-center gap-3">
         <BotFace color={agent.color} shape={agent.shape} mood="ask" />
         <div className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ export function ApprovalsPage() {
   const items = useChat((state) => state.approvals)
   if (!useMe().permissions.includes('approvals.decide')) return <Navigate to="/" replace />
   return (
-    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-wall p-4 sm:p-6">
+    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto wall p-4 sm:p-6">
       <div className="mx-auto max-w-160">
         <h1 className="px-2 pb-4 text-2xl font-bold">{t('approvals.title')}</h1>
         {items.length === 0 ? (

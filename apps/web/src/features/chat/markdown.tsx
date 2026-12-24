@@ -25,21 +25,21 @@ const COMPONENTS: Components = {
       {children}
     </ol>
   ),
-  h1: ({ children }) => <h3 className="not-first:mt-3 text-lg font-bold">{children}</h3>,
-  h2: ({ children }) => <h4 className="not-first:mt-3 text-base font-bold">{children}</h4>,
+  h1: ({ children }) => <h3 className="not-first:mt-3 text-[1.2em] font-bold">{children}</h3>,
+  h2: ({ children }) => <h4 className="not-first:mt-3 text-[1.07em] font-bold">{children}</h4>,
   h3: ({ children }) => <h5 className="not-first:mt-2 font-bold">{children}</h5>,
   blockquote: ({ children }) => (
     <blockquote className="my-2 border-l-3 border-accent pl-3 text-muted">{children}</blockquote>
   ),
   pre: ({ children }) => (
-    <pre className="my-2 overflow-x-auto rounded-xl bg-secondary p-3 text-[13px]">{children}</pre>
+    <pre className="my-2 overflow-x-auto rounded-xl bg-secondary p-3 text-[0.87em]">{children}</pre>
   ),
   code: ({ children }) => (
     <code className="rounded bg-secondary px-1 font-mono text-[0.9em]">{children}</code>
   ),
   table: ({ children }) => (
     <div className="my-2 overflow-x-auto rounded-xl border border-line">
-      <table className="w-full border-collapse text-sm wrap-normal">{children}</table>
+      <table className="w-full border-collapse text-[0.93em] wrap-normal">{children}</table>
     </div>
   ),
   th: ({ children, style }) => (

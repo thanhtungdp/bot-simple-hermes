@@ -11,8 +11,11 @@ import { describeError } from '../../lib/describe-error'
 import { CreateChannelDialog } from '../channels/create-channel-dialog'
 import { PushInvite } from '../notifications/push-invite'
 import { ConversationFace } from './conversation-face'
+import { MessageResults } from './message-results'
 import { activeRun } from './timeline'
 
+/** Ngắn hơn mức này thì gần như tin nào cũng khớp. */
+const MIN_SEARCH = 2
 const rowClass = 'flex min-h-18 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left'
 
 function ConversationRow({ id }: { id: string }) {
@@ -111,7 +114,8 @@ function NoBots() {
 
 export function ConversationList() {
   const { t } = useLocale()
-  const [search, setSearch] = useState('')
+  const engine = useEngine()
+  const search = useChat((state) => state.search)
   const [creating, setCreating] = useState(false)
   const conversations = useChat((state) => state.conversations)
   const agents = useChat((state) => state.agents)
@@ -132,7 +136,7 @@ export function ConversationList() {
   return (
     <section
       aria-label={t('chat.list')}
-      className="flex h-full min-w-0 flex-col border-line bg-surface sm:border-r"
+      className="pane flex h-full min-w-0 flex-col overflow-hidden border-line sm:border-r"
     >
       <div className="flex items-center justify-between pt-3 pr-3 pb-2 pl-5">
         <h1 className="text-2xl font-bold">{t('nav.chat')}</h1>
@@ -143,13 +147,13 @@ export function ConversationList() {
         <input
           type="search"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => engine.setSearch(event.target.value)}
           placeholder={t('chat.search')}
           aria-label={t('chat.search')}
           className="min-w-0 flex-1 bg-transparent text-ink outline-none"
         />
       </label>
-      {conversations.length > 0 && <PushInvite />}
+      {conversations.length > 0 && !search && <PushInvite />}
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {rooms.map((item) => (
           <ConversationRow key={item.id} id={item.id} />
@@ -158,8 +162,14 @@ export function ConversationList() {
           <AgentRow key={agent.id} agent={agent} />
         ))}
         {empty && <NoBots />}
-        {!empty && ready && rooms.length + others.length === 0 && (
-          <p className="px-4 py-8 text-center text-muted">{t('chat.noResult')}</p>
+        {search.trim().length >= MIN_SEARCH ? (
+          <MessageResults query={search.trim()} alone={rooms.length + others.length === 0} />
+        ) : (
+          !empty &&
+          ready &&
+          rooms.length + others.length === 0 && (
+            <p className="px-4 py-8 text-center text-muted">{t('chat.noResult')}</p>
+          )
         )}
       </div>
       {creating && <CreateChannelDialog onClose={() => setCreating(false)} />}

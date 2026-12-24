@@ -6,6 +6,7 @@ import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { buildChannelTimeline, buildTimeline, inThread, type TimelineItem } from './timeline'
 import { TimelineRow } from './timeline-row'
+import { useJump } from './use-jump'
 
 const NEAR_BOTTOM = 80
 const LOAD_OLDER_AT = 600
@@ -70,10 +71,11 @@ export function MessageList({
   const engine = useEngine()
   const { id, kind } = conversation
   const list = useRef<VListHandle>(null)
-  const following = useRef(true)
+  const items = useItems(conversation, threadId)
+  const jump = useJump(id, items, list)
+  const following = useRef(!jump.pending)
   const [away, setAway] = useState(false)
 
-  const items = useItems(conversation, threadId)
   const prepended = usePrepended(items)
   // Trang tin của kênh có thể gồm toàn trả lời trong chủ đề, nên luồng chính phải tải thêm cho đủ.
   useEffect(() => {
@@ -91,6 +93,8 @@ export function MessageList({
     if (following.current) toBottom()
   }, [toBottom])
 
+  // Đang nhảy tới một tin cũ thì không kéo về cuối nữa.
+  if (jump.pending) following.current = false
   // Chạy lại khi nội dung danh sách đổi
   useLayoutEffect(keepBottom, [items, keepBottom])
   // Tự mình vừa gửi tin thì luôn về cuối, dù đang đọc phía trên.
@@ -120,6 +124,7 @@ export function MessageList({
             className={cx(
               'mx-auto w-full max-w-205 px-4',
               item.type === 'message' && !item.first ? 'pt-1' : 'pt-3',
+              item.type === 'message' && item.message.seq === jump.flash && 'animate-flash',
             )}
           >
             <TimelineRow item={item} conversationId={id} showNames={kind === 'channel'} />

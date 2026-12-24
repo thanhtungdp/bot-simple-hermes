@@ -11,7 +11,7 @@ import { AccountDialog } from './account-dialog'
 import { Card } from './card'
 import { InviteDialog } from './invite-dialog'
 
-const ROW = 'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-wall/60 px-4 py-3 text-left'
+const ROW = 'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-row px-4 py-3 text-left'
 
 function AccountRow({ account, onOpen }: { account: Account; onOpen: () => void }) {
   const { t } = useLocale()

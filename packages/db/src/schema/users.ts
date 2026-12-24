@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { boolean, index, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { boolean, index, jsonb, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { at, createdAt, id } from './columns'
 
 export const users = pgTable(
@@ -16,6 +16,15 @@ export const users = pgTable(
       .default('vi'),
     /** Máy chủ không kiểm tra tên theme, app tự dùng mặc định khi gặp tên lạ. */
     theme: text('theme').notNull().default('whatsapp-flat'),
+    reading: jsonb('reading')
+      .$type<{
+        size: 15 | 17 | 20 | 24
+        font: 'be' | 'lexend' | 'roboto' | 'serif'
+        bold: boolean
+        clear: boolean
+      }>()
+      .notNull()
+      .default({ size: 17, font: 'be', bold: false, clear: false }),
     disabledAt: at('disabled_at'),
     createdAt: createdAt(),
     updatedAt: at('updated_at').notNull().defaultNow(),

@@ -51,7 +51,7 @@ export function ThreadView(props: {
 
   return (
     <DropZone place={{ conversationId: id, threadId: null }}>
-      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 sm:px-4">
+      <header className="pane flex h-16 shrink-0 items-center gap-2 border-b border-line px-2 sm:px-4">
         {showBack && (
           <IconButton icon="back" label={t('common.back')} onClick={() => navigate('/')} />
         )}

@@ -1,9 +1,11 @@
 import type { Run } from './agents'
-import type { Message } from './chat'
+import type { Message, Reaction } from './chat'
 
 /** Tin máy chủ đẩy xuống app qua WebSocket. */
 export type LiveMessage =
   | { type: 'message'; message: Message }
+  /** Cảm xúc của một tin vừa đổi, kèm đủ danh sách mới. */
+  | { type: 'reactions'; conversationId: string; messageId: string; reactions: Reaction[] }
   | { type: 'run'; run: Run }
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
   /** Có kênh mới, đổi tên kênh hoặc đổi thành viên, app cần tải lại danh sách. */

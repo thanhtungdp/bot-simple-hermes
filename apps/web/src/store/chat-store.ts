@@ -42,6 +42,8 @@ export type LinkState = 'connecting' | 'online' | 'offline'
 
 export interface ChatState {
   link: LinkState
+  /** Chữ đang gõ ở ô tìm kiếm, giữ lại khi mở một kết quả rồi quay về. */
+  search: string
   ready: boolean
   conversations: Conversation[]
   agents: Agent[]
@@ -64,6 +66,7 @@ export interface ChatState {
 export const createChatStore = () =>
   createStore<ChatState>(() => ({
     link: 'connecting',
+    search: '',
     ready: false,
     conversations: [],
     agents: [],

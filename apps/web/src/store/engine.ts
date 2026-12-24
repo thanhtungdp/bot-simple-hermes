@@ -3,6 +3,7 @@ import { type Api, ApiError } from '../lib/api'
 import type { LocalDb } from '../lib/local-db'
 import type { ChatStore, LocalFile, PendingMessage, Place } from './chat-store'
 import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
+import { MessageReactions } from './message-reactions'
 import { OutgoingFiles } from './outgoing-files'
 
 const PAGE = 50
@@ -29,6 +30,7 @@ export class ChatEngine {
   private retryTimer: ReturnType<typeof setTimeout> | undefined
   private failures = 0
   readonly files: OutgoingFiles
+  readonly reactions: MessageReactions
 
   constructor(
     private readonly api: Api,
@@ -38,6 +40,7 @@ export class ChatEngine {
     private readonly onSignedOut: () => void,
   ) {
     this.files = new OutgoingFiles(api, db, store)
+    this.reactions = new MessageReactions(api, db, store)
   }
 
   async hydrate() {
@@ -146,19 +149,34 @@ export class ChatEngine {
         this.settlePending(items)
         await this.db.saveMessages(items)
         after = items.at(-1)?.seq ?? after
-        if (items.length < CATCH_UP_PAGE) return
+        if (items.length < CATCH_UP_PAGE) break
       }
+      await this.reactions.refresh(id)
     })
   }
 
-  loadOlder(id: string) {
+  /** Tải lùi tới khi có tin mang số thứ tự này, để nhảy tới một kết quả tìm kiếm. */
+  async loadUntil(id: string, seq: number) {
+    for (;;) {
+      const first = this.messagesOf(id)[0]?.seq
+      if (first === undefined || first <= seq) return
+      await this.loadOlder(id, CATCH_UP_PAGE)
+      if (this.messagesOf(id)[0]?.seq === first) return
+    }
+  }
+
+  setSearch(search: string) {
+    this.store.setState({ search })
+  }
+
+  loadOlder(id: string, limit = PAGE) {
     return this.guard(() =>
       this.inOrder(`sync:${id}`, async () => {
         const first = this.messagesOf(id)[0]?.seq
         if (first === undefined || this.store.getState().reachedStart[id]) return
-        const { items } = await this.api.messages(id, { beforeSeq: first, limit: PAGE })
+        const { items } = await this.api.messages(id, { beforeSeq: first, limit })
         this.patchMessages(id, (current) => mergeMessages(current, items))
-        this.setReachedStart(id, items.length < PAGE)
+        this.setReachedStart(id, items.length < limit)
         await this.db.saveMessages(items)
       }),
     )
@@ -201,6 +219,7 @@ export class ChatEngine {
     if (event.type === 'approvals') void this.guard(() => this.loadApprovals())
     if (event.type === 'conversations') void this.refreshChannels()
     if (event.type === 'message') this.receiveMessage(event.message)
+    if (event.type === 'reactions') this.reactions.receive(event)
     if (event.type === 'run') this.receiveRun(event.run)
     if (event.type === 'text') {
       this.store.setState(({ live }) => ({

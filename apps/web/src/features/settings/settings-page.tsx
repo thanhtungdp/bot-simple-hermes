@@ -6,6 +6,7 @@ import { useColumns } from '../../lib/use-media'
 import { AgentsTab } from './agents-tab'
 import { PeopleTab } from './people-tab'
 import { ProfileTab } from './profile-tab'
+import { TextTab } from './text-tab'
 
 export default function SettingsPage() {
   const { t } = useLocale()
@@ -14,6 +15,7 @@ export default function SettingsPage() {
   const { permissions } = useMe()
   const tabs: { id: string; icon: IconName; label: string }[] = [
     { id: 'profile', icon: 'user', label: t('settings.profile') },
+    { id: 'text', icon: 'text', label: t('text.title') },
   ]
   if (permissions.includes('users.manage')) {
     tabs.push({ id: 'people', icon: 'users', label: t('people.title') })
@@ -38,20 +40,18 @@ export default function SettingsPage() {
     </NavLink>
   ))
   return (
-    <div className={cx('flex h-full min-w-0 flex-1', phone && 'flex-col')}>
+    <div className={cx('frame-gap flex h-full min-w-0 flex-1', phone && 'flex-col')}>
       <nav
         aria-label={t('settings.title')}
-        className={cx(
-          'shrink-0 border-line bg-surface p-3',
-          phone ? 'border-b' : 'list-column border-r',
-        )}
+        className={cx('pane shrink-0 border-line p-3', phone ? 'border-b' : 'list-column border-r')}
       >
         <h1 className="px-2 pt-2 pb-3 text-2xl font-bold">{t('settings.title')}</h1>
         <div className={cx('flex gap-1', phone ? 'overflow-x-auto' : 'flex-col')}>{links}</div>
       </nav>
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-wall p-4 sm:p-6">
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto wall p-4 sm:p-6">
         <div className="mx-auto flex max-w-160 flex-col gap-5">
           {current === 'profile' && <ProfileTab />}
+          {current === 'text' && <TextTab />}
           {current === 'people' && <PeopleTab />}
           {current === 'agents' && <AgentsTab />}
         </div>

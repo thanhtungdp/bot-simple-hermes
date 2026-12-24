@@ -15,7 +15,7 @@ export function AuthLayout({
 }) {
   const { locale, setLocale } = useLocale()
   return (
-    <main className="flex min-h-full flex-col items-center justify-center gap-6 bg-wall px-4 py-10">
+    <main className="flex min-h-full flex-col items-center justify-center gap-6 wall px-4 py-10">
       <div className="flex items-center gap-3">
         <Logo size={48} />
         <span className="text-2xl font-bold">{BRAND_NAME}</span>

@@ -16,7 +16,7 @@ import { ThreadView } from './thread-view'
 function NothingOpen() {
   const { t } = useLocale()
   return (
-    <main className="grid h-full flex-1 place-items-center bg-wall px-6 text-center">
+    <main className="grid h-full flex-1 place-items-center wall px-6 text-center">
       <div className="flex flex-col items-center gap-3 text-muted">
         <BotFace color={BOT_COLORS[4]} shape="round" size={88} />
         <p>{t('chat.pick')}</p>
@@ -39,13 +39,13 @@ function SidePanel({
   const wide = useColumns() === 3
   const width = threadId
     ? wide
-      ? 'w-[min(440px,42%)] border-l border-line'
+      ? 'divider-l w-[min(440px,42%)]'
       : 'w-full'
     : wide
       ? 'w-90'
       : 'w-full sm:max-w-90'
   return (
-    <div className={cx(wide ? 'shrink-0' : 'absolute inset-y-0 right-0 z-10', 'flex', width)}>
+    <div className={cx(wide ? 'shrink-0' : 'cover absolute inset-y-0 right-0 z-10', 'flex', width)}>
       {threadId ? (
         <ThreadPanel
           key={threadId}
@@ -79,12 +79,12 @@ export function ChatPage() {
   return (
     <>
       {(!phone || !id) && (
-        <div className={phone ? 'w-full' : 'list-column shrink-0'}>
+        <div className={phone ? 'min-h-0 w-full' : 'list-column shrink-0'}>
           <ConversationList />
         </div>
       )}
       {(!phone || id) && (
-        <div className="relative flex h-full min-w-0 flex-1">
+        <div className="frame-gap relative flex h-full min-w-0 flex-1">
           {conversation ? (
             <div className="flex min-w-0 flex-1" inert={showSide && columns !== 3}>
               <ThreadView

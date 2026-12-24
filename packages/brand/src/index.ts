@@ -1,4 +1,5 @@
 export * from './bot'
 export * from './logo'
 export * from './palette'
+export * from './reading'
 export * from './themes'

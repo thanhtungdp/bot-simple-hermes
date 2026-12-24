@@ -12,11 +12,13 @@ export function TheirRow(props: {
   /** Kênh nhóm cần thấy tên người gửi. */
   showName?: boolean
   footer?: ReactNode
+  /** Nút nhỏ cạnh tin nhắn. */
+  action?: ReactNode
   children: ReactNode
 }) {
   const { agent, name, mood } = props
   return (
-    <div className="flex items-start gap-2">
+    <div className="group/row flex items-start gap-2">
       <div className="w-9 shrink-0" aria-hidden="true">
         {props.showFace &&
           (agent ? (
@@ -26,13 +28,16 @@ export function TheirRow(props: {
           ))}
       </div>
       <div className="flex min-w-0 max-w-[88%] flex-col items-start">
-        <div className="max-w-full rounded-bubble rounded-tl-md bg-bubble-them px-3.5 py-2.5 wrap-anywhere">
-          {props.showName && props.showFace ? (
-            <p className="text-[13px] font-semibold text-accent">{name}</p>
-          ) : (
-            <span className="sr-only">{name}: </span>
-          )}
-          {props.children}
+        <div className="flex max-w-full items-center max-sm:max-w-[calc(100%+8px)]">
+          <div className="reading min-w-0 rounded-bubble rounded-tl-md border border-bubble-edge bg-bubble-them px-3.5 py-2.5 wrap-anywhere">
+            {props.showName && props.showFace ? (
+              <p className="text-[0.87em] font-semibold text-accent">{name}</p>
+            ) : (
+              <span className="sr-only">{name}: </span>
+            )}
+            {props.children}
+          </div>
+          {props.action}
         </div>
         {props.footer}
       </div>
@@ -43,21 +48,26 @@ export function TheirRow(props: {
 export function MyRow({
   faded,
   footer,
+  action,
   children,
 }: {
   faded?: boolean
   footer?: ReactNode
+  action?: ReactNode
   children: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-end">
-      <div
-        className={cx(
-          'max-w-[88%] rounded-bubble rounded-tr-md bg-bubble-me px-3.5 py-2.5 whitespace-pre-wrap text-bubble-me-ink wrap-anywhere',
-          faded && 'opacity-70',
-        )}
-      >
-        {children}
+    <div className="group/row flex flex-col items-end">
+      <div className="flex max-w-[92%] items-center">
+        {action}
+        <div
+          className={cx(
+            'reading min-w-0 rounded-bubble rounded-tr-md border border-bubble-edge bubble-me px-3.5 py-2.5 whitespace-pre-wrap wrap-anywhere',
+            faded && 'opacity-70',
+          )}
+        >
+          {children}
+        </div>
       </div>
       {footer}
     </div>

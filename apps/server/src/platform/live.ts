@@ -7,6 +7,7 @@ export const LIVE_CHANNEL = 'simple_live'
 /** Tin tạm giữa Worker và API, mất cũng không sao vì dữ liệu gốc nằm trong bảng. */
 export type LiveNotice =
   | { type: 'run'; conversationId: string; runId: Run['id'] }
+  | { type: 'reactions'; conversationId: string; messageId: string }
   | { type: 'text'; conversationId: string; runId: string; offset: number; delta: string }
   /** Có yêu cầu dừng hoặc câu trả lời mới cho lượt chạy này. */
   | { type: 'control'; runId: string }

@@ -48,7 +48,15 @@ export default defineConfig({
         importScripts: ['/push-worker.js'],
         // Chỉ lưu vỏ app. Dữ liệu và file luôn đi qua API để kiểm tra quyền.
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        globIgnores: ['push-worker.js', '**/*-ext-*', '**/pdf*', '**/pdf/**', '**/sheet*'],
+        globIgnores: [
+          'push-worker.js',
+          '**/*-ext-*',
+          '**/pdf*',
+          '**/pdf/**',
+          '**/sheet*',
+          // Kiểu chữ tùy chọn, chỉ tải khi có người chọn.
+          '**/{lexend,roboto,noto-serif}-*.woff2',
+        ],
         navigateFallbackDenylist: [
           ...BACKEND.map((path) => new RegExp(`^${path.replace('.', '\\.')}`)),
           /^\/ws/,

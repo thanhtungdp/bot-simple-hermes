@@ -13,8 +13,8 @@
   --color-accent: var(--s-accent);
   --color-on-accent: var(--s-on-accent);
   --color-surface: var(--s-surface);
-  --color-wall: var(--s-wall);
-  --color-rail: var(--s-rail);
+  --color-row: var(--s-row);
+  --color-card: var(--s-card);
   --color-rail-ink: var(--s-rail-ink);
   --color-rail-active: var(--s-rail-active);
   --color-rail-active-ink: var(--s-rail-active-ink);
@@ -25,9 +25,9 @@
   --color-field: var(--s-field);
   --color-field-line: var(--s-field-line);
   --color-secondary: var(--s-secondary);
-  --color-bubble-me: var(--s-bubble-me);
   --color-bubble-me-ink: var(--s-bubble-me-ink);
   --color-bubble-them: var(--s-bubble-them);
+  --color-bubble-edge: var(--s-bubble-edge);
   --color-file-me: var(--s-file-me);
   --color-file-them: var(--s-file-them);
   --color-danger: var(--s-danger);
@@ -38,6 +38,7 @@
   --radius-bubble: var(--s-bubble-radius);
   --shadow-pop: var(--s-shadow);
   --animate-pop: s-pop 0.22s ease-out;
+  --animate-flash: s-flash 2.4s ease-out;
   --animate-dot: s-dot 1s ease-in-out infinite;
 }
 
@@ -75,6 +76,12 @@
     transform: translateY(8px);
   }
 }
+@keyframes s-flash {
+  0%,
+  50% {
+    background: color-mix(in srgb, var(--s-accent) 20%, transparent);
+  }
+}
 @keyframes s-dot {
   0%,
   60%,
@@ -104,4 +111,83 @@
   --s-on-accent: var(--s-selected);
   color: var(--s-selected-ink);
   background: var(--s-selected);
+}
+
+/** Nền phía sau các tin nhắn. Có thể là màu chuyển, nên không dùng được `background-color`. */
+@utility wall {
+  background: var(--s-wall);
+}
+/** Nền của khung chat vẽ trong một ô xem trước, luôn hiện dù theme đang dùng là gì. */
+@utility wall-sample {
+  background: var(--s-wall);
+}
+@utility rail {
+  background: var(--s-rail);
+}
+@utility bubble-me {
+  color: var(--s-bubble-me-ink);
+  background: var(--s-bubble-me);
+}
+/** Chữ trong khung chat, theo cỡ và kiểu mà mỗi người tự chọn. */
+@utility reading {
+  font-family: var(--s-text-font);
+  font-size: var(--s-text-size);
+  font-weight: var(--s-text-weight);
+}
+/** Một mảng lớn của app. */
+@utility pane {
+  background: var(--s-pane);
+}
+/** Vạch ngăn hai mảng sát nhau. Theme Liquid ngăn bằng khoảng trống. */
+@utility divider-l {
+  border-left: 1px solid var(--s-line);
+}
+/** Khung ngoài cùng của app. Theme Liquid chừa khoảng trống quanh các mảng. */
+@utility frame {
+  --frame: 0px;
+}
+/** Khoảng cách giữa hai mảng nằm cạnh nhau. */
+@utility frame-gap {
+  gap: var(--frame);
+}
+/** Mảng trượt đè lên mảng khác, nên nền phải kín. */
+@utility cover {
+  background: var(--s-wall);
+}
+
+[data-style="liquid"] {
+  .frame {
+    --frame: 12px;
+    gap: var(--frame);
+    padding: var(--frame);
+    padding-left: calc(var(--frame) + env(safe-area-inset-left));
+    background: var(--s-wall);
+  }
+  .frame .wall {
+    background: none;
+  }
+  .pane {
+    border: 1px solid var(--s-pane-edge);
+    border-radius: 26px;
+    background: var(--s-pane);
+    box-shadow: var(--s-pane-shadow);
+    backdrop-filter: blur(26px) saturate(1.8);
+  }
+  .divider-l {
+    border-left: 0;
+  }
+  .cover {
+    border-radius: 26px;
+  }
+  @media (max-width: 599px) {
+    .frame {
+      --frame: 8px;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .pane {
+      background: var(--s-surface);
+      backdrop-filter: none;
+    }
+  }
 }

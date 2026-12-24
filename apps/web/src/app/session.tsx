@@ -29,6 +29,8 @@ interface SessionValue {
   /** `undefined` là chưa biết, `null` là chưa đăng nhập. */
   me: Me | null | undefined
   refresh: () => Promise<void>
+  /** Đổi ngay trên màn hình. Việc lưu lên máy chủ do nơi gọi lo. */
+  patch: (change: Partial<Me>) => void
   signOut: () => Promise<void>
   /** Phiên đã hết ở máy chủ. */
   expire: () => void
@@ -59,6 +61,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return {
       me,
       refresh,
+      patch: (change) => me && keep({ ...me, ...change }),
       expire: () => keep(null),
       signOut: async () => {
         await api.signOut()
@@ -69,7 +72,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [me, setLocale])
 
   // Trước khi vẽ, để không thấy theme mặc định nháy qua.
-  useLayoutEffect(() => applyTheme(themeById(me?.theme)), [me?.theme])
+  useLayoutEffect(() => applyTheme(themeById(me?.theme), me?.reading), [me?.theme, me?.reading])
 
   // Chỉ hỏi máy chủ một lần khi mở app
   useEffect(() => void value.refresh(), [])

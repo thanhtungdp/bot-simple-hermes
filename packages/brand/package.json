@@ -1,6 +1,6 @@
 {
   "name": "@simple/brand",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -13,6 +13,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/lexend": "^5.3.1",
+    "@fontsource-variable/noto-serif": "^5.3.1",
+    "@fontsource-variable/roboto": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.1"
   },
   "devDependencies": {

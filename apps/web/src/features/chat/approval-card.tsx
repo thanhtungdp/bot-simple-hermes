@@ -84,7 +84,7 @@ export function DecisionButtons({ approval, manager }: { approval: Approval; man
 
 export function CommandText({ text }: { text: string }) {
   return (
-    <pre className="max-h-40 overflow-auto rounded-xl bg-secondary p-3 font-mono text-[13px] whitespace-pre-wrap wrap-anywhere">
+    <pre className="max-h-40 overflow-auto rounded-xl bg-secondary p-3 font-mono text-[0.87em] whitespace-pre-wrap wrap-anywhere">
       {text}
     </pre>
   )
@@ -96,7 +96,7 @@ export function ApprovalCard({ run, approval }: { run: Run; approval: Approval }
   return (
     <div className="mt-2 flex flex-col gap-3 rounded-2xl border-2 border-accent bg-surface p-4 text-ink">
       <div>
-        <p className="text-[13px] font-semibold text-accent">
+        <p className="text-[0.87em] font-semibold text-accent">
           {t(approval.kind === 'question' ? 'approval.question' : 'approval.title')}
         </p>
         <p className="font-semibold">{approval.title}</p>

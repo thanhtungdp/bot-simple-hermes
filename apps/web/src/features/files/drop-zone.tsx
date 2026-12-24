@@ -19,7 +19,7 @@ export function DropZone({ place, children }: { place: Place; children: ReactNod
   }
   return (
     <main
-      className="relative flex h-full min-w-0 flex-1 flex-col bg-wall"
+      className="relative flex h-full min-w-0 flex-1 flex-col wall"
       onDragEnter={move(1)}
       onDragLeave={move(-1)}
       onDragOver={(event) => hasFiles(event) && event.preventDefault()}

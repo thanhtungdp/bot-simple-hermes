@@ -32,6 +32,7 @@ function createServer() {
       files,
       threadId: null,
       mentions: [],
+      reactions: [],
       clientId,
       runId: null,
       createdAt: new Date().toISOString(),
@@ -74,6 +75,7 @@ function createServer() {
     },
     agents: async () => ({ items: [] }),
     approvals: async () => ({ items: [] }),
+    reactions: async () => ({ items: [] }),
     activeRuns: async () => ({ items: [] }),
     runs: async () => ({ items: [] }),
     sendMessage: async (
@@ -124,6 +126,17 @@ beforeEach(async () => {
 })
 
 describe('đồng bộ', () => {
+  it('tải lùi tới đúng tin tìm thấy', async () => {
+    for (let i = 1; i <= 600; i++) server.post(`tin ${i}`)
+    const engine = createEngine()
+    await engine.sync()
+    await engine.open(ROOM)
+    expect(texts(engine)).not.toContain('tin 30')
+    await engine.loadUntil(ROOM, 30)
+    expect(texts(engine)).toContain('tin 30')
+    expect(new Set(texts(engine)).size).toBe(texts(engine).length)
+  })
+
   it('mất mạng rồi có lại: không mất và không trùng tin', async () => {
     const engine = createEngine()
     await engine.sync()
