@@ -54,6 +54,7 @@ it('xem trạng thái, bật tắt và cho bot tự bật', async () => {
     installed: true,
     running: true,
     blocker: null,
+    setup: null,
     installCommand: null,
     autoStart: false,
   })
@@ -103,4 +104,26 @@ it('mất mạng giữa chừng thì giữ quyền, người khác vẫn lấy l
   next.socket.send('handBack')
   await vi.waitFor(() => expect(hermes.display.holder).toBeNull())
   next.socket.close(1000)
+})
+
+it('chưa có màn hình thì cài được từ xa, thiếu quyền thì nói rõ lý do', async () => {
+  const progress = async () => (await h.call(owner, 'GET', `${path}/install`)).body
+  hermes.display.installed = false
+  hermes.display.installCode = -2
+  expect((await h.call(owner, 'GET', path)).body).toMatchObject({
+    installed: false,
+    setup: 'install',
+    installCommand: 'apt-get update && apt-get install -y xfwm4',
+  })
+  expect(await progress()).toEqual({ state: 'idle', line: null })
+  await h.call(owner, 'POST', `${path}/install`)
+  expect((await progress()).state).toBe('running')
+  await vi.waitFor(async () => expect((await progress()).state).toBe('needsRoot'))
+
+  hermes.display.installCode = 0
+  await h.call(owner, 'POST', `${path}/install`)
+  await vi.waitFor(async () =>
+    expect(await progress()).toEqual({ state: 'done', line: 'Setting up xfwm4' }),
+  )
+  expect((await h.call(owner, 'GET', path)).body).toMatchObject({ installed: true, setup: null })
 })

@@ -326,7 +326,6 @@ export const chat = {
   'screen.expand': 'Mở toàn màn hình',
   'screen.shrink': 'Thu nhỏ',
   'screen.missing': 'Hermes chưa cài màn hình',
-  'screen.missingHint': 'Chạy lệnh cài màn hình trên máy chủ Hermes rồi mở lại.',
   'call.title': 'Gọi thoại',
   'call.start': 'Gọi cho {name}',
   'call.with': 'Cuộc gọi với {name}',
@@ -361,7 +360,6 @@ export const chat = {
   'call.hint': 'Bạn cứ nói, ngừng một chút là bot trả lời. Muốn ngắt lời bot thì nói chen vào.',
   'call.approvalHint':
     'Bot cần được duyệt trước khi làm tiếp. Thu nhỏ cuộc gọi để xem trong cuộc trò chuyện.',
-  'call.unsupported': 'Bot này chưa gọi thoại được. Cần nối Hermes bằng tài khoản dashboard.',
   'call.spoken': 'Nói trong cuộc gọi',
   'voice.title': 'Tin thoại',
   'voice.record': 'Thu tin thoại',

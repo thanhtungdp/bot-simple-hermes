@@ -1,6 +1,7 @@
 import { type AgentEndpoint, AgentError, type AgentVoice } from '@simple/agent-core'
 import { z } from 'zod'
 import { callSignedIn, profileQuery, readJson } from './session'
+import { checkSpeech, setUp, turnsOf } from './voice-setup'
 
 const SPEAK_TIMEOUT_MS = 60_000
 /** Hermes phải bắt tay với nhà cung cấp trước khi trả lời. */
@@ -10,14 +11,6 @@ const ENGINE = 'gpt-live'
 const Status = z.looseObject({
   selected: z.string().nullish(),
   engines: z.record(z.string(), z.looseObject({ available: z.boolean() })).default({}),
-})
-const Config = z.looseObject({
-  tts: z
-    .looseObject({
-      provider: z.string().nullish(),
-      edge: z.looseObject({ voice: z.string().nullish() }).nullish(),
-    })
-    .nullish(),
 })
 const Speech = z.looseObject({ data_url: z.string(), mime_type: z.string() })
 const Session = z.looseObject({
@@ -46,12 +39,15 @@ async function hasLive(endpoint: AgentEndpoint) {
 
 export const voice: AgentVoice = {
   status: async (endpoint) => {
-    const config = async () =>
-      readJson(await callSignedIn(endpoint, `/api/config${profileQuery(endpoint)}`, 'GET'), Config)
-    const [live, { tts }] = await Promise.all([hasLive(endpoint), config()])
-    const provider = tts?.provider ?? null
-    return { live, provider, voice: provider === 'edge' ? (tts?.edge?.voice ?? null) : null }
+    const [live, speech] = await Promise.all([hasLive(endpoint), turnsOf(endpoint)])
+    return { live, ...speech }
   },
+
+  check: async (endpoint) => {
+    const [live, speech] = await Promise.all([hasLive(endpoint), checkSpeech(endpoint)])
+    return { live, ...speech }
+  },
+  setUp,
 
   speak: async (endpoint, text) => {
     const response = await post(endpoint, 'speak', { text }, SPEAK_TIMEOUT_MS)

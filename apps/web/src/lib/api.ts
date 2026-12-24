@@ -30,6 +30,7 @@ import type {
   Profile,
   Reaction,
   Run,
+  ScreenInstall,
   ScreenStatus,
   SharedFile,
   SharedFilter,
@@ -37,6 +38,7 @@ import type {
   System,
   SystemSettings,
   Topic,
+  VoiceCheck,
   VoiceStatus,
 } from '@simple/contracts'
 
@@ -317,12 +319,13 @@ export const api = {
     stop: (agentId: string) => request('POST', `/v1/agents/${agentId}/screen/stop`, {}, 70_000),
     setAutoStart: (agentId: string, enabled: boolean) =>
       request('POST', `/v1/agents/${agentId}/screen/auto-start`, { enabled }),
+    install: (agentId: string) => request('POST', `/v1/agents/${agentId}/screen/install`, {}),
+    installProgress: (agentId: string) =>
+      request<ScreenInstall>('GET', `/v1/agents/${agentId}/screen/install`),
   },
-  botVoice: (agentId: string) =>
-    request<{ live: boolean; provider: string | null; voice: string | null }>(
-      'GET',
-      `/v1/agents/${agentId}/voice`,
-    ),
+  botVoice: (agentId: string) => request<VoiceCheck>('GET', `/v1/agents/${agentId}/voice`),
+  setUpBotVoice: (agentId: string, language: Me['locale']) =>
+    request('POST', `/v1/agents/${agentId}/voice/setup`, { language }),
   setBotVoice: (agentId: string, voice: string) =>
     request('POST', `/v1/agents/${agentId}/voice`, { voice }),
   translate: (messageId: string, to: Me['locale']) =>

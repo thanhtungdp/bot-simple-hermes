@@ -1,4 +1,4 @@
-import { getVoice, setVoice } from './operations/bot-voice'
+import { getVoice, setUpVoice, setVoice } from './operations/bot-voice'
 import { connectServer } from './operations/connect-server'
 import { createAgent } from './operations/create-agent'
 import { decide } from './operations/decide'
@@ -53,6 +53,7 @@ export const agentOperations = [
   setSkill,
   getVoice,
   setVoice,
+  setUpVoice,
   translate,
   voiceStatus,
   voiceHear,

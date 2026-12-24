@@ -1,4 +1,4 @@
-import { FREE_VOICES, Id, OK, Ok } from '@simple/contracts'
+import { FREE_VOICES, Id, OK, Ok, VoiceCheck } from '@simple/contracts'
 import { z } from 'zod'
 import { AppError } from '../../../kernel/errors'
 import { defineOperation, type OperationContext } from '../../../kernel/operation'
@@ -15,19 +15,31 @@ async function find({ tx, services }: OperationContext, id: string) {
 
 export const getVoice = defineOperation({
   name: 'agents.getVoice',
-  summary: 'Giọng đọc mà profile của bot đang dùng khi gọi thoại',
+  summary: 'Giọng đọc của bot khi gọi thoại, và còn thiếu gì để gọi được',
   kind: 'query',
   input: z.object({ id: Id }),
-  output: z.object({
-    live: z.boolean().describe('Máy chủ có tài khoản gọi liền mạch.'),
-    provider: z.string().nullable(),
-    voice: z.string().nullable(),
-  }),
+  output: VoiceCheck,
   permission: 'agents.manage',
   http: { method: 'GET', path: '/v1/agents/:id/voice' },
   handler: async (ctx, { id }) => {
     const { voice, endpoint } = await find(ctx, id)
-    return explain(() => voice.status(endpoint))
+    return explain(() => voice.check(endpoint))
+  },
+})
+
+export const setUpVoice = defineOperation({
+  name: 'agents.setUpVoice',
+  summary:
+    'Bật nghe và đọc bằng dịch vụ miễn phí, theo ngôn ngữ đã chọn. Mọi bot dùng chung profile đều đổi theo',
+  kind: 'mutation',
+  input: z.object({ id: Id, language: z.enum(['vi', 'en']) }),
+  output: Ok,
+  permission: 'agents.manage',
+  http: { method: 'POST', path: '/v1/agents/:id/voice/setup' },
+  handler: async (ctx, { id, language }) => {
+    const { voice, endpoint } = await find(ctx, id)
+    await explain(() => voice.setUp(endpoint, language))
+    return OK
   },
 })
 

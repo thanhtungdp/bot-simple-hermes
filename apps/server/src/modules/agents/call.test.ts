@@ -36,6 +36,7 @@ it('gọi theo lượt: nghe ra chữ, bot biết đang nói chuyện, rồi đ�
   expect((await h.call(owner, 'GET', voice)).body).toEqual({
     mode: 'turns',
     voice: 'en-US-AriaNeural',
+    missing: null,
   })
   const audio = Buffer.from('tiếng nói').toString('base64')
   const heard = await h.call(owner, 'POST', `${voice}/hear`, { mime: 'audio/webm', audio })
@@ -69,7 +70,7 @@ it('người ngoài không gọi được, chỉ quản trị đổi được gi
   const change = { voice: 'vi-VN-HoaiMyNeural' }
   expect((await h.call(token, 'POST', `/v1/agents/${botId}/voice`, change)).status).toBe(403)
   await h.call(owner, 'POST', `/v1/agents/${botId}/voice`, change)
-  expect((await h.call(owner, 'GET', `/v1/agents/${botId}/voice`)).body).toEqual({
+  expect((await h.call(owner, 'GET', `/v1/agents/${botId}/voice`)).body).toMatchObject({
     live: true,
     provider: 'edge',
     voice: 'vi-VN-HoaiMyNeural',

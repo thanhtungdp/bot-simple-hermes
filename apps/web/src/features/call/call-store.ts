@@ -1,4 +1,4 @@
-import type { Conversation } from '@simple/contracts'
+import type { Conversation, VoiceStatus } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 import type { Api } from '../../lib/api'
 import type { ChatEngine } from '../../store/engine'
@@ -25,7 +25,11 @@ export interface CallState {
 /** Trình duyệt chưa cho dùng micro. */
 export class MicBlocked extends Error {}
 /** Máy chủ bot này không có giọng nói. */
-export class NoVoice extends Error {}
+export class NoVoice extends Error {
+  constructor(readonly missing: VoiceStatus['missing']) {
+    super('Bot chưa có giọng nói')
+  }
+}
 
 export const canCall = () =>
   typeof RTCPeerConnection !== 'undefined' &&
@@ -114,8 +118,8 @@ export class Calls {
   }
 
   private async open(setup: CallSetup) {
-    const { mode, voice } = await this.api.voice.status(setup.conversation.id)
-    if (mode === 'none') throw new NoVoice()
+    const { mode, voice, missing } = await this.api.voice.status(setup.conversation.id)
+    if (mode === 'none') throw new NoVoice(missing)
     if (mode === 'live') {
       try {
         return await openLiveLine(setup)

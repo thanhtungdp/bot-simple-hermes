@@ -7,6 +7,8 @@ type Params = Record<string, unknown>
 export function mockDisplay(announce: (type: string, payload: Params) => void) {
   const state = {
     installed: true,
+    /** Mã kết thúc của lần cài kế tiếp, như Hermes: 0 xong, -1 thiếu mật khẩu, -2 thiếu quyền. */
+    installCode: 0,
     running: true,
     autoStart: false,
     holder: null as string | null,
@@ -27,7 +29,7 @@ export function mockDisplay(announce: (type: string, payload: Params) => void) {
     installed: state.installed,
     running: state.running,
     blocker: null,
-    install_command: state.installed ? null : 'apt-get …',
+    install_command: state.installed ? null : 'sudo apt-get install -y xfwm4',
     profile_key: 'default',
     lease: lease(),
   })
@@ -40,6 +42,15 @@ export function mockDisplay(announce: (type: string, payload: Params) => void) {
     state,
     answer(method: string, params: Params): unknown {
       switch (method) {
+        case 'display.install': {
+          const profile_key = 'default'
+          setTimeout(() => {
+            announce('display.install.log', { profile_key, line: 'Setting up xfwm4' })
+            state.installed = state.installCode === 0
+            announce('display.install.done', { profile_key, code: state.installCode })
+          }, 50)
+          return { started: true, profile_key }
+        }
         case 'display.start':
           state.running = true
           return status()

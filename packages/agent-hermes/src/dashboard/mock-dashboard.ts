@@ -19,6 +19,10 @@ export async function startMockDashboard() {
     /** Có tài khoản gọi liền mạch hay không. */
     live: false,
     voice: 'en-US-AriaNeural',
+    /** Như Hermes vừa cài: tự chép lời bằng mô hình nhỏ và chờ nghe tiếng Anh. */
+    stt: { enabled: true, language: 'en', local: { model: 'base' } } as Params,
+    /** Trạng thái phần mềm chép lời trên máy Hermes. */
+    whisper: 'ready',
     released: [] as string[],
     /** Lượt đã xong thì Hermes không nhận lời chen vào nữa. */
     steer: 'queued',
@@ -91,13 +95,35 @@ export async function startMockDashboard() {
       return json(200, { ok: true })
     }
     if (url.pathname === '/api/config') {
-      const { tts, bot_desktop } = request.method === 'PUT' ? JSON.parse(body).config : {}
+      const { stt, tts, bot_desktop } = request.method === 'PUT' ? JSON.parse(body).config : {}
+      if (stt) {
+        const local = { ...(state.stt.local as Params), ...stt.local }
+        state.stt = { ...state.stt, ...stt, local }
+      }
       if (tts) state.voice = tts.edge.voice
       if (bot_desktop) display.state.autoStart = bot_desktop.auto_start
       return json(200, {
+        stt: state.stt,
         tts: { provider: 'edge', edge: { voice: state.voice } },
         bot_desktop: { auto_start: display.state.autoStart },
       })
+    }
+    if (url.pathname === '/api/tools/toolsets/stt/config') {
+      const active = state.stt.provider ?? 'local'
+      return json(200, {
+        providers: [
+          { name: 'Local Whisper', stt_provider: 'local', status: state.whisper },
+          { name: 'Groq', stt_provider: 'groq', status: 'needs_keys' },
+        ].map((row) => ({ ...row, is_active: row.stt_provider === active })),
+      })
+    }
+    if (url.pathname === '/api/tools/toolsets/tts/config') {
+      const edge = { name: 'Edge', tts_provider: 'edge', is_active: true, status: 'ready' }
+      return json(200, { providers: [edge] })
+    }
+    if (url.pathname === '/api/tools/toolsets/stt/post-setup') {
+      state.whisper = 'ready'
+      return json(200, { ok: true })
     }
     if (url.pathname === '/api/skills') return json(200, state.skills)
     if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {

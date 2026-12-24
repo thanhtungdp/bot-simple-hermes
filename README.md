@@ -38,7 +38,7 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.11 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
+Version 0.12 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
 3 million messages (a year of data) on two CPU cores: 95% of group opens finish within 0.07 s.
 
 |                                |                                                                                                                        |
@@ -164,6 +164,7 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] Hold and swipe messages, quoted replies, topics in groups, bot status reactions
 - [x] Voice calls with bots, speak over them to interrupt
 - [x] Watch and control the bot's screen
+- [x] Guided setup of the bot's screen and voice calls when Hermes lacks them
 - [ ] Mini apps and accountability chart
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes

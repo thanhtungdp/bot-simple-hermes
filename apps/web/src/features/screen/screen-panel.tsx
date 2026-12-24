@@ -3,6 +3,7 @@ import { BotFace, Button, cx, IconButton, Spinner } from '@simple/ui-web'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { describeError } from '../../lib/describe-error'
+import { ScreenSetup } from '../setup/screen-setup'
 import type { KeyName } from './screen-keys'
 import { useScreen } from './use-screen'
 
@@ -156,10 +157,9 @@ export function ScreenPanel({ agent, onClose }: { agent: AgentLook; onClose: () 
       )}
       {status && !status.installed && (
         <Message title={t('screen.missing')}>
-          <p className="max-w-90 text-muted">{t('screen.missingHint')}</p>
-          <code className="rounded-xl bg-secondary px-3 py-2 text-[13px] select-all">
-            {status.installCommand ?? 'hermes computer-use screen install'}
-          </code>
+          <div className="w-full max-w-105">
+            <ScreenSetup agentId={agent.id} status={status} onCheck={screen.refresh} />
+          </div>
         </Message>
       )}
       {status?.installed && !status.running && (

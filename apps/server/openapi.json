@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.11.0"
+    "version": "0.12.0"
   },
   "security": [
     {
@@ -19300,7 +19300,7 @@
     "/v1/agents/{id}/voice": {
       "get": {
         "operationId": "agents.getVoice",
-        "summary": "Giọng đọc mà profile của bot đang dùng khi gọi thoại",
+        "summary": "Giọng đọc của bot khi gọi thoại, và còn thiếu gì để gọi được",
         "tags": [
           "agents"
         ],
@@ -19340,12 +19340,83 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "hearing": {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "off",
+                        "account",
+                        "install"
+                      ],
+                      "description": "Nghe được chưa. `account`: thiếu khóa hoặc đăng nhập. `install`: thiếu phần mềm."
+                    },
+                    "speaking": {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "off",
+                        "account",
+                        "install"
+                      ],
+                      "description": "Đọc thành tiếng được chưa."
+                    },
+                    "hearingService": {
+                      "description": "Dịch vụ nghe đang chọn.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "hearingLanguage": {
+                      "description": "Trống là tự đoán ngôn ngữ.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "localModel": {
+                      "description": "Cỡ mô hình khi Hermes tự chép lời.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "install": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "idle",
+                            "running",
+                            "failed"
+                          ]
+                        },
+                        "line": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "line"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
                     "live",
                     "provider",
-                    "voice"
+                    "voice",
+                    "hearing",
+                    "speaking",
+                    "hearingService",
+                    "hearingLanguage",
+                    "localModel",
+                    "install"
                   ],
                   "additionalProperties": false
                 }
@@ -19442,6 +19513,123 @@
                 },
                 "required": [
                   "voice"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/voice/setup": {
+      "post": {
+        "operationId": "agents.setUpVoice",
+        "summary": "Bật nghe và đọc bằng dịch vụ miễn phí, theo ngôn ngữ đã chọn. Mọi bot dùng chung profile đều đổi theo",
+        "tags": [
+          "agents"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "vi",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "language"
                 ],
                 "additionalProperties": false
               }
@@ -19671,11 +19859,27 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "missing": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "dashboard",
+                            "setup"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Vì sao chưa gọi được. `dashboard`: Hermes đang nối bằng khóa API. `setup`: chưa có dịch vụ nghe hoặc đọc."
                     }
                   },
                   "required": [
                     "mode",
-                    "voice"
+                    "voice",
+                    "missing"
                   ],
                   "additionalProperties": false
                 }
@@ -23579,8 +23783,25 @@
                         "null"
                       ]
                     },
+                    "setup": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "install",
+                            "sandbox",
+                            "manual",
+                            "unsupported"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống khi đã cài. `install`: cài được bằng `screens.install`. `sandbox`: phải đổi image của hộp cát. `manual`: phải cài tay. `unsupported`: không phải Linux."
+                    },
                     "installCommand": {
-                      "description": "Lệnh cài phần còn thiếu trên máy chủ Hermes.",
+                      "description": "Lệnh cài phần còn thiếu, chạy bằng quyền root trên máy chủ Hermes.",
                       "type": [
                         "string",
                         "null"
@@ -23595,6 +23816,7 @@
                     "installed",
                     "running",
                     "blocker",
+                    "setup",
                     "installCommand",
                     "autoStart"
                   ],
@@ -23898,6 +24120,199 @@
                   },
                   "required": [
                     "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/screen/install": {
+      "post": {
+        "operationId": "screens.install",
+        "summary": "Cài phần mềm màn hình trên máy chủ Hermes. Chạy vài phút, xem tiến độ bằng GET",
+        "tags": [
+          "screens"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "screens.installProgress",
+        "summary": "Việc cài màn hình gần nhất đang tới đâu",
+        "tags": [
+          "screens"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "idle",
+                        "running",
+                        "done",
+                        "needsRoot",
+                        "needsPassword",
+                        "failed",
+                        "lost"
+                      ],
+                      "description": "`needsRoot`: Hermes không có quyền quản trị, thường là đang chạy bằng Docker. `needsPassword`: máy chủ đòi mật khẩu sudo. `lost`: mất kết nối nên chưa rõ kết quả."
+                    },
+                    "line": {
+                      "description": "Dòng mới nhất mà trình cài in ra.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "line"
                   ],
                   "additionalProperties": false
                 }

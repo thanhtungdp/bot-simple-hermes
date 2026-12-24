@@ -8,6 +8,8 @@ import {
 } from '@simple/agent-core'
 import { z } from 'zod'
 import { HermesEvent } from './events'
+import { install } from './screen-install'
+import { Lease, profileOf, rootCommand, Status, setupOf } from './screen-status'
 import { callSignedIn, profileQuery, readJson } from './session'
 import { type HermesSocket, openSocket } from './socket'
 
@@ -17,24 +19,12 @@ const CLEAN = 1000
 /** Mã đóng khác 1000 để Hermes giữ quyền điều khiển cho người vừa mất mạng. */
 const LOST = 3000
 
-const Lease = z.looseObject({ holder: z.string(), viewer_hash: z.string().nullish() })
-const Status = z.looseObject({
-  supported: z.boolean(),
-  installed: z.boolean(),
-  running: z.boolean(),
-  blocker: z.string().nullish(),
-  install_command: z.string().nullish(),
-  profile_key: z.string(),
-  lease: Lease,
-})
 const Observed = Status.extend({ ticket: z.string(), path: z.string(), viewer_id: z.string() })
 const Leased = z.looseObject({ lease: Lease })
 const LeaseEvent = Leased.extend({ profile_key: z.string() })
 const Config = z.looseObject({
   bot_desktop: z.looseObject({ auto_start: z.boolean().default(false) }).nullish(),
 })
-
-const profileOf = ({ profile }: AgentEndpoint) => (profile ? { profile } : {})
 
 async function once<T>(endpoint: AgentEndpoint, use: (socket: HermesSocket) => Promise<T>) {
   const socket = await openSocket(endpoint)
@@ -169,9 +159,10 @@ export const screen: AgentScreen = {
     ])
     return {
       installed: status.supported && status.installed,
+      setup: setupOf(status),
       running: status.running,
       blocker: status.blocker ?? null,
-      installCommand: status.install_command ? 'hermes computer-use screen install' : null,
+      installCommand: rootCommand(status.install_command),
       autoStart: bot_desktop?.auto_start ?? false,
       key: status.profile_key,
     }
@@ -195,4 +186,5 @@ export const screen: AgentScreen = {
     }
   },
   open,
+  install,
 }

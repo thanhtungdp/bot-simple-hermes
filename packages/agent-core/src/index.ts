@@ -109,6 +109,10 @@ export interface AgentAdapter {
 /** Gọi thoại. Khóa của dịch vụ giọng nói luôn nằm lại trên máy chủ bot. */
 export interface AgentVoice {
   status(endpoint: AgentEndpoint): Promise<VoiceStatus>
+  /** Còn thiếu gì để gọi thoại. Chậm hơn `status` vì phải hỏi từng dịch vụ. */
+  check(endpoint: AgentEndpoint): Promise<VoiceCheck>
+  /** Bù phần còn thiếu bằng dịch vụ miễn phí và đổi sang ngôn ngữ này. Dịch vụ đang chạy tốt thì giữ. */
+  setUp(endpoint: AgentEndpoint, language: VoiceLanguage): Promise<void>
   speak(endpoint: AgentEndpoint, text: string): Promise<{ mime: string; data: Buffer }>
   setVoice(endpoint: AgentEndpoint, voice: string): Promise<void>
   /** Mở cuộc gọi liền mạch: âm thanh đi thẳng giữa trình duyệt và dịch vụ giọng nói. */
@@ -122,10 +126,29 @@ export interface AgentVoice {
 export interface VoiceStatus {
   /** Máy chủ có tài khoản gọi liền mạch hay không. */
   live: boolean
+  /** Đủ dịch vụ nghe và đọc để gọi theo lượt. */
+  turns: boolean
   /** Tên dịch vụ đọc thành tiếng. */
   provider: string | null
   /** Giọng đang dùng. Trống khi dịch vụ không đặt tên giọng theo ngôn ngữ. */
   voice: string | null
+}
+
+export type VoiceLanguage = 'vi' | 'en'
+
+/** `account`: thiếu khóa hoặc đăng nhập. `install`: thiếu phần mềm trên máy chủ bot. */
+export type VoiceReadiness = 'ready' | 'off' | 'account' | 'install'
+
+export interface VoiceCheck extends Omit<VoiceStatus, 'turns'> {
+  hearing: VoiceReadiness
+  speaking: VoiceReadiness
+  /** Dịch vụ nghe đang chọn, ví dụ `Local Whisper`. */
+  hearingService: string | null
+  /** Trống là tự đoán ngôn ngữ. */
+  hearingLanguage: string | null
+  /** Cỡ mô hình khi máy chủ bot tự chép lời. */
+  localModel: string | null
+  install: { state: 'idle' | 'running' | 'failed'; line: string | null }
 }
 
 export interface LiveCall {
@@ -143,14 +166,35 @@ export interface AgentScreen {
   stop(endpoint: AgentEndpoint): Promise<void>
   setAutoStart(endpoint: AgentEndpoint, enabled: boolean): Promise<void>
   open(endpoint: AgentEndpoint, events: ScreenEvents): Promise<ScreenView>
+  /** Cài phần còn thiếu trên máy chủ bot. Xong lời hứa là đã bắt đầu, kết quả báo qua `events`. */
+  install(endpoint: AgentEndpoint, events: ScreenInstallEvents): Promise<void>
 }
+
+/**
+ * `needsRoot`: máy chủ bot không có quyền quản trị, thường là Hermes chạy bằng Docker.
+ * `needsPassword`: có `sudo` nhưng đòi mật khẩu. Simple không hỏi mật khẩu máy chủ.
+ */
+export type ScreenInstallResult = 'done' | 'needsRoot' | 'needsPassword' | 'failed' | 'lost'
+
+export interface ScreenInstallEvents {
+  onLine: (line: string) => void
+  onDone: (result: ScreenInstallResult) => void
+}
+
+/**
+ * Còn thiếu màn hình thì làm cách nào. `install`: cài từ xa được. `sandbox`: bot chạy trong hộp cát,
+ * phải đổi image. `manual`: không có trình cài gói quen thuộc. `unsupported`: không phải Linux.
+ */
+export type ScreenSetup = 'install' | 'sandbox' | 'manual' | 'unsupported'
 
 export interface ScreenStatus {
   installed: boolean
   running: boolean
   /** Lý do chưa bật được lúc này, ví dụ máy thiếu bộ nhớ. */
   blocker: string | null
-  /** Lệnh cài phần còn thiếu trên máy chủ bot. */
+  /** Trống khi đã cài. */
+  setup: ScreenSetup | null
+  /** Lệnh cài phần còn thiếu, chạy bằng quyền root trên máy chủ bot. */
   installCommand: string | null
   /** Bot tự bật màn hình khi cần. */
   autoStart: boolean

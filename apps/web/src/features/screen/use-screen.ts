@@ -117,6 +117,7 @@ export function useScreen(agentId: string) {
     notice,
     live,
     error,
+    refresh,
     start: () => change(api.screen.start(agentId)),
     stop: () => change(api.screen.stop(agentId)),
     take: () => channel.current?.command('take'),

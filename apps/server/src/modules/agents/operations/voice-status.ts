@@ -14,8 +14,9 @@ export const voiceStatus = defineOperation({
   http: { method: 'GET', path: '/v1/conversations/:conversationId/voice' },
   handler: async (ctx, { conversationId }) => {
     const { voice, endpoint } = await voiceOf(ctx, conversationId)
-    if (!voice) return { mode: 'none' as const, voice: null }
-    const { live, voice: name } = await explain(() => voice.status(endpoint))
-    return { mode: live ? ('live' as const) : ('turns' as const), voice: name }
+    if (!voice) return { mode: 'none' as const, voice: null, missing: 'dashboard' as const }
+    const { live, turns, voice: name } = await explain(() => voice.status(endpoint))
+    if (!live && !turns) return { mode: 'none' as const, voice: name, missing: 'setup' as const }
+    return { mode: live ? ('live' as const) : ('turns' as const), voice: name, missing: null }
   },
 })

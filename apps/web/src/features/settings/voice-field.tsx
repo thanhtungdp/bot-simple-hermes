@@ -1,36 +1,42 @@
 import { FREE_VOICES } from '@simple/contracts/limits'
 import { Select, Spinner, toast } from '@simple/ui-web'
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
+import { CommandLine } from '../setup/command-line'
+import { usePoll } from '../setup/use-poll'
+import { VoiceSetup, voiceBusy } from '../setup/voice-setup'
+
+/** Đăng nhập ChatGPT để gọi liền mạch, chạy trên máy chủ Hermes. */
+const SIGN_IN = 'hermes auth add openai-codex'
 
 /** Giọng đọc khi gọi thoại. Đổi ngay trên Hermes, không chờ nút Lưu. */
 export function VoiceField({ agentId }: { agentId: string }) {
   const { t } = useLocale()
-  const [status, setStatus] = useState<Awaited<ReturnType<typeof api.botVoice>>>()
-  const [error, setError] = useState<unknown>()
-  useEffect(() => {
-    api.botVoice(agentId).then(setStatus, setError)
-  }, [agentId])
+  const read = useCallback(() => api.botVoice(agentId), [agentId])
+  const { value: status, error, refresh } = usePoll(read, voiceBusy)
+  const [chosen, setChosen] = useState<string>()
   if (error) return <p className="text-sm text-muted">{describeError(t, error)}</p>
   if (!status) return <Spinner />
   const { live, provider, voice } = status
-  const known = FREE_VOICES.some((name) => name === voice)
-  const current = voice ?? provider ?? ''
+  const current = chosen ?? voice ?? provider ?? ''
+  const known = FREE_VOICES.some((name) => name === current)
   const change = async (next: string) => {
     if (next === current) return
-    setStatus({ ...status, voice: next })
+    setChosen(next)
     try {
       await api.setBotVoice(agentId, next)
+      await refresh()
       toast(t('common.saved'))
     } catch (failure) {
-      setStatus(status)
       toast(describeError(t, failure))
     }
+    setChosen(undefined)
   }
   return (
     <div className="flex flex-col gap-2">
+      <VoiceSetup agentId={agentId} check={status} onCheck={refresh} />
       <Select
         label={t('bots.voice')}
         hint={t('bots.voiceHint')}
@@ -42,6 +48,7 @@ export function VoiceField({ agentId }: { agentId: string }) {
         onChange={(next) => void change(next)}
       />
       <p className="text-[13px] text-muted">{t(live ? 'bots.liveOn' : 'bots.liveOff')}</p>
+      {!live && <CommandLine>{SIGN_IN}</CommandLine>}
     </div>
   )
 }

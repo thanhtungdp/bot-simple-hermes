@@ -329,8 +329,6 @@ export const chat = {
   'screen.expand': 'Full screen',
   'screen.shrink': 'Shrink',
   'screen.missing': 'Hermes has no screen installed',
-  'screen.missingHint':
-    'Run the screen install command on the Hermes server, then open this again.',
   'call.title': 'Voice calls',
   'call.start': 'Call {name}',
   'call.with': 'Call with {name}',
@@ -365,8 +363,6 @@ export const chat = {
   'call.hint': 'Just talk. The bot answers when you pause. Speak over it to interrupt.',
   'call.approvalHint':
     'The bot needs approval before it can go on. Minimize the call to see the request in the chat.',
-  'call.unsupported':
-    'This bot cannot take calls yet. Connect Hermes with a dashboard account first.',
   'call.spoken': 'Said on a call',
   'voice.title': 'Voice message',
   'voice.record': 'Record a voice message',
