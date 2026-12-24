@@ -59,6 +59,13 @@ export function useSections(): Section[][] {
         permission: 'agents.manage',
       },
       {
+        id: 'api',
+        icon: 'link',
+        label: t('api.title'),
+        detail: t('api.detail'),
+        permission: 'apiKeys.manage',
+      },
+      {
         id: 'organization',
         icon: 'building',
         label: t('organization.title'),

@@ -74,7 +74,7 @@ Want your brand colours? A theme is a short list of values. Start with [`package
 
 ## Every feature
 
-Version 0.14 works end to end, from install to finished file.
+Version 0.15 works end to end, from install to finished file.
 
 <details open>
 <summary><b>Working with bots</b></summary>
@@ -155,6 +155,20 @@ Version 0.14 works end to end, from install to finished file.
 Connect Simple to your [Hermes](https://github.com/NousResearch/hermes-agent) dashboard with its address and your login. Create as many bots as you like, each with its own name, face and Hermes profile. Simple never stores your Hermes password.
 
 Agents plug in through an adapter, so support for others can be added without touching the chat.
+
+### Need more bots? Say so
+
+Connect Hermes once. After that, type this in any chat:
+
+```text
+/bot three bots for finance, stock and customer care
+```
+
+You get a name, a job and standing instructions for each new teammate. Review them, change what you like, and press create. Simple makes a separate Hermes profile for every bot, with no terminal involved. Only admins can use this command.
+
+## Connect Claude, Cursor and other software
+
+Open **Settings → API and MCP**, create a key, and copy the ready-made setup for Claude Code, Cursor, Hermes or the REST API. A key can only do what you allow, and admin actions and approvals are never available through MCP.
 
 ## Automate messages with a bot token
 
@@ -244,6 +258,8 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] People table with per-person bot access, sign-in history and activity log
 - [x] Channel icons with solid or gradient colors
 - [x] Sign in with Google, Microsoft or an email code
+- [x] Create several bots with one sentence, Hermes profiles included
+- [x] API keys and MCP setup in Settings
 - [ ] Mini apps and accountability chart
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes

@@ -7,6 +7,7 @@ import {
 import { z } from 'zod'
 import { attachFiles } from './attachments'
 import { PromptContext } from './events'
+import { profiles } from './profiles'
 import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
 import { screen } from './screen'
 import { downloadFile, listSkills, setSkill, signIn, transcribe } from './session'
@@ -176,6 +177,8 @@ export const hermesAdapter: AgentAdapter = {
   transcribe,
   voice,
   screen,
+
+  profiles,
 
   skills: { list: listSkills, set: setSkill },
 }

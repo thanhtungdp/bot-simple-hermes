@@ -1,11 +1,22 @@
 import type { Conversation } from '@simple/contracts'
 import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
 import { IconButton, toast } from '@simple/ui-web'
-import { type ClipboardEvent, type KeyboardEvent, useEffect, useId, useRef } from 'react'
+import {
+  type ClipboardEvent,
+  type KeyboardEvent,
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
 import { useMedia } from '../../lib/use-media'
 import { type Place, placeKey } from '../../store/chat-store'
+import { BotCommandHint, botRequest } from '../bots/bot-command'
 import { DraftStrip } from '../files/draft-strip'
 import { useDraftFiles } from '../files/pick-files'
 import { RecordingBar } from '../voice/recording-bar'
@@ -13,6 +24,10 @@ import { useRecorder } from '../voice/use-recorder'
 import { MentionMenu } from './mention-menu'
 import { useMentions } from './mentions'
 import { QuoteStrip } from './quote'
+
+const MakeBotsDialog = lazy(async () => ({
+  default: (await import('../bots/make-bots-dialog')).MakeBotsDialog,
+}))
 
 const FRAME = 'px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom))]'
 
@@ -38,6 +53,8 @@ export function Composer({
   const setText = (next: string) => engine.drafts.setText(key, next)
   const mentions = useMentions(conversation, text, input, setText)
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH
+  const managesBots = useMe().permissions.includes('agents.manage')
+  const [newBots, setNewBots] = useState<string>()
   const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong
 
   // Đổi kênh thì đưa con trỏ vào ô nhập.
@@ -60,6 +77,11 @@ export function Composer({
 
   const send = () => {
     if (!canSend) return
+    const request = managesBots && draft.files.length === 0 ? botRequest(text) : null
+    if (request !== null) {
+      setNewBots(request)
+      return setText('')
+    }
     engine.typing.sent()
     engine.outbox.send(place, text.trim(), draft.files)
     draft.clear()
@@ -114,6 +136,11 @@ export function Composer({
   }
   return (
     <div className={FRAME}>
+      {newBots !== undefined && (
+        <Suspense>
+          <MakeBotsDialog request={newBots} onClose={() => setNewBots(undefined)} />
+        </Suspense>
+      )}
       <div className="mx-auto max-w-205">
         {tooLong && (
           <p role="alert" className="px-4 pb-1 text-sm text-danger">
@@ -123,6 +150,15 @@ export function Composer({
         <QuoteStrip draftKey={key} />
         <DraftStrip draft={draft} />
         <div className="pane relative flex items-end gap-1 rounded-[26px] border border-field-line p-1 focus-within:border-accent">
+          {managesBots && (
+            <BotCommandHint
+              text={text}
+              onPick={() => {
+                setText('/bot ')
+                input.current?.focus()
+              }}
+            />
+          )}
           <MentionMenu
             id={menuId}
             conversation={conversation}

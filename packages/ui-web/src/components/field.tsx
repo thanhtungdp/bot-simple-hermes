@@ -35,6 +35,39 @@ export function FieldShell({ label, hint, error, aside, children }: FieldShellPr
   )
 }
 
+/** Ô nhập nhiều dòng, tự cao theo nội dung. */
+export function TextArea({
+  label,
+  hint,
+  value,
+  onChange,
+  placeholder,
+  maxLength,
+  autoFocus,
+}: {
+  label: string
+  hint?: string
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  maxLength?: number
+  autoFocus?: boolean
+}) {
+  return (
+    <FieldShell label={label} hint={hint}>
+      <Field.Control
+        value={value}
+        onValueChange={onChange}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        autoFocus={autoFocus}
+        render={<textarea rows={3} />}
+        className={cx(fieldBox, 'field-sizing-content h-auto max-h-64 min-h-24 resize-none py-3')}
+      />
+    </FieldShell>
+  )
+}
+
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   label: string
   hint?: string

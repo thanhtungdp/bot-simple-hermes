@@ -2,6 +2,8 @@
 export const log = {
   'log.agents.connectServer': 'Nối máy chủ bot',
   'log.agents.create': 'Tạo bot',
+  'log.agents.draft': 'Soạn danh sách bot',
+  'log.agents.setInstructions': 'Sửa lời dặn của bot',
   'log.agents.decide': 'Duyệt hoặc trả lời câu hỏi của bot',
   'log.agents.openConversation': 'Mở cuộc nhắn riêng với bot',
   'log.agents.reconnectServer': 'Đăng nhập lại máy chủ bot',

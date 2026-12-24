@@ -5,10 +5,12 @@ import type {
   AgentProfile,
   AgentServer,
   AgentSkill,
+  ApiKey,
   AuditEntry,
   Backup,
   BoardItem,
   BotChat,
+  BotDraft,
   BotToken,
   ChannelLook,
   Colleague,
@@ -27,6 +29,7 @@ import type {
   Organization,
   PendingApproval,
   PendingReview,
+  Permission,
   PermissionGroup,
   Person,
   Profile,
@@ -154,7 +157,10 @@ export interface NewServer {
   maxConcurrentRuns: number
 }
 type Connected = { server: AgentServer; profiles: AgentProfile[] }
-export type NewAgent = Pick<Agent, 'serverId' | 'profile' | 'name' | 'role' | 'color' | 'shape'>
+export type NewAgent = Pick<Agent, 'serverId' | 'profile' | 'name' | 'role' | 'color' | 'shape'> & {
+  newProfile?: { instructions: string }
+}
+export type NewApiKey = { name: string; permissions: Permission[]; expiresInDays?: number }
 export type AgentChange = Partial<Omit<Agent, 'id' | 'serverId' | 'profile'>> & {
   userIds?: string[]
 }
@@ -381,6 +387,19 @@ export const api = {
   agents: () => request<List<Agent>>('GET', '/v1/agents'),
   createAgent: (body: NewAgent) => request<Agent>('POST', '/v1/agents', body),
   updateAgent: (id: string, body: AgentChange) => request<Agent>('PATCH', `/v1/agents/${id}`, body),
+  draftBots: (serverId: string, sentence: string, language: 'vi' | 'en') =>
+    request<List<BotDraft>>('POST', `/v1/agent-servers/${serverId}/drafts`, {
+      request: sentence,
+      language,
+    }),
+  instructions: (id: string) =>
+    request<{ instructions: string }>('GET', `/v1/agents/${id}/instructions`),
+  setInstructions: (id: string, instructions: string) =>
+    request('PATCH', `/v1/agents/${id}/instructions`, { instructions }),
+  apiKeys: () => request<List<ApiKey>>('GET', '/v1/api-keys'),
+  createApiKey: (body: NewApiKey) =>
+    request<{ key: ApiKey; token: string }>('POST', '/v1/api-keys', body),
+  revokeApiKey: (id: string) => request('DELETE', `/v1/api-keys/${id}`),
   skills: (id: string) => request<List<AgentSkill>>('GET', `/v1/agents/${id}/skills`),
   setSkill: (id: string, name: string, enabled: boolean) =>
     request('POST', `/v1/agents/${id}/skills`, { name, enabled }),

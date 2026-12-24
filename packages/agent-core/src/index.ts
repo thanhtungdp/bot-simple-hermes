@@ -100,10 +100,27 @@ export interface AgentAdapter {
   transcribe?(endpoint: AgentEndpoint, audio: InputFile): Promise<string>
   voice?: AgentVoice
   screen?: AgentScreen
+  profiles?: AgentProfiles
   skills?: {
     list(endpoint: AgentEndpoint): Promise<AgentSkill[]>
     set(endpoint: AgentEndpoint, name: string, enabled: boolean): Promise<void>
   }
+}
+
+/** Tạo bot mới ngay trên máy chủ và sửa lời dặn của nó. */
+export interface AgentProfiles {
+  /** Bot mới dùng lại mô hình, khóa và skill của bot mặc định. Trả về mã profile vừa tạo. */
+  create(endpoint: AgentEndpoint, bot: NewProfile): Promise<string>
+  instructions(endpoint: AgentEndpoint): Promise<string>
+  setInstructions(endpoint: AgentEndpoint, text: string): Promise<void>
+}
+
+export interface NewProfile {
+  name: string
+  /** Một câu cho biết bot lo việc gì. */
+  description: string
+  /** Lời dặn cách làm việc. Bỏ trống thì giữ lời dặn của bot mặc định. */
+  instructions: string
 }
 
 /** Gọi thoại. Khóa của dịch vụ giọng nói luôn nằm lại trên máy chủ bot. */

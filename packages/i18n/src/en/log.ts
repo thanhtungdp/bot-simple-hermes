@@ -1,6 +1,8 @@
 export const log = {
   'log.agents.connectServer': 'Connected a bot server',
   'log.agents.create': 'Created a bot',
+  'log.agents.draft': 'Drafted a list of bots',
+  'log.agents.setInstructions': 'Edited bot instructions',
   'log.agents.decide': 'Answered a bot approval',
   'log.agents.openConversation': 'Opened a bot chat',
   'log.agents.reconnectServer': 'Reconnected a bot server',

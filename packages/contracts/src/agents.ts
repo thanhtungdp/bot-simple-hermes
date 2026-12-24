@@ -53,6 +53,14 @@ export const AgentProfile = z.object({
 })
 export type AgentProfile = z.infer<typeof AgentProfile>
 
+/** Bot do mô hình phác ra từ một câu yêu cầu, chờ người dùng xem lại rồi mới tạo. */
+export const BotDraft = z.object({
+  name: z.string(),
+  role: z.string(),
+  instructions: z.string().describe('Lời dặn cách làm việc, ghi vào profile của bot.'),
+})
+export type BotDraft = z.infer<typeof BotDraft>
+
 export const AgentServer = z.object({
   id: Id,
   kind: AgentServerKind,

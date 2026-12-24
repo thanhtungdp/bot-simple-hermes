@@ -1,6 +1,7 @@
 import { accounts } from './en/accounts'
 import { admin } from './en/admin'
 import { chat } from './en/chat'
+import { connect } from './en/connect'
 import { log } from './en/log'
 import { setup } from './en/setup'
 import { signIn } from './en/sign-in'
@@ -13,4 +14,5 @@ export const en: Record<MessageKey, string> = {
   ...accounts,
   ...log,
   ...signIn,
+  ...connect,
 }

@@ -74,6 +74,15 @@ export async function screenOf(services: Services, agentId: string) {
   return { screen, serverId, endpoint: endpointOf(server, profile, services) }
 }
 
+/** Máy chủ này có cho Simple tạo và sửa profile hay không. */
+export function profilesOf(kind: AgentServerKind) {
+  const { profiles } = adapterFor(kind)
+  if (!profiles) {
+    throw new AppError('bad_request', 'Tạo profile cần nối Hermes bằng tài khoản dashboard')
+  }
+  return profiles
+}
+
 export async function skillsOf({ tx, services }: OperationContext, agentId: string) {
   const { serverId, profile } = await getAgent(tx, agentId)
   const server = await getServer(tx, serverId)

@@ -1,7 +1,9 @@
+import { getInstructions, setInstructions } from './operations/bot-instructions'
 import { getVoice, setUpVoice, setVoice } from './operations/bot-voice'
 import { connectServer } from './operations/connect-server'
 import { createAgent } from './operations/create-agent'
 import { decide } from './operations/decide'
+import { draftAgents } from './operations/draft-agents'
 import { listActiveRuns } from './operations/list-active-runs'
 import { listAgentUsers } from './operations/list-agent-users'
 import { listAgents } from './operations/list-agents'
@@ -36,7 +38,10 @@ export const agentOperations = [
   reconnectServer,
   listServers,
   listProfiles,
+  draftAgents,
   createAgent,
+  getInstructions,
+  setInstructions,
   updateAgent,
   listAgentUsers,
   listAgents,

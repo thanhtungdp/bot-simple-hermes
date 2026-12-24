@@ -74,7 +74,7 @@ Muốn màu thương hiệu của công ty? Một theme chỉ là một danh sá
 
 ## Tất cả tính năng
 
-Bản 0.14 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.15 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 <details open>
 <summary><b>Làm việc cùng bot</b></summary>
@@ -155,6 +155,20 @@ Bản 0.14 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 Nối Simple với dashboard [Hermes](https://github.com/NousResearch/hermes-agent) bằng địa chỉ và tài khoản của bạn. Tạo bao nhiêu bot tùy ý, mỗi bot có tên, gương mặt và profile Hermes riêng. Simple không lưu mật khẩu Hermes.
 
 Agent được nối qua một lớp chuyển đổi, nên có thể thêm loại agent khác mà không phải sửa phần chat.
+
+### Cần thêm bot? Nói một câu
+
+Nối Hermes một lần là đủ. Sau đó gõ ngay trong khung chat:
+
+```text
+/bot ba bot: kế toán, kho, chăm sóc khách hàng
+```
+
+Bot soạn sẵn tên, việc phụ trách và lời dặn cho từng đồng nghiệp mới. Bạn xem lại, sửa nếu muốn, bấm **Tạo 3 bot**. Simple tự tạo profile riêng cho từng bot trên Hermes, không cần mở terminal. Chỉ quản trị dùng được lệnh này.
+
+## Kết nối Claude, Cursor và phần mềm khác
+
+Vào **Cài đặt → API và MCP**, tạo một khóa rồi chép đoạn cấu hình có sẵn cho Claude Code, Cursor, Hermes hoặc REST API. Khóa chỉ làm được những việc bạn chọn, và việc quản trị hay duyệt không bao giờ mở qua MCP.
 
 ## Tự động nhắn tin bằng token của bot
 
@@ -244,6 +258,8 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Bảng người dùng, chọn bot cho từng người, lịch sử đăng nhập và nhật ký
 - [x] Icon nhóm với màu đơn sắc hoặc gradient
 - [x] Đăng nhập bằng Google, Microsoft hoặc mã gửi qua email
+- [x] Tạo nhiều bot bằng một câu, tự tạo profile Hermes
+- [x] Trang khóa API và kết nối MCP trong Cài đặt
 - [ ] Mini app và sơ đồ trách nhiệm
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes

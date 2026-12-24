@@ -6,6 +6,7 @@ import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
+import { MakeBotsDialog } from '../bots/make-bots-dialog'
 import { Card } from './card'
 import { CreateBotDialog } from './create-bot-dialog'
 import { EditBotDialog } from './edit-bot-dialog'
@@ -15,6 +16,7 @@ type Open =
   | { type: 'connect' }
   | { type: 'reconnect'; server: AgentServer }
   | { type: 'bot' }
+  | { type: 'bots' }
   | { type: 'edit'; agent: Agent }
 
 export function AgentsTab() {
@@ -73,14 +75,21 @@ export function AgentsTab() {
       <Card
         title={t('bots.title')}
         action={
-          <Button
-            icon="plus"
-            variant="secondary"
-            disabled={!servers?.length}
-            onClick={() => setOpen({ type: 'bot' })}
-          >
-            {t('bots.create')}
-          </Button>
+          <span className="flex flex-wrap gap-2">
+            {servers?.some(({ kind }) => kind === 'hermes') && (
+              <Button icon="topics" onClick={() => setOpen({ type: 'bots' })}>
+                {t('make.title')}
+              </Button>
+            )}
+            <Button
+              icon="plus"
+              variant="secondary"
+              disabled={!servers?.length}
+              onClick={() => setOpen({ type: 'bot' })}
+            >
+              {t('bots.create')}
+            </Button>
+          </span>
         }
       >
         {agents.length === 0 && (
@@ -133,6 +142,7 @@ export function AgentsTab() {
           onSaved={() => engine.refreshConversations()}
         />
       )}
+      {open?.type === 'bots' && <MakeBotsDialog onClose={close} />}
       {open?.type === 'bot' && servers && (
         <CreateBotDialog
           servers={servers}

@@ -1,6 +1,7 @@
 import type { Agent, AgentProfile, AgentServer } from '@simple/contracts'
-import { Button, Dialog, Select, toast } from '@simple/ui-web'
+import { Button, Dialog, Select, TextArea, toast } from '@simple/ui-web'
 import { type FormEvent, useEffect, useState } from 'react'
+import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
@@ -9,6 +10,8 @@ import { FormError } from '../auth/form-error'
 import { BotLookFields, NEW_LOOK, trimmed } from './bot-look-fields'
 
 const DEFAULT_PROFILE = ''
+/** Tên profile Hermes không có dấu +, nên không lẫn với profile có sẵn. */
+const NEW_PROFILE = '+'
 
 export function CreateBotDialog({
   servers,
@@ -22,14 +25,16 @@ export function CreateBotDialog({
   const { t } = useLocale()
   const [serverId, setServerId] = useState(servers[0]?.id ?? '')
   const [profiles, setProfiles] = useState<AgentProfile[]>([])
-  const [profile, setProfile] = useState(DEFAULT_PROFILE)
+  const [profile, setProfile] = useState<string>()
+  const [instructions, setInstructions] = useState('')
+  const agents = useChat((state) => state.agents)
   const [look, setLook] = useState(NEW_LOOK)
   const [profileError, setProfileError] = useState<unknown>()
   const { busy, error, run } = useTask()
 
   useEffect(() => {
     let current = true
-    setProfile(DEFAULT_PROFILE)
+    setProfile(undefined)
     setProfileError(undefined)
     api.profiles(serverId).then(
       ({ items }) => current && setProfiles(items),
@@ -40,12 +45,19 @@ export function CreateBotDialog({
     }
   }, [serverId])
 
+  const makes = servers.find(({ id }) => id === serverId)?.kind === 'hermes'
+  // Bot đầu tiên dùng bot mặc định của Hermes. Các bot sau có profile riêng để không chung trí nhớ.
+  const defaultTaken = agents.some((agent) => agent.serverId === serverId && !agent.profile)
+  const chosen = profile ?? (makes && defaultTaken ? NEW_PROFILE : DEFAULT_PROFILE)
+  const isNew = chosen === NEW_PROFILE
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
     void run(async () => {
       const agent = await api.createAgent({
         serverId,
-        profile: profile || null,
+        profile: isNew ? null : chosen || null,
+        ...(isNew && { newProfile: { instructions: instructions.trim() } }),
         ...trimmed(look),
       })
       toast(t('bots.created', { name: agent.name }))
@@ -65,15 +77,28 @@ export function CreateBotDialog({
             onChange={setServerId}
           />
         )}
-        {profiles.length > 1 && (
+        {(profiles.length > 1 || makes) && (
           <Select
             label={t('bots.profile')}
-            options={profiles.map((item) => ({
-              value: item.id ?? DEFAULT_PROFILE,
-              label: item.id === null ? t('bots.profileDefault') : item.name,
-            }))}
-            value={profile}
+            hint={isNew ? t('bots.profileNewHint') : undefined}
+            options={[
+              ...(makes ? [{ value: NEW_PROFILE, label: t('bots.profileNew') }] : []),
+              ...profiles.map((item) => ({
+                value: item.id ?? DEFAULT_PROFILE,
+                label: item.id === null ? t('bots.profileDefault') : item.name,
+              })),
+            ]}
+            value={chosen}
             onChange={setProfile}
+          />
+        )}
+        {isNew && (
+          <TextArea
+            label={t('bots.instructions')}
+            placeholder={t('bots.instructionsExample')}
+            maxLength={20_000}
+            value={instructions}
+            onChange={setInstructions}
           />
         )}
         <FormError message={problem ? describeError(t, problem) : undefined} />

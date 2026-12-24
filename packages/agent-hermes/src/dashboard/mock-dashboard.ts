@@ -30,6 +30,13 @@ export async function startMockDashboard() {
       { name: 'excel', description: 'Đọc bảng tính', category: 'office', enabled: true },
       { name: 'web', description: 'Tìm trên mạng', category: null, enabled: false },
     ],
+    profiles: [
+      { name: 'default', is_default: true, model: 'm1' },
+      { name: 'bao-gia', is_default: false, display_name: 'Báo giá' },
+    ] as Params[],
+    souls: { default: 'Bạn là trợ lý.' } as Record<string, string>,
+    /** Câu trả lời của mô hình khi hỏi nhanh. Trống thì nhắc lại câu hỏi. */
+    answer: null as string | null,
     receipt: { status: 'started', outcome: null as string | null, result: undefined as unknown },
   }
   const calls: { method: string; params: Params }[] = []
@@ -125,6 +132,21 @@ export async function startMockDashboard() {
       state.whisper = 'ready'
       return json(200, { ok: true })
     }
+    if (url.pathname === '/api/profiles') {
+      if (request.method === 'GET') return json(200, { profiles: state.profiles })
+      const { name, clone_from, soul } = JSON.parse(body)
+      if (state.profiles.some((profile) => profile.name === name)) {
+        return json(400, { detail: `Profile '${name}' already exists` })
+      }
+      state.profiles.push({ name, is_default: false, model: 'm1' })
+      state.souls[name] = soul ?? state.souls[clone_from] ?? ''
+      return json(200, { ok: true, name })
+    }
+    const soulOf = /^\/api\/profiles\/([\w-]+)\/soul$/.exec(url.pathname)?.[1]
+    if (soulOf) {
+      if (request.method === 'PUT') state.souls[soulOf] = JSON.parse(body).content
+      return json(200, { content: state.souls[soulOf] ?? '', exists: true })
+    }
     if (url.pathname === '/api/skills') return json(200, state.skills)
     if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {
       const { name, enabled } = JSON.parse(body)
@@ -137,12 +159,7 @@ export async function startMockDashboard() {
   const answer = (method: string, params: Params): unknown => {
     switch (method) {
       case 'profiles.list':
-        return {
-          profiles: [
-            { name: 'default', is_default: true, model: 'm1' },
-            { name: 'bao-gia', is_default: false, display_name: 'Báo giá' },
-          ],
-        }
+        return { profiles: state.profiles }
       case 'session.create':
         return { session_id: 'p1', replay_epoch: state.epoch, last_sequence: events.length }
       case 'prompt.submit': {
@@ -173,7 +190,7 @@ export async function startMockDashboard() {
       case 'session.steer':
         return { status: state.steer }
       case 'llm.oneshot':
-        return { text: `[${params.input}]` }
+        return { text: state.answer ?? `[${params.input}]` }
       default:
         return method.startsWith('display.') ? display.answer(method, params) : {}
     }

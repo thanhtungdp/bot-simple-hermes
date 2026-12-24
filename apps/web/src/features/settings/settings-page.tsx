@@ -6,6 +6,7 @@ import { useColumns } from '../../lib/use-media'
 import { PeopleTab } from '../accounts/people-tab'
 import { PushCard } from '../notifications/push-card'
 import { AgentsTab } from './agents-tab'
+import { ApiTab } from './api-tab'
 import { MailCard } from './mail-card'
 import { OrganizationCard } from './organization-card'
 import { ProfileTab } from './profile-tab'
@@ -22,6 +23,7 @@ const PAGES: Record<string, ReactNode> = {
   notifications: <PushCard />,
   people: <PeopleTab />,
   agents: <AgentsTab />,
+  api: <ApiTab />,
   organization: (
     <>
       <OrganizationCard />

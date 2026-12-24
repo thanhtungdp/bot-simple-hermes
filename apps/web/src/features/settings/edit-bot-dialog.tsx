@@ -11,6 +11,7 @@ import { FormError } from '../auth/form-error'
 import { Section } from '../room/section'
 import { BotLookFields, trimmed } from './bot-look-fields'
 import { BotTokenCard } from './bot-token'
+import { InstructionsField } from './instructions-field'
 import { ScreenField } from './screen-field'
 import { SkillList } from './skill-list'
 import { VoiceField } from './voice-field'
@@ -145,6 +146,9 @@ export function EditBotDialog({
           />
           <p className="text-[13px] text-muted min-[600px]:col-span-2">{t('bots.reactionHint')}</p>
         </div>
+        <Section title={t('bots.instructions')} icon="text">
+          <InstructionsField agentId={agent.id} />
+        </Section>
         <Section title={t('bots.skills')} icon="connect">
           <SkillList agentId={agent.id} />
         </Section>

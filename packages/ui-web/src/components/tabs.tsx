@@ -29,7 +29,7 @@ export function Tabs<T extends string>({
           <Base.Tab
             key={item.value}
             value={item.value}
-            className="min-h-10 flex-1 cursor-pointer rounded-full px-4 font-semibold whitespace-nowrap text-muted data-active:bg-surface data-active:text-accent"
+            className="min-h-10 flex-1 cursor-pointer rounded-full px-4 font-semibold whitespace-nowrap text-muted max-[599px]:px-3 data-active:bg-surface data-active:text-accent"
           >
             {item.label}
           </Base.Tab>
