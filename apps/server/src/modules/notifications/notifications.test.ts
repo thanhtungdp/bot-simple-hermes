@@ -49,6 +49,8 @@ const join = async (role: 'owner' | 'member'): Promise<Someone> => {
 }
 
 beforeEach(async () => {
+  // Lượt chạy dở của file kiểm thử trước sẽ gọi ra ngoài và lẫn vào danh sách đã gửi.
+  await h.services.db.delete(agentRuns)
   await h.jobs.drain()
   // Người của bài trước cũng là quản trị, để lại thì họ cũng nhận yêu cầu duyệt.
   await h.services.db.delete(pushQueue)
