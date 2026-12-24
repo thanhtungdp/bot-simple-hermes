@@ -23,6 +23,8 @@ beforeAll(async () => {
   owner = await h.createUser('owner')
   mai = await h.createUser('member')
   const { db } = h.services
+  // Các file kiểm thử dùng chung một cơ sở dữ liệu.
+  await db.delete(pushQueue)
   const [server] = await db
     .insert(agentServers)
     .values({ kind: 'hermes', name: 'Hermes', baseUrl: 'http://x.test', credential: 'x' })
