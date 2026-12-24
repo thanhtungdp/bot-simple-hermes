@@ -16,6 +16,7 @@ const message = (seq: number, createdAt: string, extra: Partial<Message> = {}): 
   reactions: [],
   clientId: null,
   runId: null,
+  spoken: false,
   review: null,
   expiresAt: null,
   erased: false,

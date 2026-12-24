@@ -17,6 +17,7 @@ import type {
   FileInfo,
   GrantableRole,
   Invite,
+  LiveCall,
   MailSettings,
   Me,
   Message,
@@ -35,6 +36,7 @@ import type {
   System,
   SystemSettings,
   Topic,
+  VoiceStatus,
 } from '@simple/contracts'
 
 export class ApiError extends Error {
@@ -72,7 +74,12 @@ export const setReadOnly = (message: string | null) => {
   readOnly = message
 }
 
-export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+export async function request<T>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  timeoutMs = 30_000,
+): Promise<T> {
   if (readOnly && method !== 'GET') throw new ApiError(403, 'forbidden', readOnly)
   let response: Response
   try {
@@ -80,7 +87,7 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
       method,
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(timeoutMs),
     })
   } catch {
     throw new NetworkError('network')
@@ -259,6 +266,7 @@ export const api = {
       threadId: string | null
       topicId: string | null
       replyToId: string | null
+      spoken?: boolean
     },
   ) => request<Message>('POST', `/v1/conversations/${id}/messages`, body),
   uploadFile: (
@@ -286,6 +294,29 @@ export const api = {
     request('POST', `/v1/topics/${topicId}/mute`, { muted }),
   deleteTopic: (topicId: string) => request('DELETE', `/v1/topics/${topicId}`),
 
+  voice: {
+    status: (id: string) => request<VoiceStatus>('GET', `/v1/conversations/${id}/voice`),
+    hear: (id: string, mime: string, audio: string) =>
+      request<{ text: string }>(
+        'POST',
+        `/v1/conversations/${id}/voice/hear`,
+        { mime, audio },
+        90_000,
+      ),
+    speak: (id: string, text: string) =>
+      request<{ audio: string }>('POST', `/v1/conversations/${id}/voice/speak`, { text }, 60_000),
+    open: (id: string, sdp: string) =>
+      request<LiveCall>('POST', `/v1/conversations/${id}/voice/open`, { sdp }, 50_000),
+    close: (id: string, releaseId: string) =>
+      request('POST', `/v1/conversations/${id}/voice/close`, { releaseId }),
+  },
+  botVoice: (agentId: string) =>
+    request<{ live: boolean; provider: string | null; voice: string | null }>(
+      'GET',
+      `/v1/agents/${agentId}/voice`,
+    ),
+  setBotVoice: (agentId: string, voice: string) =>
+    request('POST', `/v1/agents/${agentId}/voice`, { voice }),
   translate: (messageId: string, to: Me['locale']) =>
     request<{ text: string }>('POST', `/v1/messages/${messageId}/translate`, { to }),
   react: (messageId: string, emoji: Emoji, on: boolean) =>

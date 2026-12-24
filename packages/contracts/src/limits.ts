@@ -5,9 +5,17 @@ export const MAX_FILES_PER_MESSAGE = 10
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '👀'] as const
 /** Phần của tin được trích dẫn đi kèm tin trả lời. */
 export const QUOTE_LENGTH = 200
-/** Các mức tự xóa tin, tính bằng giờ. */
 /** Tin thoại dài nhất, tính bằng giây. */
 export const MAX_VOICE_SECONDS = 600
+/** Chữ dài nhất trong một lần nhờ đọc thành tiếng. */
+export const MAX_SPEAK_LENGTH = 1_000
+/** Các giọng miễn phí của Edge TTS cho người dùng chọn. */
+export const FREE_VOICES = [
+  'vi-VN-HoaiMyNeural',
+  'vi-VN-NamMinhNeural',
+  'en-US-AriaNeural',
+  'en-US-AndrewNeural',
+] as const
 /** Số giờ tin được giữ. */
 export const MESSAGE_TTLS = [24, 168, 2160] as const
 export const ACTIVE_RUN_STATUSES = ['queued', 'running', 'waiting'] as const

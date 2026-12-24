@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "security": [
     {
@@ -3181,6 +3181,11 @@
                                 }
                               ]
                             },
+                            "spoken": {
+                              "default": false,
+                              "description": "Nói trong cuộc gọi thoại với bot.",
+                              "type": "boolean"
+                            },
                             "review": {
                               "default": null,
                               "anyOf": [
@@ -3271,6 +3276,7 @@
                             "reactions",
                             "clientId",
                             "runId",
+                            "spoken",
                             "review",
                             "createdAt",
                             "expiresAt",
@@ -4079,6 +4085,11 @@
                                       }
                                     ]
                                   },
+                                  "spoken": {
+                                    "default": false,
+                                    "description": "Nói trong cuộc gọi thoại với bot.",
+                                    "type": "boolean"
+                                  },
                                   "review": {
                                     "default": null,
                                     "anyOf": [
@@ -4169,6 +4180,7 @@
                                   "reactions",
                                   "clientId",
                                   "runId",
+                                  "spoken",
                                   "review",
                                   "createdAt",
                                   "expiresAt",
@@ -5009,6 +5021,11 @@
                                 }
                               ]
                             },
+                            "spoken": {
+                              "default": false,
+                              "description": "Nói trong cuộc gọi thoại với bot.",
+                              "type": "boolean"
+                            },
                             "review": {
                               "default": null,
                               "anyOf": [
@@ -5099,6 +5116,7 @@
                             "reactions",
                             "clientId",
                             "runId",
+                            "spoken",
                             "review",
                             "createdAt",
                             "expiresAt",
@@ -5825,6 +5843,11 @@
                               }
                             ]
                           },
+                          "spoken": {
+                            "default": false,
+                            "description": "Nói trong cuộc gọi thoại với bot.",
+                            "type": "boolean"
+                          },
                           "review": {
                             "default": null,
                             "anyOf": [
@@ -5915,6 +5938,7 @@
                           "reactions",
                           "clientId",
                           "runId",
+                          "spoken",
                           "review",
                           "createdAt",
                           "expiresAt",
@@ -6070,6 +6094,11 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "spoken": {
+                    "default": false,
+                    "description": "Nói trong cuộc gọi, để bot trả lời ngắn gọn.",
+                    "type": "boolean"
                   },
                   "clientId": {
                     "description": "Mã do máy gửi tự đặt. Gửi lại cùng mã thì chỉ có một tin.",
@@ -6512,6 +6541,11 @@
                         }
                       ]
                     },
+                    "spoken": {
+                      "default": false,
+                      "description": "Nói trong cuộc gọi thoại với bot.",
+                      "type": "boolean"
+                    },
                     "review": {
                       "default": null,
                       "anyOf": [
@@ -6602,6 +6636,7 @@
                     "reactions",
                     "clientId",
                     "runId",
+                    "spoken",
                     "review",
                     "createdAt",
                     "expiresAt",
@@ -7598,6 +7633,11 @@
                               }
                             ]
                           },
+                          "spoken": {
+                            "default": false,
+                            "description": "Nói trong cuộc gọi thoại với bot.",
+                            "type": "boolean"
+                          },
                           "review": {
                             "default": null,
                             "anyOf": [
@@ -7688,6 +7728,7 @@
                           "reactions",
                           "clientId",
                           "runId",
+                          "spoken",
                           "review",
                           "createdAt",
                           "expiresAt",
@@ -8504,6 +8545,11 @@
                                 }
                               ]
                             },
+                            "spoken": {
+                              "default": false,
+                              "description": "Nói trong cuộc gọi thoại với bot.",
+                              "type": "boolean"
+                            },
                             "review": {
                               "default": null,
                               "anyOf": [
@@ -8594,6 +8640,7 @@
                             "reactions",
                             "clientId",
                             "runId",
+                            "spoken",
                             "review",
                             "createdAt",
                             "expiresAt",
@@ -9699,6 +9746,11 @@
                                 }
                               ]
                             },
+                            "spoken": {
+                              "default": false,
+                              "description": "Nói trong cuộc gọi thoại với bot.",
+                              "type": "boolean"
+                            },
                             "review": {
                               "default": null,
                               "anyOf": [
@@ -9789,6 +9841,7 @@
                             "reactions",
                             "clientId",
                             "runId",
+                            "spoken",
                             "review",
                             "createdAt",
                             "expiresAt",
@@ -10654,6 +10707,11 @@
                                 }
                               ]
                             },
+                            "spoken": {
+                              "default": false,
+                              "description": "Nói trong cuộc gọi thoại với bot.",
+                              "type": "boolean"
+                            },
                             "review": {
                               "default": null,
                               "anyOf": [
@@ -10744,6 +10802,7 @@
                             "reactions",
                             "clientId",
                             "runId",
+                            "spoken",
                             "review",
                             "createdAt",
                             "expiresAt",
@@ -11945,6 +12004,11 @@
                                 }
                               ]
                             },
+                            "spoken": {
+                              "default": false,
+                              "description": "Nói trong cuộc gọi thoại với bot.",
+                              "type": "boolean"
+                            },
                             "review": {
                               "default": null,
                               "anyOf": [
@@ -12035,6 +12099,7 @@
                             "reactions",
                             "clientId",
                             "runId",
+                            "spoken",
                             "review",
                             "createdAt",
                             "expiresAt",
@@ -15751,6 +15816,11 @@
                                 }
                               ]
                             },
+                            "spoken": {
+                              "default": false,
+                              "description": "Nói trong cuộc gọi thoại với bot.",
+                              "type": "boolean"
+                            },
                             "review": {
                               "default": null,
                               "anyOf": [
@@ -15841,6 +15911,7 @@
                             "reactions",
                             "clientId",
                             "runId",
+                            "spoken",
                             "review",
                             "createdAt",
                             "expiresAt",
@@ -18161,6 +18232,11 @@
                                   }
                                 ]
                               },
+                              "spoken": {
+                                "default": false,
+                                "description": "Nói trong cuộc gọi thoại với bot.",
+                                "type": "boolean"
+                              },
                               "review": {
                                 "default": null,
                                 "anyOf": [
@@ -18251,6 +18327,7 @@
                               "reactions",
                               "clientId",
                               "runId",
+                              "spoken",
                               "review",
                               "createdAt",
                               "expiresAt",
@@ -18844,6 +18921,11 @@
                         }
                       ]
                     },
+                    "spoken": {
+                      "default": false,
+                      "description": "Nói trong cuộc gọi thoại với bot.",
+                      "type": "boolean"
+                    },
                     "review": {
                       "default": null,
                       "anyOf": [
@@ -18934,6 +19016,7 @@
                     "reactions",
                     "clientId",
                     "runId",
+                    "spoken",
                     "review",
                     "createdAt",
                     "expiresAt",
@@ -19214,6 +19297,221 @@
         }
       }
     },
+    "/v1/agents/{id}/voice": {
+      "get": {
+        "operationId": "agents.getVoice",
+        "summary": "Giọng đọc mà profile của bot đang dùng khi gọi thoại",
+        "tags": [
+          "agents"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "live": {
+                      "type": "boolean",
+                      "description": "Máy chủ có tài khoản gọi liền mạch."
+                    },
+                    "provider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "voice": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "live",
+                    "provider",
+                    "voice"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "agents.setVoice",
+        "summary": "Đổi sang một giọng miễn phí của Edge. Mọi bot dùng chung profile đều đổi theo",
+        "tags": [
+          "agents"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "voice": {
+                    "type": "string",
+                    "enum": [
+                      "vi-VN-HoaiMyNeural",
+                      "vi-VN-NamMinhNeural",
+                      "en-US-AriaNeural",
+                      "en-US-AndrewNeural"
+                    ]
+                  }
+                },
+                "required": [
+                  "voice"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/messages/{messageId}/translate": {
       "post": {
         "operationId": "chat.translate",
@@ -19281,6 +19579,561 @@
                   },
                   "required": [
                     "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversationId}/voice": {
+      "get": {
+        "operationId": "voice.status",
+        "summary": "Bot trong cuộc nhắn riêng này gọi thoại được không, và gọi theo cách nào",
+        "tags": [
+          "voice"
+        ],
+        "x-permission": "chat.read",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "turns",
+                        "none"
+                      ],
+                      "description": "`live`: nói chuyện liền mạch. `turns`: nghe, trả lời rồi đọc lại từng câu."
+                    },
+                    "voice": {
+                      "description": "Tên giọng đọc, ví dụ `vi-VN-HoaiMyNeural`.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "voice"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversationId}/voice/hear": {
+      "post": {
+        "operationId": "voice.hear",
+        "summary": "Chép lời một câu nói trong cuộc gọi. Âm thanh không được lưu lại",
+        "tags": [
+          "voice"
+        ],
+        "x-permission": "chat.write",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mime": {
+                    "type": "string",
+                    "pattern": "^audio\\/[\\w.+-]+$"
+                  },
+                  "audio": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "base64",
+                    "contentEncoding": "base64",
+                    "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
+                    "description": "Đoạn ghi âm dạng base64, tối đa khoảng 700 KB."
+                  }
+                },
+                "required": [
+                  "mime",
+                  "audio"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversationId}/voice/speak": {
+      "post": {
+        "operationId": "voice.speak",
+        "summary": "Đọc một câu thành tiếng bằng giọng của bot",
+        "tags": [
+          "voice"
+        ],
+        "x-permission": "chat.write",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mime": {
+                      "type": "string"
+                    },
+                    "audio": {
+                      "type": "string",
+                      "description": "Âm thanh dạng base64."
+                    }
+                  },
+                  "required": [
+                    "mime",
+                    "audio"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversationId}/voice/open": {
+      "post": {
+        "operationId": "voice.open",
+        "summary": "Mở cuộc gọi liền mạch với bot. Âm thanh đi thẳng giữa trình duyệt và dịch vụ giọng nói",
+        "tags": [
+          "voice"
+        ],
+        "x-permission": "chat.write",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sdp": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100000,
+                    "description": "Lời mời WebRTC, giữ nguyên từng ký tự."
+                  }
+                },
+                "required": [
+                  "sdp"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sdp": {
+                      "type": "string",
+                      "description": "Lời đáp WebRTC, giữ nguyên từng ký tự."
+                    },
+                    "dialect": {
+                      "type": "string",
+                      "enum": [
+                        "standard",
+                        "frameless"
+                      ]
+                    },
+                    "releaseId": {
+                      "description": "Gửi lại qua `voice.close` khi gác máy.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "sdp",
+                    "dialect",
+                    "releaseId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversationId}/voice/close": {
+      "post": {
+        "operationId": "voice.close",
+        "summary": "Báo đã gác máy, để dịch vụ giọng nói ngừng tính tiền",
+        "tags": [
+          "voice"
+        ],
+        "x-permission": "chat.write",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "releaseId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "releaseId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
                   ],
                   "additionalProperties": false
                 }
@@ -24473,6 +25326,11 @@
                           }
                         ]
                       },
+                      "spoken": {
+                        "default": false,
+                        "description": "Nói trong cuộc gọi thoại với bot.",
+                        "type": "boolean"
+                      },
                       "review": {
                         "default": null,
                         "anyOf": [
@@ -24563,6 +25421,7 @@
                       "reactions",
                       "clientId",
                       "runId",
+                      "spoken",
                       "review",
                       "createdAt",
                       "expiresAt",

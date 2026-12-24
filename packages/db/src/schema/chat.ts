@@ -109,6 +109,8 @@ export const messages = pgTable(
       .notNull()
       .default([]),
     clientId: text('client_id'),
+    /** Nói trong cuộc gọi thoại, không phải gõ. */
+    spoken: boolean('spoken').notNull().default(false),
     /** Lượt chạy đã tạo ra tin này, dùng để xem lại các bước bot đã làm. */
     runId: uuid('run_id'),
     /** Có giá trị khi tin kèm file do bot làm ra và bot đó phải chờ duyệt. */

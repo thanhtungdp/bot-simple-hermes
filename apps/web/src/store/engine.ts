@@ -341,7 +341,7 @@ export class ChatEngine {
     }
   }
 
-  private receiveMessage(message: Message) {
+  receiveMessage(message: Message) {
     const id = message.conversationId
     const { conversations, messages } = this.store.getState()
     if (!conversations.some((item) => item.id === id)) {

@@ -38,6 +38,7 @@ export function createServer() {
       reactions: [],
       clientId,
       runId: null,
+      spoken: false,
       review: null,
       expiresAt: null,
       erased: false,

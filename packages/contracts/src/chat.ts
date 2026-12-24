@@ -54,6 +54,7 @@ export const Message = z.object({
   reactions: z.array(Reaction).default([]),
   clientId: z.string().nullable(),
   runId: Id.nullable(),
+  spoken: z.boolean().default(false).describe('Nói trong cuộc gọi thoại với bot.'),
   review: FileReview.nullable().default(null),
   createdAt: Timestamp,
   expiresAt: Timestamp.nullable().default(null).describe('Tin tự xóa sau giờ này.'),

@@ -39,6 +39,7 @@ const toMessage = (
   topicId: row.topicId,
   clientId: row.clientId,
   runId: row.runId,
+  spoken: row.spoken,
   review: row.reviewStatus && {
     status: row.reviewStatus,
     by: row.reviewedBy,
@@ -75,6 +76,7 @@ export interface NewMessage {
   mentions?: Mention[]
   clientId?: string
   runId?: string
+  spoken?: boolean
   fileIds?: string[]
   /** File phải có người duyệt. */
   needsReview?: boolean
@@ -123,6 +125,7 @@ export async function appendMessage(
       mentions: input.mentions,
       clientId: input.clientId,
       runId: input.runId,
+      spoken: input.spoken,
       reviewStatus: input.needsReview ? 'waiting' : null,
       expiresAt: expiryOf(orphaned ? 0 : conversation.ttlHours),
     })

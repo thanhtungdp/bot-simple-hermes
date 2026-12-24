@@ -1,3 +1,4 @@
+import { getVoice, setVoice } from './operations/bot-voice'
 import { connectServer } from './operations/connect-server'
 import { createAgent } from './operations/create-agent'
 import { decide } from './operations/decide'
@@ -18,6 +19,11 @@ import { setSkill } from './operations/set-skill'
 import { stopRun } from './operations/stop-run'
 import { translate } from './operations/translate'
 import { updateAgent } from './operations/update-agent'
+import { voiceClose } from './operations/voice-close'
+import { voiceHear } from './operations/voice-hear'
+import { voiceOpen } from './operations/voice-open'
+import { voiceSpeak } from './operations/voice-speak'
+import { voiceStatus } from './operations/voice-status'
 
 export { findApprovers } from './approvals.repo'
 export { findReview } from './reviews.repo'
@@ -44,5 +50,12 @@ export const agentOperations = [
   reviewFiles,
   listSkills,
   setSkill,
+  getVoice,
+  setVoice,
   translate,
+  voiceStatus,
+  voiceHear,
+  voiceSpeak,
+  voiceOpen,
+  voiceClose,
 ]

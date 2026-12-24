@@ -25,6 +25,7 @@ export const sendMessage = defineOperation({
       .default(null)
       .describe('Nhắn vào topic này của kênh. Trả lời trong luồng thì không cần.'),
     replyToId: Id.nullable().default(null).describe('Trích dẫn tin này.'),
+    spoken: z.boolean().default(false).describe('Nói trong cuộc gọi, để bot trả lời ngắn gọn.'),
     clientId: z
       .string()
       .min(1)

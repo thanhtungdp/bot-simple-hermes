@@ -263,6 +263,17 @@ export const admin = {
   'bots.memory.thread': 'Nhớ riêng từng topic và luồng',
   'bots.memory.channel': 'Nhớ cả kênh thành một mạch',
   'bots.skills': 'Skill',
+  'bots.voice': 'Giọng đọc',
+  'bots.voiceHint': 'Bốn giọng này miễn phí. Mọi bot dùng chung profile đều đổi theo.',
+  'bots.voiceDefault': 'Theo cài đặt của Hermes',
+  'bots.voice.vi-VN-HoaiMyNeural': 'Hoài My (nữ, tiếng Việt)',
+  'bots.voice.vi-VN-NamMinhNeural': 'Nam Minh (nam, tiếng Việt)',
+  'bots.voice.en-US-AriaNeural': 'Aria (nữ, tiếng Anh)',
+  'bots.voice.en-US-AndrewNeural': 'Andrew (nam, tiếng Anh)',
+  'bots.liveOn':
+    'Hermes đã có tài khoản GPT-Live, nên cuộc gọi sẽ liền mạch và dùng giọng của GPT-Live.',
+  'bots.liveOff':
+    'Đang gọi theo lượt: bạn nói xong thì bot trả lời. Muốn liền mạch, đăng nhập ChatGPT hoặc thêm khóa OpenAI trong Hermes.',
   'bots.skillsHint': 'Đổi ngay trên máy chủ Hermes. Mọi bot dùng chung profile này đều đổi theo.',
   'bots.skillsFind': 'Tìm skill',
   'bots.skillsNone': 'Không có skill nào.',

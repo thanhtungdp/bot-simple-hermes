@@ -8,6 +8,7 @@ import { useMe } from '../../app/session'
 import { canManageChannel } from '../../lib/can-manage'
 import { placeKey } from '../../store/chat-store'
 import { topicKey } from '../../store/topics'
+import { CallButton } from '../call/call-button'
 import { DropZone } from '../files/drop-zone'
 import { PinnedBar } from '../room/pinned-bar'
 import { TopicRail } from '../topics/topic-rail'
@@ -111,6 +112,7 @@ export function ThreadView(props: {
           <IconButton icon="back" label={t('common.back')} onClick={() => navigate('/')} />
         )}
         <Heading conversation={conversation} topic={topic} />
+        <CallButton conversation={conversation} />
         <IconButton
           icon="panel"
           label={t(agent ? 'chat.openPanel' : peer ? 'person.openPanel' : 'channel.openPanel')}

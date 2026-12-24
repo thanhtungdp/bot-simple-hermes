@@ -90,7 +90,7 @@ export interface AgentAdapter {
     answer: string,
   ): Promise<void>
 
-  /** Bốn phần dưới tùy máy chủ có hỗ trợ hay không. */
+  /** Các phần dưới tùy máy chủ có hỗ trợ hay không. */
 
   /** Chen thêm lời vào lượt đang chạy. Trả về `false` khi lượt đó vừa xong nên không chen được. */
   steer?(endpoint: AgentEndpoint, externalId: string, text: string): Promise<boolean>
@@ -98,10 +98,40 @@ export interface AgentAdapter {
   ask?(endpoint: AgentEndpoint, question: { instructions: string; input: string }): Promise<string>
   /** Chép lời một đoạn ghi âm bằng dịch vụ nghe mà máy chủ bot đã cài. */
   transcribe?(endpoint: AgentEndpoint, audio: InputFile): Promise<string>
+  voice?: AgentVoice
   skills?: {
     list(endpoint: AgentEndpoint): Promise<AgentSkill[]>
     set(endpoint: AgentEndpoint, name: string, enabled: boolean): Promise<void>
   }
+}
+
+/** Gọi thoại. Khóa của dịch vụ giọng nói luôn nằm lại trên máy chủ bot. */
+export interface AgentVoice {
+  status(endpoint: AgentEndpoint): Promise<VoiceStatus>
+  speak(endpoint: AgentEndpoint, text: string): Promise<{ mime: string; data: Buffer }>
+  setVoice(endpoint: AgentEndpoint, voice: string): Promise<void>
+  /** Mở cuộc gọi liền mạch: âm thanh đi thẳng giữa trình duyệt và dịch vụ giọng nói. */
+  open(
+    endpoint: AgentEndpoint,
+    call: { sdp: string; history: { mine: boolean; text: string }[] },
+  ): Promise<LiveCall>
+  release(endpoint: AgentEndpoint, releaseId: string): Promise<void>
+}
+
+export interface VoiceStatus {
+  /** Máy chủ có tài khoản gọi liền mạch hay không. */
+  live: boolean
+  /** Tên dịch vụ đọc thành tiếng. */
+  provider: string | null
+  /** Giọng đang dùng. Trống khi dịch vụ không đặt tên giọng theo ngôn ngữ. */
+  voice: string | null
+}
+
+export interface LiveCall {
+  sdp: string
+  dialect: 'standard' | 'frameless'
+  /** Mã phải báo lại khi gác máy, nếu có. */
+  releaseId: string | null
 }
 
 export interface AgentSkill {

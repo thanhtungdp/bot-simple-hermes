@@ -12,6 +12,7 @@ import { Section } from '../room/section'
 import { BotLookFields, trimmed } from './bot-look-fields'
 import { BotTokenCard } from './bot-token'
 import { SkillList } from './skill-list'
+import { VoiceField } from './voice-field'
 
 const BUSY_MODES = ['queue', 'steer', 'interrupt'] as const
 const MEMORIES = ['thread', 'channel'] as const
@@ -184,6 +185,9 @@ export function EditBotDialog({
         </div>
         <Section title={t('bots.skills')} icon="connect">
           <SkillList agentId={agent.id} />
+        </Section>
+        <Section title={t('call.title')} icon="phone">
+          <VoiceField agentId={agent.id} />
         </Section>
         <Section title={t('token.title')} icon="key">
           <BotTokenCard agentId={agent.id} />

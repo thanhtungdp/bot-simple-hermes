@@ -6,6 +6,7 @@ import { AccountFromLinkPage } from '../features/auth/account-from-link-page'
 import { ForgotPage } from '../features/auth/forgot-page'
 import { LoginPage } from '../features/auth/login-page'
 import { ResetPage } from '../features/auth/reset-page'
+import { CallProvider } from '../features/call/call-provider'
 import { ChatPage } from '../features/chat/chat-page'
 import { ChatProvider } from './chat-provider'
 import { LocaleProvider, useLocale } from './locale'
@@ -35,7 +36,9 @@ function SignedIn() {
   if (me === null) return <Navigate to="/login" replace state={{ from: pathname }} />
   return (
     <ChatProvider>
-      <Outlet />
+      <CallProvider>
+        <Outlet />
+      </CallProvider>
     </ChatProvider>
   )
 }

@@ -25,10 +25,15 @@ import type { TimelineItem } from './timeline'
 import { Translation } from './translation'
 import { useAgentLook } from './use-agent-look'
 
-function Time({ at }: { at: string }) {
-  const { locale } = useLocale()
+function Time({ at, spoken }: { at: string; spoken?: boolean }) {
+  const { locale, t } = useLocale()
   return (
     <time dateTime={at} className="float-right mt-1.5 ml-3 text-[0.74em] opacity-65 select-none">
+      {spoken && (
+        <span role="img" aria-label={t('call.spoken')} className="mr-1 inline-block align-[-2px]">
+          <Icon name="phone" size={12} />
+        </span>
+      )}
       {clockTime(at, locale)}
     </time>
   )
@@ -185,7 +190,7 @@ function MessageRow({
         {message.erased && <Erased />}
         <MentionText text={text} mentions={message.mentions} />
         <Translation message={message} />
-        <Time at={message.createdAt} />
+        <Time at={message.createdAt} spoken={message.spoken} />
       </MyRow>
     ) : (
       <TheirRow
@@ -216,7 +221,7 @@ function MessageRow({
           </div>
         )}
         <ReviewBar message={message} />
-        <Time at={message.createdAt} />
+        <Time at={message.createdAt} spoken={message.spoken} />
       </TheirRow>
     )
   if (message.erased) return row(null)

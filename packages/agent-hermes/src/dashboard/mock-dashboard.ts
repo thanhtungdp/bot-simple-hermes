@@ -15,6 +15,10 @@ export async function startMockDashboard() {
     prompts: [] as Params[],
     /** `null` khi Hermes chưa cài dịch vụ nghe. */
     transcript: 'làm báo giá cho chị Lan' as string | null,
+    /** Có tài khoản gọi liền mạch hay không. */
+    live: false,
+    voice: 'en-US-AriaNeural',
+    released: [] as string[],
     /** Lượt đã xong thì Hermes không nhận lời chen vào nữa. */
     steer: 'queued',
     skills: [
@@ -59,6 +63,30 @@ export async function startMockDashboard() {
       return state.transcript === null
         ? json(400, {})
         : json(200, { ok: true, transcript: data_url && state.transcript })
+    }
+    if (url.pathname === '/api/audio/speak') {
+      const spoken = Buffer.from(`tiếng: ${JSON.parse(body).text}`).toString('base64')
+      return json(200, { data_url: `data:audio/mpeg;base64,${spoken}`, mime_type: 'audio/mpeg' })
+    }
+    if (url.pathname === '/api/audio/voice-live/status') {
+      return json(200, { selected: 'auto', engines: { 'gpt-live': { available: state.live } } })
+    }
+    if (url.pathname === '/api/audio/voice-live/session') {
+      if (!state.live) return json(503, {})
+      const { sdp, history } = JSON.parse(body)
+      return json(200, {
+        transport: { type: 'webrtc', sdp: `answer:${history.length}:${sdp}` },
+        protocol: 'frameless_bidi',
+        release_id: 'phien-1',
+      })
+    }
+    if (url.pathname === '/api/audio/voice-live/release') {
+      state.released.push(JSON.parse(body).release_id)
+      return json(200, { ok: true })
+    }
+    if (url.pathname === '/api/config') {
+      if (request.method === 'PUT') state.voice = JSON.parse(body).config.tts.edge.voice
+      return json(200, { tts: { provider: 'edge', edge: { voice: state.voice } } })
     }
     if (url.pathname === '/api/skills') return json(200, state.skills)
     if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {

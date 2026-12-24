@@ -1,13 +1,6 @@
 import { MAX_VOICE_SECONDS } from '@simple/contracts/limits'
 import { useCallback, useEffect, useRef, useState } from 'react'
-
-/** AAC đứng đầu vì trình duyệt nào cũng nghe được. */
-const TYPES = [
-  ['audio/mp4;codecs=mp4a.40.2', 'm4a'],
-  ['audio/webm;codecs=opus', 'webm'],
-  ['audio/mp4', 'm4a'],
-  ['audio/ogg;codecs=opus', 'ogg'],
-] as const
+import { AUDIO_TYPES } from './audio-types'
 
 export interface Recording {
   blob: Blob
@@ -55,7 +48,8 @@ export function useRecorder() {
   /** Ném lỗi khi người dùng hoặc trình duyệt không cho dùng micro. */
   const start = async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    const [mimeType, extension] = TYPES.find(([type]) => MediaRecorder.isTypeSupported(type)) ?? []
+    const [mimeType, extension] =
+      AUDIO_TYPES.find(([type]) => MediaRecorder.isTypeSupported(type)) ?? []
     const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 48_000 })
     const chunks: Blob[] = []
     recorder.ondataavailable = ({ data }) => chunks.push(data)

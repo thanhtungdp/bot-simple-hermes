@@ -269,6 +269,16 @@ export const admin = {
   'bots.memory.thread': 'Separate memory for each topic and thread',
   'bots.memory.channel': 'One memory for the whole channel',
   'bots.skills': 'Skills',
+  'bots.voice': 'Voice',
+  'bots.voiceHint': 'These four voices are free. Every bot that shares this profile changes too.',
+  'bots.voiceDefault': 'Hermes setting',
+  'bots.voice.vi-VN-HoaiMyNeural': 'Hoai My (female, Vietnamese)',
+  'bots.voice.vi-VN-NamMinhNeural': 'Nam Minh (male, Vietnamese)',
+  'bots.voice.en-US-AriaNeural': 'Aria (female, English)',
+  'bots.voice.en-US-AndrewNeural': 'Andrew (male, English)',
+  'bots.liveOn': 'Hermes has a GPT-Live account, so calls are fluid and use the GPT-Live voice.',
+  'bots.liveOff':
+    'Calls take turns: the bot answers after you finish. For fluid calls, sign in to ChatGPT or add an OpenAI key in Hermes.',
   'bots.skillsHint':
     'Changes apply on the Hermes server right away, for every bot that shares this profile.',
   'bots.skillsFind': 'Find a skill',

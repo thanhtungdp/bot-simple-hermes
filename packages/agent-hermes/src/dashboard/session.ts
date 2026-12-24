@@ -63,7 +63,7 @@ async function call(url: string, init: RequestInit, timeoutMs = TIMEOUT_MS): Pro
   return response
 }
 
-async function readJson<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+export async function readJson<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
   const parsed = schema.safeParse(await response.json().catch(() => undefined))
   if (!response.ok || !parsed.success) {
     throw new AgentError('rejected', 'Địa chỉ này không phải trang dashboard của Hermes')
@@ -95,7 +95,7 @@ export async function signIn(baseUrl: string, login: AgentLogin): Promise<string
 }
 
 /** Gọi Hermes bằng phiên đã lưu. Hermes có thể gia hạn phiên trong bất kỳ lời gọi nào. */
-async function callSignedIn(
+export async function callSignedIn(
   endpoint: AgentEndpoint,
   path: string,
   method: 'GET' | 'POST' | 'PUT',
@@ -137,7 +137,7 @@ const Skills = z.array(
   }),
 )
 
-const profileQuery = ({ profile }: AgentEndpoint) =>
+export const profileQuery = ({ profile }: AgentEndpoint) =>
   profile ? `?${new URLSearchParams({ profile })}` : ''
 
 export async function listSkills(endpoint: AgentEndpoint): Promise<AgentSkill[]> {

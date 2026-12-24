@@ -38,7 +38,7 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.8 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
+Version 0.9 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
 3 million messages (a year of data) on two CPU cores: 95% of group opens finish within 0.07 s.
 
 |                                |                                                                                                     |
@@ -49,6 +49,7 @@ Version 0.8 works end to end, from install to finished file. Load tested with 10
 | **Select to ask**              | Highlight part of a message to save it as a note or ask about it in a thread                        |
 | **Topics in groups**           | Split a group into topics, as in Telegram, each with its own unread count and mute setting          |
 | **Bots show they are on it**   | A bot adds a heart when it picks up your message and a thumbs up when it is done. Set per bot       |
+| **Voice calls with bots**      | Talk like on the phone and hear the answer. Free, or fluid when Hermes has GPT-Live |
 | **Voice messages**             | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text  |
 | **Approvals**                  | Bots ask before risky actions, and ask you when something is unclear                                |
 | **Files both ways**            | Send files to a bot and get files back, up to 100 MB each by default                                |
@@ -160,7 +161,8 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] Bot skills and memory, file review, custom permission groups
 - [x] Private chats between people, voice messages, a token for every bot
 - [x] Hold and swipe messages, quoted replies, topics in groups, bot status reactions
-- [ ] Mini apps, accountability chart and voice calls
+- [x] Voice calls with bots, speak over them to interrupt
+- [ ] Mini apps and accountability chart
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes
 

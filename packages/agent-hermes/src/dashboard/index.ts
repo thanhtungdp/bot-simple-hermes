@@ -10,6 +10,7 @@ import { PromptContext } from './events'
 import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
 import { downloadFile, listSkills, setSkill, signIn, transcribe } from './session'
 import { type HermesSocket, openSocket } from './socket'
+import { voice } from './voice'
 
 const Profiles = z.looseObject({
   profiles: z.array(
@@ -172,6 +173,7 @@ export const hermesAdapter: AgentAdapter = {
     }),
 
   transcribe,
+  voice,
 
   skills: { list: listSkills, set: setSkill },
 }

@@ -36,6 +36,9 @@ export const LEASE_MS = 60_000
 const REVIEW_NOTE =
   '[A person must approve every file you produce here. Do not send files to anyone outside until you are told they are approved.]\n\n'
 
+const SPOKEN_NOTE =
+  '[Live voice call. The words below were transcribed from speech and your reply will be read aloud. Answer in the language of the speaker, in a few short spoken sentences, without markdown, lists, tables, links or emoji. If the result is long, say the gist and offer to write the rest in the chat.]\n\n'
+
 /** Tin của người gửi thành một lượt việc cho mỗi bot được giao. */
 export const queueRuns: Subscriber = async (tx, events) => {
   for (const event of events) {
@@ -192,7 +195,7 @@ export async function loadRun(db: Db, id: string) {
   })
   return {
     ...row,
-    input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${input}`,
+    input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${row.message.spoken ? SPOKEN_NOTE : ''}${input}`,
     files: files.get(row.run.triggerMessageId) ?? [],
     previous: last?.externalId ?? null,
   }
