@@ -62,12 +62,13 @@ export class Mouth {
 
   /** Tạm ngừng khi nghe có tiếng, vì chưa biết là người dùng chen ngang hay chỉ là tiếng ho. */
   pause() {
-    void this.audio.suspend()
+    this.audio.suspend().catch(() => {})
     globalThis.speechSynthesis?.pause()
   }
 
   resume() {
-    void this.audio.resume()
+    // Gác máy giữa lúc bot đang nói thì đường tiếng đã đóng.
+    this.audio.resume().catch(() => {})
     globalThis.speechSynthesis?.resume()
   }
 

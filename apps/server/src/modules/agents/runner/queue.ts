@@ -37,7 +37,7 @@ const REVIEW_NOTE =
   '[A person must approve every file you produce here. Do not send files to anyone outside until you are told they are approved.]\n\n'
 
 const SPOKEN_NOTE =
-  '[Live voice call. The words below were transcribed from speech and your reply will be read aloud. Answer in the language of the speaker, in a few short spoken sentences, without markdown, lists, tables, links or emoji. If the result is long, say the gist and offer to write the rest in the chat.]\n\n'
+  '[Live voice call. The words below were transcribed from speech, so expect misheard words: infer the likely meaning, and confirm before acting on anything that matters. Your reply will be read aloud. Answer in the language of the speaker, in a few short spoken sentences, without markdown, lists, tables, links or emoji. If the result is long, say the gist and offer to write the rest in the chat.]\n\n'
 
 /** Tin của người gửi thành một lượt việc cho mỗi bot được giao. */
 export const queueRuns: Subscriber = async (tx, events) => {
