@@ -10,7 +10,7 @@ Message a bot the way you message a coworker. It does the work, asks before anyt
 
 Self-hosted · Your server, your data · Vietnamese and English
 
-[Install](#install-on-your-server) · [Themes](#themes) · [Features](#what-you-get-today) · [Roadmap](#roadmap) · [Tiếng Việt](README.vi.md)
+[Install](#install-on-your-server) · [Themes](#themes) · [Features](#what-you-get-today) · [Philosophy](#philosophy) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Tiếng Việt](README.vi.md)
 
 <img src="docs/images/hero-en.jpg" alt="Simple on desktop and phone: a bot delivers a quote with a spreadsheet attached">
 
@@ -24,6 +24,17 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 - **You stay in control.** Before a risky command runs, the bot stops and asks. You approve or deny with one tap.
 - **See the work, not a spinner.** Every step the bot takes is listed, and you can stop it at any time.
 - **Nobody has to learn a new tool.** If you can use a messaging app, you can use Simple.
+
+## Philosophy
+
+**People and AI should talk simply, work efficiently, and get things done.** Every choice in Simple comes back to that sentence.
+
+1. **Familiar first.** It feels like the Slack, Teams or WhatsApp people already know. AI is what is added. The way you message stays the same.
+2. **A bot is a member.** It has a name, a face and a job, and it takes work through messages like everyone else.
+3. **People decide.** Bots do the work and people approve it. A bot can never grant itself access or approve its own actions.
+4. **Finished work, not chatter.** The result is numbers and files you can open and use right away, not a paragraph to copy somewhere else.
+5. **Speed is a feature.** Messages are there the moment you open the app, and you can read and write without a connection.
+6. **Truly yours.** One installer, your own server, and no lock-in to a single kind of agent.
 
 ## What you get today
 
@@ -94,9 +105,50 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] Five minimal themes and a theme picker
 - [ ] Four Liquid themes
 - [ ] Group channels with people and bots together
-- [ ] Inviting teammates, roles and permissions
+- [x] Invite links, roles, disabling accounts
+- [ ] Who may use each bot and approve its actions
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes
+
+## Architecture
+
+Each company runs its own copy, packed in Docker Compose on a single VPS and designed for about 100 people online at once.
+
+```mermaid
+flowchart LR
+  Web["Web"] -->|REST, WebSocket| API
+  Mobile["iOS, Android<br/>coming"] -.-> API
+  Systems["Your systems"] -->|REST, MCP, webhook| API
+  subgraph VPS["Your VPS"]
+    API["API"] --> DB[("PostgreSQL")]
+    API --> Files[("Garage<br/>file storage")]
+    DB <-->|queue, events| Worker["Worker"]
+    Worker --> Files
+    Worker --> Adapter{{"Adapter"}}
+  end
+  Adapter --> Hermes["Hermes Agent"]
+  Adapter -.-> Other["Other agents<br/>coming"]
+```
+
+- **The API answers right away, the Worker takes the long jobs.** A bot that runs for ten minutes never slows the chat down. If the Worker restarts, it picks up the same job where it was.
+- **PostgreSQL is the single source of truth.** Messages, the queue and real-time updates all go through it, so there is no Redis or Kafka to operate.
+- **Any agent can plug in.** The chat knows one shared shape. Hermes is the first adapter, and another agent is one more package.
+- **Declare once, use everywhere.** Every server feature is one operation. REST, OpenAPI docs, MCP tools, permission checks and the audit log all come from it.
+- **Events are not lost.** Data, events and the audit log are written in one transaction, and only then sent to webhooks and screens.
+- **Shared layers.** The web app today and the React Native apps later use the same colours, wording and types.
+
+| Package                                              | What it holds                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| [`packages/brand`](packages/brand)                   | Colours, themes and bot faces. The only place for colour codes |
+| [`packages/contracts`](packages/contracts)           | Types, permissions and events shared by server and apps        |
+| [`packages/i18n`](packages/i18n)                     | Vietnamese and English wording                                 |
+| [`packages/agent-core`](packages/agent-core)         | The shared shape every agent follows                           |
+| [`packages/agent-hermes`](packages/agent-hermes)     | The Hermes adapter                                             |
+| [`packages/ui-web`](packages/ui-web)                 | Buttons, fields and dialogs for the web                        |
+| [`packages/db`](packages/db)                         | Tables and migrations                                          |
+| [`apps/server`](apps/server), [`apps/web`](apps/web) | API and Worker, web app                                        |
+
+Code is split into modules with a single entry point, and no file is longer than 500 lines. Both rules are checked automatically on every change.
 
 ## For developers
 

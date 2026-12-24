@@ -10,7 +10,7 @@ Nhắn cho bot như nhắn cho người cùng công ty. Bot làm việc, hỏi l
 
 Cài trên máy chủ của bạn · Dữ liệu là của bạn · Tiếng Việt và tiếng Anh
 
-[Cài đặt](#cài-lên-máy-chủ) · [Theme](#theme) · [Tính năng](#dùng-được-ngay-hôm-nay) · [Lộ trình](#lộ-trình) · [English](README.md)
+[Cài đặt](#cài-lên-máy-chủ) · [Theme](#theme) · [Tính năng](#dùng-được-ngay-hôm-nay) · [Triết lý](#triết-lý) · [Kiến trúc](#kiến-trúc) · [Lộ trình](#lộ-trình) · [English](README.md)
 
 <img src="docs/images/hero-vi.jpg" alt="Simple trên máy tính và điện thoại: bot gửi báo giá kèm file Excel">
 
@@ -24,6 +24,17 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 - **Bạn luôn là người quyết định.** Trước khi chạy một lệnh rủi ro, bot dừng lại hỏi. Bạn duyệt hoặc từ chối bằng một lần chạm.
 - **Thấy bot đang làm gì.** Từng bước đều hiện ra, muốn dừng lúc nào cũng được.
 - **Không ai phải học công cụ mới.** Biết nhắn tin là biết dùng Simple.
+
+## Triết lý
+
+**Con người và AI trao đổi đơn giản, hiệu quả và được việc.** Mọi lựa chọn trong Simple đều quay về câu đó.
+
+1. **Quen trước, mới sau.** Trải nghiệm như Slack, Teams, WhatsApp mà ai cũng biết dùng. AI là thứ được thêm vào, cách nhắn tin thì giữ nguyên.
+2. **Bot là một thành viên.** Bot có tên, có gương mặt, có việc phụ trách, và nhận việc bằng tin nhắn như mọi người.
+3. **Con người quyết định.** Bot làm, người duyệt. Bot không bao giờ tự cấp quyền hay tự duyệt việc của chính nó.
+4. **Phải ra được việc.** Kết quả là số liệu và file dùng được ngay, xem được ngay, không phải một đoạn văn để chép đi chỗ khác.
+5. **Nhanh và mượt là tính năng.** Mở lên là thấy tin, mất mạng vẫn đọc và viết được.
+6. **Của bạn thật sự.** Một bộ cài, chạy trên máy chủ của bạn, không khóa vào một loại agent nào.
 
 ## Dùng được ngay hôm nay
 
@@ -94,9 +105,50 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Năm theme tối giản và màn hình chọn theme
 - [ ] Bốn theme Liquid
 - [ ] Kênh nhóm có cả người và bot
-- [ ] Mời đồng nghiệp, vai trò và phân quyền
+- [x] Mời đồng nghiệp bằng link, vai trò, khóa tài khoản
+- [ ] Phân quyền dùng bot và duyệt lệnh
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes
+
+## Kiến trúc
+
+Mỗi công ty một bản cài riêng, gói trong Docker Compose và chạy gọn trên một VPS, thiết kế cho khoảng 100 người dùng cùng lúc.
+
+```mermaid
+flowchart LR
+  Web["Web"] -->|REST, WebSocket| API
+  Mobile["iOS, Android<br/>sắp có"] -.-> API
+  Systems["Hệ thống của bạn"] -->|REST, MCP, webhook| API
+  subgraph VPS["VPS của bạn"]
+    API["API"] --> DB[("PostgreSQL")]
+    API --> Files[("Garage<br/>kho file")]
+    DB <-->|hàng đợi, sự kiện| Worker["Worker"]
+    Worker --> Files
+    Worker --> Adapter{{"Lớp chuyển đổi"}}
+  end
+  Adapter --> Hermes["Hermes Agent"]
+  Adapter -.-> Other["Agent khác<br/>sắp có"]
+```
+
+- **API trả lời ngay, Worker lo việc lâu.** Bot chạy mười phút cũng không làm chat chậm lại. Worker khởi động lại thì nối tiếp đúng việc đang dở.
+- **PostgreSQL là nguồn dữ liệu duy nhất.** Tin nhắn, hàng đợi và thời gian thực đều đi qua đó, nên không cần thêm Redis hay Kafka để vận hành.
+- **Agent nào cũng nối được.** Phần chat chỉ biết một khuôn chung. Hermes là lớp chuyển đổi đầu tiên, thêm loại khác là viết thêm một gói.
+- **Khai báo một lần, dùng mọi nơi.** Mỗi chức năng ở máy chủ là một thao tác. REST, tài liệu OpenAPI, công cụ MCP, kiểm tra quyền và nhật ký đều sinh ra từ đó.
+- **Không mất sự kiện.** Dữ liệu, sự kiện và nhật ký được ghi trong cùng một giao dịch, rồi mới gửi ra webhook và màn hình.
+- **Phần chung để dùng lại.** Web hôm nay và ứng dụng React Native sau này dùng chung màu sắc, chữ và kiểu dữ liệu.
+
+| Gói                                                  | Giữ gì                                                     |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| [`packages/brand`](packages/brand)                   | Màu, theme, gương mặt bot. Nơi duy nhất được chứa mã màu   |
+| [`packages/contracts`](packages/contracts)           | Kiểu dữ liệu, quyền và sự kiện mà máy chủ và app cùng dùng |
+| [`packages/i18n`](packages/i18n)                     | Chữ tiếng Việt và tiếng Anh                                |
+| [`packages/agent-core`](packages/agent-core)         | Khuôn chung cho mọi loại agent                             |
+| [`packages/agent-hermes`](packages/agent-hermes)     | Lớp chuyển đổi cho Hermes                                  |
+| [`packages/ui-web`](packages/ui-web)                 | Nút, ô nhập, hộp thoại của bản web                         |
+| [`packages/db`](packages/db)                         | Bảng dữ liệu và các bước nâng cấp                          |
+| [`apps/server`](apps/server), [`apps/web`](apps/web) | API và Worker, ứng dụng web                                |
+
+Mã được chia thành module có một cửa vào duy nhất, không file nào quá 500 dòng. Hai điều này được máy kiểm tra ở mỗi lần sửa.
 
 ## Dành cho lập trình viên
 
