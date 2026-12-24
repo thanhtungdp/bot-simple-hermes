@@ -2,7 +2,19 @@
 
 Ứng dụng chat nơi người và AI agent (trước hết là Hermes) làm việc cùng nhau.
 
-## Chạy toàn bộ hệ thống
+## Cài lên máy chủ
+
+Cần một máy Linux có Docker và từ 2 GB bộ nhớ, và một tên miền đã trỏ về máy đó.
+
+```sh
+git clone https://github.com/thanhtungdp/bot-simple-hermes.git /opt/simple
+sudo /opt/simple/install.sh --domain chat.congty.vn
+```
+
+Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link tạo chủ sở hữu. Chạy lại đúng lệnh đó để
+cập nhật. Máy đã có sẵn Nginx hoặc Caddy thì thêm `--behind-proxy`. Xem `install.sh --help`.
+
+## Chạy thử trên máy mình
 
 Cần Docker.
 
