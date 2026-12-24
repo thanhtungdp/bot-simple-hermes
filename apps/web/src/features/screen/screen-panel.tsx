@@ -64,7 +64,7 @@ function TypeBar({
             type="button"
             aria-label={key}
             onClick={() => onPress(key)}
-            className="min-h-10 min-w-11 flex-1 rounded-xl bg-secondary px-2 text-[14px] font-semibold"
+            className="min-h-10 min-w-11 shrink-0 grow rounded-xl bg-secondary px-2 text-[14px] font-semibold"
           >
             {label}
           </button>
