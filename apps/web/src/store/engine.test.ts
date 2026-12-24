@@ -65,6 +65,7 @@ function createServer() {
     lastMessage: messages.at(-1) ?? null,
     muted: false,
     pinned: false,
+    wallpaper: null,
     ttlHours: null,
     topicsEnabled: false,
     topics: [],

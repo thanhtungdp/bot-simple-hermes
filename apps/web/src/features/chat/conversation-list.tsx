@@ -2,21 +2,25 @@ import { BOT_COLORS } from '@simple/brand'
 import type { Agent } from '@simple/contracts'
 import { previewOf, searchKey, shortTime } from '@simple/i18n'
 import { BotFace, Button, cx, Icon, IconButton, type IconName, toast } from '@simple/ui-web'
-import { useMemo, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, NavLink, useNavigate, useParams } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { MyFace } from '../../app/my-face'
 import { usePreview } from '../../app/preview'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
+import { placePath } from '../../lib/paths'
 import { unreadOf } from '../../store/topics'
 import { CreateChannelDialog } from '../channels/create-channel-dialog'
 import { PushInvite } from '../notifications/push-invite'
 import { NewChatDialog } from '../people/new-chat-dialog'
 import { PersonRow } from '../people/person-row'
+import { Dots } from './activity-line'
 import { ConversationFace } from './conversation-face'
 import { MessageResults } from './message-results'
 import { activeRun } from './timeline'
+import { useActivity } from './use-activity'
 
 /** Ngắn hơn mức này thì gần như tin nào cũng khớp. */
 const MIN_SEARCH = 2
@@ -33,8 +37,12 @@ function Mark({ icon, label }: { icon: IconName; label: string }) {
 function ConversationRow({ id }: { id: string }) {
   const { t, locale } = useLocale()
   const me = useMe()
+  const engine = useEngine()
+  const navigate = useNavigate()
+  const { id: current } = useParams()
   const item = useChat((state) => state.conversations.find((c) => c.id === id))
   const run = useChat((state) => activeRun(state.runs[id]))
+  const activity = useActivity({ conversationId: id })
   const draft = useChat((state) => state.drafts[id])
   if (!item) return null
   const last = item.lastMessage
@@ -54,6 +62,13 @@ function ConversationRow({ id }: { id: string }) {
   return (
     <NavLink
       to={`/c/${id}`}
+      onClick={(event) => {
+        // Mở lại đúng topic và luồng đang xem dở. Bấm vào chỗ đang mở sẵn thì về luồng chính.
+        const plain = !event.metaKey && !event.ctrlKey && !event.shiftKey
+        if (!plain || current === id) return
+        event.preventDefault()
+        navigate(placePath(engine.trail.placeOf(id)))
+      }}
       className={({ isActive }) => cx(rowClass, isActive ? 'row-selected' : 'hover:bg-hover')}
     >
       <ConversationFace conversation={item} run={run} />
@@ -71,9 +86,16 @@ function ConversationRow({ id }: { id: string }) {
           )}
         </span>
         <span className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm text-muted">
-            {run && !isChannel ? t(`run.${run.status}`) : draft || preview}
-          </span>
+          {activity ? (
+            <span className="flex min-w-0 items-center text-sm font-semibold text-accent">
+              <span className="truncate">{activity}</span>
+              <Dots />
+            </span>
+          ) : (
+            <span className="truncate text-sm text-muted">
+              {run && !isChannel ? t(`run.${run.status}`) : draft || preview}
+            </span>
+          )}
           {unread > 0 && (
             <span
               className={cx(
@@ -137,6 +159,11 @@ export function ConversationList() {
   const { t } = useLocale()
   const engine = useEngine()
   const search = useChat((state) => state.search)
+  // Điện thoại đóng danh sách khi mở một cuộc trò chuyện, quay lại thì đứng đúng chỗ cũ.
+  const rows = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (rows.current) rows.current.scrollTop = engine.trail.scrollOf('list')
+  }, [engine])
   const me = useMe()
   const people = useChat((state) => state.people)
   const [creating, setCreating] = useState<'chat' | 'channel'>()
@@ -179,8 +206,17 @@ export function ConversationList() {
       aria-label={t('chat.list')}
       className="pane flex h-full min-w-0 flex-col overflow-hidden border-line sm:border-r"
     >
-      <div className="flex items-center justify-between pt-3 pr-3 pb-2 pl-5">
-        <h1 className="text-2xl font-bold">{t('nav.chat')}</h1>
+      <div className="flex items-center gap-3 pt-3 pr-3 pb-2 pl-4 sm:pl-5">
+        {/* Màn hình rộng thì ảnh này nằm ở góc trái dưới. */}
+        <Link
+          to="/settings/profile"
+          state={{ fromList: true }}
+          aria-label={t('settings.profile')}
+          className="min-[600px]:hidden"
+        >
+          <MyFace size={36} />
+        </Link>
+        <h1 className="flex-1 text-2xl font-bold">{t('nav.chat')}</h1>
         <IconButton icon="plus" label={t('chat.new')} onClick={() => setCreating('chat')} />
       </div>
       <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-secondary px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
@@ -195,7 +231,11 @@ export function ConversationList() {
         />
       </label>
       {conversations.length > 0 && !search && <PushInvite />}
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+      <div
+        ref={rows}
+        onScroll={(event) => engine.trail.keepScroll('list', event.currentTarget.scrollTop)}
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-4"
+      >
         {rooms.map((item) => (
           <ConversationRow key={item.id} id={item.id} />
         ))}

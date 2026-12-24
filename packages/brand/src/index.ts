@@ -1,5 +1,7 @@
 export * from './bot'
+export * from './file-colors'
 export * from './logo'
 export * from './palette'
 export * from './reading'
 export * from './themes'
+export * from './wallpapers'

@@ -17,6 +17,8 @@ export function TheirRow(props: {
   footer?: ReactNode
   /** Nút nhỏ cạnh tin nhắn. */
   action?: ReactNode
+  /** Nút nằm đè lên góc dưới của tin. */
+  corner?: ReactNode
   children: ReactNode
 }) {
   const { agent, name, mood } = props
@@ -34,14 +36,15 @@ export function TheirRow(props: {
         <div className="flex max-w-full items-center">
           <div
             data-bubble
-            className="reading min-w-0 rounded-bubble rounded-tl-md border border-bubble-edge bg-bubble-them px-3.5 py-2.5 wrap-anywhere"
+            className="reading relative min-w-0 rounded-bubble rounded-tl-md border border-bubble-edge bg-bubble-them px-3.5 py-2.5 wrap-anywhere"
           >
             {props.showName && props.showFace ? (
-              <p className="text-[0.87em] font-semibold text-accent">{name}</p>
+              <p className="text-[0.87em] font-semibold text-accent select-none">{name}</p>
             ) : (
               <span className="sr-only">{name}: </span>
             )}
             {props.children}
+            {props.corner}
           </div>
           {props.action}
         </div>
@@ -55,11 +58,13 @@ export function MyRow({
   faded,
   footer,
   action,
+  corner,
   children,
 }: {
   faded?: boolean
   footer?: ReactNode
   action?: ReactNode
+  corner?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -69,11 +74,12 @@ export function MyRow({
         <div
           data-bubble
           className={cx(
-            'reading min-w-0 rounded-bubble rounded-tr-md border border-bubble-edge bubble-me px-3.5 py-2.5 whitespace-pre-wrap wrap-anywhere',
+            'reading relative min-w-0 rounded-bubble rounded-tr-md border border-bubble-edge bubble-me px-3.5 py-2.5 whitespace-pre-wrap wrap-anywhere',
             faded && 'opacity-70',
           )}
         >
           {children}
+          {corner}
         </div>
       </div>
       {footer}

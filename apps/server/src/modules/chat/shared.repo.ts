@@ -1,9 +1,11 @@
-import type { SharedFile, SharedLink } from '@simple/contracts'
+import type { SharedFile, SharedFilter, SharedLink } from '@simple/contracts'
+import { FILE_GROUPS } from '@simple/contracts/file-groups'
 import { files, messages, type Tx } from '@simple/db'
-import { and, desc, eq, gt, isNotNull, isNull, like, lt, not, or } from 'drizzle-orm'
+import { and, desc, eq, gt, gte, isNotNull, isNull, like, lt, not, or, sql } from 'drizzle-orm'
 import { toFileInfo } from '../files'
+import { containsAll } from './search.repo'
 
-interface Page {
+interface Page extends SharedFilter {
   conversationId: string
   before?: string
   limit: number
@@ -11,12 +13,33 @@ interface Page {
 
 const alive = () => or(isNull(messages.expiresAt), gt(messages.expiresAt, new Date()))
 
+const wordsOf = (search: string | undefined) => search?.split(/\s+/).filter(Boolean) ?? []
+
+/** Tin còn đọc được, do đúng người gửi và trong khoảng thời gian đang lọc. */
+const matching = ({ senderId, since }: SharedFilter) =>
+  and(
+    alive(),
+    senderId ? eq(messages.senderId, senderId) : undefined,
+    since ? gte(messages.createdAt, new Date(since)) : undefined,
+  )
+
+const placeOf = (message: typeof messages.$inferSelect) => ({
+  messageId: message.id,
+  seq: message.seq,
+  threadId: message.threadId,
+  topicId: message.topicId,
+  senderName: message.senderName,
+  createdAt: message.createdAt.toISOString(),
+})
+
 /** Mọi file đã gửi trong cuộc trò chuyện, mới nhất trước. */
 export async function findSharedFiles(
   tx: Tx,
-  { conversationId, kind, before, limit }: Page & { kind: 'image' | 'file' },
+  input: Page & { kind: 'image' | 'file' },
 ): Promise<SharedFile[]> {
-  const isImage = like(files.mime, 'image/%')
+  const { conversationId, kind, before, limit, type } = input
+  const isImage = or(like(files.mime, 'image/%'), like(files.mime, 'video/%')) ?? sql`false`
+  const extensions = type && FILE_GROUPS[type].join('|')
   const rows = await tx
     .select({ file: files, message: messages })
     .from(files)
@@ -27,27 +50,22 @@ export async function findSharedFiles(
         isNotNull(files.messageId),
         kind === 'image' ? isImage : not(isImage),
         before ? lt(files.id, before) : undefined,
-        alive(),
+        extensions ? sql`${files.name} ~* ${`\\.(${extensions})$`}` : undefined,
+        containsAll(files.name, wordsOf(input.search)),
+        matching(input),
       ),
     )
     .orderBy(desc(files.id))
     .limit(limit)
-  return rows.map(({ file, message }) => ({
-    file: toFileInfo(file),
-    messageId: message.id,
-    seq: message.seq,
-    senderName: message.senderName,
-    createdAt: message.createdAt.toISOString(),
-  }))
+  return rows.map(({ file, message }) => ({ file: toFileInfo(file), ...placeOf(message) }))
 }
 
 /** Dừng trước dấu câu và dấu đóng ngoặc ở cuối, vì chúng thuộc về câu văn. */
 const LINK = /https?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]}*_]/g
 
-export async function findLinks(
-  tx: Tx,
-  { conversationId, before, limit }: Page,
-): Promise<SharedLink[]> {
+export async function findLinks(tx: Tx, input: Page): Promise<SharedLink[]> {
+  const { conversationId, before, limit } = input
+  const words = wordsOf(input.search)
   const rows = await tx
     .select()
     .from(messages)
@@ -56,18 +74,13 @@ export async function findLinks(
         eq(messages.conversationId, conversationId),
         or(like(messages.text, '%https://%'), like(messages.text, '%http://%')),
         before ? lt(messages.id, before) : undefined,
-        alive(),
+        containsAll(messages.text, words),
+        matching(input),
       ),
     )
     .orderBy(desc(messages.id))
     .limit(limit)
   return rows.flatMap((row) =>
-    [...new Set(row.text.match(LINK) ?? [])].map((url) => ({
-      url,
-      messageId: row.id,
-      seq: row.seq,
-      senderName: row.senderName,
-      createdAt: row.createdAt.toISOString(),
-    })),
+    [...new Set(row.text.match(LINK) ?? [])].map((url) => ({ url, ...placeOf(row) })),
   )
 }

@@ -1,9 +1,9 @@
 import { fileSize } from '@simple/i18n'
-import { cx, Icon } from '@simple/ui-web'
+import { cx, FileIcon } from '@simple/ui-web'
 import type { ReactNode } from 'react'
 import { useLocale } from '../../app/locale'
 import { clock } from '../voice/time'
-import { extensionOf, kindOf } from './file-kind'
+import { extensionOf, kindOf, lookOf } from './file-kind'
 
 const MAX_WIDTH = 320
 const MAX_HEIGHT = 360
@@ -82,23 +82,37 @@ export function FileTiles<T extends TileFile>(props: {
   )
 }
 
-export function FileSummary({ file }: { file: TileFile }) {
+/** Giữ lại phần cuối khi tên quá dài, vì ở đó có phiên bản và loại file. */
+const TAIL = 10
+
+function FileName({ name }: { name: string }) {
+  const cut = name.length > TAIL * 2 ? name.length - TAIL : name.length
+  return (
+    <span className="flex font-semibold whitespace-pre" title={name}>
+      <span className="truncate">{name.slice(0, cut)}</span>
+      <span className="shrink-0">{name.slice(cut)}</span>
+    </span>
+  )
+}
+
+export function FileSummary({ file, note }: { file: TileFile; note?: string }) {
   const { t, locale } = useLocale()
   const extension = extensionOf(file.name)
   return (
     <>
-      <span className="text-accent">
-        <Icon name={file.duration ? 'mic' : 'file'} size={26} />
-      </span>
+      <FileIcon {...lookOf(file)} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">
-          {file.duration ? t('voice.title') : file.name}
-        </span>
+        {file.duration ? (
+          <span className="block truncate font-semibold">{t('voice.title')}</span>
+        ) : (
+          <FileName name={file.name} />
+        )}
         <span className="block text-[12px] opacity-75">
           {[file.duration ? clock(file.duration) : extension, fileSize(file.size, locale)]
             .filter(Boolean)
             .join(' · ')}
         </span>
+        {note && <span className="block truncate text-[12px] opacity-75">{note}</span>}
       </span>
     </>
   )

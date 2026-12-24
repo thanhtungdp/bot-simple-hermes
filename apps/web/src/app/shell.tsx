@@ -8,6 +8,7 @@ import { useLocale } from './locale'
 import { OrganizationLogo } from './organization'
 import { PreviewBar } from './preview'
 import { useMe } from './session'
+import { UserMenu } from './user-menu'
 
 interface NavItem {
   to: string
@@ -28,10 +29,10 @@ function useNavItems(): NavItem[] {
   ]
 }
 
-function NavItems({ vertical }: { vertical: boolean }) {
+function NavItems({ vertical, items }: { vertical: boolean; items: NavItem[] }) {
   const { t } = useLocale()
   const inChat = useMatch('/c/:id/*')
-  return useNavItems().map((item) => (
+  return items.map((item) => (
     <NavLink
       key={item.to}
       to={item.to}
@@ -72,6 +73,8 @@ export function Shell() {
 
 function WideShell() {
   const { t } = useLocale()
+  const items = useNavItems()
+  const settings = items.filter(({ to }) => to === '/settings')
   return (
     <div className="frame flex h-full pl-[env(safe-area-inset-left)]">
       <nav
@@ -81,7 +84,11 @@ function WideShell() {
         <div className="mb-3">
           <OrganizationLogo size={44} />
         </div>
-        <NavItems vertical />
+        <NavItems vertical items={items.filter((item) => !settings.includes(item))} />
+        <div className="mt-auto flex flex-col items-center gap-2">
+          <NavItems vertical items={settings} />
+          <UserMenu />
+        </div>
       </nav>
       <Outlet />
     </div>
@@ -90,6 +97,7 @@ function WideShell() {
 
 function PhoneShell() {
   const { t } = useLocale()
+  const items = useNavItems()
   const inChat = useMatch('/c/:id/*')
   const inSection = useMatch('/settings/:tab')
   return (
@@ -102,7 +110,7 @@ function PhoneShell() {
           aria-label={t('nav.main')}
           className="pane rail flex gap-2 border-t border-line px-3 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))]"
         >
-          <NavItems vertical={false} />
+          <NavItems vertical={false} items={items} />
         </nav>
       )}
     </div>

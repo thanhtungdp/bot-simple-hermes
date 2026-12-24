@@ -30,6 +30,7 @@ import type {
   Reaction,
   Run,
   SharedFile,
+  SharedFilter,
   SharedLink,
   System,
   SystemSettings,
@@ -56,6 +57,7 @@ export class NetworkError extends Error {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 type List<T> = { items: T[] }
+type SharedRange = SharedFilter & { before?: string; limit: number }
 
 /** Khi xem thử như người khác thì chỉ được đọc. Lời nhắn này hiện khi bấm vào việc sẽ thay đổi dữ liệu. */
 let readOnly: string | null = null
@@ -160,6 +162,7 @@ export const api = {
     request('PATCH', '/v1/me', change),
   setLocale: (locale: Me['locale']) => request('POST', '/v1/me/locale', { locale }),
   setTheme: (theme: string) => request('POST', '/v1/me/theme', { theme }),
+  setWallpaper: (wallpaper: string) => request('POST', '/v1/me/wallpaper', { wallpaper }),
   setReading: (reading: Me['reading']) => request('POST', '/v1/me/reading', reading),
   signIn: (email: string, password: string) =>
     request('POST', '/auth/sign-in/email', { email, password }),
@@ -213,8 +216,10 @@ export const api = {
   members: (id: string) => request<List<Person>>('GET', `/v1/conversations/${id}/members`),
   changeMembers: (id: string, change: MemberChange) =>
     request('POST', `/v1/conversations/${id}/members`, change),
-  setPreferences: (id: string, change: { muted?: boolean; pinned?: boolean }) =>
-    request<Conversation>('POST', `/v1/conversations/${id}/preferences`, change),
+  setPreferences: (
+    id: string,
+    change: { muted?: boolean; pinned?: boolean; wallpaper?: string | null },
+  ) => request<Conversation>('POST', `/v1/conversations/${id}/preferences`, change),
   setTtl: (id: string, ttlHours: Conversation['ttlHours']) =>
     request<Conversation>('POST', `/v1/conversations/${id}/ttl`, { ttlHours }),
   board: (id: string) => request<List<BoardItem>>('GET', `/v1/conversations/${id}/board`),
@@ -223,10 +228,18 @@ export const api = {
   removeFromBoard: (itemId: string) => request('DELETE', `/v1/board/${itemId}`),
   vote: (itemId: string, option: number | null) =>
     request('POST', `/v1/board/${itemId}/vote`, { option }),
-  sharedFiles: (id: string, range: { kind: 'image' | 'file'; before?: string; limit: number }) =>
+  sharedFiles: (id: string, range: SharedRange & { kind: 'image' | 'file' }) =>
     request<List<SharedFile>>('GET', `/v1/conversations/${id}/files?${query(range)}`),
-  sharedLinks: (id: string, range: { before?: string; limit: number }) =>
+  sharedLinks: (id: string, range: SharedRange) =>
     request<List<SharedLink>>('GET', `/v1/conversations/${id}/links?${query(range)}`),
+  typing: ({
+    conversationId,
+    ...place
+  }: {
+    conversationId: string
+    threadId: string | null
+    topicId: string | null
+  }) => request('POST', `/v1/conversations/${conversationId}/typing`, place),
   people: () => request<List<Colleague>>('GET', '/v1/users'),
   messages: (id: string, range: { afterSeq?: number; beforeSeq?: number; limit: number }) =>
     request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query(range)}`),

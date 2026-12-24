@@ -1,8 +1,20 @@
 import type { Run } from './agents'
 import type { FileReview, Message, Reaction } from './chat'
+import type { Person } from './users'
+
+/** Một người đang gõ. Không có lời báo mới trong vài giây thì coi như đã thôi. */
+export interface TypingNotice {
+  type: 'typing'
+  conversationId: string
+  threadId: string | null
+  /** Topic chứa chỗ đang gõ, kể cả khi đang gõ trong luồng trả lời. */
+  topicId: string | null
+  user: Person
+}
 
 /** Tin máy chủ đẩy xuống app qua WebSocket. */
 export type LiveMessage =
+  | TypingNotice
   | { type: 'message'; message: Message }
   /** Cảm xúc của một tin vừa đổi, kèm đủ danh sách mới. */
   | { type: 'reactions'; conversationId: string; messageId: string; reactions: Reaction[] }

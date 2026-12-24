@@ -10,10 +10,12 @@ import { topicKey } from '../../store/topics'
 import { DropZone } from '../files/drop-zone'
 import { PinnedBar } from '../room/pinned-bar'
 import { TopicRail } from '../topics/topic-rail'
+import { ActivityLine } from './activity-line'
 import { Composer } from './composer'
 import { ConversationFace } from './conversation-face'
 import { MessageList } from './message-list'
 import { activeRun } from './timeline'
+import { useActivity } from './use-activity'
 import { useMarkRead } from './use-mark-read'
 
 function EmptyThread({ conversation }: { conversation: Conversation }) {
@@ -51,6 +53,7 @@ function Heading({
   const { id, title, agent, peer, agents, memberCount } = conversation
   const { t } = useLocale()
   const run = useChat((state) => activeRun(state.runs[id]))
+  const activity = useActivity({ conversationId: id, topicId: topic && topicKey(topic) })
   const own = topicKey(topic) !== null
   const size = t('channel.size', { people: memberCount, bots: agents.length })
   const status = agent
@@ -69,7 +72,7 @@ function Heading({
       )}
       <div className="min-w-0 flex-1 pl-1">
         <h1 className="truncate font-bold">{own ? topic?.title : title}</h1>
-        <p className="truncate text-[13px] text-muted">{own ? title : status}</p>
+        <ActivityLine activity={activity}>{own ? title : status}</ActivityLine>
       </div>
     </>
   )
@@ -100,7 +103,7 @@ export function ThreadView(props: {
   const name = place.topicId && topic ? topic.title : title
 
   return (
-    <DropZone place={place}>
+    <DropZone place={place} wallpaper={conversation.wallpaper}>
       <header className="pane flex h-16 shrink-0 items-center gap-2 border-b border-line px-2 sm:px-4">
         {showBack && (
           <IconButton icon="back" label={t('common.back')} onClick={() => navigate('/')} />

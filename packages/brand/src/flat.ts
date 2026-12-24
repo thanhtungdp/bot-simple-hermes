@@ -48,6 +48,7 @@ export const FLAT_THEMES = [
     id: 'whatsapp-flat',
     style: 'flat',
     name: { vi: 'WhatsApp tối giản', en: 'WhatsApp minimal' },
+    pattern: 'doodle',
     tokens: {
       ...FLAT,
       accent: '#00694F',
@@ -66,6 +67,7 @@ export const FLAT_THEMES = [
     id: 'simple',
     style: 'flat',
     name: { vi: 'Trung tính', en: 'Neutral' },
+    pattern: 'dots',
     tokens: {
       ...FLAT,
       rail: '#E9E9EC',
@@ -77,6 +79,7 @@ export const FLAT_THEMES = [
     id: 'zalo-flat',
     style: 'flat',
     name: { vi: 'Zalo tối giản', en: 'Zalo minimal' },
+    pattern: 'waves',
     tokens: {
       ...FLAT,
       accent: '#0059DB',
@@ -98,6 +101,7 @@ export const FLAT_THEMES = [
     id: 'messenger-flat',
     style: 'flat',
     name: { vi: 'Messenger tối giản', en: 'Messenger minimal' },
+    pattern: 'hearts',
     tokens: {
       ...FLAT,
       accent: '#6A2BE0',
@@ -119,6 +123,7 @@ export const FLAT_THEMES = [
     id: 'telegram-flat',
     style: 'flat',
     name: { vi: 'Telegram tối giản', en: 'Telegram minimal' },
+    pattern: 'leaves',
     tokens: {
       ...FLAT,
       accent: '#1B6FA8',

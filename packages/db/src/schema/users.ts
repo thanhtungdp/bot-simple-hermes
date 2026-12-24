@@ -19,6 +19,8 @@ export const users = pgTable(
       .default('vi'),
     /** Máy chủ không kiểm tra tên theme, app tự dùng mặc định khi gặp tên lạ. */
     theme: text('theme').notNull().default('whatsapp-flat'),
+    /** Hình nền khung chat, `auto` là theo theme. Tên lạ thì app cũng tự dùng mặc định. */
+    wallpaper: text('wallpaper').notNull().default('auto'),
     reading: jsonb('reading')
       .$type<{
         size: 15 | 17 | 20 | 24

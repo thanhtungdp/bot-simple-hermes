@@ -2,6 +2,7 @@ import type { Emoji, LiveMessage, Message, Person, Reaction } from '@simple/cont
 import type { Api } from '../lib/api'
 import type { LocalDb } from '../lib/local-db'
 import type { ChatStore } from './chat-store'
+import { saveLastEmoji } from './last-emoji'
 
 /** Bấm vào cảm xúc mình đã thả thì gỡ, chưa thả thì thêm. */
 export function toggled(reactions: Reaction[], emoji: Emoji, me: Person, on: boolean): Reaction[] {
@@ -29,6 +30,10 @@ export class MessageReactions {
 
   async toggle({ id, conversationId, reactions = [] }: Message, emoji: Emoji, me: Person) {
     const on = !hasReacted(reactions, emoji, me.id)
+    if (on) {
+      this.store.setState({ lastEmoji: emoji })
+      saveLastEmoji(emoji)
+    }
     this.set(conversationId, new Map([[id, toggled(reactions, emoji, me, on)]]))
     try {
       const saved = await this.api.react(id, emoji, on)

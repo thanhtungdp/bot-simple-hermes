@@ -184,22 +184,18 @@ async function assertUsable(tx: Tx, userId: string, wanted: { id: string; name: 
 }
 
 /**
- * Chủ đề chỉ có một tầng: luôn trả lời vào tin mở đầu nằm ở luồng chính của kênh. Trả về topic của
- * tin mở đầu, vì cả chủ đề nằm trong đó.
+ * Luồng trả lời chỉ có một tầng: tin mở đầu luôn nằm ở luồng chính. Trả về topic của tin mở đầu, vì
+ * cả luồng nằm trong đó.
  */
 export async function assertThread(tx: Tx, conversationId: string, threadId: string) {
   const [root] = await tx
     .select({
       threadId: messages.threadId,
       topicId: messages.topicId,
-      kind: conversations.kind,
     })
     .from(messages)
-    .innerJoin(conversations, eq(conversations.id, messages.conversationId))
     .where(and(eq(messages.id, threadId), eq(messages.conversationId, conversationId)))
-  if (!root) throw notFound('chủ đề')
-  if (root.threadId || root.kind !== 'channel') {
-    throw new AppError('bad_request', 'Tin này không mở được chủ đề')
-  }
+  if (!root) throw notFound('luồng trả lời')
+  if (root.threadId) throw new AppError('bad_request', 'Tin này đã nằm trong một luồng trả lời')
   return root.topicId
 }

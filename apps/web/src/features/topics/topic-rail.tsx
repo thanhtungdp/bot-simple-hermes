@@ -6,6 +6,8 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { placePath } from '../../lib/paths'
 import { topicKey } from '../../store/topics'
+import { Dots } from '../chat/activity-line'
+import { useActivity } from '../chat/use-activity'
 import { TopicDialog } from './topic-dialog'
 import { TopicMenu } from './topic-menu'
 
@@ -27,6 +29,7 @@ function RailItem({
   const [open, setOpen] = useState(false)
   const gestures = useHold({ onHold: () => setOpen(true) })
   const { title, icon, unread, muted, pinned, closed } = topic
+  const activity = useActivity({ conversationId: conversation.id, topicId: topicKey(topic) })
   useEffect(() => {
     if (active) button.current?.scrollIntoView({ block: 'nearest' })
   }, [active])
@@ -61,6 +64,11 @@ function RailItem({
           )}
         </span>
         <span className="line-clamp-2 w-full wrap-anywhere">{title}</span>
+        {activity && (
+          <span role="status" aria-label={activity} title={activity} className="-ml-1.5 flex">
+            <Dots />
+          </span>
+        )}
         {(pinned || muted || closed) && (
           <span className="flex gap-0.5 opacity-70" aria-hidden="true">
             {pinned && <Icon name="pin" size={11} />}

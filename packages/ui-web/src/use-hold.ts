@@ -52,6 +52,8 @@ export function useHold({ onHold, onSwipe, sliding }: Options) {
   const phase = useRef<Phase>('idle')
   const start = useRef({ x: 0, y: 0, canSwipe: false })
   const offset = useRef(0)
+  /** Lúc nhấn chuột đã bôi đen sẵn chữ trong tin này. */
+  const selected = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -75,7 +77,13 @@ export function useHold({ onHold, onSwipe, sliding }: Options) {
 
   return {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (event.pointerType === 'mouse' || !event.isPrimary) return reset()
+      if (event.pointerType === 'mouse') {
+        const selection = getSelection()
+        selected.current =
+          selection?.isCollapsed === false && selection.containsNode(event.currentTarget, true)
+        return reset()
+      }
+      if (!event.isPrimary) return reset()
       const { clientX: x, clientY: y } = event
       const canSwipe =
         Boolean(onSwipe) &&
@@ -117,9 +125,11 @@ export function useHold({ onHold, onSwipe, sliding }: Options) {
     onContextMenu(event: MouseEvent<HTMLElement>) {
       const { pointerType } = event.nativeEvent as globalThis.PointerEvent
       const byTouch = pointerType === 'touch' || pointerType === 'pen'
-      // Đang bôi đen chữ thì để trình duyệt mở bảng của nó, vì người dùng muốn chép đoạn đó.
-      if (!byTouch && getSelection()?.isCollapsed === false) return
+      // Tự bôi đen chữ rồi bấm thì để trình duyệt mở bảng của nó. Máy Mac tự bôi đen từ nằm dưới
+      // con trỏ ngay khi bấm chuột phải, nên phải xem lúc chưa bấm.
+      if (!byTouch && selected.current) return
       event.preventDefault()
+      if (!byTouch) getSelection()?.removeAllRanges()
       // Android cũng báo ở đây khi giữ tay, nhưng phần hẹn giờ ở trên đã lo rồi.
       if (!byTouch) hold()
     },

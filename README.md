@@ -38,13 +38,14 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.6 works end to end, from install to finished file.
+Version 0.7 works end to end, from install to finished file.
 
 |                                |                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
 | **Chat with bots**             | One-to-one chats, live typing, tables and formatted answers, stop and retry                         |
 | **Message your colleagues**    | Private chats between two people, with the same files, board and search as bot chats                |
 | **Hold or swipe to reply**     | Hold a message to react, quote or copy it. Swipe sideways to reply right away                       |
+| **Select to ask**              | Highlight part of a message to save it as a note or ask about it in a thread                        |
 | **Topics in groups**           | Split a group into topics, as in Telegram, each with its own unread count and mute setting          |
 | **Bots show they are on it**   | A bot adds a heart when it picks up your message and a thumbs up when it is done. Set per bot       |
 | **Voice messages**             | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text  |
@@ -53,6 +54,7 @@ Version 0.6 works end to end, from install to finished file.
 | **Built-in viewers**           | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat                  |
 | **Review before it goes out**  | Files a bot makes can wait for "Approve and send", or go back with a note on what to fix            |
 | **Group board**                | Pinned messages, reminders, notes, polls, and every image, file and link in one place               |
+| **Storage**                    | Find any photo, file or link by name, type, sender or date                                          |
 | **Self-deleting messages**     | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                              |
 | **Translate in place**         | Read any message in your own language, translated by your bot                                       |
 | **Bot settings**               | Choose skills, how a bot remembers, and what it does with a new message while busy                  |
@@ -61,7 +63,9 @@ Version 0.6 works end to end, from install to finished file.
 | **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset           |
 | **Reactions and search**       | React with an emoji, find any message with or without accents, jump straight to it                  |
 | **Easy on the eyes**           | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account              |
+| **Chat wallpapers**            | Twelve soft wallpapers, set once for all chats or separately for each group and bot                 |
 | **Works offline**              | Open chats without a connection. Unsent messages and files go out by themselves later               |
+| **Pick up where you left off** | Every chat reopens at the message, topic and thread you were reading                                |
 | **Fits every screen**          | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo                         |
 | **A token for every bot**      | Post balance changes or new orders to a group, thread or person, the way the Telegram Bot API works |
 | **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                          |

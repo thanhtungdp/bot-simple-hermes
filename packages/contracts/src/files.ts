@@ -1,5 +1,8 @@
 import { z } from 'zod'
 import { Id } from './common'
+import { FILE_GROUPS } from './file-groups'
+
+export const FileGroup = z.enum(Object.keys(FILE_GROUPS) as [keyof typeof FILE_GROUPS])
 
 export const FileInfo = z.object({
   id: Id,

@@ -9,6 +9,13 @@ export class Drafts {
     this.store.setState(({ drafts }) => ({ drafts: { ...drafts, [key]: text } }))
   }
 
+  /** Chép thêm một đoạn vào cuối ô nhập rồi đưa con trỏ vào đó, chưa gửi. */
+  append(key: string, text: string) {
+    const before = this.store.getState().drafts[key]?.trimEnd()
+    this.setText(key, before ? `${before}\n${text}` : text)
+    this.store.setState({ focus: { key } })
+  }
+
   setFiles(key: string, files: LocalFile[]) {
     this.store.setState(({ draftFiles }) => ({ draftFiles: { ...draftFiles, [key]: files } }))
   }

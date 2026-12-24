@@ -1,4 +1,4 @@
-import { Id, SharedLink } from '@simple/contracts'
+import { Id, SharedFilter, SharedLink } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
 import { assertMember } from '../../../platform/membership'
@@ -8,7 +8,7 @@ export const listLinks = defineOperation({
   name: 'chat.listLinks',
   summary: 'Các link đã gửi trong một cuộc trò chuyện, mới nhất trước',
   kind: 'query',
-  input: z.object({
+  input: SharedFilter.extend({
     conversationId: Id,
     before: Id.optional().describe('Mã của tin cuối ở trang trước'),
     limit: z.coerce.number().int().min(1).max(100).default(24).describe('Số tin có link'),

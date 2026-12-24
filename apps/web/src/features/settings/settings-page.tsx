@@ -36,7 +36,7 @@ export default function SettingsPage() {
   const phone = useColumns() === 1
   const sections = useSections()
   const current = sections.flat().find(({ id }) => id === tab)
-  if (!phone) return <WideSettings sections={sections} current={current?.id ?? 'profile'} />
+  if (!phone) return <WideSettings sections={sections} current={current?.id ?? 'theme'} />
   if (!current) return <SettingsList sections={sections} />
   return <PhoneSection key={current.id} section={current} />
 }
@@ -62,6 +62,8 @@ function PhoneSection({ section }: { section: Section }) {
 
 function WideSettings({ sections, current }: { sections: Section[][]; current: string }) {
   const { t } = useLocale()
+  // Hồ sơ mở từ ảnh của mình ở góc trái dưới.
+  const listed = sections.flat().filter(({ id }) => id !== 'profile')
   return (
     <div className="frame-gap flex h-full min-w-0 flex-1">
       <nav
@@ -70,7 +72,7 @@ function WideSettings({ sections, current }: { sections: Section[][]; current: s
       >
         <h1 className="px-2 pt-2 pb-3 text-2xl font-bold">{t('settings.title')}</h1>
         <div className="flex flex-col gap-1">
-          {sections.flat().map(({ id, icon, label }) => (
+          {listed.map(({ id, icon, label }) => (
             <NavLink
               key={id}
               to={`/settings/${id}`}

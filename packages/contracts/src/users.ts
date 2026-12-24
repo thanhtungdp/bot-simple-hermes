@@ -4,6 +4,9 @@ import { Permission, Role } from './permissions'
 
 export const ThemeId = z.string().regex(/^[a-z0-9-]{1,40}$/)
 
+/** Hình nền khung chat. `auto` là hình đi kèm theme. */
+export const WallpaperId = ThemeId
+
 export const TEXT_SIZES = [15, 17, 20, 24] as const
 export const TEXT_FONTS = ['be', 'lexend', 'roboto', 'serif'] as const
 
@@ -42,6 +45,7 @@ export const Me = z.object({
   role: Role,
   locale: z.enum(['vi', 'en']),
   theme: ThemeId,
+  wallpaper: WallpaperId.default('auto'),
   reading: Reading,
   permissions: z.array(Permission),
 })

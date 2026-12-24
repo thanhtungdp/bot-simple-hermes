@@ -1,5 +1,5 @@
 import type { BoardItem, BoardKind } from '@simple/contracts'
-import { momentLabel } from '@simple/i18n'
+import { momentLabel, previewOf, type Translate } from '@simple/i18n'
 import { Button, cx, Icon, IconButton, type IconName, toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -25,6 +25,10 @@ const KINDS: FormKind[] = ['reminder', 'note', 'poll']
 
 export const pinPath = ({ conversationId, message }: BoardItem) =>
   message && messagePath({ ...message, conversationId })
+
+/** Tin ghim hiện dạng chữ thường, bỏ các dấu định dạng. */
+export const textOfPin = ({ text }: BoardItem, t: Translate) =>
+  text ? previewOf({ text, files: [] }, t) : t('board.pinnedFile')
 
 function Poll({ item }: { item: BoardItem }) {
   const { t } = useLocale()
@@ -81,8 +85,14 @@ function Item({ item, onRemove }: { item: BoardItem; onRemove: (() => void) | un
     : author
   const body = (
     <>
-      <span className={cx('block wrap-anywhere', kind === 'poll' && 'font-semibold')}>
-        {text || t('board.pinnedFile')}
+      <span
+        className={cx(
+          'block wrap-anywhere',
+          kind === 'poll' && 'font-semibold',
+          kind === 'pin' && 'line-clamp-3',
+        )}
+      >
+        {kind === 'pin' ? textOfPin(item, t) : text}
       </span>
       {detail && <span className="block text-[13px] text-muted">{detail}</span>}
     </>

@@ -1,8 +1,8 @@
 import { BOT_COLORS } from '@simple/brand'
 import type { Conversation } from '@simple/contracts'
 import { BotFace, cx } from '@simple/ui-web'
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { placePath } from '../../lib/paths'
@@ -19,7 +19,7 @@ import { ThreadView } from './thread-view'
 function NothingOpen() {
   const { t } = useLocale()
   return (
-    <main className="grid h-full flex-1 place-items-center wall px-6 text-center">
+    <main className="grid h-full flex-1 place-items-center chat-wall px-6 text-center">
       <div className="flex flex-col items-center gap-3 text-muted">
         <BotFace color={BOT_COLORS[4]} shape="round" size={88} />
         <p>{t('chat.pick')}</p>
@@ -61,11 +61,16 @@ function SidePanel({
           onClose={() => navigate(placePath({ conversationId: conversation.id, topicId }))}
         />
       ) : conversation.agent ? (
-        <BotPanel conversation={conversation} onClose={onClosePanel} />
+        <BotPanel key={conversation.id} conversation={conversation} onClose={onClosePanel} />
       ) : conversation.peer ? (
-        <PersonPanel conversation={conversation} peer={conversation.peer} onClose={onClosePanel} />
+        <PersonPanel
+          key={conversation.id}
+          conversation={conversation}
+          peer={conversation.peer}
+          onClose={onClosePanel}
+        />
       ) : (
-        <ChannelPanel conversation={conversation} onClose={onClosePanel} />
+        <ChannelPanel key={conversation.id} conversation={conversation} onClose={onClosePanel} />
       )}
     </div>
   )
@@ -81,13 +86,50 @@ export function ChatPage() {
     (state) => state.messages[id ?? '']?.find((message) => message.id === threadId)?.topicId,
   )
   const topic = conversation && topicAt(conversation, threadId ? rootTopic : topicId)
-  const [panelOpen, setPanelOpen] = useState(columns === 3)
+  const [panelOpen, setPanel] = useState(columns === 3 && (engine.trail.panelOpen ?? true))
+  const setPanelOpen = useCallback(
+    (open: boolean) => {
+      setPanel(open)
+      if (columns === 3) engine.trail.keepPanel(open)
+    },
+    [engine, columns],
+  )
+  // Màn hình hẹp thì bảng che hết khung chat, nên chuyển qua cuộc trò chuyện khác là đóng.
+  const [shownId, setShownId] = useState(id)
+  if (shownId !== id) {
+    setShownId(id)
+    if (columns !== 3) setPanel(false)
+  }
+
+  const known = Boolean(conversation)
+  const currentTopic = topicKey(topic)
+  useEffect(() => {
+    if (!id || !known) return
+    engine.trail.visit({
+      conversationId: id,
+      threadId: threadId ?? null,
+      topicId: currentTopic,
+    })
+  }, [engine, id, known, threadId, currentTopic])
 
   useEffect(() => {
     if (id) void engine.open(id)
   }, [engine, id])
 
+  // Bảng đang che khung chat thì đóng lại khi nhảy tới một tin.
+  const [params] = useSearchParams()
+  const jump = params.get('at')
+  useEffect(() => {
+    if (jump && columns !== 3) setPanelOpen(false)
+  }, [jump, columns, setPanelOpen])
+
   const phone = columns === 1
+  // Quay lại từ Cài đặt hay Duyệt thì mở tiếp cuộc trò chuyện đang dở. Điện thoại thì về danh sách.
+  const { last } = engine.trail
+  const resumable = useChat((state) => state.conversations.some((item) => item.id === last))
+  if (!id && !phone && last && resumable) {
+    return <Navigate to={placePath(engine.trail.placeOf(last))} replace />
+  }
   const showSide = Boolean(threadId) || panelOpen
   return (
     <>

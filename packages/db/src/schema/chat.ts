@@ -59,6 +59,8 @@ export const members = pgTable(
     lastReadSeq: bigint('last_read_seq', { mode: 'number' }).notNull().default(0),
     muted: boolean('muted').notNull().default(false),
     pinned: boolean('pinned').notNull().default(false),
+    /** Hình nền riêng của người này cho cuộc trò chuyện. Trống là theo lựa chọn chung. */
+    wallpaper: text('wallpaper'),
     joinedAt: createdAt(),
   },
   (t) => [
@@ -94,7 +96,7 @@ export const messages = pgTable(
     senderId: uuid('sender_id'),
     senderName: text('sender_name').notNull(),
     text: text('text').notNull(),
-    /** Tin mở đầu chủ đề. Tin trả lời vẫn chung dãy số thứ tự với cả kênh. */
+    /** Tin mở đầu luồng trả lời. Tin trả lời vẫn chung dãy số thứ tự với cả cuộc trò chuyện. */
     threadId: uuid('thread_id').references((): AnyPgColumn => messages.id, { onDelete: 'cascade' }),
     /** Trống là topic chung, hoặc kênh không chia topic. */
     topicId: uuid('topic_id').references((): AnyPgColumn => topics.id),

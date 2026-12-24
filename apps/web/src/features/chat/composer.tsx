@@ -50,8 +50,17 @@ export function Composer({
     if (quoteId) input.current?.focus()
   }, [quoteId])
 
+  // Có đoạn vừa được chép vào thì đưa con trỏ tới cuối để gõ tiếp.
+  const focus = useChat((state) => state.focus)
+  useEffect(() => {
+    if (focus?.key !== key || !input.current) return
+    input.current.focus()
+    input.current.setSelectionRange(input.current.value.length, input.current.value.length)
+  }, [focus, key])
+
   const send = () => {
     if (!canSend) return
+    engine.typing.sent()
     engine.outbox.send(place, text.trim(), draft.files)
     draft.clear()
     setText('')
@@ -143,6 +152,7 @@ export function Composer({
             value={text}
             onChange={(event) => {
               setText(event.target.value)
+              if (event.target.value.trim()) engine.typing.announce(place)
               mentions.track()
             }}
             onSelect={mentions.track}

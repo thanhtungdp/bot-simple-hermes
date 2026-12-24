@@ -9,13 +9,14 @@ import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import type { PendingMessage } from '../../store/chat-store'
 import { MessageFiles, PendingFiles } from '../files/message-files'
+import { Dots } from './activity-line'
 import { ApprovalCard } from './approval-card'
 import { moodOf } from './bot-status'
 import { BotText } from './bot-text'
 import { MyRow, TheirRow } from './bubble'
 import { MentionText } from './mention-text'
 import { MessageGestures } from './message-gestures'
-import { ReactionChips } from './message-reactions'
+import { QuickReaction, ReactionChips } from './message-reactions'
 import { PendingQuote, QuoteBlock } from './quote'
 import { ReviewBar } from './review-bar'
 import { RunSteps } from './run-steps'
@@ -27,7 +28,7 @@ import { useAgentLook } from './use-agent-look'
 function Time({ at }: { at: string }) {
   const { locale } = useLocale()
   return (
-    <time dateTime={at} className="float-right mt-1.5 ml-3 text-[0.74em] opacity-65">
+    <time dateTime={at} className="float-right mt-1.5 ml-3 text-[0.74em] opacity-65 select-none">
       {clockTime(at, locale)}
     </time>
   )
@@ -90,20 +91,6 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
   )
 }
 
-function Dots() {
-  return (
-    <span aria-hidden="true" className="ml-1.5 inline-flex gap-0.5">
-      {[0, 150, 300].map((delay) => (
-        <span
-          key={delay}
-          className="size-1.5 animate-dot rounded-full bg-accent"
-          style={{ animationDelay: `${delay}ms` }}
-        />
-      ))}
-    </span>
-  )
-}
-
 function PendingRow({ message }: { message: PendingMessage }) {
   const { t } = useLocale()
   const engine = useEngine()
@@ -156,6 +143,8 @@ interface RowProps {
   showNames: boolean
   /** Ô nhập của nơi đang xem, theo `placeKey`. */
   draftKey: string
+  /** Tin mới nhất của người khác, luôn hiện sẵn nút thả cảm xúc. */
+  latest: boolean
 }
 
 function RunItem({ run }: { run: Run }) {
@@ -166,26 +155,31 @@ function MessageRow({
   item,
   showNames,
   draftKey,
+  latest,
 }: {
   item: Extract<TimelineItem, { type: 'message' }>
   showNames: boolean
   draftKey: string
+  latest: boolean
 }) {
   const me = useMe()
   const { message, run, first, thread } = item
   const { sender, files, text } = message
   const agent = useAgentLook(message.conversationId, sender.kind === 'agent' ? sender.id : null)
+  const reacted = (message.reactions ?? []).length > 0
+  const quick = !message.erased && <QuickReaction message={message} always={latest} />
   const footer = (
     <>
-      <ReactionChips message={message} />
+      {reacted && <ReactionChips message={message} after={quick} />}
       {thread && <ThreadLink message={message} thread={thread} />}
     </>
   )
   const quote = message.replyTo && <QuoteBlock message={message} quote={message.replyTo} />
   const mine = sender.id === me.id
+  const corner = !reacted && quick
   const row = (action: ReactNode) =>
     mine ? (
-      <MyRow footer={footer} action={action}>
+      <MyRow footer={footer} action={action} corner={corner}>
         {quote}
         {files.length > 0 && <MessageFiles files={files} mine />}
         {message.erased && <Erased />}
@@ -203,6 +197,7 @@ function MessageRow({
         mood="idle"
         footer={footer}
         action={action}
+        corner={corner}
       >
         {quote}
         {run && <RunSteps steps={run.steps} startOpen={false} />}
@@ -232,12 +227,15 @@ function MessageRow({
   )
 }
 
-export const TimelineRow = memo(function TimelineRow({ item, showNames, draftKey }: RowProps) {
+export const TimelineRow = memo(function TimelineRow(props: RowProps) {
+  const { item, showNames, draftKey, latest } = props
   const { locale } = useLocale()
   if (item.type === 'day') {
     return (
       <p className="py-2 text-center text-[12px] font-semibold text-muted">
-        <time dateTime={item.at}>{dayLabel(item.at, locale)}</time>
+        <time dateTime={item.at} className="inline-block rounded-full bg-surface/70 px-3 py-0.5">
+          {dayLabel(item.at, locale)}
+        </time>
       </p>
     )
   }
@@ -246,13 +244,14 @@ export const TimelineRow = memo(function TimelineRow({ item, showNames, draftKey
   if (item.type === 'activity') {
     return <ActivityRow threadId={item.threadId} message={item.message} />
   }
-  return <MessageRow item={item} showNames={showNames} draftKey={draftKey} />
+  return <MessageRow item={item} showNames={showNames} draftKey={draftKey} latest={latest} />
 }, sameRow)
 
 /** Danh sách được dựng lại mỗi khi có tin mới, nên so nội dung thay vì so đối tượng bọc ngoài. */
 function sameRow(before: RowProps, after: RowProps): boolean {
   const [a, b] = [before.item, after.item]
   if (before.conversationId !== after.conversationId || a.key !== b.key) return false
+  if (before.latest !== after.latest) return false
   if (a.type === 'message' && b.type === 'message') {
     return (
       a.message === b.message &&

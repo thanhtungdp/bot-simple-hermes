@@ -116,6 +116,30 @@ describe('kênh nhóm', () => {
     expect((await send(root.id, `/v1/conversations/${other.body.id}`)).status).toBe(404)
   })
 
+  it('nhắn riêng với bot cũng mở được luồng, bot biết tin mở đầu và nhớ riêng từng luồng', async () => {
+    const direct = (await h.call(mai.token, 'POST', `/v1/agents/${quote.id}/conversation`)).body
+    const url = `/v1/conversations/${direct.id}/messages`
+    const send = async (body: object): Promise<Message> => {
+      const sent = (await h.call(mai.token, 'POST', url, { ...body })).body
+      await jobs.drain()
+      return sent
+    }
+    const root = await send({ text: 'Báo giá thùng carton' })
+    hermes.finish(await hermes.waitForRun(0), 'completed', { output: 'Giá 12.000đ' })
+    const items = async (): Promise<Message[]> => (await h.call(mai.token, 'GET', url)).body.items
+    await expect.poll(async () => (await items()).length).toBe(2)
+    const answer = (await items())[1]
+
+    await send({ text: 'Đã gồm VAT chưa?', threadId: answer?.id })
+    const side = await hermes.waitForRun(1)
+    expect(side.input).toContain('side thread')
+    expect(side.input).toContain('Giá 12.000đ')
+    hermes.finish(side, 'completed', { output: 'Chưa ạ' })
+    await expect.poll(async () => (await items()).length).toBe(4)
+    expect((await items())[3]).toMatchObject({ text: 'Chưa ạ', threadId: answer?.id })
+    expect(root.threadId).toBeNull()
+  })
+
   it('ai cũng thêm được người, chỉ người tạo hoặc quản trị bớt được người khác', async () => {
     const tuan = await h.createUser('member')
     const change = async (who: Someone, body: object) =>

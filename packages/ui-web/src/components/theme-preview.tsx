@@ -1,4 +1,4 @@
-import { type Theme, themeVariables } from '@simple/brand'
+import { type Theme, themeVariables, wallpaperBackground, wallpaperById } from '@simple/brand'
 import type { CSSProperties } from 'react'
 import { cx } from '../cx'
 
@@ -8,11 +8,15 @@ export function ThemePreview({ theme }: { theme: Theme }) {
   const liquid = theme.style === 'liquid'
   // Ô nhỏ không cần kính mờ thật, chỉ cần mảng sáng trong suốt.
   const pane = 'rounded-md border border-(--s-pane-edge) [background:var(--s-pane)]'
-  const wall = theme.previewWall ? { '--s-wall': theme.previewWall } : {}
+  const variables: Record<string, string> = {
+    ...themeVariables(theme),
+    '--s-wall': theme.previewWall ?? theme.tokens.wall,
+    '--s-chat-wall': wallpaperBackground(wallpaperById(undefined), theme, 0.4),
+  }
   return (
     <span
       aria-hidden="true"
-      style={{ ...themeVariables(theme), ...wall } as CSSProperties}
+      style={variables as CSSProperties}
       className={cx(
         'flex h-20 w-32 overflow-hidden rounded-xl border border-line',
         liquid && 'wall-sample gap-1 p-1',
@@ -26,12 +30,7 @@ export function ThemePreview({ theme }: { theme: Theme }) {
         <span className="h-3 rounded bg-selected" />
         <span className="h-3 rounded bg-secondary" />
       </span>
-      <span
-        className={cx(
-          'flex flex-1 flex-col justify-center gap-1.5 px-1.5',
-          !liquid && 'wall-sample',
-        )}
-      >
+      <span className="chat-wall-sample flex flex-1 flex-col justify-center gap-1.5 px-1.5">
         <span className={`${bubble} w-8 bg-bubble-them`} />
         <span className={`${bubble} bubble-me w-9 self-end`} />
         <span className={`${bubble} w-6 bg-bubble-them`} />

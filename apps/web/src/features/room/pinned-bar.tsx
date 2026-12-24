@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { BOARD_ICONS, pinPath } from './board-section'
+import { BOARD_ICONS, pinPath, textOfPin } from './board-section'
 
 const ROW =
   'pane flex min-h-11 w-full shrink-0 items-center gap-2 border-b border-line px-4 text-left text-sm hover:text-accent'
@@ -39,7 +39,7 @@ export function PinnedBar({
           {item.message?.senderName ?? t('board.poll')}
           {': '}
         </span>
-        {item.text || t('board.pinnedFile')}
+        {item.kind === 'pin' ? textOfPin(item, t) : item.text}
       </span>
     </>
   )

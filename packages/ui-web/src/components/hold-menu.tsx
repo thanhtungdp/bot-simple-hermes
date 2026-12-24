@@ -17,6 +17,8 @@ export interface HoldMenuProps {
   anchor: Element | null
   /** Canh theo mép trái hay mép phải của thứ đang được giữ. */
   align?: 'start' | 'end'
+  /** Phía mở bảng khi dùng chuột. */
+  side?: 'bottom' | 'right'
   /** Hàng nằm trên cùng, ví dụ các cảm xúc. */
   top?: ReactNode
   /** Việc hay dùng đứng trước. */
@@ -66,13 +68,14 @@ function ActionRow({ icon, label, onClick, danger }: HoldAction) {
   )
 }
 
-function PointerMenu({ label, anchor, align = 'start', top, actions, onClose }: HoldMenuProps) {
+function PointerMenu(props: HoldMenuProps) {
+  const { label, anchor, align = 'start', side = 'bottom', top, actions, onClose } = props
   return (
     <Popover.Root open onOpenChange={(next) => !next && onClose()}>
       <Popover.Portal>
         <Popover.Positioner
           anchor={anchor}
-          side="bottom"
+          side={side}
           align={align}
           sideOffset={4}
           collisionPadding={EDGE}

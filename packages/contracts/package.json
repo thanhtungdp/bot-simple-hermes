@@ -1,10 +1,11 @@
 {
   "name": "@simple/contracts",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./file-groups": "./src/file-groups.ts",
     "./limits": "./src/limits.ts",
     "./mentions": "./src/mentions.ts"
   },

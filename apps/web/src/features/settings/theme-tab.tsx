@@ -6,6 +6,7 @@ import { useMe, useSession } from '../../app/session'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { Card } from './card'
+import { WallpaperCards } from './wallpaper-cards'
 
 const OPTIONS = LOCALES.map(({ id, name }) => ({ value: id, label: name }))
 
@@ -30,6 +31,16 @@ export function ThemeTab() {
       await api.setTheme(next)
     } catch (error) {
       patch({ theme })
+      toast(describeError(t, error))
+    }
+  }
+  const { wallpaper } = me
+  const changeWallpaper = async (next: string) => {
+    patch({ wallpaper: next })
+    try {
+      await api.setWallpaper(next)
+    } catch (error) {
+      patch({ wallpaper })
       toast(describeError(t, error))
     }
   }
@@ -61,6 +72,10 @@ export function ThemeTab() {
             />
           ))}
         </div>
+      </Card>
+      <Card title={t('wallpaper.title')}>
+        <p className="mb-4 text-sm text-muted">{t('wallpaper.hint')}</p>
+        <WallpaperCards value={wallpaper} onChange={(next) => next && void changeWallpaper(next)} />
       </Card>
     </>
   )

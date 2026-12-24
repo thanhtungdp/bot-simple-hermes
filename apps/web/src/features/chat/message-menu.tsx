@@ -46,7 +46,7 @@ export function MessageMenu({
   message: Message
   anchor: Element | null
   mine: boolean
-  /** Tin nằm ở luồng chính của kênh thì mở được luồng trả lời riêng. */
+  /** Tin nằm ở luồng chính thì mở được luồng trả lời riêng. */
   canThread: boolean
   onReply: () => void
   onClose: () => void
@@ -60,8 +60,11 @@ export function MessageMenu({
     state.board[conversationId]?.find((item) => item.message?.id === id),
   )
   const translated = useChat((state) => state.translations[`${id}:${locale}`] !== undefined)
-  const hasBots = useChat((state) =>
-    state.conversations.some((item) => item.id === conversationId && item.agents.length > 0),
+  // Mã luồng chỉ dùng để nhắn tự động vào kênh.
+  const postable = useChat((state) =>
+    state.conversations.some(
+      ({ id, kind, agents }) => id === conversationId && kind === 'channel' && agents.length > 0,
+    ),
   )
   const canWrite = me.permissions.includes('chat.write')
 
@@ -104,7 +107,7 @@ export function MessageMenu({
       ),
     },
     canThread &&
-      hasBots &&
+      postable &&
       me.permissions.includes('agents.manage') && {
         icon: 'key',
         label: t('token.copyThread'),

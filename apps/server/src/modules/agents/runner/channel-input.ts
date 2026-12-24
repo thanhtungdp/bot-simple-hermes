@@ -41,6 +41,16 @@ async function withNotices(db: Db, trigger: MessageRow, afterSeq: number): Promi
   return `Automated notices posted here under your name, for context only:\n${lines.join('\n')}\n\n${text}`
 }
 
+async function withThreadRoot(db: Db, trigger: MessageRow, threadId: string): Promise<string> {
+  const text = await withQuote(db, trigger)
+  const [root] = await db
+    .select({ name: messages.senderName, text: messages.text })
+    .from(messages)
+    .where(eq(messages.id, threadId))
+  if (!root?.text) return text
+  return `[This is a side thread about an earlier message from ${root.name}:\n${root.text.slice(0, MAX_QUOTE)}]\n\n${text}`
+}
+
 /**
  * Trong kênh nhóm, bot chỉ thấy tin gọi nó. Kèm thêm các tin gần đây để bot hiểu mọi người đang
  * nói gì: lần đầu lấy ở luồng chính, các lần sau lấy phần mới trong chủ đề.
@@ -60,8 +70,12 @@ export async function buildInput(
         .from(messages)
         .where(eq(messages.id, previousTriggerId))
     : []
-  if (conversation?.kind !== 'channel') return withNotices(db, trigger, previous?.seq ?? 0)
   const { threadId, topicId } = trigger
+  if (conversation?.kind !== 'channel') {
+    // Luồng riêng là một mạch nhớ mới, nên lần đầu phải cho bot biết tin mở đầu.
+    if (threadId && !previous) return withThreadRoot(db, trigger, threadId)
+    return withNotices(db, trigger, previous?.seq ?? 0)
+  }
   const [topic] = topicId ? await db.select().from(topics).where(eq(topics.id, topicId)) : []
   // Bot nhớ cả kênh thành một mạch thì phần đã lỡ nằm ở mọi chủ đề.
   const everywhere = wholeChannel && previous !== undefined

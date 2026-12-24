@@ -33,6 +33,7 @@ export async function findConversations(
       lastReadSeq: members.lastReadSeq,
       muted: members.muted,
       pinned: members.pinned,
+      wallpaper: members.wallpaper,
       agent: agents,
       message: messages,
     })
@@ -69,7 +70,7 @@ export async function findConversations(
     userId,
     rows.flatMap(({ conversation }) => (conversation.pairKey ? conversation.id : [])),
   )
-  return rows.map(({ conversation, lastReadSeq, muted, pinned, agent, message }) => ({
+  return rows.map(({ conversation, lastReadSeq, muted, pinned, wallpaper, agent, message }) => ({
     id: conversation.id,
     kind: conversation.kind,
     title: agent?.name ?? peers.get(conversation.id)?.name ?? conversation.title,
@@ -83,6 +84,7 @@ export async function findConversations(
     lastMessage: last.find((item) => item.id === message?.id) ?? null,
     muted,
     pinned,
+    wallpaper,
     ttlHours: MessageTtl.nullable().parse(conversation.ttlHours),
     topicsEnabled: conversation.topicsEnabled,
     topics: topics.get(conversation.id) ?? [],

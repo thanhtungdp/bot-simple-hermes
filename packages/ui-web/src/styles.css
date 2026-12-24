@@ -121,6 +121,13 @@
 @utility wall-sample {
   background: var(--s-wall);
 }
+/** Khung chat: nền của theme cùng hình vẽ mà mỗi người chọn. */
+@utility chat-wall {
+  background: var(--s-chat-wall);
+}
+@utility chat-wall-sample {
+  background: var(--s-chat-wall);
+}
 @utility rail {
   background: var(--s-rail);
 }
@@ -186,6 +193,9 @@
   }
   .frame .wall {
     background: none;
+  }
+  .chat-wall {
+    border-radius: 26px;
   }
   .pane {
     border: 1px solid var(--s-pane-edge);

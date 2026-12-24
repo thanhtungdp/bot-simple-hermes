@@ -12,10 +12,13 @@ import {
 import { VList, type VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
 import { type Place, placeKey } from '../../store/chat-store'
+import { SelectionMenu } from './selection-menu'
 import { buildChannelTimeline, buildTimeline, inThread, type TimelineItem } from './timeline'
 import { TimelineRow } from './timeline-row'
 import { useJump } from './use-jump'
+import { useResume } from './use-resume'
 
 const NEAR_BOTTOM = 80
 const LOAD_OLDER_AT = 600
@@ -48,9 +51,9 @@ function LiveWatcher({ runIds, onGrow }: { runIds: string[]; onGrow: () => void 
   return null
 }
 
-/** Đúng phần thuộc về nơi đang xem: cả cuộc nhắn riêng, luồng chính của kênh, hoặc một chủ đề. */
+/** Đúng phần thuộc về nơi đang xem: luồng chính, một topic, hoặc một luồng trả lời. */
 function useItems(conversation: Conversation, place: Place): TimelineItem[] {
-  const { id, kind, topicsEnabled } = conversation
+  const { id, topicsEnabled } = conversation
   const { threadId, topicId } = place
   const messages = useChat((state) => state.messages[id]) ?? NO_MESSAGES
   const runs = useChat((state) => state.runs[id]) ?? NO_MESSAGES
@@ -72,11 +75,8 @@ function useItems(conversation: Conversation, place: Place): TimelineItem[] {
         new Set([threadId]),
       )
     }
-    if (kind === 'channel') {
-      return buildChannelTimeline(messages.filter(inTopic), runs.filter(inTopic), pending)
-    }
-    return buildTimeline(messages, runs, pending)
-  }, [messages, runs, allPending, id, kind, threadId, topicId, topicsEnabled])
+    return buildChannelTimeline(messages.filter(inTopic), runs.filter(inTopic), pending)
+  }, [messages, runs, allPending, id, threadId, topicId, topicsEnabled])
 }
 
 export function MessageList({
@@ -90,6 +90,7 @@ export function MessageList({
   empty?: ReactNode
 }) {
   const { t } = useLocale()
+  const me = useMe()
   const engine = useEngine()
   const { id, kind, topicsEnabled } = conversation
   const { threadId } = place
@@ -97,7 +98,8 @@ export function MessageList({
   const frame = useRef<HTMLDivElement>(null)
   const items = useItems(conversation, place)
   const jump = useJump(id, items, list)
-  const following = useRef(!jump.pending)
+  const resume = useResume(id, placeKey(place), items, list, jump.pending)
+  const following = useRef(!jump.pending && !resume.waiting.current)
   const [away, setAway] = useState(false)
 
   const prepended = usePrepended(items)
@@ -109,6 +111,17 @@ export function MessageList({
     void (topicsEnabled ? engine.fill(id) : engine.loadOlder(id))
   }, [engine, id, threadId, topicsEnabled, items.length, loaded])
   const activeIds = items.flatMap((item) => (item.type === 'run' ? [item.run.id] : []))
+  const latest = items.findLast(
+    (item) => item.type === 'message' && item.message.sender.id !== me.id,
+  )?.key
+  const { seen } = resume
+  const unseen =
+    seen === null
+      ? 0
+      : items.filter(
+          (item) =>
+            item.type === 'message' && item.message.seq > seen && item.message.sender.id !== me.id,
+        ).length
   const pendingCount = items.filter((item) => item.type === 'pending').length
 
   const count = useRef(items.length)
@@ -143,6 +156,7 @@ export function MessageList({
     if (!handle) return
     following.current = handle.scrollSize - handle.viewportSize - offset < NEAR_BOTTOM
     setAway(!following.current)
+    resume.keep(offset, following.current)
     if (offset < LOAD_OLDER_AT && !threadId) void engine.loadOlder(id)
   }
 
@@ -156,13 +170,22 @@ export function MessageList({
   return (
     <div ref={frame} className="relative min-h-0 flex-1">
       <LiveWatcher runIds={activeIds} onGrow={keepBottom} />
-      <VList data-messages ref={list} shift={prepended} onScroll={onScroll} className="h-full">
-        {items.map((item) => (
+      <VList
+        data-messages
+        ref={list}
+        cache={resume.cache}
+        shift={prepended}
+        onScroll={onScroll}
+        className="h-full"
+      >
+        {items.map((item, index) => (
           <div
             key={item.key}
             className={cx(
               'mx-auto w-full max-w-205 px-4 max-sm:px-2.5',
               item.type === 'message' && !item.first ? 'pt-1' : 'pt-3',
+              // Chừa chỗ cho nút cảm xúc nằm đè góc dưới của tin cuối.
+              index === items.length - 1 && 'pb-4',
               item.type === 'message' && item.message.seq === jump.flash && 'animate-flash',
             )}
           >
@@ -171,17 +194,26 @@ export function MessageList({
               conversationId={id}
               showNames={kind === 'channel'}
               draftKey={placeKey(place)}
+              latest={item.key === latest}
             />
           </div>
         ))}
       </VList>
+      <SelectionMenu conversationId={id} frame={frame} />
       {away && (
-        <IconButton
-          icon="chevronDown"
-          label={t('chat.newMessages')}
-          onClick={() => toBottom(true)}
-          className="absolute right-4 bottom-3 border border-line bg-surface shadow-pop"
-        />
+        <span className="absolute right-4 bottom-3">
+          <IconButton
+            icon="chevronDown"
+            label={unseen > 0 ? t('chat.unseen', { count: unseen }) : t('chat.newMessages')}
+            onClick={() => toBottom(true)}
+            className="border border-line bg-surface shadow-pop"
+          />
+          {unseen > 0 && (
+            <span className="pointer-events-none absolute -top-2 left-1/2 min-w-5 -translate-x-1/2 rounded-full bg-accent px-1.5 text-center text-[11px] leading-5 font-bold text-on-accent">
+              {unseen > 99 ? '99+' : unseen}
+            </span>
+          )}
+        </span>
       )}
     </div>
   )

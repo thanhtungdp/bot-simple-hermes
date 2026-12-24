@@ -1,5 +1,13 @@
 import { Message } from '@simple/contracts'
-import { agentRuns, agentServers, agents, type Db, messages, type Tx } from '@simple/db'
+import {
+  agentRuns,
+  agentServers,
+  agents,
+  conversations,
+  type Db,
+  messages,
+  type Tx,
+} from '@simple/db'
 import {
   and,
   asc,
@@ -150,8 +158,15 @@ export function claimRuns(db: Db): Promise<string[]> {
 
 export async function loadRun(db: Db, id: string) {
   const [row] = await db
-    .select({ run: agentRuns, agent: agents, server: agentServers, message: messages })
+    .select({
+      run: agentRuns,
+      agent: agents,
+      server: agentServers,
+      message: messages,
+      kind: conversations.kind,
+    })
     .from(agentRuns)
+    .innerJoin(conversations, eq(conversations.id, agentRuns.conversationId))
     .innerJoin(agents, eq(agents.id, agentRuns.agentId))
     .innerJoin(agentServers, eq(agentServers.id, agents.serverId))
     .innerJoin(messages, eq(messages.id, agentRuns.triggerMessageId))

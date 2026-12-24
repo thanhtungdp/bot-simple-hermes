@@ -38,9 +38,12 @@ export const momentLabel = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
 export const dayLabel = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(
-    new Date(iso),
-  )
+  new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    ...(new Date(iso).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }),
+  }).format(new Date(iso))
 
 const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const
 

@@ -2,10 +2,10 @@ import { z } from 'zod'
 import { Agent, Approval } from './agents'
 import { Id, Timestamp } from './common'
 import { Emoji } from './emoji'
-import { FileInfo } from './files'
+import { FileGroup, FileInfo } from './files'
 import { MAX_MESSAGE_LENGTH, MESSAGE_TTLS } from './limits'
 import { Topic } from './topics'
-import { Person } from './users'
+import { Person, WallpaperId } from './users'
 
 export const ConversationKind = z.enum(['direct', 'channel'])
 
@@ -45,9 +45,7 @@ export const Message = z.object({
   sender: z.object({ kind: SenderKind, id: Id.nullable(), name: z.string() }),
   text: z.string(),
   files: z.array(FileInfo).default([]),
-  threadId: Id.nullable()
-    .default(null)
-    .describe('Tin mở đầu chủ đề mà tin này trả lời. Chỉ có trong kênh nhóm.'),
+  threadId: Id.nullable().default(null).describe('Tin mở đầu luồng trả lời chứa tin này.'),
   topicId: Id.nullable()
     .default(null)
     .describe('Topic chứa tin này. Rỗng là topic chung, hoặc kênh không chia topic.'),
@@ -88,10 +86,21 @@ export type PendingReview = z.infer<typeof PendingReview>
 /** Số giờ mà tin mới được giữ lại: 1 ngày, 7 ngày hoặc 90 ngày. */
 export const MessageTtl = z.union(MESSAGE_TTLS.map((hours) => z.literal(hours)))
 
+/** Lọc kho ảnh, file và link. */
+export const SharedFilter = z.object({
+  search: z.string().trim().max(100).optional().describe('Tìm theo tên file, hoặc trong link'),
+  type: FileGroup.optional().describe('Loại file, chỉ dùng khi kind là file'),
+  senderId: Id.optional().describe('Người hoặc bot đã gửi'),
+  since: z.iso.datetime({ offset: true }).optional().describe('Chỉ lấy từ lúc này trở đi'),
+})
+export type SharedFilter = z.infer<typeof SharedFilter>
+
 export const SharedFile = z.object({
   file: FileInfo,
   messageId: Id,
   seq: z.number().int(),
+  threadId: Id.nullable().default(null),
+  topicId: Id.nullable().default(null),
   senderName: z.string(),
   createdAt: Timestamp,
 })
@@ -114,9 +123,12 @@ export const Conversation = z.object({
   lastSeq: z.number().int(),
   lastReadSeq: z.number().int(),
   lastMessage: Message.nullable(),
-  /** Hai lựa chọn riêng của người đang xem. */
+  /** Ba lựa chọn riêng của người đang xem. */
   muted: z.boolean().describe('Chỉ báo khi được gọi bằng @.'),
   pinned: z.boolean().describe('Luôn nằm trên đầu danh sách.'),
+  wallpaper: WallpaperId.nullable()
+    .default(null)
+    .describe('Hình nền riêng cho nơi này. Rỗng là theo lựa chọn chung.'),
   ttlHours: MessageTtl.nullable(),
   topicsEnabled: z.boolean().default(false),
   topics: z.array(Topic).default([]).describe('Rỗng khi kênh không chia topic.'),

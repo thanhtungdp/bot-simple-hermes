@@ -37,6 +37,7 @@ function liquid(input: {
   id: string
   name: Theme['name']
   accent: string
+  pattern: Theme['pattern']
   wall: WallColors
   bubbleMe: string
   bubbleMeInk: string
@@ -84,14 +85,15 @@ function liquid(input: {
     paneShadow:
       'inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.95), 0 10px 34px rgba(28, 44, 84, 0.14)',
   }
-  const { id, name } = input
-  return { id, name, style: 'liquid', tokens, previewWall: previewWall(input.wall) }
+  const { id, name, pattern } = input
+  return { id, name, style: 'liquid', pattern, tokens, previewWall: previewWall(input.wall) }
 }
 
 export const LIQUID_THEMES: readonly Theme[] = [
   liquid({
     id: 'zalo-liquid',
     name: { vi: 'Zalo Liquid', en: 'Zalo Liquid' },
+    pattern: 'waves',
     accent: '#0059DB',
     wall: {
       sun: '#8FD3FF',
@@ -105,6 +107,7 @@ export const LIQUID_THEMES: readonly Theme[] = [
   liquid({
     id: 'whatsapp-liquid',
     name: { vi: 'WhatsApp Liquid', en: 'WhatsApp Liquid' },
+    pattern: 'doodle',
     accent: '#00694F',
     wall: {
       sun: '#F3DDA0',
@@ -118,6 +121,7 @@ export const LIQUID_THEMES: readonly Theme[] = [
   liquid({
     id: 'messenger-liquid',
     name: { vi: 'Messenger Liquid', en: 'Messenger Liquid' },
+    pattern: 'hearts',
     accent: '#6A2BE0',
     wall: {
       sun: '#FFB3D6',
@@ -131,6 +135,7 @@ export const LIQUID_THEMES: readonly Theme[] = [
   liquid({
     id: 'telegram-liquid',
     name: { vi: 'Telegram Liquid', en: 'Telegram Liquid' },
+    pattern: 'leaves',
     accent: '#1B6FA8',
     wall: {
       sun: '#C9E8A8',

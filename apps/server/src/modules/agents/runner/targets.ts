@@ -36,8 +36,10 @@ export async function findTargets(tx: Tx, message: Message) {
 
   let wanted: string[]
   let threadId: string | null = null
-  if (conversation.kind === 'direct') wanted = conversation.agentId ? [conversation.agentId] : []
-  else {
+  if (conversation.kind === 'direct') {
+    wanted = conversation.agentId ? [conversation.agentId] : []
+    threadId = message.threadId
+  } else {
     // Bot trả lời trong chủ đề, để luồng chính của kênh vẫn là chỗ mọi người nói chuyện. Trong topic
     // thì trả lời thẳng, vì topic đã là một chỗ riêng cho việc đó.
     threadId = message.threadId ?? (message.topicId ? null : message.id)

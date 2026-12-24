@@ -1,4 +1,4 @@
-import { themeById } from '@simple/brand'
+import { themeById, wallpaperById } from '@simple/brand'
 import type { Me } from '@simple/contracts'
 import { applyTheme } from '@simple/ui-web'
 import {
@@ -78,7 +78,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [me, preview, setLocale])
 
   // Trước khi vẽ, để không thấy theme mặc định nháy qua.
-  useLayoutEffect(() => applyTheme(themeById(me?.theme), me?.reading), [me?.theme, me?.reading])
+  useLayoutEffect(
+    () => applyTheme(themeById(me?.theme), me?.reading, wallpaperById(me?.wallpaper)),
+    [me?.theme, me?.reading, me?.wallpaper],
+  )
 
   // Chỉ hỏi máy chủ một lần khi mở app
   useEffect(() => void value.refresh(), [])

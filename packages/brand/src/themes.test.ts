@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { FILE_COLORS } from './file-colors'
 import { THEMES, type ThemeTokens } from './themes'
+import { WALLPAPERS, type Wallpaper } from './wallpapers'
 
 const luminance = (hex: string) => {
   const channel = (index: number) => {
@@ -42,4 +44,19 @@ describe.each(THEMES)('theme $id', ({ tokens }) => {
       expect(contrast(tokens[text], color), color).toBeGreaterThanOrEqual(4.5)
     }
   })
+})
+
+it.each<Wallpaper>(WALLPAPERS)(
+  'hình nền $id: chữ phụ của mọi theme vẫn đọc rõ',
+  ({ colors = [] }) => {
+    for (const { tokens } of THEMES) {
+      for (const color of colors) {
+        expect(contrast(tokens.muted, color), color).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  },
+)
+
+it.each(Object.entries(FILE_COLORS))('hình file %s: chữ trắng đọc rõ', (_, color) => {
+  expect(contrast('#FFFFFF', color)).toBeGreaterThanOrEqual(4.5)
 })

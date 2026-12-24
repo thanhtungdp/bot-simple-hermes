@@ -1,3 +1,5 @@
+import type { Pattern } from './patterns'
+
 export interface ThemeTokens {
   ink: string
   muted: string
@@ -49,6 +51,8 @@ export interface Theme {
   style: 'flat' | 'liquid'
   name: { vi: string; en: string }
   tokens: ThemeTokens
+  /** Nét vẽ mặc định phía sau tin nhắn. */
+  pattern: Pattern
   /** Nền vẽ riêng cho ô xem trước, vì hình trên nền thật quá lớn so với ô nhỏ. */
   previewWall?: string
 }

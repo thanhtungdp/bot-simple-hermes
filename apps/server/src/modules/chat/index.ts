@@ -1,3 +1,4 @@
+import { announceTyping } from './operations/announce-typing'
 import { changeMembers } from './operations/change-members'
 import { createConversation } from './operations/create-conversation'
 import { createTopic } from './operations/create-topic'
@@ -34,6 +35,7 @@ export const chatOperations = [
   listConversations,
   listMessages,
   sendMessage,
+  announceTyping,
   react,
   listReactions,
   search,

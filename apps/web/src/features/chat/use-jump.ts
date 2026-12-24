@@ -10,12 +10,12 @@ const CENTER_FOR_MS = 1_000
 const TAKE_OVER = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
 
 /**
- * Các bước làm việc và ảnh tới sau có thể đẩy tin đi chỗ khác, nên căn giữa lại trong giây đầu.
+ * Các bước làm việc và ảnh tới sau có thể đẩy tin đi chỗ khác, nên đặt lại vị trí trong giây đầu.
  * Người dùng chạm vào là thôi ngay.
  */
-function holdCentered(center: () => void) {
-  center()
-  const timer = setInterval(center, CENTER_EVERY_MS)
+export function holdSteady(place: () => void) {
+  place()
+  const timer = setInterval(place, CENTER_EVERY_MS)
   const stop = () => {
     clearInterval(timer)
     clearTimeout(end)
@@ -55,7 +55,7 @@ export function useJump(id: string, items: TimelineItem[], list: RefObject<VList
     done.current = key
     setFlash(target)
     release.current?.()
-    release.current = holdCentered(() => {
+    release.current = holdSteady(() => {
       const now = latest.current.findIndex(
         (item) => item.type === 'message' && item.message.seq === target,
       )

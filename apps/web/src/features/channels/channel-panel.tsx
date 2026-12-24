@@ -2,7 +2,7 @@ import type { Conversation } from '@simple/contracts'
 import { BotFace, Button, IconButton, Spinner, toast } from '@simple/ui-web'
 import { type ReactNode, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useChat } from '../../app/chat-provider'
+import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api, type MemberChange } from '../../lib/api'
@@ -12,8 +12,7 @@ import { useTask } from '../../lib/use-task'
 import { ConversationFace } from '../chat/conversation-face'
 import { PersonFace } from '../people/person-face'
 import { useOpenPerson } from '../people/use-open-person'
-import { QuickActions } from '../room/quick-actions'
-import { RoomSections } from '../room/room-sections'
+import { RoomPanel } from '../room/room-panel'
 import { Section } from '../room/section'
 import { TopicSwitch } from '../topics/topic-section'
 import { AddToChannelDialog, RenameChannelDialog } from './edit-channel-dialogs'
@@ -69,6 +68,7 @@ export function ChannelPanel({
   const { t } = useLocale()
   const me = useMe()
   const navigate = useNavigate()
+  const engine = useEngine()
   const { id, title, agents } = conversation
   const members = useChat((state) => state.members[id])
   const [open, setOpen] = useState<'add' | 'rename' | 'leave'>()
@@ -86,20 +86,51 @@ export function ChannelPanel({
       }
     })
   const close = () => setOpen(undefined)
+  const footer = (
+    <div className="border-t border-line px-2 pt-4">
+      {open === 'leave' ? (
+        <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
+          <p>{t('channel.leaveConfirm')}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="danger"
+              loading={busy}
+              onClick={() =>
+                change({ removeUsers: [me.id] }, () => {
+                  engine.trail.forget(id)
+                  navigate('/')
+                })
+              }
+            >
+              {t('channel.leave')}
+            </Button>
+            <Button variant="quiet" onClick={close}>
+              {t('common.cancel')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          variant="quiet"
+          icon="signOut"
+          className="text-danger"
+          onClick={() => setOpen('leave')}
+        >
+          {t('channel.leave')}
+        </Button>
+      )}
+    </div>
+  )
   return (
-    <aside
-      aria-label={t('channel.info')}
-      className="pane flex h-full w-full flex-col overflow-hidden border-line sm:border-l"
-    >
-      <header className="flex h-16 shrink-0 items-center justify-between pr-2 pl-5">
-        <h2 className="font-bold">{t('channel.info')}</h2>
-        <IconButton icon="close" label={t('common.close')} onClick={onClose} />
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
-        <div className="flex flex-col items-center gap-2 py-4 text-center">
-          <ConversationFace conversation={conversation} size={80} />
-          <p className="flex items-center gap-1 text-lg font-bold">
-            {title}
+    <>
+      <RoomPanel
+        title={t('channel.info')}
+        conversation={conversation}
+        face={<ConversationFace conversation={conversation} size={52} />}
+        name={title}
+        detail={t('channel.size', { people: conversation.memberCount, bots: agents.length })}
+        aside={
+          <span className="flex shrink-0">
             {canManage && (
               <IconButton
                 icon="pencil"
@@ -107,12 +138,12 @@ export function ChannelPanel({
                 onClick={() => setOpen('rename')}
               />
             )}
-          </p>
-          <Button icon="plus" variant="secondary" onClick={() => setOpen('add')}>
-            {t('channel.add')}
-          </Button>
-        </div>
-        <QuickActions conversation={conversation} />
+            <IconButton icon="plus" label={t('channel.add')} onClick={() => setOpen('add')} />
+          </span>
+        }
+        onClose={onClose}
+        footer={footer}
+      >
         <TopicSwitch conversation={conversation} />
         <Section
           title={t('channel.members')}
@@ -149,36 +180,7 @@ export function ChannelPanel({
             ))}
           </ul>
         </Section>
-        <RoomSections conversation={conversation} />
-        <div className="border-t border-line px-2 pt-4">
-          {open === 'leave' ? (
-            <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
-              <p>{t('channel.leaveConfirm')}</p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="danger"
-                  loading={busy}
-                  onClick={() => change({ removeUsers: [me.id] }, () => navigate('/'))}
-                >
-                  {t('channel.leave')}
-                </Button>
-                <Button variant="quiet" onClick={close}>
-                  {t('common.cancel')}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <Button
-              variant="quiet"
-              icon="signOut"
-              className="text-danger"
-              onClick={() => setOpen('leave')}
-            >
-              {t('channel.leave')}
-            </Button>
-          )}
-        </div>
-      </div>
+      </RoomPanel>
       {open === 'add' && (
         <AddToChannelDialog
           conversation={conversation}
@@ -187,6 +189,6 @@ export function ChannelPanel({
         />
       )}
       {open === 'rename' && <RenameChannelDialog conversation={conversation} onClose={close} />}
-    </aside>
+    </>
   )
 }

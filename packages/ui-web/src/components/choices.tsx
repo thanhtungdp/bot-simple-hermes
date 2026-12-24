@@ -55,6 +55,7 @@ export function Switch({ label, checked, onChange, disabled }: ToggleProps) {
 const GRID = {
   2: 'max-[599px]:grid max-[599px]:grid-cols-2',
   4: 'max-[599px]:grid max-[599px]:grid-cols-4',
+  fit: 'grid! grid-cols-[repeat(auto-fill,minmax(104px,1fr))]',
 }
 
 export interface CardOption<T extends string> {
@@ -70,12 +71,16 @@ export function RadioCards<T extends string>(props: {
   onChange: (value: T) => void
   /** Ẩn chữ khi hình xem trước đã đủ rõ. Trình đọc màn hình vẫn đọc nhãn. */
   hideLabels?: boolean
-  /** Chia đều theo số cột trên điện thoại, để không có thẻ lẻ ở hàng cuối. */
-  columns?: 2 | 4
+  /** Khi phía trên đã có tiêu đề nói rõ. */
+  hideLegend?: boolean
+  /** Chia đều theo số cột trên điện thoại, để không có thẻ lẻ ở hàng cuối. `fit` là lưới tự chia. */
+  columns?: 2 | 4 | 'fit'
 }) {
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-semibold">{props.label}</legend>
+      <legend className={props.hideLegend ? 'sr-only' : 'mb-1.5 text-sm font-semibold'}>
+        {props.label}
+      </legend>
       <RadioGroup
         value={props.value}
         onValueChange={(value) => props.onChange(value as T)}

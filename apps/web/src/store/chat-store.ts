@@ -3,14 +3,17 @@ import type {
   BoardItem,
   Colleague,
   Conversation,
+  Emoji,
   Message,
   PendingApproval,
   PendingReview,
   Person,
   Quote,
   Run,
+  TypingNotice,
 } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
+import { readLastEmoji } from './last-emoji'
 
 /** File người dùng đã chọn. Nội dung nằm riêng trong `OutgoingFiles`, tìm theo `key`. */
 export interface LocalFile {
@@ -69,6 +72,8 @@ export interface ChatState {
   reachedStart: Record<string, boolean>
   runs: Record<string, Run[]>
   live: Record<string, LiveText>
+  /** Những người đang gõ. */
+  typing: TypingNotice[]
   /** Lệnh chờ quản trị duyệt trong cả công ty. Người khác luôn thấy rỗng. */
   approvals: PendingApproval[]
   /** File của bot chờ quản trị duyệt. */
@@ -89,6 +94,10 @@ export interface ChatState {
   draftFiles: Record<string, LocalFile[]>
   /** Tin đang được trích dẫn ở từng ô nhập, tìm theo `placeKey`. */
   quotes: Record<string, Quote | null>
+  /** Ô nhập cần đưa con trỏ vào, theo `placeKey`. Mỗi lần yêu cầu là một đối tượng mới. */
+  focus: { key: string } | null
+  /** Cảm xúc dùng gần nhất. */
+  lastEmoji: Emoji
   /** Phần đã tải lên của từng file, từ 0 tới 1. */
   uploads: Record<string, number>
 }
@@ -104,6 +113,7 @@ export const createChatStore = () =>
     reachedStart: {},
     runs: {},
     live: {},
+    typing: [],
     approvals: [],
     reviews: [],
     people: {},
@@ -115,6 +125,8 @@ export const createChatStore = () =>
     drafts: {},
     draftFiles: {},
     quotes: {},
+    focus: null,
+    lastEmoji: readLastEmoji(),
     uploads: {},
   }))
 

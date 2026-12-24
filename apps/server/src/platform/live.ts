@@ -1,4 +1,4 @@
-import type { Run } from '@simple/contracts'
+import type { Run, TypingNotice } from '@simple/contracts'
 import type { Db, Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
 
@@ -6,6 +6,7 @@ export const LIVE_CHANNEL = 'simple_live'
 
 /** Tin tạm giữa Worker và API, mất cũng không sao vì dữ liệu gốc nằm trong bảng. */
 export type LiveNotice =
+  | TypingNotice
   | { type: 'run'; conversationId: string; runId: Run['id'] }
   | { type: 'reactions'; conversationId: string; messageId: string }
   | { type: 'review'; conversationId: string; messageId: string }

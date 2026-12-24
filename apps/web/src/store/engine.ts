@@ -10,7 +10,9 @@ import { MessageReactions } from './message-reactions'
 import { isTransient, Outbox } from './outbox'
 import { OutgoingFiles } from './outgoing-files'
 import { losingTopics } from './topics'
+import { Trail } from './trail'
 import { Translator } from './translator'
+import { Typing } from './typing'
 
 const PAGE = 50
 const CATCH_UP_PAGE = 200
@@ -28,6 +30,7 @@ const upgraded = (item: Conversation): Conversation => ({
   createdBy: item.createdBy ?? null,
   muted: item.muted ?? false,
   pinned: item.pinned ?? false,
+  wallpaper: item.wallpaper ?? null,
   ttlHours: item.ttlHours ?? null,
   topicsEnabled: item.topicsEnabled ?? false,
   topics: item.topics ?? [],
@@ -43,6 +46,8 @@ export class ChatEngine {
   readonly board: BoardStore
   readonly translator: Translator
   readonly drafts: Drafts
+  readonly typing: Typing
+  readonly trail: Trail
   readonly outbox: Outbox
   private expiryTimer: ReturnType<typeof setInterval> | undefined
 
@@ -58,6 +63,8 @@ export class ChatEngine {
     this.board = new BoardStore(api, store)
     this.translator = new Translator(api, store)
     this.drafts = new Drafts(store)
+    this.typing = new Typing(api, store, userId)
+    this.trail = new Trail(userId)
     this.outbox = new Outbox(api, db, store, {
       userId,
       files: this.files,
@@ -109,6 +116,8 @@ export class ChatEngine {
   close() {
     clearTimeout(this.retryTimer)
     clearInterval(this.expiryTimer)
+    this.typing.close()
+    this.trail.close()
   }
 
   /**
@@ -295,6 +304,7 @@ export class ChatEngine {
     if (event.type === 'board') {
       void this.guard(() => this.board.refresh(event.conversationId))
     }
+    if (event.type === 'typing') this.typing.receive(event)
     if (event.type === 'review') this.receiveReview(event)
     if (event.type === 'reactions') this.reactions.receive(event)
     if (event.type === 'run') this.receiveRun(event.run)
@@ -339,6 +349,7 @@ export class ChatEngine {
       void this.db.saveMessages([message])
     }
     this.outbox.settle([message])
+    this.typing.settle(message)
     if (message.runId) this.dropLive(message.runId)
   }
 

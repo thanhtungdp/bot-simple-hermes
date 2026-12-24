@@ -1,6 +1,7 @@
 import type { Emoji, Message } from '@simple/contracts'
 import { cx, toast } from '@simple/ui-web'
-import { useEngine } from '../../app/chat-provider'
+import type { ReactNode } from 'react'
+import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
@@ -20,12 +21,11 @@ export function useToggleReaction(message: Message) {
 }
 
 /** Các cảm xúc đã có, nằm ngay dưới tin. Bấm vào để thả cùng hoặc gỡ. */
-export function ReactionChips({ message }: { message: Message }) {
+export function ReactionChips({ message, after }: { message: Message; after?: ReactNode }) {
   const { t } = useLocale()
   const { id } = useMe()
   const toggle = useToggleReaction(message)
   const { reactions = [] } = message
-  if (reactions.length === 0) return null
   return (
     <div className="relative -mt-1.5 flex flex-wrap gap-1 px-2.5">
       {reactions.map(({ emoji, users }) => {
@@ -49,6 +49,36 @@ export function ReactionChips({ message }: { message: Message }) {
           </button>
         )
       })}
+      {after}
     </div>
+  )
+}
+
+/**
+ * Thả lại cảm xúc vừa dùng bằng một lần bấm. Chỉ dành cho máy có chuột, điện thoại thì giữ vào tin.
+ * Tin chưa ai thả thì nút nằm đè lên góc, đã có thì đứng sau các cảm xúc.
+ */
+export function QuickReaction({ message, always }: { message: Message; always: boolean }) {
+  const { t } = useLocale()
+  const { id, permissions } = useMe()
+  const emoji = useChat((state) => state.lastEmoji)
+  const toggle = useToggleReaction(message)
+  const { reactions = [] } = message
+  if (!permissions.includes('chat.write') || hasReacted(reactions, emoji, id)) return null
+  const name = t(`reaction.${emoji}`)
+  return (
+    <button
+      type="button"
+      aria-label={t('message.react', { name })}
+      title={name}
+      onClick={() => toggle(emoji)}
+      className={cx(
+        'grid size-7 place-items-center rounded-full border border-line bg-surface text-[13px] leading-none shadow-sm transition-[opacity,scale] select-none hover:scale-115 focus-visible:opacity-100 [@media(hover:none)]:hidden',
+        reactions.length === 0 && 'absolute right-2 -bottom-3.5 z-10',
+        !always && 'opacity-0 group-hover/row:opacity-100',
+      )}
+    >
+      <span className="opacity-75">{emoji}</span>
+    </button>
   )
 }

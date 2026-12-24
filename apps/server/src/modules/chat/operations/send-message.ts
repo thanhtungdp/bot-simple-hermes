@@ -20,12 +20,10 @@ export const sendMessage = defineOperation({
       .max(MAX_FILES_PER_MESSAGE)
       .default([])
       .describe('Các file đã tải lên cuộc trò chuyện này'),
-    threadId: Id.nullable()
-      .default(null)
-      .describe('Trả lời vào chủ đề của tin này. Chỉ dùng trong kênh nhóm.'),
+    threadId: Id.nullable().default(null).describe('Trả lời vào luồng của tin này.'),
     topicId: Id.nullable()
       .default(null)
-      .describe('Nhắn vào topic này của kênh. Trả lời trong chủ đề thì không cần.'),
+      .describe('Nhắn vào topic này của kênh. Trả lời trong luồng thì không cần.'),
     replyToId: Id.nullable().default(null).describe('Trích dẫn tin này.'),
     clientId: z
       .string()

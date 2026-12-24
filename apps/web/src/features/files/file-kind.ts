@@ -1,3 +1,6 @@
+import type { FileColor } from '@simple/brand'
+import { fileGroupOf, extensionOf as rawExtension } from '@simple/contracts/file-groups'
+
 export type FileKind = 'image' | 'pdf' | 'sheet' | 'markdown' | 'text' | 'audio' | 'video' | 'other'
 
 const BY_EXTENSION: [FileKind, RegExp][] = [
@@ -38,3 +41,20 @@ export const extensionOf = (name: string) => {
 }
 
 export const contentUrl = (id: string, query = '') => `/v1/files/${id}/content${query}`
+
+const COLOR_OF: Record<FileKind, FileColor> = {
+  image: 'image',
+  pdf: 'pdf',
+  sheet: 'sheet',
+  markdown: 'text',
+  text: 'text',
+  audio: 'audio',
+  video: 'video',
+  other: 'other',
+}
+
+/** Hình đại diện của file. Tên không có phần mở rộng thì đoán theo loại máy chủ báo. */
+export function lookOf(file: { name: string; mime: string }) {
+  const group: FileColor = fileGroupOf(file.name) ?? COLOR_OF[kindOf(file)]
+  return { group, extension: rawExtension(file.name) || (group === 'other' ? '' : group) }
+}

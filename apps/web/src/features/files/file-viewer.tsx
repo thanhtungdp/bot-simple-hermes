@@ -1,20 +1,31 @@
 import { Dialog } from '@base-ui/react/dialog'
 import type { FileInfo } from '@simple/contracts'
 import { fileSize } from '@simple/i18n'
-import { IconButton, Spinner } from '@simple/ui-web'
-import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from 'react'
+import { FileIcon, IconButton, Spinner } from '@simple/ui-web'
+import {
+  Component,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
-import { contentUrl, type FileKind, kindOf } from './file-kind'
-import { ImageView, MediaView, NoView } from './simple-views'
+import { contentUrl, type FileKind, kindOf, lookOf } from './file-kind'
+import { ImageView } from './image-view'
+import { MediaView, NoView } from './simple-views'
 import { useOpenedFile } from './use-open-file'
+import type { Zoomer, ZoomProps } from './zoom'
 
 const PdfView = lazy(() => import('./pdf-view'))
 const SheetView = lazy(() => import('./sheet-view'))
 const TextView = lazy(() => import('./text-view'))
 
-const ZOOMS = [1, 1.5, 2, 3, 4]
+const ZOOM_STEP = 1.5
 const ZOOMABLE: FileKind[] = ['image', 'pdf']
 /** Bảng tính phải đọc cả file mới xem được, lớn quá thì điện thoại hết bộ nhớ. */
 const MAX_SHEET = 30 * 1024 * 1024
@@ -45,11 +56,12 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
   const { t, locale } = useLocale()
   const { id, show, close } = useOpenedFile()
   const files = useSiblings(conversationId, id)
-  const [zoom, setZoom] = useState({ id, step: 0 })
+  const zoomer = useRef<Zoomer>(null)
+  const [zoom, setZoom] = useState({ id, scale: 1 })
   const index = files.findIndex((file) => file.id === id)
   const file = files[index]
   const kind = file && kindOf(file)
-  const step = zoom.id === id ? zoom.step : 0
+  const scale = zoom.id === id ? zoom.scale : 1
   const go = (offset: number) => {
     const next = files[index + offset]
     if (next) show(next.id)
@@ -63,12 +75,17 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
           onKeyDown={(event) => {
             if (event.key === 'ArrowLeft') go(-1)
             if (event.key === 'ArrowRight') go(1)
+            if (event.ctrlKey || event.metaKey) return
+            if (event.key === '+' || event.key === '=') zoomer.current?.by(ZOOM_STEP)
+            if (event.key === '-') zoomer.current?.by(1 / ZOOM_STEP)
+            if (event.key === '0') zoomer.current?.reset()
           }}
         >
           {file && kind && (
             <>
               <header className="flex min-h-16 shrink-0 items-center gap-1 border-b border-line bg-surface px-2">
                 <IconButton icon="close" label={t('common.close')} onClick={close} />
+                <FileIcon {...lookOf(file)} size={34} />
                 <div className="min-w-0 flex-1 px-1">
                   <Dialog.Title className="truncate font-bold">{file.name}</Dialog.Title>
                   <p className="truncate text-[12px] text-muted">
@@ -81,14 +98,21 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
                     <IconButton
                       icon="zoomOut"
                       label={t('files.zoomOut')}
-                      disabled={step === 0}
-                      onClick={() => setZoom({ id, step: step - 1 })}
+                      onClick={() => zoomer.current?.by(1 / ZOOM_STEP)}
                     />
+                    <button
+                      type="button"
+                      title={t('files.zoomFit')}
+                      aria-label={t('files.zoomFit')}
+                      onClick={() => zoomer.current?.reset()}
+                      className="min-h-11 w-13 rounded-full text-center text-sm font-semibold tabular-nums hover:bg-hover max-[420px]:hidden"
+                    >
+                      {Math.round(scale * 100)}%
+                    </button>
                     <IconButton
                       icon="zoomIn"
                       label={t('files.zoomIn')}
-                      disabled={step === ZOOMS.length - 1}
-                      onClick={() => setZoom({ id, step: step + 1 })}
+                      onClick={() => zoomer.current?.by(ZOOM_STEP)}
                     />
                   </>
                 )}
@@ -97,7 +121,12 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
               <div className="relative min-h-0 flex-1">
                 <ViewerBoundary key={file.id} fallback={<NoView file={file} reason="broken" />}>
                   <Suspense fallback={<Loading />}>
-                    <View file={file} kind={kind} zoom={ZOOMS[step] ?? 1} />
+                    <View
+                      file={file}
+                      kind={kind}
+                      zoomer={zoomer}
+                      onZoom={(next) => setZoom({ id, scale: next })}
+                    />
                   </Suspense>
                 </ViewerBoundary>
               </div>
@@ -125,9 +154,9 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
   )
 }
 
-function View({ file, kind, zoom }: { file: FileInfo; kind: FileKind; zoom: number }) {
-  if (kind === 'image') return <ImageView file={file} zoom={zoom} />
-  if (kind === 'pdf') return <PdfView file={file} zoom={zoom} />
+function View({ file, kind, ...zoom }: ZoomProps & { file: FileInfo; kind: FileKind }) {
+  if (kind === 'image') return <ImageView file={file} {...zoom} />
+  if (kind === 'pdf') return <PdfView file={file} {...zoom} />
   if (kind === 'sheet') {
     return file.size > MAX_SHEET ? (
       <NoView file={file} reason="tooBig" />

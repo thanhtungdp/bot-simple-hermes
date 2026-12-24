@@ -8,6 +8,7 @@ import { setLocale } from './operations/set-locale'
 import { setReading } from './operations/set-reading'
 import { setRole } from './operations/set-role'
 import { setTheme } from './operations/set-theme'
+import { setWallpaper } from './operations/set-wallpaper'
 import { updateProfile } from './operations/update-profile'
 
 export { getAccount } from './accounts.repo'
@@ -20,6 +21,7 @@ export const userOperations = [
   updateProfile,
   setLocale,
   setTheme,
+  setWallpaper,
   setReading,
   listPeople,
   listAccounts,

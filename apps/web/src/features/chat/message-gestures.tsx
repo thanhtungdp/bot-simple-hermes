@@ -7,9 +7,11 @@ import { useMe } from '../../app/session'
 import { MessageMenu } from './message-menu'
 import { quoteOf } from './quote'
 
+const ACTION = 'size-8! bg-surface/80 text-muted hover:text-accent [&>svg]:size-4.5'
+
 /**
  * Giữ tay hoặc bấm chuột phải vào tin để mở bảng, vuốt ngang để trả lời. Tin nhắn vì vậy không cần
- * nút nào ở cạnh. Máy tính có thêm một nút hiện khi rê chuột, điện thoại chỉ trình đọc màn hình thấy.
+ * nút nào ở cạnh. Máy tính có thêm hai nút hiện khi rê chuột, điện thoại chỉ trình đọc màn hình thấy.
  */
 export function MessageGestures({
   message,
@@ -37,18 +39,26 @@ export function MessageGestures({
     sliding: row,
   })
   const action = (
-    <IconButton
-      icon="more"
-      label={t('message.actions')}
-      onClick={() => setOpen(true)}
+    <span
       className={cx(
-        'shrink-0 text-muted focus-visible:opacity-100 [@media(hover:none)]:sr-only',
+        'flex shrink-0 gap-1 px-1.5 select-none focus-within:opacity-100 [@media(hover:none)]:sr-only',
+        mine && 'flex-row-reverse',
         open ? 'opacity-100' : 'opacity-0 group-hover/row:opacity-100',
       )}
-    />
+    >
+      {canReply && (
+        <IconButton icon="reply" label={t('message.reply')} onClick={reply} className={ACTION} />
+      )}
+      <IconButton
+        icon="more"
+        label={t('message.actions')}
+        onClick={() => setOpen(true)}
+        className={ACTION}
+      />
+    </span>
   )
   return (
-    <div ref={row} className="group/row relative holdable" {...gestures}>
+    <div ref={row} data-message={message.id} className="group/row relative holdable" {...gestures}>
       <span
         aria-hidden="true"
         className={cx(

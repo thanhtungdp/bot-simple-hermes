@@ -7,7 +7,7 @@ import { toMessages } from './chat.repo'
 const escapeLike = (word: string) => word.replace(/[\\%_]/g, '\\$&')
 
 /** Mọi từ đều phải có mặt, không cần đúng thứ tự, không phân biệt dấu và chữ hoa. */
-const containsAll = (column: AnyColumn, words: string[]) =>
+export const containsAll = (column: AnyColumn, words: string[]) =>
   and(
     ...words.map(
       (word) =>
