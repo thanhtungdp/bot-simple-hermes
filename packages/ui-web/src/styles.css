@@ -95,3 +95,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/** Dòng đang chọn. Vài theme dùng nền đậm, nên màu chữ bên trong phải đổi theo. */
+@utility row-selected {
+  --s-ink: var(--s-selected-ink);
+  --s-muted: var(--s-selected-muted);
+  --s-accent: var(--s-selected-accent);
+  --s-on-accent: var(--s-selected);
+  color: var(--s-selected-ink);
+  background: var(--s-selected);
+}

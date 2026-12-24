@@ -14,6 +14,9 @@ export interface ThemeTokens {
   logoFace: string
   hover: string
   selected: string
+  selectedInk: string
+  selectedMuted: string
+  selectedAccent: string
   field: string
   fieldLine: string
   secondary: string
@@ -54,6 +57,9 @@ const FLAT: ThemeTokens = {
   logoFace: '#FFFFFF',
   hover: '#EFF0F3',
   selected: '#DDDDE1',
+  selectedInk: '#1B1B1E',
+  selectedMuted: '#56585F',
+  selectedAccent: '#1F1F23',
   field: '#FFFFFF',
   fieldLine: '#8A8B93',
   secondary: '#E6E6EA',
@@ -82,15 +88,92 @@ export const THEMES = [
       railActiveInk: '#00694F',
       logo: '#00694F',
       selected: '#E1EFE8',
+      selectedAccent: '#00694F',
       wall: '#EFE9DF',
       bubbleMe: '#D3F5CA',
       bubbleMeInk: '#0D2A1B',
       bubbleRadius: '10px',
     },
   },
+  {
+    id: 'simple',
+    name: { vi: 'Trung tính', en: 'Neutral' },
+    tokens: {
+      ...FLAT,
+      rail: '#E9E9EC',
+      hover: '#E9E9EC',
+      bubbleRadius: '22px',
+    },
+  },
+  {
+    id: 'zalo-flat',
+    name: { vi: 'Zalo tối giản', en: 'Zalo minimal' },
+    tokens: {
+      ...FLAT,
+      accent: '#0059DB',
+      rail: '#0059DB',
+      railInk: '#FFFFFF',
+      railActive: '#2470E0',
+      railActiveInk: '#FFFFFF',
+      logo: '#FFFFFF',
+      logoFace: '#0059DB',
+      selected: '#E0ECFF',
+      selectedAccent: '#0059DB',
+      wall: '#E8ECF2',
+      bubbleMe: '#CFE2FF',
+      bubbleMeInk: '#0B1B33',
+      bubbleRadius: '12px',
+    },
+  },
+  {
+    id: 'messenger-flat',
+    name: { vi: 'Messenger tối giản', en: 'Messenger minimal' },
+    tokens: {
+      ...FLAT,
+      accent: '#6A2BE0',
+      rail: '#FFFFFF',
+      railActive: '#EDE6FC',
+      railActiveInk: '#6A2BE0',
+      logo: '#6A2BE0',
+      selected: '#EDE6FC',
+      selectedAccent: '#6A2BE0',
+      wall: '#FFFFFF',
+      bubbleMe: '#6A2BE0',
+      bubbleMeInk: '#FFFFFF',
+      bubbleThem: '#EFF0F4',
+      fileThem: '#FFFFFF',
+      bubbleRadius: '22px',
+    },
+  },
+  {
+    id: 'telegram-flat',
+    name: { vi: 'Telegram tối giản', en: 'Telegram minimal' },
+    tokens: {
+      ...FLAT,
+      accent: '#1B6FA8',
+      rail: '#26384A',
+      railInk: '#FFFFFF',
+      railActive: '#4D5C6B',
+      railActiveInk: '#FFFFFF',
+      logo: '#FFFFFF',
+      logoFace: '#26384A',
+      selected: '#1B6FA8',
+      selectedInk: '#FFFFFF',
+      selectedMuted: '#FFFFFF',
+      selectedAccent: '#FFFFFF',
+      secondary: '#EDF1F4',
+      wall: '#CDDFE6',
+      bubbleMe: '#E1F7CD',
+      bubbleMeInk: '#14290A',
+    },
+  },
 ] as const satisfies readonly Theme[]
 
 export const DEFAULT_THEME: Theme = THEMES[0]
+
+/** Theme lạ, ví dụ của bản mới hơn, thì dùng theme mặc định. */
+export const themeById = (id: string | undefined): Theme =>
+  THEMES.find((theme) => theme.id === id) ?? DEFAULT_THEME
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
 

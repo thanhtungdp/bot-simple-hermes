@@ -27,7 +27,7 @@ function ConversationRow({ id }: { id: string }) {
   return (
     <NavLink
       to={`/c/${id}`}
-      className={({ isActive }) => cx(rowClass, isActive ? 'bg-selected' : 'hover:bg-hover')}
+      className={({ isActive }) => cx(rowClass, isActive ? 'row-selected' : 'hover:bg-hover')}
     >
       {item.agent && (
         <BotFace color={item.agent.color} shape={item.agent.shape} mood={moodOf(run)} />

@@ -1,5 +1,15 @@
+import { themeById } from '@simple/brand'
 import type { Me } from '@simple/contracts'
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
+import { applyTheme } from '@simple/ui-web'
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { ApiError, api } from '../lib/api'
 import { wipeLocalDb } from '../lib/local-db'
 import { useLocale } from './locale'
@@ -57,6 +67,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
     }
   }, [me, setLocale])
+
+  // Trước khi vẽ, để không thấy theme mặc định nháy qua.
+  useLayoutEffect(() => applyTheme(themeById(me?.theme)), [me?.theme])
 
   // Chỉ hỏi máy chủ một lần khi mở app
   useEffect(() => void value.refresh(), [])

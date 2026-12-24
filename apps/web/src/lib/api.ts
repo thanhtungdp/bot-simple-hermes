@@ -104,6 +104,7 @@ export type NewAgent = Omit<Agent, 'id' | 'enabled'>
 export const api = {
   me: () => request<Me>('GET', '/v1/me'),
   setLocale: (locale: Me['locale']) => request('POST', '/v1/me/locale', { locale }),
+  setTheme: (theme: string) => request('POST', '/v1/me/theme', { theme }),
   signIn: (email: string, password: string) =>
     request('POST', '/auth/sign-in/email', { email, password }),
   signOut: () => request('POST', '/auth/sign-out', {}),

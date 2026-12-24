@@ -47,15 +47,15 @@ Mỗi nhóm đã quen một ứng dụng chat. Simple được thiết kế đ�
 
 |                    | Tối giản: phẳng, dịu mắt, dễ đọc | Liquid: kính mờ, có chiều sâu |
 | ------------------ | -------------------------------- | ----------------------------- |
-| **Trung tính**     | Sắp có                           |                               |
+| **Trung tính**     | **Đã dùng được**                 |                               |
 | **Kiểu WhatsApp**  | **Đã dùng được**                 | Trong kế hoạch                |
-| **Kiểu Zalo**      | Sắp có                           | Trong kế hoạch                |
-| **Kiểu Messenger** | Sắp có                           | Trong kế hoạch                |
-| **Kiểu Telegram**  | Sắp có                           | Trong kế hoạch                |
+| **Kiểu Zalo**      | **Đã dùng được**                 | Trong kế hoạch                |
+| **Kiểu Messenger** | **Đã dùng được**                 | Trong kế hoạch                |
+| **Kiểu Telegram**  | **Đã dùng được**                 | Trong kế hoạch                |
 
-Xem trước bốn theme tối giản sắp có:
+Mỗi người tự chọn trong Cài đặt, và theme đi theo tài khoản trên mọi thiết bị. Trung tính, kiểu Zalo, Messenger và Telegram:
 
-<img src="docs/images/themes-preview.jpg" alt="Xem trước theme Trung tính, kiểu Zalo, Messenger và Telegram">
+<img src="docs/images/themes-preview.jpg" alt="Theme Trung tính, kiểu Zalo, Messenger và Telegram">
 
 Mọi màu sắc nằm trong một gói dùng chung, nên thêm theme chỉ là khai báo một danh sách ngắn các giá trị, không phải thiết kế lại. Muốn dùng màu thương hiệu của công ty? Bắt đầu từ [`packages/brand/src/themes.ts`](packages/brand/src/themes.ts).
 
@@ -91,7 +91,8 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 
 - [x] Chat riêng với bot, duyệt lệnh, file, dùng khi mất mạng
 - [x] Cài bằng một lệnh
-- [ ] Thêm theme và màn hình chọn theme
+- [x] Năm theme tối giản và màn hình chọn theme
+- [ ] Bốn theme Liquid
 - [ ] Kênh nhóm có cả người và bot
 - [ ] Mời đồng nghiệp, vai trò và phân quyền
 - [ ] Ứng dụng iOS và Android bằng React Native

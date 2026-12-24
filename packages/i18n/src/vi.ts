@@ -110,6 +110,8 @@ export const vi = {
   'settings.title': 'Cài đặt',
   'settings.profile': 'Hồ sơ',
   'settings.agents': 'Kết nối agent',
+  'settings.theme': 'Giao diện',
+  'settings.themeHint': 'Chọn kiểu quen mắt, đổi theo tài khoản trên mọi thiết bị',
   'settings.signOut': 'Đăng xuất',
   'settings.email': 'Email',
   'settings.role': 'Vai trò',

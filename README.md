@@ -47,15 +47,15 @@ Your team already has a favourite chat app. Simple is designed to feel like it, 
 
 |                     | Minimal: flat, calm, easy to read | Liquid: frosted glass with depth |
 | ------------------- | --------------------------------- | -------------------------------- |
-| **Neutral**         | Next                              |                                  |
+| **Neutral**         | **Available**                     |                                  |
 | **WhatsApp style**  | **Available now**                 | Planned                          |
-| **Zalo style**      | Next                              | Planned                          |
-| **Messenger style** | Next                              | Planned                          |
-| **Telegram style**  | Next                              | Planned                          |
+| **Zalo style**      | **Available**                     | Planned                          |
+| **Messenger style** | **Available**                     | Planned                          |
+| **Telegram style**  | **Available**                     | Planned                          |
 
-A preview of the four minimal themes coming next:
+Each person picks their own in Settings, and it follows them to every device. Neutral, Zalo, Messenger and Telegram style:
 
-<img src="docs/images/themes-preview.jpg" alt="Preview of the Neutral, Zalo, Messenger and Telegram style themes">
+<img src="docs/images/themes-preview.jpg" alt="The Neutral, Zalo, Messenger and Telegram style themes">
 
 Every colour lives in one shared package, so a theme is a short list of values, not a redesign. Want your own brand colours? Start with [`packages/brand/src/themes.ts`](packages/brand/src/themes.ts).
 
@@ -91,7 +91,8 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 
 - [x] One-to-one chat with bots, approvals, files, offline
 - [x] One-command installer
-- [ ] More themes and a theme picker
+- [x] Five minimal themes and a theme picker
+- [ ] Four Liquid themes
 - [ ] Group channels with people and bots together
 - [ ] Inviting teammates, roles and permissions
 - [ ] iOS and Android apps with React Native

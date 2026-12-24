@@ -68,7 +68,7 @@ export function FileTiles<T extends TileFile>(props: {
           onClick={() => onOpen?.(file)}
           aria-label={t('files.open', { name: file.name })}
           className={cx(
-            'relative flex min-h-14 w-80 max-w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2 text-left',
+            'relative flex min-h-14 w-80 max-w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2 text-left text-ink',
             mine ? 'bg-file-me' : 'bg-file-them',
           )}
         >

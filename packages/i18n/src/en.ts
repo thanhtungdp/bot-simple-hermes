@@ -112,6 +112,8 @@ export const en: Record<MessageKey, string> = {
   'settings.title': 'Settings',
   'settings.profile': 'Profile',
   'settings.agents': 'Agent connections',
+  'settings.theme': 'Theme',
+  'settings.themeHint': 'Pick a familiar look. It follows your account on every device',
   'settings.signOut': 'Sign out',
   'settings.email': 'Email',
   'settings.role': 'Role',

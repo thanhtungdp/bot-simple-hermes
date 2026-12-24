@@ -14,6 +14,8 @@ export const users = pgTable(
     locale: text('locale', { enum: ['vi', 'en'] })
       .notNull()
       .default('vi'),
+    /** Máy chủ không kiểm tra tên theme, app tự dùng mặc định khi gặp tên lạ. */
+    theme: text('theme').notNull().default('whatsapp-flat'),
     disabledAt: at('disabled_at'),
     createdAt: createdAt(),
     updatedAt: at('updated_at').notNull().defaultNow(),

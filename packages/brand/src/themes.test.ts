@@ -15,11 +15,12 @@ const contrast = (a: string, b: string) => {
 
 const TEXT_PAIRS: [keyof ThemeTokens, keyof ThemeTokens][] = [
   ['ink', 'surface'],
-  ['ink', 'selected'],
+  ['selectedInk', 'selected'],
+  ['selectedAccent', 'selected'],
   ['muted', 'surface'],
   ['muted', 'hover'],
   ['muted', 'wall'],
-  ['muted', 'selected'],
+  ['selectedMuted', 'selected'],
   ['accent', 'surface'],
   ['accent', 'secondary'],
   ['onAccent', 'accent'],

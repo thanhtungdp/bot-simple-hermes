@@ -57,7 +57,7 @@ export default function SheetView({ file }: { file: FileInfo }) {
               onClick={() => setActive(index)}
               className={cx(
                 'min-h-11 shrink-0 rounded-xl px-4 font-semibold',
-                index === active ? 'bg-selected text-accent' : 'text-muted hover:bg-hover',
+                index === active ? 'row-selected text-accent' : 'text-muted hover:bg-hover',
               )}
             >
               {name}

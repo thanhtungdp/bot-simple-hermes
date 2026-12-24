@@ -24,7 +24,7 @@ export default function SettingsPage() {
       aria-current={current === id ? 'page' : undefined}
       className={cx(
         'flex min-h-11 items-center gap-3 rounded-2xl px-4 font-semibold',
-        current === id ? 'bg-selected' : 'hover:bg-hover',
+        current === id ? 'row-selected' : 'hover:bg-hover',
       )}
     >
       <Icon name={icon} size={20} />
