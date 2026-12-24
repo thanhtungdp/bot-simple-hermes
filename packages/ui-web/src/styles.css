@@ -40,6 +40,8 @@
   --animate-pop: s-pop 0.22s ease-out;
   --animate-flash: s-flash 2.4s ease-out;
   --animate-dot: s-dot 1s ease-in-out infinite;
+  --animate-ripple: s-ripple 2.6s ease-out infinite;
+  --animate-lean: s-lean 1.6s ease-in-out infinite;
 }
 
 @layer base {
@@ -95,6 +97,22 @@
   }
   30% {
     transform: translateY(-4px);
+  }
+}
+
+@keyframes s-ripple {
+  from {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes s-lean {
+  50% {
+    transform: rotate(-5deg) scale(1.05);
   }
 }
 

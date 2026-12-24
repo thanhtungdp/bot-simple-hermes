@@ -1,11 +1,13 @@
 import type { BotMood } from '@simple/brand'
 import { BotFace, cx, IconButton } from '@simple/ui-web'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { describeError } from '../../lib/describe-error'
 import { useColumns } from '../../lib/use-media'
 import { BotProblem, type CallPhase } from './call-line'
+import { Pulse, Waves } from './call-motion'
 import { useCall, useCalls } from './call-provider'
+import { CallSteps } from './call-steps'
 import type { CallState } from './call-store'
 
 const MOODS: Record<CallPhase, BotMood> = {
@@ -40,30 +42,6 @@ function Status({ call }: { call: CallState }) {
     <span className="flex shrink-0 items-center gap-2 text-[14px] whitespace-nowrap text-muted">
       <span role="status">{t(quiet ? 'call.muted' : `call.${phase}`)}</span>
       {since !== null && <Timer since={since} />}
-    </span>
-  )
-}
-
-/** Vòng sáng quanh mặt bot lớn theo tiếng người nói. Vẽ thẳng vào thẻ để không dựng lại cả màn hình. */
-function Pulse({ children }: { children: ReactNode }) {
-  const calls = useCalls()
-  const ring = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    let frame = 0
-    let shown = 0
-    const draw = () => {
-      shown += (calls.level() - shown) * 0.25
-      if (ring.current) ring.current.style.transform = `scale(${1 + shown * 0.45})`
-      frame = requestAnimationFrame(draw)
-    }
-    draw()
-    return () => cancelAnimationFrame(frame)
-  }, [calls])
-  return (
-    <span className="relative grid size-38 place-items-center">
-      <span ref={ring} className="absolute inset-0 rounded-full bg-accent/15" />
-      <span className="absolute inset-3 rounded-full bg-accent/15" />
-      <span className="relative">{children}</span>
     </span>
   )
 }
@@ -136,7 +114,7 @@ function OpenCall({ call }: { call: CallState }) {
           phone && 'justify-center',
         )}
       >
-        <Pulse>
+        <Pulse phase={phase}>
           {agent && (
             <BotFace color={agent.color} shape={agent.shape} mood={MOODS[phase]} size={92} />
           )}
@@ -144,6 +122,12 @@ function OpenCall({ call }: { call: CallState }) {
         <div className="flex flex-col items-center">
           <h2 className="text-xl font-bold">{title}</h2>
           <Status call={call} />
+        </div>
+        <div className="flex min-h-28 max-w-full items-center justify-center">
+          {(phase === 'listening' || phase === 'hearing') && (
+            <Waves active={phase === 'hearing'} muted={muted} />
+          )}
+          {phase === 'thinking' && <CallSteps conversationId={conversation.id} />}
         </div>
         <div
           aria-live="polite"
