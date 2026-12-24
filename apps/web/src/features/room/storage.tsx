@@ -44,7 +44,11 @@ function ByDay<T extends { createdAt: string }>(props: {
   children: (items: T[]) => ReactNode
 }) {
   const { locale } = useLocale()
-  const days = Map.groupBy(props.items, ({ createdAt }) => dayLabel(createdAt, locale))
+  const days = new Map<string, T[]>()
+  for (const item of props.items) {
+    const day = dayLabel(item.createdAt, locale)
+    days.set(day, [...(days.get(day) ?? []), item])
+  }
   return [...days].map(([day, items]) => (
     <section key={day} className="mb-4">
       <h3 className="mb-1.5 text-[13px] font-semibold text-muted">{day}</h3>
