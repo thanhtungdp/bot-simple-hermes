@@ -2,25 +2,34 @@ import { Button, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useLocale } from '../../app/locale'
-import { useOrganization } from '../../app/organization'
 import { useSession } from '../../app/session'
-import { ApiError, api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
+import { api } from '../../lib/api'
 import { useTask } from '../../lib/use-task'
 import { AuthLayout } from './auth-layout'
+import { CodeLogin } from './code-login'
 import { FormError } from './form-error'
+import { OtherWays } from './other-ways'
 import { PasswordField } from './password-field'
+import { describeReturn, describeSignInError, type SignInWay } from './sign-in-error'
 
 export function LoginPage() {
   const { t } = useLocale()
   const { me, refresh } = useSession()
-  const { organization } = useOrganization()
-  const from = (useLocation().state as { from?: string } | null)?.from
+  const { state, search } = useLocation()
+  const next = (state as { from?: string } | null)?.from ?? '/'
+  const [way, setWay] = useState<SignInWay>('password')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const { busy, error, run } = useTask()
-  if (me) return <Navigate to={from ?? '/'} replace />
+  if (me) return <Navigate to={next} replace />
 
+  if (way === 'code') {
+    return (
+      <AuthLayout title={t('login.codeTitle')}>
+        <CodeLogin email={email} onEmail={setEmail} onBack={() => setWay('password')} />
+      </AuthLayout>
+    )
+  }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     void run(async () => {
@@ -28,15 +37,6 @@ export function LoginPage() {
       await refresh()
     })
   }
-  const wrong = error instanceof ApiError && [400, 401].includes(error.status)
-  const disabled = error instanceof ApiError && error.status === 403
-  const message = wrong
-    ? t('login.wrong')
-    : disabled
-      ? t('login.disabled')
-      : error
-        ? describeError(t, error)
-        : undefined
   return (
     <AuthLayout title={t('login.title')}>
       <form onSubmit={submit} className="flex flex-col gap-4">
@@ -55,16 +55,20 @@ export function LoginPage() {
           value={password}
           onChange={setPassword}
         />
-        <FormError message={message} />
+        <Link
+          to="/forgot"
+          className="-my-2 flex min-h-11 items-center self-end font-semibold text-accent"
+        >
+          {t('forgot.link')}
+        </Link>
+        <FormError
+          message={describeSignInError(t, error, 'password') ?? describeReturn(t, search)}
+        />
         <Button type="submit" loading={busy}>
           {t('login.submit')}
         </Button>
-        {organization.mail && (
-          <Link to="/forgot" className="flex min-h-11 items-center justify-center text-accent">
-            {t('forgot.title')}
-          </Link>
-        )}
       </form>
+      <OtherWays next={next} onCode={() => setWay('code')} />
     </AuthLayout>
   )
 }

@@ -4,8 +4,9 @@ import { eq } from 'drizzle-orm'
 import { buildOpenApi } from './http/openapi'
 import { createRegistry } from './kernel/registry'
 import { operations } from './modules'
-import { createSetupLink } from './modules/auth'
+import { createResetLink, createSetupLink } from './modules/auth'
 import { createBackup } from './modules/system'
+import { findUserByEmail } from './modules/users'
 import { migrate, startRuntime } from './platform/bootstrap'
 import { loadConfig } from './platform/config'
 import { VERSION } from './version'
@@ -28,6 +29,21 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
         .limit(1)
       if (owner) throw new Error('Bản cài này đã có chủ sở hữu')
       console.log(await createSetupLink(database.db, config.PUBLIC_URL))
+    } finally {
+      await database.close()
+    }
+  },
+
+  /** Đường lui khi quản trị quên mật khẩu mà máy chủ chưa gửi được email. */
+  'reset-link': async ([email = '']) => {
+    const config = loadConfig()
+    const database = createDatabase(config.DATABASE_URL, { max: 1 })
+    try {
+      const user = await findUserByEmail(database.db, email.toLowerCase())
+      if (!user) throw new Error('Không có tài khoản nào dùng email này')
+      console.log(
+        await database.db.transaction((tx) => createResetLink(tx, config.PUBLIC_URL, user.id)),
+      )
     } finally {
       await database.close()
     }

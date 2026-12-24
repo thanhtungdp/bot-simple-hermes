@@ -13,7 +13,7 @@ import {
 import { api } from '../lib/api'
 
 const KEY = 'simple.organization'
-const NONE: Organization = { name: '', logo: null, mail: false }
+const NONE: Organization = { name: '', logo: null, mail: false, providers: [] }
 
 function readCached(): Organization {
   try {

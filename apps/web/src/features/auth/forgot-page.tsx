@@ -2,6 +2,7 @@ import { Button, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { useLocale } from '../../app/locale'
+import { useOrganization } from '../../app/organization'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
@@ -10,6 +11,7 @@ import { FormError } from './form-error'
 
 export function ForgotPage() {
   const { t } = useLocale()
+  const { organization } = useOrganization()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const { busy, error, run } = useTask()
@@ -25,6 +27,8 @@ export function ForgotPage() {
       {t('forgot.back')}
     </Link>
   )
+  if (!organization.mail)
+    return <AuthLayout title={t('forgot.title')} lead={t('forgot.askAdmin')} children={back} />
   if (sent)
     return <AuthLayout title={t('forgot.sent')} lead={t('forgot.sentHint')} children={back} />
   return (

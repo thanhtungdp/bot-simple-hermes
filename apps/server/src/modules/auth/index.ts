@@ -7,7 +7,8 @@ import { resetPassword } from './operations/reset-password'
 
 export { authenticateSession } from './authenticate'
 export { type Auth, createAuth } from './better-auth'
-export { createSetupLink } from './one-time-links'
+export { createResetLink, createSetupLink } from './one-time-links'
+export { enabledProviders } from './providers'
 export { authHeaders, registerAuthRoutes } from './routes'
 export const authOperations = [
   createOwnerAccount,

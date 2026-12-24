@@ -27,11 +27,11 @@ const iconsOf = ({ logo }: Organization) =>
 export function registerOrganization(app: FastifyInstance, services: Services) {
   app.get('/v1/organization', async (_request, reply) => {
     reply.header('cache-control', 'no-cache')
-    return publicInfo(services.db)
+    return publicInfo(services.db, services.config)
   })
 
   app.get('/manifest.webmanifest', async (_request, reply) => {
-    const organization = await publicInfo(services.db)
+    const organization = await publicInfo(services.db, services.config)
     const name = organization.name || APP_NAME
     return reply
       .header('content-type', 'application/manifest+json')

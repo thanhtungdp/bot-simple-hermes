@@ -24,7 +24,11 @@ export const SignIn = z.object({
   id: Id,
   userId: Id,
   userName: z.string(),
-  outcome: z.enum(['ok', 'wrongPassword', 'disabled']),
+  outcome: z.enum(['ok', 'wrongPassword', 'wrongCode', 'disabled']),
+  method: z
+    .enum(['password', 'code', 'google', 'microsoft'])
+    .nullable()
+    .describe('Rỗng với các lần trước khi có nhiều cách đăng nhập.'),
   ipAddress: z.string().nullable(),
   userAgent: z.string().nullable(),
   createdAt: Timestamp,

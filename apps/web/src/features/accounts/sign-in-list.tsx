@@ -18,10 +18,11 @@ export function SignInList({ userId }: { userId?: string }) {
       render={(item) => {
         const device = deviceName(item.userAgent) || t('history.unknownDevice')
         const outcome = t(`history.${item.outcome}`)
+        const way = item.method && item.method !== 'password' && t(`history.by.${item.method}`)
         return (
           <HistoryRow
             title={userId ? outcome : item.userName}
-            detail={[!userId && outcome, device, item.ipAddress].filter(Boolean).join(', ')}
+            detail={[!userId && outcome, way, device, item.ipAddress].filter(Boolean).join(', ')}
             time={momentLabel(item.createdAt, locale)}
             bad={item.outcome !== 'ok'}
           />

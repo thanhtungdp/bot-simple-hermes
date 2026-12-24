@@ -1,14 +1,20 @@
 import { z } from 'zod'
 import { Id } from './common'
 
+/** Nơi khác mà người dùng có thể đăng nhập bằng tài khoản của họ. */
+export const SignInProvider = z.enum(['google', 'microsoft'])
+export type SignInProvider = z.infer<typeof SignInProvider>
+
 /** Phần ai mở trang đăng nhập cũng thấy, nên không chứa gì riêng tư. */
 export const Organization = z.object({
   /** Trống khi chưa đặt, app hiện tên Simple. */
   name: z.string(),
   /** Mã logo, đổi logo là đổi mã. */
   logo: Id.nullable(),
-  /** Máy chủ gửi được email, nên người dùng tự lấy lại được mật khẩu. */
+  /** Máy chủ gửi được email, nên người dùng nhận được mã đăng nhập và link đặt lại mật khẩu. */
   mail: z.boolean(),
+  /** Các nút đăng nhập khác, có khi quản trị đã cấu hình. */
+  providers: z.array(SignInProvider),
 })
 export type Organization = z.infer<typeof Organization>
 

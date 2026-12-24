@@ -38,6 +38,7 @@ import type {
   SharedFilter,
   SharedLink,
   SignIn,
+  SignInProvider,
   System,
   SystemSettings,
   Topic,
@@ -187,6 +188,11 @@ export const api = {
   setReading: (reading: Me['reading']) => request('POST', '/v1/me/reading', reading),
   signIn: (email: string, password: string) =>
     request('POST', '/auth/sign-in/email', { email, password }),
+  sendCode: (email: string) => request('POST', '/auth/code', { email }),
+  signInWithCode: (email: string, otp: string) =>
+    request('POST', '/auth/sign-in/email-otp', { email, otp }),
+  signInWith: (provider: SignInProvider, next: string) =>
+    request<{ url: string }>('POST', '/auth/sign-in/social', { provider, next }),
   signOut: () => request('POST', '/auth/sign-out', {}),
   setup: (body: NewAccount) => request('POST', '/auth/setup', body),
   join: (body: NewAccount) => request('POST', '/auth/join', body),

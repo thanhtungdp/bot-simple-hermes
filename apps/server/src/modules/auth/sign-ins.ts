@@ -2,35 +2,78 @@ import { signIns, users } from '@simple/db'
 import { and, desc, eq, isNull, lt, or } from 'drizzle-orm'
 import type { FastifyRequest } from 'fastify'
 import { z } from 'zod'
+import type { Logger } from '../../platform/logger'
 import type { Services } from '../../platform/services'
 import { findUserByEmail } from '../users'
 
 const SEEN_GAP_MS = 5 * 60_000
 const MAX_AGENT = 300
-const OUTCOMES: Record<number, (typeof signIns.$inferInsert)['outcome']> = {
-  200: 'ok',
-  401: 'wrongPassword',
-  403: 'disabled',
-}
-const Body = z.object({ email: z.string().trim().toLowerCase() })
+type Outcome = (typeof signIns.$inferInsert)['outcome']
+type Method = NonNullable<(typeof signIns.$inferInsert)['method']>
 
-/** Ghi lại một lần đăng nhập. Ghi lỗi thì chỉ báo log, người dùng vẫn vào được. */
-export async function recordSignIn(services: Services, request: FastifyRequest, status: number) {
-  const outcome = OUTCOMES[status]
-  const email = Body.safeParse(request.body).data?.email
-  if (!outcome || !email) return
+const Body = z.object({ email: z.string().trim().toLowerCase() })
+const PATHS: Record<string, Method> = {
+  '/sign-in/email': 'password',
+  '/sign-in/email-otp': 'code',
+}
+
+/** Người này đang vào bằng cách nào. Phiên sinh ra khi đổi mật khẩu thì không tính. */
+export function methodOf(
+  context: { path?: string | undefined; params?: Record<string, unknown> | undefined } | null,
+): Method | undefined {
+  if (context?.path !== '/callback/:id') return PATHS[context?.path ?? '']
+  const { id } = context.params ?? {}
+  return id === 'google' || id === 'microsoft' ? id : undefined
+}
+
+/** Ghi lỗi thì chỉ báo log, người dùng vẫn vào được. */
+async function record(
+  { db }: Services,
+  log: Pick<Logger, 'error'>,
+  row: typeof signIns.$inferInsert,
+) {
   try {
-    const user = await findUserByEmail(services.db, email)
-    if (!user) return
-    await services.db.insert(signIns).values({
-      userId: user.id,
-      outcome,
-      ipAddress: request.ip,
-      userAgent: request.headers['user-agent']?.slice(0, MAX_AGENT) ?? null,
-    })
+    await db.insert(signIns).values({ ...row, userAgent: row.userAgent?.slice(0, MAX_AGENT) })
   } catch (error) {
-    request.log.error({ err: error }, 'Không ghi được lịch sử đăng nhập')
+    log.error({ err: error }, 'Không ghi được lịch sử đăng nhập')
   }
+}
+
+/** Vào được, hoặc đúng mật khẩu mà tài khoản đang khóa. */
+export async function recordSession(
+  services: Services,
+  log: Pick<Logger, 'error'>,
+  session: { userId: string; ipAddress?: string | null; userAgent?: string | null },
+  method: Method | undefined,
+  outcome: Extract<Outcome, 'ok' | 'disabled'>,
+) {
+  if (!method) return
+  const { userId, ipAddress, userAgent } = session
+  await record(services, log, {
+    userId,
+    outcome,
+    method,
+    ipAddress: ipAddress || null,
+    userAgent: userAgent || null,
+  })
+}
+
+/** Gõ sai mật khẩu hoặc sai mã. */
+export async function recordFailure(
+  services: Services,
+  request: FastifyRequest,
+  method: 'password' | 'code',
+) {
+  const email = Body.safeParse(request.body).data?.email
+  const user = email && (await findUserByEmail(services.db, email))
+  if (!user) return
+  await record(services, request.log as Pick<Logger, 'error'>, {
+    userId: user.id,
+    outcome: method === 'code' ? 'wrongCode' : 'wrongPassword',
+    method,
+    ipAddress: request.ip,
+    userAgent: request.headers['user-agent'] ?? null,
+  })
 }
 
 export function findSignIns(
@@ -43,6 +86,7 @@ export function findSignIns(
       userId: signIns.userId,
       userName: users.name,
       outcome: signIns.outcome,
+      method: signIns.method,
       ipAddress: signIns.ipAddress,
       userAgent: signIns.userAgent,
       createdAt: signIns.createdAt,

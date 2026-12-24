@@ -38,7 +38,7 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.13 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
+Bản 0.14 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
 (một năm dữ liệu) trên hai nhân xử lý: 95% lần mở nhóm xong trong 0,07 giây.
 
 |                              |                                                                                                             |
@@ -135,9 +135,32 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 
 - **Cập nhật:** bấm **Cập nhật** trong Cài đặt, Hệ thống, hoặc chạy lại đúng lệnh đó. Từ bản 0.3 trở về trước, chạy xong thì chạy lại thêm một lần để có nút này.
 - **Sao lưu:** tự chạy mỗi đêm vào `/opt/simple/data/backups`. Hãy chép thư mục đó và file `/opt/simple/.env` sang máy khác, vì cần khóa trong `.env` mới khôi phục được. Khôi phục trong Cài đặt, Hệ thống.
-- **Email:** không bắt buộc. Nhập máy chủ SMTP trong Cài đặt để gửi lời mời và lấy lại mật khẩu.
+- **Email:** không bắt buộc. Nhập máy chủ SMTP trong Cài đặt để gửi lời mời, mã đăng nhập và link lấy lại mật khẩu.
+- **Đăng nhập bằng Google, Microsoft:** xem [phần dưới](#đăng-nhập-bằng-google-và-microsoft).
+- **Quên mật khẩu mà chưa có email:** chạy `docker compose exec api node dist/cli.js reset-link <email>` trong `/opt/simple` để lấy link đặt lại.
 - **Máy đã có Nginx hoặc Caddy:** thêm `--behind-proxy`.
 - **Xem mọi lựa chọn:** `install.sh --help`
+
+### Đăng nhập bằng Google và Microsoft
+
+Không bắt buộc. Ai có email trùng với tài khoản trong Simple thì vào được ngay. Email lạ thì không tự tạo được tài khoản, phải được mời trước.
+
+1. Tạo ứng dụng loại **Web** ở [Google Cloud, Credentials](https://console.cloud.google.com/apis/credentials) hoặc [Microsoft Entra, App registrations](https://entra.microsoft.com), rồi khai báo địa chỉ quay lại:
+   - Google: `https://chat.congty.vn/auth/callback/google`
+   - Microsoft: `https://chat.congty.vn/auth/callback/microsoft`
+2. Điền vào `/opt/simple/.env`. Nơi nào đủ mã và khóa thì nút mới hiện:
+
+   ```bash
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   MICROSOFT_CLIENT_ID=
+   MICROSOFT_CLIENT_SECRET=
+   MICROSOFT_TENANT_ID=
+   ```
+
+3. Chạy `cd /opt/simple && sudo docker compose up -d`.
+
+Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` là **Directory (tenant) ID**. Thiếu mã này, Simple từ chối tài khoản công ty mà Microsoft chưa xác nhận tên miền email, vì công ty khác có thể tự khai email của bạn.
 
 ## Dữ liệu là của bạn
 
@@ -167,6 +190,7 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Gợi ý và cài giúp màn hình bot, gọi thoại khi Hermes chưa có
 - [x] Bảng người dùng, chọn bot cho từng người, lịch sử đăng nhập và nhật ký
 - [x] Icon nhóm với màu đơn sắc hoặc gradient
+- [x] Đăng nhập bằng Google, Microsoft hoặc mã gửi qua email
 - [ ] Mini app và sơ đồ trách nhiệm
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes

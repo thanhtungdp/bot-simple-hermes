@@ -38,7 +38,7 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.13 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
+Version 0.14 works end to end, from install to finished file. Load tested with 100 people online, 300 groups and over
 3 million messages (a year of data) on two CPU cores: 95% of group opens finish within 0.07 s.
 
 |                                |                                                                                                                        |
@@ -135,9 +135,32 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 
 - **Updating:** press **Update** in Settings, System, or run the same command again. Coming from 0.3 or earlier, run the command once more after it finishes to get the button.
 - **Backups:** made every night in `/opt/simple/data/backups`. Copy that folder and `/opt/simple/.env` to another machine, because the keys in `.env` are needed to restore. You can restore from Settings, System.
-- **Email:** optional. Enter your SMTP server in Settings to send invites and password resets.
+- **Email:** optional. Enter your SMTP server in Settings to send invites, sign-in codes and password resets.
+- **Google and Microsoft sign-in:** see [below](#google-and-microsoft-sign-in).
+- **Forgot your password before email is set up?** Run `docker compose exec api node dist/cli.js reset-link <email>` in `/opt/simple` to get a reset link.
 - **Already running Nginx or Caddy?** Add `--behind-proxy`.
 - **All options:** `install.sh --help`
+
+### Google and Microsoft sign-in
+
+Optional. People whose email matches their Simple account get straight in. Unknown emails cannot create an account and need an invite first.
+
+1. Create a **Web** app in [Google Cloud, Credentials](https://console.cloud.google.com/apis/credentials) or [Microsoft Entra, App registrations](https://entra.microsoft.com), with this redirect address:
+   - Google: `https://chat.company.com/auth/callback/google`
+   - Microsoft: `https://chat.company.com/auth/callback/microsoft`
+2. Fill in `/opt/simple/.env`. A button appears only when both its ID and secret are set:
+
+   ```bash
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   MICROSOFT_CLIENT_ID=
+   MICROSOFT_CLIENT_SECRET=
+   MICROSOFT_TENANT_ID=
+   ```
+
+3. Run `cd /opt/simple && sudo docker compose up -d`.
+
+For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (tenant) ID**. Without it, Simple refuses company accounts whose email domain Microsoft has not verified, because another company could claim your email.
 
 ## Your data stays yours
 
@@ -167,6 +190,7 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] Guided setup of the bot's screen and voice calls when Hermes lacks them
 - [x] People table with per-person bot access, sign-in history and activity log
 - [x] Channel icons with solid or gradient colors
+- [x] Sign in with Google, Microsoft or an email code
 - [ ] Mini apps and accountability chart
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes

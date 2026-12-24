@@ -8,7 +8,11 @@ export const users = pgTable(
     id: id(),
     name: text('name').notNull(),
     email: text('email').notNull(),
-    emailVerified: boolean('email_verified').notNull().default(false),
+    /**
+     * Luôn đúng: tài khoản chỉ có được qua link quản trị gửi. Để `false` thì Better Auth xóa mật khẩu
+     * và mọi phiên của người đó ở lần đầu họ vào bằng mã, và không cho nối Google hay Microsoft.
+     */
+    emailVerified: boolean('email_verified').notNull().default(true),
     /** Mã ảnh đại diện trong kho file. */
     image: text('image'),
     title: text('title').notNull().default(''),
@@ -50,7 +54,8 @@ export const signIns = pgTable(
   {
     id: id(),
     userId: userId(),
-    outcome: text('outcome', { enum: ['ok', 'wrongPassword', 'disabled'] }).notNull(),
+    outcome: text('outcome', { enum: ['ok', 'wrongPassword', 'wrongCode', 'disabled'] }).notNull(),
+    method: text('method', { enum: ['password', 'code', 'google', 'microsoft'] }),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
     createdAt: createdAt(),

@@ -38,6 +38,14 @@ const Env = z.object({
   UPDATE_CHECK_URL: z
     .url()
     .default('https://raw.githubusercontent.com/thanhtungdp/bot-simple-hermes/main/package.json'),
+  /** Đủ cả mã và khóa thì trang đăng nhập mới hiện nút tương ứng. */
+  GOOGLE_CLIENT_ID: z.string().trim().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().trim().default(''),
+  MICROSOFT_CLIENT_ID: z.string().trim().default(''),
+  MICROSOFT_CLIENT_SECRET: z.string().trim().default(''),
+  MICROSOFT_TENANT_ID: z
+    .union([z.uuid().toLowerCase(), z.enum(['common', 'organizations', 'consumers'])])
+    .default('common'),
   MIGRATIONS_DIR: z.string().optional(),
 })
 

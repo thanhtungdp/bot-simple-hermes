@@ -25,6 +25,6 @@ export const updateOrganization = defineOperation({
     }
     await writeSetting(ctx.tx, 'organization', next)
     if (current.logo && current.logo !== next.logo) await deleteLogo(storage, current.logo)
-    return publicInfo(ctx.tx)
+    return publicInfo(ctx.tx, ctx.services.config)
   },
 })

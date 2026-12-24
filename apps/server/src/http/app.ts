@@ -53,7 +53,7 @@ function registerRequestLog(app: FastifyInstance) {
 
 export async function createApp(services: Services, logger: Logger): Promise<FastifyInstance> {
   const registry = createRegistry(operations)
-  const auth = createAuth(services)
+  const auth = createAuth(services, logger)
   const hub = createHub()
   const app = Fastify({
     loggerInstance: logger as never,

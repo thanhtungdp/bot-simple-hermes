@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.13.0"
+    "version": "0.14.0"
   },
   "security": [
     {
@@ -170,8 +170,26 @@
                             "enum": [
                               "ok",
                               "wrongPassword",
+                              "wrongCode",
                               "disabled"
                             ]
+                          },
+                          "method": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "password",
+                                  "code",
+                                  "google",
+                                  "microsoft"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Rỗng với các lần trước khi có nhiều cách đăng nhập."
                           },
                           "ipAddress": {
                             "type": [
@@ -196,6 +214,7 @@
                           "userId",
                           "userName",
                           "outcome",
+                          "method",
                           "ipAddress",
                           "userAgent",
                           "createdAt"
@@ -24389,12 +24408,23 @@
                     },
                     "mail": {
                       "type": "boolean"
+                    },
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "google",
+                          "microsoft"
+                        ]
+                      }
                     }
                   },
                   "required": [
                     "name",
                     "logo",
-                    "mail"
+                    "mail",
+                    "providers"
                   ],
                   "additionalProperties": false
                 }
@@ -24475,12 +24505,23 @@
                     },
                     "mail": {
                       "type": "boolean"
+                    },
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "google",
+                          "microsoft"
+                        ]
+                      }
                     }
                   },
                   "required": [
                     "name",
                     "logo",
-                    "mail"
+                    "mail",
+                    "providers"
                   ],
                   "additionalProperties": false
                 }
