@@ -41,36 +41,36 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 Bản 0.9 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
 (một năm dữ liệu) trên hai nhân xử lý: 95% lần mở nhóm xong trong 0,07 giây.
 
-|                              |                                                                                         |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| **Chat với bot**             | Nhắn riêng từng bot, thấy chữ hiện dần, có bảng và định dạng, dừng hoặc làm lại được    |
-| **Nhắn riêng đồng nghiệp**   | Trò chuyện 1:1 giữa hai người, có file, bảng tin và tìm kiếm như với bot                |
-| **Giữ, vuốt để trả lời**     | Giữ vào tin để thả cảm xúc, trích dẫn, sao chép. Vuốt ngang để trả lời ngay             |
-| **Bôi đen để hỏi thêm**      | Chọn một đoạn trong tin để lưu ghi chú, hoặc hỏi thêm trong luồng riêng                 |
-| **Topic trong nhóm**         | Chia một nhóm thành nhiều topic như Telegram, mỗi topic có số chưa đọc và tắt báo riêng |
-| **Biết bot đã nhận việc**    | Bot thả tim khi nhận tin, đổi thành like khi trả lời xong. Mỗi bot chọn được kiểu riêng |
+|                              |                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| **Chat với bot**             | Nhắn riêng từng bot, thấy chữ hiện dần, có bảng và định dạng, dừng hoặc làm lại được      |
+| **Nhắn riêng đồng nghiệp**   | Trò chuyện 1:1 giữa hai người, có file, bảng tin và tìm kiếm như với bot                  |
+| **Giữ, vuốt để trả lời**     | Giữ vào tin để thả cảm xúc, trích dẫn, sao chép. Vuốt ngang để trả lời ngay               |
+| **Bôi đen để hỏi thêm**      | Chọn một đoạn trong tin để lưu ghi chú, hoặc hỏi thêm trong luồng riêng                   |
+| **Topic trong nhóm**         | Chia một nhóm thành nhiều topic như Telegram, mỗi topic có số chưa đọc và tắt báo riêng   |
+| **Biết bot đã nhận việc**    | Bot thả tim khi nhận tin, đổi thành like khi trả lời xong. Mỗi bot chọn được kiểu riêng   |
 | **Gọi thoại với bot**        | Nói như gọi điện, bot trả lời bằng giọng. Miễn phí, hoặc liền mạch khi Hermes có GPT-Live |
-| **Tin thoại**                | Thu tới 10 phút, nghe lại nhanh 1,5x hoặc 2x. Bot đọc được khi Hermes có nhận giọng nói |
-| **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                   |
-| **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file                  |
-| **Xem file tại chỗ**         | Ảnh, PDF, Excel, CSV, Markdown, văn bản, âm thanh và video, không cần rời khung chat    |
-| **Duyệt trước khi gửi**      | File bot làm ra có thể chờ "Duyệt và gửi", hoặc trả lại kèm lời dặn cần sửa chỗ nào     |
-| **Bảng tin của nhóm**        | Ghim tin, nhắc hẹn, ghi chú, bình chọn, và mọi ảnh, file, link gom về một chỗ           |
-| **Kho lưu trữ**              | Tìm lại ảnh, file, link theo tên, loại, người gửi và ngày gửi                           |
-| **Tin tự xóa**               | Tự dọn sau 1, 7 hoặc 90 ngày. Tắt báo hay ghim cuộc trò chuyện cho riêng mình           |
-| **Dịch ngay trong chat**     | Đọc mọi tin bằng ngôn ngữ của mình, do bot dịch                                         |
-| **Chỉnh từng bot**           | Chọn skill, cách nhớ, và cách xử lý tin mới khi đang bận                                |
-| **Nhóm quyền tự tạo**        | Ai được tạo kênh, dùng bot, duyệt việc, quản lý người, rồi xem thử app bằng quyền đó    |
-| **Mang tên công ty bạn**     | Đặt tên và logo tổ chức, hiện ở màn hình đăng nhập và trong app                         |
-| **Tự vận hành**              | Sao lưu mỗi đêm, trang Hệ thống, nút cập nhật, email lời mời và lấy lại mật khẩu        |
-| **Cảm xúc và tìm kiếm**      | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin               |
-| **Dễ đọc**                   | Bốn cỡ chữ, bốn kiểu chữ, chữ đậm và nền rõ, lưu theo tài khoản                         |
-| **Hình nền chat**            | Mười hai hình nền nhẹ, chọn chung hoặc riêng cho từng nhóm, từng bot                    |
-| **Mất mạng vẫn dùng**        | Mở lại tin cũ khi không có mạng. Tin và file chưa gửi sẽ tự gửi sau                     |
-| **Đang dở đâu, về đúng đó**  | Quay lại nhóm nào cũng đứng đúng tin đang đọc, đúng topic và luồng đang mở              |
-| **Vừa mọi màn hình**         | Điện thoại, máy tính bảng, máy tính, và máy gập như Galaxy Z Fold, Surface Duo          |
-| **Token cho từng bot**       | Báo biến động số dư, đơn mới vào nhóm, topic hoặc cá nhân, gọi như Telegram Bot API     |
-| **Nối với hệ thống của bạn** | REST API có tài liệu OpenAPI, máy chủ MCP và webhook hai chiều                          |
+| **Tin thoại**                | Thu tới 10 phút, nghe lại nhanh 1,5x hoặc 2x. Bot đọc được khi Hermes có nhận giọng nói   |
+| **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                     |
+| **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file                    |
+| **Xem file tại chỗ**         | Ảnh, PDF, Excel, CSV, Markdown, văn bản, âm thanh và video, không cần rời khung chat      |
+| **Duyệt trước khi gửi**      | File bot làm ra có thể chờ "Duyệt và gửi", hoặc trả lại kèm lời dặn cần sửa chỗ nào       |
+| **Bảng tin của nhóm**        | Ghim tin, nhắc hẹn, ghi chú, bình chọn, và mọi ảnh, file, link gom về một chỗ             |
+| **Kho lưu trữ**              | Tìm lại ảnh, file, link theo tên, loại, người gửi và ngày gửi                             |
+| **Tin tự xóa**               | Tự dọn sau 1, 7 hoặc 90 ngày. Tắt báo hay ghim cuộc trò chuyện cho riêng mình             |
+| **Dịch ngay trong chat**     | Đọc mọi tin bằng ngôn ngữ của mình, do bot dịch                                           |
+| **Chỉnh từng bot**           | Chọn skill, cách nhớ, và cách xử lý tin mới khi đang bận                                  |
+| **Nhóm quyền tự tạo**        | Ai được tạo kênh, dùng bot, duyệt việc, quản lý người, rồi xem thử app bằng quyền đó      |
+| **Mang tên công ty bạn**     | Đặt tên và logo tổ chức, hiện ở màn hình đăng nhập và trong app                           |
+| **Tự vận hành**              | Sao lưu mỗi đêm, trang Hệ thống, nút cập nhật, email lời mời và lấy lại mật khẩu          |
+| **Cảm xúc và tìm kiếm**      | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin                 |
+| **Dễ đọc**                   | Bốn cỡ chữ, bốn kiểu chữ, chữ đậm và nền rõ, lưu theo tài khoản                           |
+| **Hình nền chat**            | Mười hai hình nền nhẹ, chọn chung hoặc riêng cho từng nhóm, từng bot                      |
+| **Mất mạng vẫn dùng**        | Mở lại tin cũ khi không có mạng. Tin và file chưa gửi sẽ tự gửi sau                       |
+| **Đang dở đâu, về đúng đó**  | Quay lại nhóm nào cũng đứng đúng tin đang đọc, đúng topic và luồng đang mở                |
+| **Vừa mọi màn hình**         | Điện thoại, máy tính bảng, máy tính, và máy gập như Galaxy Z Fold, Surface Duo            |
+| **Token cho từng bot**       | Báo biến động số dư, đơn mới vào nhóm, topic hoặc cá nhân, gọi như Telegram Bot API       |
+| **Nối với hệ thống của bạn** | REST API có tài liệu OpenAPI, máy chủ MCP và webhook hai chiều                            |
 
 <img src="docs/images/files-vi.jpg" alt="Simple trên máy gập và màn hình xem file Excel">
 
