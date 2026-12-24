@@ -4,6 +4,9 @@ export const MAX_FILES_PER_MESSAGE = 10
 /** Các cảm xúc thả được vào tin nhắn. */
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '👀'] as const
 /** Các mức tự xóa tin, tính bằng giờ. */
+/** Tin thoại dài nhất, tính bằng giây. */
+export const MAX_VOICE_SECONDS = 600
+/** Số giờ tin được giữ. */
 export const MESSAGE_TTLS = [24, 168, 2160] as const
 export const ACTIVE_RUN_STATUSES = ['queued', 'running', 'waiting'] as const
 

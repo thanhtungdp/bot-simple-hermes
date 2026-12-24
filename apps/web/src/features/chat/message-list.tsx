@@ -72,6 +72,7 @@ export function MessageList({
   const engine = useEngine()
   const { id, kind } = conversation
   const list = useRef<VListHandle>(null)
+  const frame = useRef<HTMLDivElement>(null)
   const items = useItems(conversation, threadId)
   const jump = useJump(id, items, list)
   const following = useRef(!jump.pending)
@@ -102,9 +103,14 @@ export function MessageList({
   useLayoutEffect(() => {
     if (pendingCount > 0) toBottom()
   }, [pendingCount, toBottom])
+  // Khung nhìn đổi cỡ, hoặc tin cao thêm sau khi vẽ (ảnh, bảng, nút duyệt), thì vẫn giữ ở cuối.
   useEffect(() => {
-    window.addEventListener('resize', keepBottom)
-    return () => window.removeEventListener('resize', keepBottom)
+    const view = frame.current?.querySelector('[data-messages]')
+    if (!view) return
+    const observer = new ResizeObserver(keepBottom)
+    observer.observe(view)
+    if (view.firstElementChild) observer.observe(view.firstElementChild)
+    return () => observer.disconnect()
   }, [keepBottom])
 
   const onScroll = (offset: number) => {
@@ -116,9 +122,9 @@ export function MessageList({
   }
 
   return (
-    <div className="relative min-h-0 flex-1">
+    <div ref={frame} className="relative min-h-0 flex-1">
       <LiveWatcher runIds={activeIds} onGrow={keepBottom} />
-      <VList ref={list} shift={prepended} onScroll={onScroll} className="h-full">
+      <VList data-messages ref={list} shift={prepended} onScroll={onScroll} className="h-full">
         {items.map((item) => (
           <div
             key={item.key}

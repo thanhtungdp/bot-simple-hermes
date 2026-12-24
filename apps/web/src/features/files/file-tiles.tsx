@@ -2,6 +2,7 @@ import { fileSize } from '@simple/i18n'
 import { cx, Icon } from '@simple/ui-web'
 import type { ReactNode } from 'react'
 import { useLocale } from '../../app/locale'
+import { clock } from '../voice/time'
 import { extensionOf, kindOf } from './file-kind'
 
 const MAX_WIDTH = 320
@@ -13,6 +14,7 @@ export interface TileFile {
   size: number
   width: number | null
   height: number | null
+  duration?: number | null
 }
 
 /** Chừa đúng chỗ theo kích thước ảnh, để danh sách không nhảy khi ảnh tải xong. */
@@ -81,17 +83,21 @@ export function FileTiles<T extends TileFile>(props: {
 }
 
 export function FileSummary({ file }: { file: TileFile }) {
-  const { locale } = useLocale()
+  const { t, locale } = useLocale()
   const extension = extensionOf(file.name)
   return (
     <>
       <span className="text-accent">
-        <Icon name="file" size={26} />
+        <Icon name={file.duration ? 'mic' : 'file'} size={26} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{file.name}</span>
+        <span className="block truncate font-semibold">
+          {file.duration ? t('voice.title') : file.name}
+        </span>
         <span className="block text-[12px] opacity-75">
-          {[extension, fileSize(file.size, locale)].filter(Boolean).join(' · ')}
+          {[file.duration ? clock(file.duration) : extension, fileSize(file.size, locale)]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       </span>
     </>

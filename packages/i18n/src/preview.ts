@@ -9,17 +9,19 @@ const plain = (text: string): string =>
     .replace(/^\s*\|[\s:|-]+$/gm, '')
     .replace(/^\s*\|(.*)\|\s*$/gm, (_, cells: string) => cells.replaceAll('|', ' · '))
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/^\s*(#{1,6}|>|[-*+]|```\w*)\s*/gm, '')
+    .replace(/^\s*(#{1,6}\s|>|[-*+]\s|```\w*)\s*/gm, '')
     .replace(/\*\*|__|`/g, '')
+    .replace(/\\([\\`*~<[\]|_+#>=.)-])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, MAX)
 
-/** Tin chỉ có file thì hiện tên file. */
+/** Tin chỉ có file thì hiện tên file, tin thoại thì nói rõ là tin thoại. */
 export function previewOf(
-  { text, files }: { text: string; files: readonly { name: string }[] },
+  { text, files }: { text: string; files: readonly { name: string; duration?: number | null }[] },
   t: Translate,
 ): string {
   if (text) return plain(text)
+  if (files.length === 1 && files[0]?.duration) return `🎤 ${t('voice.title')}`
   return files.length === 1 ? (files[0]?.name ?? '') : t('files.count', { count: files.length })
 }

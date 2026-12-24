@@ -32,7 +32,10 @@ export async function registerFiles(parent: FastifyInstance, services: Services)
     app.removeAllContentTypeParsers()
     app.addContentTypeParser('*', (_request, payload, done) => done(null, payload))
 
-    app.post<{ Params: { conversationId: string }; Querystring: { name?: string } }>(
+    app.post<{
+      Params: { conversationId: string }
+      Querystring: { name?: string; duration?: string }
+    }>(
       '/v1/conversations/:conversationId/files',
       { bodyLimit: services.config.MAX_FILE_MB * 1024 * 1024 + 1 },
       async (request): Promise<FileInfo> => {
@@ -40,7 +43,7 @@ export async function registerFiles(parent: FastifyInstance, services: Services)
         const mime = MIME.test(declared) ? declared.toLowerCase() : 'application/octet-stream'
         const size = Number(request.headers['content-length'])
         if (!Number.isInteger(size)) throw new AppError('bad_request', 'Thiếu Content-Length')
-        const input = { ...request.params, name: request.query.name, mime, size }
+        const input = { ...request.params, ...request.query, mime, size }
         const { id } = (await execute(services, reserveFile, input, metaOf(request))) as {
           id: string
         }

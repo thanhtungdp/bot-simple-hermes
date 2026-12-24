@@ -27,6 +27,8 @@ export const conversations = pgTable(
     title: text('title').notNull(),
     /** Có giá trị khi đây là cuộc nhắn riêng giữa `createdBy` và một bot. */
     agentId: uuid('agent_id').references((): AnyPgColumn => agents.id),
+    /** Hai mã người xếp theo thứ tự, để hai người chỉ có một cuộc nhắn riêng. */
+    pairKey: text('pair_key'),
     lastSeq: bigint('last_seq', { mode: 'number' }).notNull().default(0),
     createdBy: uuid('created_by').references(() => users.id),
     /** Tin mới tự xóa sau số giờ này. Trống là giữ mãi. */
@@ -37,6 +39,7 @@ export const conversations = pgTable(
     uniqueIndex('conversations_agent_key')
       .on(t.createdBy, t.agentId)
       .where(sql`${t.kind} = 'direct'`),
+    uniqueIndex('conversations_pair_key').on(t.pairKey),
   ],
 )
 
@@ -148,6 +151,8 @@ export const files = pgTable(
     size: bigint('size', { mode: 'number' }).notNull(),
     width: integer('width'),
     height: integer('height'),
+    /** Số giây của tin thoại. */
+    duration: integer('duration'),
     hasPreview: boolean('has_preview').notNull().default(false),
     /** Trống khi chưa nhận đủ nội dung. */
     readyAt: at('ready_at'),

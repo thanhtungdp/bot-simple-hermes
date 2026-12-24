@@ -12,7 +12,7 @@ export class OutgoingFiles {
     private readonly store: ChatStore,
   ) {}
 
-  add(blob: Blob, info: Pick<LocalFile, 'name' | 'width' | 'height'>): LocalFile {
+  add(blob: Blob, info: Pick<LocalFile, 'name' | 'width' | 'height' | 'duration'>): LocalFile {
     const key = crypto.randomUUID()
     this.blobs.set(key, blob)
     return { ...info, key, mime: blob.type, size: blob.size, uploadedId: null }

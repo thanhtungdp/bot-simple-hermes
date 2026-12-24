@@ -1,4 +1,4 @@
-import { FileName, Id } from '@simple/contracts'
+import { FileName, Id, MAX_VOICE_SECONDS } from '@simple/contracts'
 import { files } from '@simple/db'
 import { z } from 'zod'
 import { AppError } from '../../../kernel/errors'
@@ -15,6 +15,7 @@ export const reserveFile = defineOperation({
     name: FileName,
     mime: z.string().max(200),
     size: z.number().int().min(1, 'File rỗng'),
+    duration: z.coerce.number().int().min(1).max(MAX_VOICE_SECONDS).optional(),
   }),
   output: z.object({ id: Id }),
   permission: 'chat.write',

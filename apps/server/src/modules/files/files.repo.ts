@@ -13,6 +13,7 @@ export const toFileInfo = (row: FileRow): FileInfo => ({
   size: row.size,
   width: row.width,
   height: row.height,
+  duration: row.duration,
   hasPreview: row.hasPreview,
 })
 

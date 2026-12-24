@@ -38,27 +38,30 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.4 works end to end, from install to finished file.
+Version 0.5 works end to end, from install to finished file.
 
-|                                |                                                                                                    |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| **Chat with bots**             | One-to-one chats, live typing, tables and formatted answers, stop and retry                        |
-| **Approvals**                  | Bots ask before risky actions, and ask you when something is unclear                               |
-| **Files both ways**            | Send files to a bot and get files back, up to 100 MB each by default                               |
-| **Built-in viewers**           | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat                 |
-| **Review before it goes out**  | Files a bot makes can wait for "Approve and send", or go back with a note on what to fix           |
-| **Group board**                | Pinned messages, reminders, notes, polls, and every image, file and link in one place              |
-| **Self-deleting messages**     | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                             |
-| **Translate in place**         | Read any message in your own language, translated by your bot                                      |
-| **Bot settings**               | Choose skills, how a bot remembers, and what it does with a new message while busy                 |
-| **Your own permission groups** | Decide who creates channels, uses bots, approves work or manages people, then view the app as them |
-| **Your brand**                 | Set your organization's name and logo. They appear at sign-in and across the app                   |
-| **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset          |
-| **Reactions and search**       | React with an emoji, find any message with or without accents, jump straight to it                 |
-| **Easy on the eyes**           | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account             |
-| **Works offline**              | Open chats without a connection. Unsent messages and files go out by themselves later              |
-| **Fits every screen**          | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo                        |
-| **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                         |
+|                                |                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| **Chat with bots**             | One-to-one chats, live typing, tables and formatted answers, stop and retry                         |
+| **Message your colleagues**    | Private chats between two people, with the same files, board and search as bot chats                |
+| **Voice messages**             | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text  |
+| **Approvals**                  | Bots ask before risky actions, and ask you when something is unclear                                |
+| **Files both ways**            | Send files to a bot and get files back, up to 100 MB each by default                                |
+| **Built-in viewers**           | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat                  |
+| **Review before it goes out**  | Files a bot makes can wait for "Approve and send", or go back with a note on what to fix            |
+| **Group board**                | Pinned messages, reminders, notes, polls, and every image, file and link in one place               |
+| **Self-deleting messages**     | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                              |
+| **Translate in place**         | Read any message in your own language, translated by your bot                                       |
+| **Bot settings**               | Choose skills, how a bot remembers, and what it does with a new message while busy                  |
+| **Your own permission groups** | Decide who creates channels, uses bots, approves work or manages people, then view the app as them  |
+| **Your brand**                 | Set your organization's name and logo. They appear at sign-in and across the app                    |
+| **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset           |
+| **Reactions and search**       | React with an emoji, find any message with or without accents, jump straight to it                  |
+| **Easy on the eyes**           | Four text sizes, four fonts, bold text and a high-contrast mode, saved to your account              |
+| **Works offline**              | Open chats without a connection. Unsent messages and files go out by themselves later               |
+| **Fits every screen**          | Phone, tablet, desktop, and foldables such as Galaxy Z Fold and Surface Duo                         |
+| **A token for every bot**      | Post balance changes or new orders to a group, thread or person, the way the Telegram Bot API works |
+| **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                          |
 
 <img src="docs/images/files-en.jpg" alt="Simple on a foldable, and the built-in spreadsheet viewer">
 
@@ -89,6 +92,25 @@ Every colour lives in one shared package, so a theme is a short list of values, 
 Connect Simple to your [Hermes](https://github.com/NousResearch/hermes-agent) dashboard with its address and your login. Create as many bots as you like, each with its own name, face and Hermes profile. Simple never stores your Hermes password.
 
 Agents plug in through an adapter, so support for others can be added without touching the chat.
+
+## Automate messages with a bot token
+
+Every bot has a token, like a Telegram bot. Find it in **Settings → Agent connections**: choose the bot, then open **Token for automated messages**. An example command and a test button are ready there.
+
+```bash
+curl 'https://chat.example.com/bot<TOKEN>/sendMessage' \
+  -H 'content-type: application/json' \
+  -d '{
+    "chat_id": "finance@example.com",
+    "text": "<b>+$500.00</b>\nBalance: $1,200.00",
+    "parse_mode": "HTML"
+  }'
+```
+
+- `chat_id` is a channel ID, a user ID or an email address. The bot must be in that channel.
+- Add `message_thread_id` to reply in a thread. It is the `message_id` you got back for the first message, or choose **Copy thread ID** on that message.
+- Available: `getMe`, `sendMessage`, `sendPhoto`, `sendDocument`, `sendVideo`, `sendAudio` and `sendVoice`. Files must be uploaded in the call itself.
+- Send an `Idempotency-Key` header and a retried call never posts twice.
 
 ## Install on your server
 
@@ -128,6 +150,7 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] Backup and restore, system page, update button, email, organization logo
 - [x] Group board, self-deleting messages, translation
 - [x] Bot skills and memory, file review, custom permission groups
+- [x] Private chats between people, voice messages, a token for every bot
 - [ ] Mini apps, accountability chart and voice calls
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes

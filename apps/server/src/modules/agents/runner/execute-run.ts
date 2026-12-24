@@ -6,7 +6,7 @@ import type { Services } from '../../../platform/services'
 import { adapterFor, endpointOf } from '../adapters'
 import { LEASE_MS, type LoadedRun, loadRun } from './queue'
 import { notifyRun, recordOutcome, recordPrompt, recordStep } from './recorder'
-import { collectFiles, inputFiles } from './run-files'
+import { collectFiles, hearVoice, inputFiles } from './run-files'
 import { createTextStream } from './text-stream'
 
 const RENEW_MS = 15_000
@@ -27,8 +27,11 @@ async function start(
   services: Services,
   adapter: AgentAdapter,
   endpoint: AgentEndpoint,
-  { run, input, files, previous }: LoadedRun,
+  loaded: LoadedRun,
+  log: Logger,
 ) {
+  const { run, previous } = loaded
+  const { input, files } = await hearVoice(services, { adapter, endpoint }, loaded, log)
   for (let attempt = 1; ; attempt++) {
     try {
       const { externalId } = await adapter.start(endpoint, {
@@ -146,7 +149,8 @@ export function executeRun(services: Services, runId: string, parentLog: Logger)
       await notifyRun(db, loaded)
       const adapter = adapterFor(loaded.server.kind)
       const endpoint = endpointOf(loaded.server, loaded.agent.profile, services)
-      const externalId = loaded.run.externalId ?? (await start(services, adapter, endpoint, loaded))
+      const externalId =
+        loaded.run.externalId ?? (await start(services, adapter, endpoint, loaded, log))
       await db.update(agentRuns).set({ externalId }).where(eq(agentRuns.id, runId))
       loaded.run.externalId = externalId
       session = { adapter, endpoint, loaded, externalId }

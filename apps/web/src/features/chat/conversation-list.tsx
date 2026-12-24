@@ -11,6 +11,8 @@ import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
 import { CreateChannelDialog } from '../channels/create-channel-dialog'
 import { PushInvite } from '../notifications/push-invite'
+import { NewChatDialog } from '../people/new-chat-dialog'
+import { PersonRow } from '../people/person-row'
 import { ConversationFace } from './conversation-face'
 import { MessageResults } from './message-results'
 import { activeRun } from './timeline'
@@ -44,7 +46,7 @@ function ConversationRow({ id }: { id: string }) {
         : ''
   const subtitle = isChannel
     ? t('channel.size', { people: item.memberCount, bots: item.agents.length })
-    : item.agent?.role
+    : (item.agent?.role ?? t('person.direct'))
   const lastText = last && (last.erased ? t('message.erased') : sender + previewOf(last, t))
   const preview = lastText ?? subtitle
   const unread = Math.max(0, item.lastSeq - item.lastReadSeq)
@@ -134,31 +136,42 @@ export function ConversationList() {
   const { t } = useLocale()
   const engine = useEngine()
   const search = useChat((state) => state.search)
-  const [creating, setCreating] = useState(false)
+  const me = useMe()
+  const people = useChat((state) => state.people)
+  const [creating, setCreating] = useState<'chat' | 'channel'>()
   const conversations = useChat((state) => state.conversations)
   const allAgents = useChat((state) => state.agents)
   const { preview } = usePreview()
-  const canCreate = useMe().permissions.includes('channels.create')
+  const canCreate = me.permissions.includes('channels.create')
   const agents = useMemo(
     () => allAgents.filter(({ id }) => !preview || preview.agentIds.includes(id)),
     [allAgents, preview],
   )
   const ready = useChat((state) => state.ready)
 
-  const { rooms, others } = useMemo(() => {
+  const { rooms, others, colleagues } = useMemo(() => {
     const key = searchKey(search.trim())
-    const opened = new Set(conversations.map((item) => item.agent?.id))
+    const opened = new Set(conversations.map((item) => item.agent?.id ?? item.peer?.id))
     return {
       rooms: conversations
         .filter((item) => searchKey(item.title).includes(key))
+        // Người khác mới mở mà chưa nhắn gì thì chưa cần thấy.
+        .filter((item) => !item.peer || item.lastSeq > 0 || item.createdBy === me.id)
         .filter(({ agent }) => !preview || !agent || preview.agentIds.includes(agent.id))
         .toSorted((a, b) => Number(b.pinned) - Number(a.pinned)),
       others: agents.filter(
         (item) => item.enabled && !opened.has(item.id) && searchKey(item.name).includes(key),
       ),
+      // Danh bạ có thể rất dài, nên chỉ hiện khi đang tìm.
+      colleagues: key
+        ? Object.values(people).filter(
+            ({ id, name }) => id !== me.id && !opened.has(id) && searchKey(name).includes(key),
+          )
+        : [],
     }
-  }, [conversations, agents, search, preview])
+  }, [conversations, agents, people, search, preview, me.id])
 
+  const found = rooms.length + others.length + colleagues.length
   const empty = ready && conversations.length + agents.length === 0
   return (
     <section
@@ -167,9 +180,7 @@ export function ConversationList() {
     >
       <div className="flex items-center justify-between pt-3 pr-3 pb-2 pl-5">
         <h1 className="text-2xl font-bold">{t('nav.chat')}</h1>
-        {canCreate && (
-          <IconButton icon="plus" label={t('channel.create')} onClick={() => setCreating(true)} />
-        )}
+        <IconButton icon="plus" label={t('chat.new')} onClick={() => setCreating('chat')} />
       </div>
       <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-secondary px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
         <Icon name="search" size={18} />
@@ -190,18 +201,25 @@ export function ConversationList() {
         {others.map((agent) => (
           <AgentRow key={agent.id} agent={agent} />
         ))}
+        {colleagues.map((person) => (
+          <PersonRow key={person.id} person={person} />
+        ))}
         {empty && <NoBots />}
         {search.trim().length >= MIN_SEARCH ? (
-          <MessageResults query={search.trim()} alone={rooms.length + others.length === 0} />
+          <MessageResults query={search.trim()} alone={found === 0} />
         ) : (
           !empty &&
           ready &&
-          rooms.length + others.length === 0 && (
-            <p className="px-4 py-8 text-center text-muted">{t('chat.noResult')}</p>
-          )
+          found === 0 && <p className="px-4 py-8 text-center text-muted">{t('chat.noResult')}</p>
         )}
       </div>
-      {creating && <CreateChannelDialog onClose={() => setCreating(false)} />}
+      {creating === 'chat' && (
+        <NewChatDialog
+          onClose={() => setCreating(undefined)}
+          onCreateChannel={canCreate ? () => setCreating('channel') : undefined}
+        />
+      )}
+      {creating === 'channel' && <CreateChannelDialog onClose={() => setCreating(undefined)} />}
     </section>
   )
 }

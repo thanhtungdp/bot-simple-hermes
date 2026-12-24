@@ -15,7 +15,8 @@ function EmptyThread({ conversation }: { conversation: Conversation }) {
   const { t } = useLocale()
   const loaded = useChat((state) => state.reachedStart[conversation.id])
   const online = useChat((state) => state.link === 'online')
-  const { agent, title } = conversation
+  const { agent, peer, title } = conversation
+  const words = agent ? 'chat' : peer ? 'person' : undefined
   if (!loaded) {
     return (
       <div className="grid flex-1 place-items-center px-6 text-center text-muted">
@@ -26,8 +27,10 @@ function EmptyThread({ conversation }: { conversation: Conversation }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
       <ConversationFace conversation={conversation} size={88} />
-      <p className="mt-2 text-lg font-bold">{agent ? t('chat.start', { name: title }) : title}</p>
-      <p className="max-w-80 text-muted">{t(agent ? 'chat.startHint' : 'channel.startHint')}</p>
+      <p className="mt-2 text-lg font-bold">
+        {words ? t(`${words}.start`, { name: title }) : title}
+      </p>
+      <p className="max-w-80 text-muted">{t(`${words ?? 'channel'}.startHint`)}</p>
     </div>
   )
 }
@@ -39,7 +42,7 @@ export function ThreadView(props: {
   onTogglePanel: () => void
 }) {
   const { conversation, showBack, panelOpen, onTogglePanel } = props
-  const { id, title, agent, agents, lastSeq, memberCount } = conversation
+  const { id, title, agent, peer, agents, lastSeq, memberCount } = conversation
   const { t } = useLocale()
   const navigate = useNavigate()
   const run = useChat((state) => activeRun(state.runs[id]))
@@ -63,12 +66,14 @@ export function ThreadView(props: {
           <p className="truncate text-[13px] text-muted">
             {agent
               ? t(run ? `run.${run.status}` : 'run.idle')
-              : t('channel.size', { people: memberCount, bots: agents.length })}
+              : peer
+                ? t('person.direct')
+                : t('channel.size', { people: memberCount, bots: agents.length })}
           </p>
         </div>
         <IconButton
           icon="panel"
-          label={t(agent ? 'chat.openPanel' : 'channel.openPanel')}
+          label={t(agent ? 'chat.openPanel' : peer ? 'person.openPanel' : 'channel.openPanel')}
           aria-pressed={panelOpen}
           onClick={onTogglePanel}
         />
@@ -86,7 +91,7 @@ export function ThreadView(props: {
       )}
       <Composer
         conversation={conversation}
-        placeholder={t(agent ? 'chat.placeholder' : 'channel.placeholder', { name: title })}
+        placeholder={t(agent || peer ? 'chat.placeholder' : 'channel.placeholder', { name: title })}
       />
     </DropZone>
   )

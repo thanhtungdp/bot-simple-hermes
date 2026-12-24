@@ -17,7 +17,8 @@ export const setMessageTtl = defineOperation({
   http: { method: 'POST', path: '/v1/conversations/:id/ttl' },
   handler: async (ctx, { id, ttlHours }) => {
     const conversation = await getConversation(ctx.tx, ctx.userId, id)
-    assertChannelManager(ctx, conversation)
+    // Hai người nhắn riêng thì ai cũng hẹn được.
+    if (!conversation.peer) assertChannelManager(ctx, conversation)
     await ctx.tx.update(conversations).set({ ttlHours }).where(eq(conversations.id, id))
     const people = await findMembers(ctx.tx, id)
     await notifyConversations(

@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { attachFiles } from './attachments'
 import { PromptContext } from './events'
 import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
-import { downloadFile, listSkills, setSkill, signIn } from './session'
+import { downloadFile, listSkills, setSkill, signIn, transcribe } from './session'
 import { type HermesSocket, openSocket } from './socket'
 
 const Profiles = z.looseObject({
@@ -170,6 +170,8 @@ export const hermesAdapter: AgentAdapter = {
       }
       return (await socket.call('llm.oneshot', request, Answer, ASK_TIMEOUT_MS)).text
     }),
+
+  transcribe,
 
   skills: { list: listSkills, set: setSkill },
 }

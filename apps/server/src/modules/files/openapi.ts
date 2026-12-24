@@ -25,6 +25,13 @@ export const describeFilePaths = (fileInfo: object) => ({
       parameters: [
         id('conversationId'),
         { name: 'name', in: 'query', required: true, schema: { type: 'string', maxLength: 200 } },
+        {
+          name: 'duration',
+          in: 'query',
+          required: false,
+          description: 'Số giây. Có thì file hiện thành tin thoại.',
+          schema: { type: 'integer' },
+        },
       ],
       requestBody: { required: true, content: raw },
       responses: {

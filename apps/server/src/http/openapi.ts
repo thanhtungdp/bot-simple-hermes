@@ -2,6 +2,7 @@ import { ErrorResponse, EVENT_SCHEMAS, FileInfo, Organization, Timestamp } from 
 import { z } from 'zod'
 import type { AnyOperation } from '../kernel/operation'
 import type { Registry } from '../kernel/registry'
+import { describeBotApiPaths } from '../modules/bot-api'
 import { describeFilePaths } from '../modules/files'
 import { describeOrganizationPaths } from '../modules/organization'
 
@@ -118,6 +119,7 @@ export function buildOpenApi(registry: Registry, version: string): Json {
     security: [{ apiKey: [] }],
     paths: {
       ...paths,
+      ...describeBotApiPaths(),
       ...describeFilePaths(jsonSchema(FileInfo, 'output')),
       ...mergeInto(paths, describeOrganizationPaths(jsonSchema(Organization, 'output'))),
     },

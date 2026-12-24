@@ -10,6 +10,7 @@ import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { ConversationFace } from '../chat/conversation-face'
 import { PersonFace } from '../people/person-face'
+import { useOpenPerson } from '../people/use-open-person'
 import { QuickActions } from '../room/quick-actions'
 import { RoomSections } from '../room/room-sections'
 import { Section } from '../room/section'
@@ -19,16 +20,31 @@ function Row(props: {
   face: ReactNode
   name: string
   detail?: string
+  /** Bấm vào tên để nhắn riêng. */
+  onOpen?: (() => void) | undefined
   onRemove: (() => void) | undefined
 }) {
   const { t } = useLocale()
   return (
     <li className="flex min-h-13 items-center gap-3 rounded-2xl pl-2 hover:bg-hover">
       {props.face}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{props.name}</span>
-        {props.detail && <span className="block truncate text-sm text-muted">{props.detail}</span>}
-      </span>
+      {props.onOpen ? (
+        <button
+          type="button"
+          title={t('person.message', { name: props.name })}
+          onClick={props.onOpen}
+          className="min-h-11 min-w-0 flex-1 truncate text-left font-semibold"
+        >
+          {props.name}
+        </button>
+      ) : (
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold">{props.name}</span>
+          {props.detail && (
+            <span className="block truncate text-sm text-muted">{props.detail}</span>
+          )}
+        </span>
+      )}
       {props.onRemove && (
         <IconButton
           icon="close"
@@ -54,6 +70,7 @@ export function ChannelPanel({
   const { id, title, agents, createdBy } = conversation
   const members = useChat((state) => state.members[id])
   const [open, setOpen] = useState<'add' | 'rename' | 'leave'>()
+  const openPerson = useOpenPerson()
   const { busy, run } = useTask()
   const canManage = createdBy === me.id || me.permissions.includes('users.manage')
 
@@ -118,6 +135,7 @@ export function ChannelPanel({
               <Row
                 key={person.id}
                 face={<PersonFace id={person.id} name={person.name} size={36} />}
+                onOpen={person.id === me.id ? undefined : () => void openPerson(person.id)}
                 name={person.id === me.id ? `${person.name} (${t('chat.you')})` : person.name}
                 onRemove={
                   canManage && person.id !== me.id

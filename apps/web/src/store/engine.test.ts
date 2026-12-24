@@ -54,6 +54,7 @@ function createServer() {
     kind: 'direct',
     title: 'Bot',
     agent: null,
+    peer: null,
     agents: [],
     memberCount: 1,
     createdBy: ME,
@@ -118,6 +119,7 @@ function createServer() {
         size: body.size,
         width: null,
         height: null,
+        duration: null,
         hasPreview: false,
       })
       return uploads.at(-1)

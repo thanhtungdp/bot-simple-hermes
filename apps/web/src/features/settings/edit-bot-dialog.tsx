@@ -9,6 +9,7 @@ import { FormError } from '../auth/form-error'
 import { PersonFace } from '../people/person-face'
 import { Section } from '../room/section'
 import { BotLookFields, trimmed } from './bot-look-fields'
+import { BotTokenCard } from './bot-token'
 import { SkillList } from './skill-list'
 
 const BUSY_MODES = ['queue', 'steer', 'interrupt'] as const
@@ -145,6 +146,9 @@ export function EditBotDialog({
         />
         <Section title={t('bots.skills')} icon="connect">
           <SkillList agentId={agent.id} />
+        </Section>
+        <Section title={t('token.title')} icon="key">
+          <BotTokenCard agentId={agent.id} />
         </Section>
         <Switch label={t('bots.enabled')} checked={enabled} onChange={setEnabled} />
         <FormError message={problem ? describeError(t, problem) : undefined} />

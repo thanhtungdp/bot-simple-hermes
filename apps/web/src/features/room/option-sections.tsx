@@ -15,9 +15,9 @@ export function OptionSections({ conversation }: { conversation: Conversation })
   const { t } = useLocale()
   const engine = useEngine()
   const me = useMe()
-  const { id, ttlHours, createdBy } = conversation
+  const { id, ttlHours, createdBy, peer } = conversation
   const translating = useChat((state) => state.autoTranslate.includes(id))
-  const canManage = createdBy === me.id || me.permissions.includes('users.manage')
+  const canManage = Boolean(peer) || createdBy === me.id || me.permissions.includes('users.manage')
 
   const setTtl = async (value: string) => {
     const next = MESSAGE_TTLS.find((hours) => String(hours) === value) ?? null

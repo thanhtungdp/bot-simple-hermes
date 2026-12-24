@@ -23,6 +23,7 @@ const isTransient = (error: unknown) =>
 /** Bản sao trên máy có thể do phiên bản cũ của app lưu, chưa có các trường của kênh nhóm. */
 const upgraded = (item: Conversation): Conversation => ({
   ...item,
+  peer: item.peer ?? null,
   agents: item.agents ?? (item.agent ? [item.agent] : []),
   memberCount: item.memberCount ?? 1,
   createdBy: item.createdBy ?? null,
@@ -135,8 +136,13 @@ export class ChatEngine {
   }
 
   /** Cuộc nhắn riêng với một bot, tạo mới nếu chưa có. */
-  async openAgent(agentId: string): Promise<string> {
-    const conversation = await this.api.openAgent(agentId)
+  openAgent = (agentId: string) => this.enter(this.api.openAgent(agentId))
+
+  /** Cuộc nhắn riêng với một người, tạo mới nếu chưa có. */
+  openPerson = (userId: string) => this.enter(this.api.openPerson(userId))
+
+  private async enter(opening: Promise<Conversation>): Promise<string> {
+    const conversation = await opening
     const { conversations } = this.store.getState()
     if (!conversations.some((item) => item.id === conversation.id)) {
       this.store.setState({ conversations: [conversation, ...conversations] })

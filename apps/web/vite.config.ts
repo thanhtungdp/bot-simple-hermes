@@ -12,6 +12,7 @@ const BACKEND = [
   '/auth',
   '/mcp',
   '/hooks',
+  '/bot',
   '/docs',
   '/openapi.json',
   '/manifest.webmanifest',

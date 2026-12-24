@@ -13,6 +13,8 @@ export async function startMockDashboard() {
     epoch: 'dot-1',
     renewSession: false,
     prompts: [] as Params[],
+    /** `null` khi Hermes chưa cài dịch vụ nghe. */
+    transcript: 'làm báo giá cho chị Lan' as string | null,
     /** Lượt đã xong thì Hermes không nhận lời chen vào nữa. */
     steer: 'queued',
     skills: [
@@ -51,6 +53,12 @@ export async function startMockDashboard() {
     if (url.pathname === '/api/fs/download' && url.searchParams.get('session_id') === 'p1') {
       if (url.searchParams.get('path') !== '/tmp/bao gia.csv') return json(404, {})
       return response.writeHead(200, { 'content-type': 'text/csv; charset=utf-8' }).end('Mẫu,Giá')
+    }
+    if (url.pathname === '/api/audio/transcribe') {
+      const { data_url } = JSON.parse(body)
+      return state.transcript === null
+        ? json(400, {})
+        : json(200, { ok: true, transcript: data_url && state.transcript })
     }
     if (url.pathname === '/api/skills') return json(200, state.skills)
     if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {

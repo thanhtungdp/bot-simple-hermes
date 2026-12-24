@@ -163,6 +163,16 @@ export async function resolveMentions(
   return called
 }
 
+/** Tin tự động chỉ gọi người, không giao việc cho bot, để hai bot không gọi nhau mãi. */
+export async function mentionPeople(tx: Tx, conversationId: string, text: string) {
+  if (!text.includes('@')) return []
+  const people = (await findMembers(tx, conversationId)).map((person) => ({
+    kind: 'user' as const,
+    ...person,
+  }))
+  return [...new Set(findMentions(text, people).map(({ target }) => target))]
+}
+
 async function assertUsable(tx: Tx, userId: string, wanted: { id: string; name: string }[]) {
   if (wanted.length === 0) return
   const usable = new Set((await usableAgents(tx, userId)).map(({ id }) => id))

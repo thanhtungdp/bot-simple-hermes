@@ -8,6 +8,7 @@ import { createRegistry } from '../kernel/registry'
 import { registerMcp } from '../mcp/server'
 import { operations } from '../modules'
 import { createAuth, registerAuthRoutes } from '../modules/auth'
+import { registerBotApi } from '../modules/bot-api'
 import { registerFiles } from '../modules/files'
 import { registerInboundHooks } from '../modules/inbound-hooks'
 import { registerOrganization } from '../modules/organization'
@@ -26,8 +27,9 @@ import { registerRest } from './rest'
 
 const TRACE_ID = /^[\w-]{8,64}$/
 
-/** Link nhận webhook chứa mã bí mật trên đường dẫn nên phải che trước khi ghi log. */
-const safeUrl = (url: string) => url.replace(/^(\/hooks\/in\/)[^/?]+/, '$1[đã che]').split('?')[0]
+/** Link nhận webhook và mã của bot nằm trên đường dẫn nên phải che trước khi ghi log. */
+const safeUrl = (url: string) =>
+  url.replace(/^(\/hooks\/in\/|\/bot)[^/?]+/, '$1[đã che]').split('?')[0]
 
 function registerRequestLog(app: FastifyInstance) {
   app.addHook('onRequest', async (request, reply) => {
@@ -96,6 +98,7 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
   registerRest(app, services, registry)
   registerMcp(app, services, registry)
   registerInboundHooks(app, services)
+  await registerBotApi(app, services)
   await registerFiles(app, services)
   registerOrganization(app, services)
   registerAvatars(app, services)

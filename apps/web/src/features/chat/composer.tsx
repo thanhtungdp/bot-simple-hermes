@@ -1,6 +1,6 @@
 import type { Conversation } from '@simple/contracts'
 import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
-import { IconButton } from '@simple/ui-web'
+import { IconButton, toast } from '@simple/ui-web'
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useId, useRef } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
@@ -8,8 +8,12 @@ import { useMedia } from '../../lib/use-media'
 import { placeKey } from '../../store/chat-store'
 import { DraftStrip } from '../files/draft-strip'
 import { useDraftFiles } from '../files/pick-files'
+import { RecordingBar } from '../voice/recording-bar'
+import { useRecorder } from '../voice/use-recorder'
 import { MentionMenu } from './mention-menu'
 import { useMentions } from './mentions'
+
+const FRAME = 'px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom))]'
 
 export function Composer({
   conversation,
@@ -29,6 +33,7 @@ export function Composer({
   const input = useRef<HTMLTextAreaElement>(null)
   const picker = useRef<HTMLInputElement>(null)
   const draft = useDraftFiles(place)
+  const recorder = useRecorder()
   const menuId = useId()
   const setText = (next: string) => engine.setDraft(key, next)
   const mentions = useMentions(conversation, text, input, setText)
@@ -46,6 +51,20 @@ export function Composer({
     draft.clear()
     setText('')
     input.current?.focus()
+  }
+  const record = async () => {
+    try {
+      await recorder.start()
+    } catch {
+      toast(t('voice.blocked'))
+    }
+  }
+  const sendVoice = async () => {
+    const voice = await recorder.finish()
+    if (!voice) return
+    const { blob, extension, duration } = voice
+    const info = { name: `voice.${extension}`, width: null, height: null, duration }
+    engine.send(place, '', [engine.files.add(blob, info)])
   }
   /** Bộ gõ tiếng Việt dùng Enter để chốt chữ, nên bỏ qua khi đang ghép chữ. */
   const onKeyDown = (event: KeyboardEvent) => {
@@ -65,8 +84,22 @@ export function Composer({
     void draft.add(event.clipboardData.files)
   }
 
+  if (recorder.seconds !== null) {
+    return (
+      <div className={FRAME}>
+        <div className="mx-auto max-w-205">
+          <RecordingBar
+            seconds={recorder.seconds}
+            full={recorder.full}
+            onCancel={recorder.cancel}
+            onSend={() => void sendVoice()}
+          />
+        </div>
+      </div>
+    )
+  }
   return (
-    <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom))]">
+    <div className={FRAME}>
       <div className="mx-auto max-w-205">
         {tooLong && (
           <p role="alert" className="px-4 pb-1 text-sm text-danger">
@@ -117,13 +150,17 @@ export function Composer({
             placeholder={placeholder}
             className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-[max(16px,var(--s-text-size))] leading-normal outline-none placeholder:truncate"
           />
-          <IconButton
-            filled
-            icon="send"
-            label={t('chat.send')}
-            disabled={!canSend}
-            onClick={send}
-          />
+          {recorder.supported && !text && draft.files.length === 0 ? (
+            <IconButton icon="mic" label={t('voice.record')} onClick={() => void record()} />
+          ) : (
+            <IconButton
+              filled
+              icon="send"
+              label={t('chat.send')}
+              disabled={!canSend}
+              onClick={send}
+            />
+          )}
         </div>
       </div>
     </div>

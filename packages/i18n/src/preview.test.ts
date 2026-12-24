@@ -12,6 +12,16 @@ it('bỏ ký hiệu Markdown nhưng không làm hỏng chữ thường', () => {
   expect(textOf('2 * 3 = 6, ten_file_moi')).toBe('2 * 3 = 6, ten_file_moi')
 })
 
+it('không bỏ nhầm số tiền có dấu cộng', () => {
+  expect(textOf('**+5.000.000đ**  \nMã: ten\\_file')).toBe('+5.000.000đ Mã: ten_file')
+})
+
+it('tin thoại thì nói là tin thoại', () => {
+  expect(previewOf({ text: '', files: [{ name: 'voice.m4a', duration: 4 }] }, t)).toBe(
+    '🎤 Tin thoại',
+  )
+})
+
 it('bảng thì bỏ đường kẻ, giữ các ô', () => {
   expect(textOf('Giá:\n\n| Mẫu | SL |\n|---|---:|\n| A50 | 2 |')).toBe('Giá: Mẫu · SL A50 · 2')
   expect(textOf('lọc a | b')).toBe('lọc a | b')

@@ -38,27 +38,30 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.4 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.5 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
-|                              |                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| **Chat với bot**             | Nhắn riêng từng bot, thấy chữ hiện dần, có bảng và định dạng, dừng hoặc làm lại được |
-| **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                |
-| **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file               |
-| **Xem file tại chỗ**         | Ảnh, PDF, Excel, CSV, Markdown, văn bản, âm thanh và video, không cần rời khung chat |
-| **Duyệt trước khi gửi**      | File bot làm ra có thể chờ "Duyệt và gửi", hoặc trả lại kèm lời dặn cần sửa chỗ nào  |
-| **Bảng tin của nhóm**        | Ghim tin, nhắc hẹn, ghi chú, bình chọn, và mọi ảnh, file, link gom về một chỗ        |
-| **Tin tự xóa**               | Tự dọn sau 1, 7 hoặc 90 ngày. Tắt báo hay ghim cuộc trò chuyện cho riêng mình        |
-| **Dịch ngay trong chat**     | Đọc mọi tin bằng ngôn ngữ của mình, do bot dịch                                      |
-| **Chỉnh từng bot**           | Chọn skill, cách nhớ, và cách xử lý tin mới khi đang bận                             |
-| **Nhóm quyền tự tạo**        | Ai được tạo kênh, dùng bot, duyệt việc, quản lý người, rồi xem thử app bằng quyền đó |
-| **Mang tên công ty bạn**     | Đặt tên và logo tổ chức, hiện ở màn hình đăng nhập và trong app                      |
-| **Tự vận hành**              | Sao lưu mỗi đêm, trang Hệ thống, nút cập nhật, email lời mời và lấy lại mật khẩu     |
-| **Cảm xúc và tìm kiếm**      | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin            |
-| **Dễ đọc**                   | Bốn cỡ chữ, bốn kiểu chữ, chữ đậm và nền rõ, lưu theo tài khoản                      |
-| **Mất mạng vẫn dùng**        | Mở lại tin cũ khi không có mạng. Tin và file chưa gửi sẽ tự gửi sau                  |
-| **Vừa mọi màn hình**         | Điện thoại, máy tính bảng, máy tính, và máy gập như Galaxy Z Fold, Surface Duo       |
-| **Nối với hệ thống của bạn** | REST API có tài liệu OpenAPI, máy chủ MCP và webhook hai chiều                       |
+|                              |                                                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| **Chat với bot**             | Nhắn riêng từng bot, thấy chữ hiện dần, có bảng và định dạng, dừng hoặc làm lại được    |
+| **Nhắn riêng đồng nghiệp**   | Trò chuyện 1:1 giữa hai người, có file, bảng tin và tìm kiếm như với bot                |
+| **Tin thoại**                | Thu tới 10 phút, nghe lại nhanh 1,5x hoặc 2x. Bot đọc được khi Hermes có nhận giọng nói |
+| **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                   |
+| **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file                  |
+| **Xem file tại chỗ**         | Ảnh, PDF, Excel, CSV, Markdown, văn bản, âm thanh và video, không cần rời khung chat    |
+| **Duyệt trước khi gửi**      | File bot làm ra có thể chờ "Duyệt và gửi", hoặc trả lại kèm lời dặn cần sửa chỗ nào     |
+| **Bảng tin của nhóm**        | Ghim tin, nhắc hẹn, ghi chú, bình chọn, và mọi ảnh, file, link gom về một chỗ           |
+| **Tin tự xóa**               | Tự dọn sau 1, 7 hoặc 90 ngày. Tắt báo hay ghim cuộc trò chuyện cho riêng mình           |
+| **Dịch ngay trong chat**     | Đọc mọi tin bằng ngôn ngữ của mình, do bot dịch                                         |
+| **Chỉnh từng bot**           | Chọn skill, cách nhớ, và cách xử lý tin mới khi đang bận                                |
+| **Nhóm quyền tự tạo**        | Ai được tạo kênh, dùng bot, duyệt việc, quản lý người, rồi xem thử app bằng quyền đó    |
+| **Mang tên công ty bạn**     | Đặt tên và logo tổ chức, hiện ở màn hình đăng nhập và trong app                         |
+| **Tự vận hành**              | Sao lưu mỗi đêm, trang Hệ thống, nút cập nhật, email lời mời và lấy lại mật khẩu        |
+| **Cảm xúc và tìm kiếm**      | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin               |
+| **Dễ đọc**                   | Bốn cỡ chữ, bốn kiểu chữ, chữ đậm và nền rõ, lưu theo tài khoản                         |
+| **Mất mạng vẫn dùng**        | Mở lại tin cũ khi không có mạng. Tin và file chưa gửi sẽ tự gửi sau                     |
+| **Vừa mọi màn hình**         | Điện thoại, máy tính bảng, máy tính, và máy gập như Galaxy Z Fold, Surface Duo          |
+| **Token cho từng bot**       | Báo biến động số dư, đơn mới vào nhóm, chủ đề hoặc cá nhân, gọi như Telegram Bot API    |
+| **Nối với hệ thống của bạn** | REST API có tài liệu OpenAPI, máy chủ MCP và webhook hai chiều                          |
 
 <img src="docs/images/files-vi.jpg" alt="Simple trên máy gập và màn hình xem file Excel">
 
@@ -89,6 +92,25 @@ Mọi màu sắc nằm trong một gói dùng chung, nên thêm theme chỉ là 
 Nối Simple với dashboard [Hermes](https://github.com/NousResearch/hermes-agent) bằng địa chỉ và tài khoản của bạn. Tạo bao nhiêu bot tùy ý, mỗi bot có tên, gương mặt và profile Hermes riêng. Simple không lưu mật khẩu Hermes.
 
 Agent được nối qua một lớp chuyển đổi, nên có thể thêm loại agent khác mà không phải sửa phần chat.
+
+## Tự động nhắn tin bằng token của bot
+
+Mỗi bot có một token như bot Telegram. Lấy ở **Cài đặt → Kết nối agent**, chọn bot, mở **Token để tự động nhắn tin**. Ở đó có sẵn lệnh mẫu và nút gửi thử.
+
+```bash
+curl 'https://chat.congty.vn/bot<TOKEN>/sendMessage' \
+  -H 'content-type: application/json' \
+  -d '{
+    "chat_id": "ke.toan@congty.vn",
+    "text": "<b>+5.000.000đ</b>\nSố dư: 12.000.000đ",
+    "parse_mode": "HTML"
+  }'
+```
+
+- `chat_id` là mã kênh, mã người dùng hoặc email. Bot phải ở trong kênh đó.
+- Thêm `message_thread_id` để trả lời vào một chủ đề. Mã là `message_id` nhận về khi gửi tin đầu, hoặc chọn **Chép mã chủ đề** ở tin đó.
+- Có `getMe`, `sendMessage`, `sendPhoto`, `sendDocument`, `sendVideo`, `sendAudio` và `sendVoice`. File phải được tải lên thẳng trong lệnh gọi.
+- Gửi kèm header `Idempotency-Key` thì gọi lại cũng không bị trùng tin.
 
 ## Cài lên máy chủ
 
@@ -128,6 +150,7 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Sao lưu và khôi phục, trang Hệ thống, nút cập nhật, email, logo tổ chức
 - [x] Bảng tin của nhóm, tin tự xóa, dịch tin
 - [x] Skill và trí nhớ của bot, duyệt file, nhóm quyền tự tạo
+- [x] Nhắn riêng giữa hai người, tin thoại, token cho từng bot
 - [ ] Mini app, sơ đồ trách nhiệm và gọi thoại
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes

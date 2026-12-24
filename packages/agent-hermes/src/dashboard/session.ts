@@ -5,11 +5,13 @@ import {
   AgentError,
   type AgentLogin,
   type AgentSkill,
+  type InputFile,
   type OutputFile,
 } from '@simple/agent-core'
 import { z } from 'zod'
 
 const TIMEOUT_MS = 20_000
+const TRANSCRIBE_TIMEOUT_MS = 120_000
 
 /** Phiên đăng nhập là các cookie của Hermes. Tên cookie khác nhau tùy bản nên giữ nguyên, không đoán. */
 const Cookies = z.record(z.string(), z.object({ value: z.string(), expiresAt: z.number() }))
@@ -43,9 +45,9 @@ const cookieHeader = (cookies: Cookies) =>
     .join('; ')
 
 /** Hết giờ chỉ tính tới lúc Hermes bắt đầu trả lời, nên tải file lớn không bị ngắt giữa chừng. */
-async function call(url: string, init: RequestInit): Promise<Response> {
+async function call(url: string, init: RequestInit, timeoutMs = TIMEOUT_MS): Promise<Response> {
   const abort = new AbortController()
-  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => abort.abort(), timeoutMs)
   let response: Response
   try {
     response = await fetch(url, { ...init, redirect: 'manual', signal: abort.signal })
@@ -98,16 +100,15 @@ async function callSignedIn(
   path: string,
   method: 'GET' | 'POST' | 'PUT',
   body?: object,
+  timeoutMs?: number,
 ) {
   const cookies = Cookies.parse(JSON.parse(endpoint.credential))
-  const response = await call(`${endpoint.baseUrl}${path}`, {
-    method,
-    headers: {
-      cookie: cookieHeader(cookies),
-      ...(body && { 'content-type': 'application/json' }),
-    },
-    body: body && JSON.stringify(body),
-  })
+  const headers = {
+    cookie: cookieHeader(cookies),
+    ...(body && { 'content-type': 'application/json' }),
+  }
+  const init = { method, headers, body: body && JSON.stringify(body) }
+  const response = await call(`${endpoint.baseUrl}${path}`, init, timeoutMs)
   if ([301, 302, 303, 307, 401].includes(response.status)) {
     throw new AgentError('unauthorized', 'Phiên đăng nhập Hermes đã hết, cần kết nối lại')
   }
@@ -156,6 +157,26 @@ export async function setSkill(endpoint: AgentEndpoint, name: string, enabled: b
   if (!response.ok) {
     throw new AgentError('rejected', `Hermes không cho đổi skill này (mã ${response.status})`)
   }
+}
+
+const Transcript = z.looseObject({ transcript: z.string() })
+
+/** Hermes chưa cài dịch vụ nghe thì trả về mã lỗi, khi đó bot nhận file ghi âm như file thường. */
+export async function transcribe(endpoint: AgentEndpoint, audio: InputFile): Promise<string> {
+  const mime = audio.mime.split(';')[0]
+  const data_url = `data:${mime};base64,${(await audio.read()).toString('base64')}`
+  const response = await callSignedIn(
+    endpoint,
+    `/api/audio/transcribe${profileQuery(endpoint)}`,
+    'POST',
+    { data_url, mime_type: mime },
+    TRANSCRIBE_TIMEOUT_MS,
+  )
+  if (!response.ok) {
+    await response.body?.cancel()
+    throw new AgentError('rejected', `Hermes không chép lời được (mã ${response.status})`)
+  }
+  return (await readJson(response, Transcript)).transcript
 }
 
 export async function downloadFile(

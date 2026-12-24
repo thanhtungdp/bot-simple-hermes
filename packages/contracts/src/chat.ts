@@ -89,7 +89,10 @@ export const Conversation = z.object({
   id: Id,
   kind: ConversationKind,
   title: z.string(),
-  agent: AgentLook.nullable().describe('Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng.'),
+  agent: AgentLook.nullable().describe('Bot của cuộc nhắn riêng với bot.'),
+  peer: Person.nullable()
+    .default(null)
+    .describe('Người bên kia của cuộc nhắn riêng giữa hai người.'),
   agents: z.array(AgentLook).describe('Mọi bot có mặt ở đây.'),
   memberCount: z.number().int(),
   createdBy: Id.nullable(),

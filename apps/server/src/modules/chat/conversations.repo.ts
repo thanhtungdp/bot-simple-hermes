@@ -1,11 +1,24 @@
-import { type Conversation, MessageTtl } from '@simple/contracts'
-import { agents, conversations, members, messages, type Tx } from '@simple/db'
-import { and, desc, eq, sql } from 'drizzle-orm'
+import { type Conversation, MessageTtl, type Person } from '@simple/contracts'
+import { agents, conversations, members, messages, type Tx, users } from '@simple/db'
+import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import { addAgents, addMembers, agentsOfChannels, countMembers } from './channel.repo'
 import { toMessages } from './chat.repo'
 
 const newestFirst = sql`coalesce(${messages.createdAt}, ${conversations.createdAt}) desc`
+
+/** Người bên kia của từng cuộc nhắn riêng giữa hai người. */
+async function peersOf(tx: Tx, userId: string, ids: string[]) {
+  const found = new Map<string, Person>()
+  if (ids.length === 0) return found
+  const rows = await tx
+    .select({ conversationId: members.conversationId, id: users.id, name: users.name })
+    .from(members)
+    .innerJoin(users, eq(users.id, members.userId))
+    .where(and(inArray(members.conversationId, ids), ne(members.userId, userId)))
+  for (const { conversationId, ...person } of rows) found.set(conversationId, person)
+  return found
+}
 
 /** Danh sách cho màn hình chính: kèm tin cuối, bot và vị trí đã đọc. */
 export async function findConversations(
@@ -45,11 +58,17 @@ export async function findConversations(
   )
   const bots = await agentsOfChannels(tx, channels)
   const counts = await countMembers(tx, channels)
+  const peers = await peersOf(
+    tx,
+    userId,
+    rows.flatMap(({ conversation }) => (conversation.pairKey ? conversation.id : [])),
+  )
   return rows.map(({ conversation, lastReadSeq, muted, pinned, agent, message }) => ({
     id: conversation.id,
     kind: conversation.kind,
-    title: agent?.name ?? conversation.title,
+    title: agent?.name ?? peers.get(conversation.id)?.name ?? conversation.title,
     agent,
+    peer: peers.get(conversation.id) ?? null,
     agents: agent ? [agent] : (bots.get(conversation.id) ?? []),
     memberCount: counts.get(conversation.id) ?? 1,
     createdBy: conversation.createdBy,
@@ -113,6 +132,28 @@ export async function openAgentConversation(
     .values({ conversationId: row.id, userId: input.userId })
     .onConflictDoNothing()
   return getConversation(tx, input.userId, row.id)
+}
+
+/** Hai người có đúng một cuộc nhắn riêng, ai mở trước cũng vậy. */
+export async function openPersonConversation(
+  tx: Tx,
+  { userId, person }: { userId: string; person: Person },
+) {
+  const pairKey = [userId, person.id].sort().join(':')
+  await tx
+    .insert(conversations)
+    .values({ kind: 'direct', title: '', pairKey, createdBy: userId })
+    .onConflictDoNothing()
+  const [row] = await tx
+    .select({ id: conversations.id })
+    .from(conversations)
+    .where(eq(conversations.pairKey, pairKey))
+  if (!row) throw new Error('Không mở được cuộc trò chuyện')
+  await tx
+    .insert(members)
+    .values([userId, person.id].map((id) => ({ conversationId: row.id, userId: id })))
+    .onConflictDoNothing()
+  return getConversation(tx, userId, row.id)
 }
 
 export async function markRead(

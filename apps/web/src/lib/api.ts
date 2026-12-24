@@ -7,6 +7,8 @@ import type {
   AgentSkill,
   Backup,
   BoardItem,
+  BotChat,
+  BotToken,
   Colleague,
   Conversation,
   Emoji,
@@ -231,12 +233,12 @@ export const api = {
   ) => request<Message>('POST', `/v1/conversations/${id}/messages`, body),
   uploadFile: (
     id: string,
-    file: { name: string; mime: string },
+    file: { name: string; mime: string; duration?: number },
     body: Blob,
     onProgress: (part: number) => void,
   ) =>
     upload(
-      `/v1/conversations/${id}/files?${query({ name: file.name })}`,
+      `/v1/conversations/${id}/files?${query({ name: file.name, duration: file.duration })}`,
       body,
       file.mime,
       onProgress,
@@ -283,6 +285,14 @@ export const api = {
   setSkill: (id: string, name: string, enabled: boolean) =>
     request('POST', `/v1/agents/${id}/skills`, { name, enabled }),
   agentUsers: (id: string) => request<{ userIds: string[] }>('GET', `/v1/agents/${id}/users`),
+  openPerson: (userId: string) =>
+    request<Conversation>('POST', `/v1/users/${userId}/conversation`, {}),
+  botToken: (agentId: string) =>
+    request<{ token: BotToken | null }>('GET', `/v1/agents/${agentId}/token`),
+  issueBotToken: (agentId: string) =>
+    request<{ token: BotToken }>('POST', `/v1/agents/${agentId}/token`, {}),
+  revokeBotToken: (agentId: string) => request('DELETE', `/v1/agents/${agentId}/token`),
+  botChats: (agentId: string) => request<List<BotChat>>('GET', `/v1/agents/${agentId}/chats`),
   openAgent: (id: string) => request<Conversation>('POST', `/v1/agents/${id}/conversation`, {}),
   servers: () => request<List<AgentServer>>('GET', '/v1/agent-servers'),
   connectServer: (body: NewServer) => request<Connected>('POST', '/v1/agent-servers', body),

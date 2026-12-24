@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "security": [
     {
@@ -2551,7 +2551,34 @@
                           "type": "null"
                         }
                       ],
-                      "description": "Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng."
+                      "description": "Bot của cuộc nhắn riêng với bot."
+                    },
+                    "peer": {
+                      "default": null,
+                      "description": "Người bên kia của cuộc nhắn riêng giữa hai người.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agents": {
                       "type": "array",
@@ -2724,6 +2751,20 @@
                                       }
                                     ]
                                   },
+                                  "duration": {
+                                    "default": null,
+                                    "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
                                   "hasPreview": {
                                     "type": "boolean",
                                     "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -2736,6 +2777,7 @@
                                   "size",
                                   "width",
                                   "height",
+                                  "duration",
                                   "hasPreview"
                                 ],
                                 "additionalProperties": false
@@ -2986,6 +3028,7 @@
                     "kind",
                     "title",
                     "agent",
+                    "peer",
                     "agents",
                     "memberCount",
                     "createdBy",
@@ -3121,7 +3164,34 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng."
+                            "description": "Bot của cuộc nhắn riêng với bot."
+                          },
+                          "peer": {
+                            "default": null,
+                            "description": "Người bên kia của cuộc nhắn riêng giữa hai người.",
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "agents": {
                             "type": "array",
@@ -3294,6 +3364,20 @@
                                             }
                                           ]
                                         },
+                                        "duration": {
+                                          "default": null,
+                                          "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": -9007199254740991,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
                                         "hasPreview": {
                                           "type": "boolean",
                                           "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -3306,6 +3390,7 @@
                                         "size",
                                         "width",
                                         "height",
+                                        "duration",
                                         "hasPreview"
                                       ],
                                       "additionalProperties": false
@@ -3556,6 +3641,7 @@
                           "kind",
                           "title",
                           "agent",
+                          "peer",
                           "agents",
                           "memberCount",
                           "createdBy",
@@ -3580,6 +3666,637 @@
                   "required": [
                     "items",
                     "history"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{userId}/conversation": {
+      "post": {
+        "operationId": "chat.openPerson",
+        "summary": "Mở cuộc nhắn riêng với một người, có rồi thì trả về cuộc cũ",
+        "tags": [
+          "chat"
+        ],
+        "x-permission": "chat.write",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "direct",
+                        "channel"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "agent": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "type": "string"
+                            },
+                            "color": {
+                              "type": "string"
+                            },
+                            "shape": {
+                              "type": "string",
+                              "enum": [
+                                "round",
+                                "square",
+                                "hex"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "role",
+                            "color",
+                            "shape"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Bot của cuộc nhắn riêng với bot."
+                    },
+                    "peer": {
+                      "default": null,
+                      "description": "Người bên kia của cuộc nhắn riêng giữa hai người.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "agents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "shape": {
+                            "type": "string",
+                            "enum": [
+                              "round",
+                              "square",
+                              "hex"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "role",
+                          "color",
+                          "shape"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Mọi bot có mặt ở đây."
+                    },
+                    "memberCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "createdBy": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastSeq": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lastReadSeq": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lastMessage": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "conversationId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "seq": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "Số thứ tự tăng dần trong cuộc trò chuyện, dùng để đồng bộ."
+                            },
+                            "sender": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "user",
+                                    "agent",
+                                    "webhook",
+                                    "system"
+                                  ]
+                                },
+                                "id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "text": {
+                              "type": "string"
+                            },
+                            "files": {
+                              "default": [],
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "mime": {
+                                    "type": "string"
+                                  },
+                                  "size": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "width": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "height": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "duration": {
+                                    "default": null,
+                                    "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "hasPreview": {
+                                    "type": "boolean",
+                                    "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "mime",
+                                  "size",
+                                  "width",
+                                  "height",
+                                  "duration",
+                                  "hasPreview"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "threadId": {
+                              "default": null,
+                              "description": "Tin mở đầu chủ đề mà tin này trả lời. Chỉ có trong kênh nhóm.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mentions": {
+                              "default": [],
+                              "description": "Những người và bot được gọi bằng @ trong kênh.",
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "user",
+                                      "agent"
+                                    ]
+                                  },
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "reactions": {
+                              "default": [],
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "emoji": {
+                                    "type": "string",
+                                    "enum": [
+                                      "👍",
+                                      "❤️",
+                                      "😂",
+                                      "😮",
+                                      "🎉",
+                                      "👀"
+                                    ]
+                                  },
+                                  "users": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "emoji",
+                                  "users"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "clientId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "runId": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "review": {
+                              "default": null,
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "waiting",
+                                        "approved",
+                                        "returned"
+                                      ]
+                                    },
+                                    "by": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "at": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "status",
+                                    "by",
+                                    "at"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            "expiresAt": {
+                              "default": null,
+                              "description": "Tin tự xóa sau giờ này.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "erased": {
+                              "default": false,
+                              "description": "Tin đã tự xóa, không còn nội dung và file.",
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "conversationId",
+                            "seq",
+                            "sender",
+                            "text",
+                            "files",
+                            "threadId",
+                            "mentions",
+                            "reactions",
+                            "clientId",
+                            "runId",
+                            "review",
+                            "createdAt",
+                            "expiresAt",
+                            "erased"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "muted": {
+                      "type": "boolean",
+                      "description": "Chỉ báo khi được gọi bằng @."
+                    },
+                    "pinned": {
+                      "type": "boolean",
+                      "description": "Luôn nằm trên đầu danh sách."
+                    },
+                    "ttlHours": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 24
+                            },
+                            {
+                              "type": "number",
+                              "const": 168
+                            },
+                            {
+                              "type": "number",
+                              "const": 2160
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "title",
+                    "agent",
+                    "peer",
+                    "agents",
+                    "memberCount",
+                    "createdBy",
+                    "lastSeq",
+                    "lastReadSeq",
+                    "lastMessage",
+                    "muted",
+                    "pinned",
+                    "ttlHours",
+                    "createdAt"
                   ],
                   "additionalProperties": false
                 }
@@ -3793,6 +4510,20 @@
                                     }
                                   ]
                                 },
+                                "duration": {
+                                  "default": null,
+                                  "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "hasPreview": {
                                   "type": "boolean",
                                   "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -3805,6 +4536,7 @@
                                 "size",
                                 "width",
                                 "height",
+                                "duration",
                                 "hasPreview"
                               ],
                               "additionalProperties": false
@@ -4250,6 +4982,20 @@
                               }
                             ]
                           },
+                          "duration": {
+                            "default": null,
+                            "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "hasPreview": {
                             "type": "boolean",
                             "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -4262,6 +5008,7 @@
                           "size",
                           "width",
                           "height",
+                          "duration",
                           "hasPreview"
                         ],
                         "additionalProperties": false
@@ -5000,6 +5747,20 @@
                                     }
                                   ]
                                 },
+                                "duration": {
+                                  "default": null,
+                                  "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "hasPreview": {
                                   "type": "boolean",
                                   "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -5012,6 +5773,7 @@
                                 "size",
                                 "width",
                                 "height",
+                                "duration",
                                 "hasPreview"
                               ],
                               "additionalProperties": false
@@ -5498,7 +6260,34 @@
                           "type": "null"
                         }
                       ],
-                      "description": "Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng."
+                      "description": "Bot của cuộc nhắn riêng với bot."
+                    },
+                    "peer": {
+                      "default": null,
+                      "description": "Người bên kia của cuộc nhắn riêng giữa hai người.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agents": {
                       "type": "array",
@@ -5671,6 +6460,20 @@
                                       }
                                     ]
                                   },
+                                  "duration": {
+                                    "default": null,
+                                    "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
                                   "hasPreview": {
                                     "type": "boolean",
                                     "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -5683,6 +6486,7 @@
                                   "size",
                                   "width",
                                   "height",
+                                  "duration",
                                   "hasPreview"
                                 ],
                                 "additionalProperties": false
@@ -5933,6 +6737,7 @@
                     "kind",
                     "title",
                     "agent",
+                    "peer",
                     "agents",
                     "memberCount",
                     "createdBy",
@@ -6353,7 +7158,34 @@
                           "type": "null"
                         }
                       ],
-                      "description": "Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng."
+                      "description": "Bot của cuộc nhắn riêng với bot."
+                    },
+                    "peer": {
+                      "default": null,
+                      "description": "Người bên kia của cuộc nhắn riêng giữa hai người.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agents": {
                       "type": "array",
@@ -6526,6 +7358,20 @@
                                       }
                                     ]
                                   },
+                                  "duration": {
+                                    "default": null,
+                                    "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
                                   "hasPreview": {
                                     "type": "boolean",
                                     "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -6538,6 +7384,7 @@
                                   "size",
                                   "width",
                                   "height",
+                                  "duration",
                                   "hasPreview"
                                 ],
                                 "additionalProperties": false
@@ -6788,6 +7635,7 @@
                     "kind",
                     "title",
                     "agent",
+                    "peer",
                     "agents",
                     "memberCount",
                     "createdBy",
@@ -6980,7 +7828,34 @@
                           "type": "null"
                         }
                       ],
-                      "description": "Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng."
+                      "description": "Bot của cuộc nhắn riêng với bot."
+                    },
+                    "peer": {
+                      "default": null,
+                      "description": "Người bên kia của cuộc nhắn riêng giữa hai người.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agents": {
                       "type": "array",
@@ -7153,6 +8028,20 @@
                                       }
                                     ]
                                   },
+                                  "duration": {
+                                    "default": null,
+                                    "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
                                   "hasPreview": {
                                     "type": "boolean",
                                     "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -7165,6 +8054,7 @@
                                   "size",
                                   "width",
                                   "height",
+                                  "duration",
                                   "hasPreview"
                                 ],
                                 "additionalProperties": false
@@ -7415,6 +8305,7 @@
                     "kind",
                     "title",
                     "agent",
+                    "peer",
                     "agents",
                     "memberCount",
                     "createdBy",
@@ -7501,6 +8392,15 @@
               "type": "string",
               "maxLength": 200
             }
+          },
+          {
+            "name": "duration",
+            "in": "query",
+            "required": false,
+            "description": "Số giây. Có thì file hiện thành tin thoại.",
+            "schema": {
+              "type": "integer"
+            }
           }
         ],
         "requestBody": {
@@ -7562,6 +8462,20 @@
                         }
                       ]
                     },
+                    "duration": {
+                      "default": null,
+                      "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "hasPreview": {
                       "type": "boolean",
                       "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -7574,6 +8488,7 @@
                     "size",
                     "width",
                     "height",
+                    "duration",
                     "hasPreview"
                   ],
                   "additionalProperties": false
@@ -8416,6 +9331,20 @@
                         }
                       ]
                     },
+                    "duration": {
+                      "default": null,
+                      "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "hasPreview": {
                       "type": "boolean",
                       "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -8428,6 +9357,7 @@
                     "size",
                     "width",
                     "height",
+                    "duration",
                     "hasPreview"
                   ],
                   "additionalProperties": false
@@ -9970,7 +10900,34 @@
                           "type": "null"
                         }
                       ],
-                      "description": "Bot của cuộc nhắn riêng. Kênh nhóm thì rỗng."
+                      "description": "Bot của cuộc nhắn riêng với bot."
+                    },
+                    "peer": {
+                      "default": null,
+                      "description": "Người bên kia của cuộc nhắn riêng giữa hai người.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "agents": {
                       "type": "array",
@@ -10143,6 +11100,20 @@
                                       }
                                     ]
                                   },
+                                  "duration": {
+                                    "default": null,
+                                    "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
                                   "hasPreview": {
                                     "type": "boolean",
                                     "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -10155,6 +11126,7 @@
                                   "size",
                                   "width",
                                   "height",
+                                  "duration",
                                   "hasPreview"
                                 ],
                                 "additionalProperties": false
@@ -10405,6 +11377,7 @@
                     "kind",
                     "title",
                     "agent",
+                    "peer",
                     "agents",
                     "memberCount",
                     "createdBy",
@@ -12182,6 +13155,20 @@
                                         }
                                       ]
                                     },
+                                    "duration": {
+                                      "default": null,
+                                      "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
                                     "hasPreview": {
                                       "type": "boolean",
                                       "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -12194,6 +13181,7 @@
                                     "size",
                                     "width",
                                     "height",
+                                    "duration",
                                     "hasPreview"
                                   ],
                                   "additionalProperties": false
@@ -12663,6 +13651,20 @@
                               }
                             ]
                           },
+                          "duration": {
+                            "default": null,
+                            "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "hasPreview": {
                             "type": "boolean",
                             "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -12675,6 +13677,7 @@
                           "size",
                           "width",
                           "height",
+                          "duration",
                           "hasPreview"
                         ],
                         "additionalProperties": false
@@ -13218,6 +14221,434 @@
                   },
                   "required": [
                     "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{agentId}/token": {
+      "get": {
+        "operationId": "botApi.getToken",
+        "summary": "Mã của bot, để phần mềm khác nhắn tin dưới tên bot",
+        "tags": [
+          "botApi"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "token": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            "lastUsedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "token",
+                            "createdAt",
+                            "lastUsedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "botApi.issueToken",
+        "summary": "Tạo mã mới cho bot. Mã cũ hết tác dụng ngay",
+        "tags": [
+          "botApi"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "lastUsedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "token",
+                        "createdAt",
+                        "lastUsedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "botApi.revokeToken",
+        "summary": "Xóa mã của bot, có hiệu lực ngay",
+        "tags": [
+          "botApi"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{agentId}/chats": {
+      "get": {
+        "operationId": "botApi.listChats",
+        "summary": "Những kênh và người mà bot nhắn tới được, kèm chat_id",
+        "tags": [
+          "botApi"
+        ],
+        "x-permission": "agents.manage",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "channel",
+                              "person"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
                   ],
                   "additionalProperties": false
                 }
@@ -17224,6 +18655,209 @@
         }
       }
     },
+    "/bot{token}/sendMessage": {
+      "post": {
+        "summary": "Nhắn tin dưới tên bot, dùng như Telegram",
+        "tags": [
+          "botApi"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chat_id": {
+                    "type": "string",
+                    "description": "Mã kênh, mã người, hoặc email của người nhận."
+                  },
+                  "message_thread_id": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ],
+                    "description": "message_id của tin mở đầu chủ đề. Chỉ dùng trong kênh."
+                  },
+                  "parse_mode": {
+                    "type": "string",
+                    "enum": [
+                      "HTML",
+                      "Markdown",
+                      "MarkdownV2"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chat_id",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ ok: true, result }` với `result.message_id` là số của tin vừa gửi"
+          },
+          "400": {
+            "description": "`{ ok: false, error_code, description }`"
+          }
+        }
+      }
+    },
+    "/bot{token}/sendDocument": {
+      "post": {
+        "summary": "Gửi file dưới tên bot",
+        "tags": [
+          "botApi"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chat_id": {
+                    "type": "string",
+                    "description": "Mã kênh, mã người, hoặc email của người nhận."
+                  },
+                  "message_thread_id": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ],
+                    "description": "message_id của tin mở đầu chủ đề. Chỉ dùng trong kênh."
+                  },
+                  "parse_mode": {
+                    "type": "string",
+                    "enum": [
+                      "HTML",
+                      "Markdown",
+                      "MarkdownV2"
+                    ]
+                  },
+                  "document": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "caption": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chat_id",
+                  "document"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ ok: true, result }` với `result.message_id` là số của tin vừa gửi"
+          },
+          "400": {
+            "description": "`{ ok: false, error_code, description }`"
+          }
+        }
+      }
+    },
+    "/bot{token}/sendPhoto": {
+      "post": {
+        "summary": "Gửi ảnh dưới tên bot",
+        "tags": [
+          "botApi"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chat_id": {
+                    "type": "string",
+                    "description": "Mã kênh, mã người, hoặc email của người nhận."
+                  },
+                  "message_thread_id": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ],
+                    "description": "message_id của tin mở đầu chủ đề. Chỉ dùng trong kênh."
+                  },
+                  "parse_mode": {
+                    "type": "string",
+                    "enum": [
+                      "HTML",
+                      "Markdown",
+                      "MarkdownV2"
+                    ]
+                  },
+                  "photo": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "caption": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chat_id",
+                  "photo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`{ ok: true, result }` với `result.message_id` là số của tin vừa gửi"
+          },
+          "400": {
+            "description": "`{ ok: false, error_code, description }`"
+          }
+        }
+      }
+    },
     "/v1/files/{id}/content": {
       "get": {
         "operationId": "files.content",
@@ -17442,6 +19076,20 @@
                                 }
                               ]
                             },
+                            "duration": {
+                              "default": null,
+                              "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "hasPreview": {
                               "type": "boolean",
                               "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
@@ -17454,6 +19102,7 @@
                             "size",
                             "width",
                             "height",
+                            "duration",
                             "hasPreview"
                           ],
                           "additionalProperties": false

@@ -6,6 +6,7 @@ import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api } from '../../lib/api'
+import { copyText } from '../../lib/copy'
 import { describeError } from '../../lib/describe-error'
 import { hasReacted } from '../../store/message-reactions'
 import { useToggleReaction } from './message-reactions'
@@ -37,6 +38,15 @@ export function MessageActions({ message }: { message: Message }) {
     state.board[conversationId]?.find((item) => item.message?.id === id),
   )
   const translated = useChat((state) => state.translations[`${id}:${locale}`] !== undefined)
+
+  // Chỉ có nghĩa với tin mở đầu chủ đề, trong kênh có bot.
+  const inBotChannel = useChat((state) =>
+    state.conversations.some(
+      (item) => item.id === conversationId && item.kind === 'channel' && item.agents.length > 0,
+    ),
+  )
+  const canCopyThread =
+    inBotChannel && !message.threadId && me.permissions.includes('agents.manage')
 
   const act = (task: () => Promise<unknown>) => async () => {
     setOpen(false)
@@ -89,6 +99,15 @@ export function MessageActions({ message }: { message: Message }) {
               pinned
                 ? api.removeFromBoard(pinned.id)
                 : api.addToBoard(conversationId, { kind: 'pin', messageId: id }),
+            )}
+          />
+        )}
+        {canCopyThread && (
+          <Action
+            icon="key"
+            label={t('token.copyThread')}
+            onClick={act(() =>
+              copyText(t, String(message.seq), t('token.threadCopied', { id: message.seq })),
             )}
           />
         )}

@@ -90,12 +90,14 @@ export interface AgentAdapter {
     answer: string,
   ): Promise<void>
 
-  /** Ba phần dưới tùy máy chủ có hỗ trợ hay không. */
+  /** Bốn phần dưới tùy máy chủ có hỗ trợ hay không. */
 
   /** Chen thêm lời vào lượt đang chạy. Trả về `false` khi lượt đó vừa xong nên không chen được. */
   steer?(endpoint: AgentEndpoint, externalId: string, text: string): Promise<boolean>
   /** Hỏi mô hình một câu, không thuộc cuộc trò chuyện nào và không dùng công cụ. */
   ask?(endpoint: AgentEndpoint, question: { instructions: string; input: string }): Promise<string>
+  /** Chép lời một đoạn ghi âm bằng dịch vụ nghe mà máy chủ bot đã cài. */
+  transcribe?(endpoint: AgentEndpoint, audio: InputFile): Promise<string>
   skills?: {
     list(endpoint: AgentEndpoint): Promise<AgentSkill[]>
     set(endpoint: AgentEndpoint, name: string, enabled: boolean): Promise<void>

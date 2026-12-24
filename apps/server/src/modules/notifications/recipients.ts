@@ -32,7 +32,7 @@ const threadPeople = async (tx: Tx, threadId: string) =>
 
 /**
  * Cuộc nhắn riêng thì báo mọi tin tới. Trong kênh chỉ báo người thật sự liên quan: người giao việc
- * cho bot, người được gọi bằng @, và người đang theo dõi chủ đề.
+ * cho bot, người được gọi bằng @, và người đang theo dõi chủ đề. Tin tự động thì báo cả kênh.
  */
 async function readersOf(tx: Tx, message: Message): Promise<(string | null)[]> {
   const { conversationId, sender, runId, threadId } = message
@@ -48,7 +48,9 @@ async function readersOf(tx: Tx, message: Message): Promise<(string | null)[]> {
   if (conversation?.kind === 'direct' || sender.kind === 'system') return people
 
   if (sender.kind === 'agent') {
-    const requester = runId && (await findRunWithAgent(tx, runId))?.run.requestedBy
+    // Không thuộc lượt chạy nào là tin tự động gửi bằng mã của bot, cả nhóm đều cần biết.
+    if (!runId) return people
+    const requester = (await findRunWithAgent(tx, runId))?.run.requestedBy
     return people.filter((id) => id === requester)
   }
   const following = threadId ? await threadPeople(tx, threadId) : []

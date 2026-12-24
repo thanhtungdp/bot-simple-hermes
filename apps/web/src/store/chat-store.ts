@@ -19,6 +19,8 @@ export interface LocalFile {
   size: number
   width: number | null
   height: number | null
+  /** Số giây, chỉ có với tin thoại. */
+  duration?: number
   /** Có khi đã tải lên xong. */
   uploadedId: string | null
 }

@@ -8,6 +8,7 @@ import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
 import { ChannelPanel } from '../channels/channel-panel'
 import { FileViewer } from '../files/file-viewer'
+import { PersonPanel } from '../people/person-panel'
 import { BotPanel } from './bot-panel'
 import { ConversationList } from './conversation-list'
 import { ThreadPanel } from './thread-panel'
@@ -56,6 +57,8 @@ function SidePanel({
         />
       ) : conversation.agent ? (
         <BotPanel conversation={conversation} onClose={onClosePanel} />
+      ) : conversation.peer ? (
+        <PersonPanel conversation={conversation} peer={conversation.peer} onClose={onClosePanel} />
       ) : (
         <ChannelPanel conversation={conversation} onClose={onClosePanel} />
       )}
