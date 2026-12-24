@@ -1,0 +1,92 @@
+import { type EventPayload, type EventType, Message } from '@simple/contracts'
+import { conversations, members, messages, pushQueue, type Tx } from '@simple/db'
+import { and, eq, or } from 'drizzle-orm'
+import type { DomainEvent, Subscriber } from '../../platform/dispatcher'
+import { findApprovers } from '../agents'
+import { findApproval, findRunWithAgent, type QueuedPush } from './notifications.repo'
+
+/** Chờ một chút: ai đang mở cuộc trò chuyện thì đã đọc xong và không cần báo nữa. */
+const READ_GRACE_MS = 3_000
+
+type Notice = Pick<QueuedPush, 'kind' | 'refId'> & { userIds: (string | null)[] }
+
+const memberIds = async (tx: Tx, conversationId: string) =>
+  (
+    await tx
+      .select({ id: members.userId })
+      .from(members)
+      .where(eq(members.conversationId, conversationId))
+  ).map(({ id }) => id)
+
+/** Những người đã mở đầu hoặc trả lời trong chủ đề. */
+const threadPeople = async (tx: Tx, threadId: string) =>
+  (
+    await tx
+      .selectDistinct({ id: messages.senderId })
+      .from(messages)
+      .where(
+        and(
+          or(eq(messages.id, threadId), eq(messages.threadId, threadId)),
+          eq(messages.senderKind, 'user'),
+        ),
+      )
+  ).map(({ id }) => id)
+
+/**
+ * Cuộc nhắn riêng thì báo mọi tin tới. Trong kênh chỉ báo người thật sự liên quan: người giao việc
+ * cho bot, người được gọi bằng @, và người đang theo dõi chủ đề.
+ */
+async function readersOf(tx: Tx, message: Message): Promise<(string | null)[]> {
+  const { conversationId, sender, runId, threadId } = message
+  const [conversation] = await tx
+    .select({ kind: conversations.kind })
+    .from(conversations)
+    .where(eq(conversations.id, conversationId))
+  const people = await memberIds(tx, conversationId)
+  if (conversation?.kind === 'direct') return people
+
+  if (sender.kind === 'agent') {
+    const requester = runId && (await findRunWithAgent(tx, runId))?.run.requestedBy
+    return people.filter((id) => id === requester)
+  }
+  const called = message.mentions.filter(({ kind }) => kind === 'user').map(({ id }) => id)
+  const following = threadId ? await threadPeople(tx, threadId) : []
+  return people.filter((id) => called.includes(id) || following.includes(id))
+}
+
+async function noticeOf(tx: Tx, { type, payload }: DomainEvent): Promise<Notice | undefined> {
+  const as = <T extends EventType>(_: T) => payload as EventPayload<T>
+  if (type === 'message.created') {
+    const message = Message.parse(payload)
+    const readers = await readersOf(tx, message)
+    const userIds = readers.filter((id) => id !== message.sender.id)
+    return { kind: 'message', refId: message.id, userIds }
+  }
+  if (type === 'run.failed') {
+    const { runId } = as(type)
+    const found = await findRunWithAgent(tx, runId)
+    return found && { kind: 'failed', refId: runId, userIds: [found.run.requestedBy] }
+  }
+  if (type === 'approval.requested') {
+    const { approvalId } = as(type)
+    const found = await findApproval(tx, approvalId)
+    if (!found) return undefined
+    const managed = found.approval.kind === 'approval' && found.agent.approver === 'managers'
+    const userIds = managed ? await findApprovers(tx) : [found.run.requestedBy]
+    return { kind: 'approval', refId: approvalId, userIds }
+  }
+  return undefined
+}
+
+export const queueNotifications: Subscriber = async (tx, events) => {
+  const sendAfter = new Date(Date.now() + READ_GRACE_MS)
+  for (const event of events) {
+    const notice = await noticeOf(tx, event)
+    if (!notice) continue
+    const { kind, refId } = notice
+    const rows = notice.userIds
+      .filter((userId) => userId !== null)
+      .map((userId) => ({ userId, kind, refId, sendAfter }))
+    if (rows.length > 0) await tx.insert(pushQueue).values(rows)
+  }
+}

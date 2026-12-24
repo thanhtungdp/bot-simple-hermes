@@ -1,6 +1,7 @@
 import type { MessageKey } from '@simple/i18n'
 import { cx, Icon, type IconName, Logo } from '@simple/ui-web'
 import { NavLink, Outlet, useMatch } from 'react-router'
+import { usePushBridge } from '../features/notifications/use-push-bridge'
 import { useColumns } from '../lib/use-media'
 import { useChat } from './chat-provider'
 import { useLocale } from './locale'
@@ -59,6 +60,7 @@ function NavItems({ vertical }: { vertical: boolean }) {
 export function Shell() {
   const { t } = useLocale()
   const inChat = useMatch('/c/:id/*')
+  usePushBridge()
   if (useColumns() > 1) {
     return (
       <div className="flex h-full pl-[env(safe-area-inset-left)]">

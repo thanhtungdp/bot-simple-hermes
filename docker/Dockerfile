@@ -6,6 +6,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/server/package.json apps/server/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/db/package.json packages/db/
+COPY packages/i18n/package.json packages/i18n/
 COPY packages/agent-core/package.json packages/agent-core/
 COPY packages/agent-hermes/package.json packages/agent-hermes/
 RUN pnpm install --frozen-lockfile --filter @simple/server...

@@ -223,6 +223,27 @@ export const en: Record<MessageKey, string> = {
   'mention.label': 'Pick who to call',
 
   'nav.approvals': 'Approve',
+  'push.title': 'Notifications',
+  'push.switch': 'Notify me on this device, even when the app is closed',
+  'push.hint': 'When a bot finishes, needs approval, or someone mentions you.',
+  'push.invite': 'Turn on notifications to know when a bot finishes or needs approval.',
+  'push.enable': 'Turn on',
+  'push.sendTest': 'Send a test',
+  'push.testSent': 'Sent. It should appear in a few seconds.',
+  'push.denied':
+    'Your browser is blocking notifications from this site. Allow them in site settings.',
+  'push.install':
+    'On iPhone and iPad, tap Share, choose Add to Home Screen, then open Simple from there to turn on notifications.',
+  'push.insecure':
+    'Notifications need an HTTPS address. Give the server a domain name and try again.',
+  'push.unsupported': 'This browser does not support notifications.',
+  'push.error': 'The browser could not register for notifications. Try again later.',
+  'push.failed': 'This task did not finish. Tap to see why and try again.',
+  'push.approval': '{name} needs approval',
+  'push.question': '{name} needs your answer',
+  'push.testTitle': 'Notifications are working',
+  'push.testBody': 'Simple will let you know here when something needs you.',
+
   'approvals.title': 'Waiting for approval',
   'approvals.empty': 'Nothing is waiting.',
   'approvals.for': '{name} asked: {task}',

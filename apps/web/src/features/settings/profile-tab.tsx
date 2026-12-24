@@ -6,6 +6,7 @@ import { useMe, useSession } from '../../app/session'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
+import { PushCard } from '../notifications/push-card'
 import { Card } from './card'
 
 const OPTIONS = LOCALES.map(({ id, name }) => ({ value: id, label: name }))
@@ -70,6 +71,7 @@ export function ProfileTab() {
           </Button>
         </div>
       </Card>
+      <PushCard />
       <Card title={t('settings.theme')}>
         <RadioCards
           label={t('settings.themeHint')}

@@ -1,10 +1,11 @@
 import type { AddressInfo } from 'node:net'
 import type { LiveMessage } from '@simple/contracts'
-import { users } from '@simple/db'
+import { pushSubscriptions, users } from '@simple/db'
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import WebSocket from 'ws'
 import { createHarness, type Harness } from '../../../test/harness'
+import { createBrowser } from '../../../test/push-receiver'
 import { createSetupLink } from './one-time-links'
 
 const ORIGIN = 'https://simple.test'
@@ -62,6 +63,23 @@ describe('tạo chủ sở hữu và đăng nhập', () => {
     const other = cookieOf(await signIn())
     await post('/auth/sign-out', {}, { cookie: other })
     expect((await h.app.inject({ url: '/v1/me', headers: { cookie: other } })).statusCode).toBe(401)
+  })
+
+  it('bật thông báo theo phiên, đăng xuất thì máy đó ngừng nhận', async () => {
+    const other = cookieOf(await signIn())
+    const { subscription } = createBrowser()
+    const subscribe = (headers: object) =>
+      post('/v1/push/subscribe', subscription, headers as Record<string, string>)
+    const owners = async () =>
+      (await h.services.db.select().from(pushSubscriptions)).map((row) => row.sessionId)
+    expect((await subscribe({ cookie })).statusCode).toBe(200)
+    const [first] = await owners()
+    // Cùng một trình duyệt đăng nhập lại: địa chỉ chuyển sang phiên mới, không báo hai lần.
+    expect((await subscribe({ cookie: other })).statusCode).toBe(200)
+    expect(await owners()).not.toContain(first)
+    expect(await owners()).toHaveLength(1)
+    await post('/auth/sign-out', {}, { cookie: other })
+    expect(await owners()).toEqual([])
   })
 
   it('chặn yêu cầu dùng cookie từ trang khác', async () => {

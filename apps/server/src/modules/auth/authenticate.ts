@@ -19,6 +19,7 @@ export async function authenticateSession(
     id: user.id,
     userId: user.id,
     name: user.name,
+    sessionId: session.session.id,
     permissions: new Set(ROLE_PERMISSIONS[user.role]),
   }
 }

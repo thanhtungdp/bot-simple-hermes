@@ -1,6 +1,6 @@
 import { BOT_COLORS } from '@simple/brand'
 import type { Agent } from '@simple/contracts'
-import { searchKey, shortTime } from '@simple/i18n'
+import { previewOf, searchKey, shortTime } from '@simple/i18n'
 import { BotFace, Button, cx, Icon, IconButton, toast } from '@simple/ui-web'
 import { useMemo, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
@@ -9,8 +9,8 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
 import { CreateChannelDialog } from '../channels/create-channel-dialog'
+import { PushInvite } from '../notifications/push-invite'
 import { ConversationFace } from './conversation-face'
-import { previewOf } from './preview'
 import { activeRun } from './timeline'
 
 const rowClass = 'flex min-h-18 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left'
@@ -149,6 +149,7 @@ export function ConversationList() {
           className="min-w-0 flex-1 bg-transparent text-ink outline-none"
         />
       </label>
+      {conversations.length > 0 && <PushInvite />}
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {rooms.map((item) => (
           <ConversationRow key={item.id} id={item.id} />

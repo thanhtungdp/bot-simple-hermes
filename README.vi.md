@@ -107,6 +107,7 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Kênh nhóm có cả người và bot, gọi bot bằng @, trả lời theo chủ đề
 - [x] Mời đồng nghiệp bằng link, vai trò, khóa tài khoản
 - [x] Chọn ai được dùng từng bot và ai duyệt lệnh
+- [x] Thông báo đẩy khi bot làm xong hoặc cần duyệt
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes
 

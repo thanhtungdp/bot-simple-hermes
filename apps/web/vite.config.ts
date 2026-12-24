@@ -37,12 +37,18 @@ export default defineConfig({
         start_url: '/',
         display: 'standalone',
         lang: 'vi',
-        icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        icons: [
+          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: '/icons/192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
+        importScripts: ['/push-worker.js'],
         // Chỉ lưu vỏ app. Dữ liệu và file luôn đi qua API để kiểm tra quyền.
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        globIgnores: ['**/*-ext-*', '**/pdf*', '**/pdf/**', '**/sheet*'],
+        globIgnores: ['push-worker.js', '**/*-ext-*', '**/pdf*', '**/pdf/**', '**/sheet*'],
         navigateFallbackDenylist: [
           ...BACKEND.map((path) => new RegExp(`^${path.replace('.', '\\.')}`)),
           /^\/ws/,

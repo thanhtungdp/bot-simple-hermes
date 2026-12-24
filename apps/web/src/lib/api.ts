@@ -181,6 +181,12 @@ export const api = {
   decide: (id: string, decision: string) =>
     request<Run>('POST', `/v1/approvals/${id}/decide`, { decision }),
 
+  pushKey: () => request<{ publicKey: string }>('GET', '/v1/push/key'),
+  subscribePush: (body: { endpoint: string; p256dh: string; auth: string }) =>
+    request('POST', '/v1/push/subscribe', body),
+  unsubscribePush: () => request('POST', '/v1/push/unsubscribe', {}),
+  testPush: () => request('POST', '/v1/push/test', {}),
+
   agents: () => request<List<Agent>>('GET', '/v1/agents'),
   createAgent: (body: NewAgent) => request<Agent>('POST', '/v1/agents', body),
   updateAgent: (id: string, body: AgentChange) => request<Agent>('PATCH', `/v1/agents/${id}`, body),

@@ -1,11 +1,10 @@
 import type { Message } from '@simple/contracts'
-import { shortTime } from '@simple/i18n'
+import { previewOf, shortTime } from '@simple/i18n'
 import { Avatar, BotFace, cx, Icon } from '@simple/ui-web'
 import { Link } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { moodOf } from './bot-status'
-import { previewOf } from './preview'
 import type { ThreadSummary } from './timeline'
 import { useAgentLook } from './use-agent-look'
 
