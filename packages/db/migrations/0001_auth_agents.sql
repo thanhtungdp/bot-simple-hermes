@@ -20,7 +20,7 @@ CREATE TABLE "agent_servers" (
 	"kind" text NOT NULL,
 	"name" text NOT NULL,
 	"base_url" text NOT NULL,
-	"api_key" text NOT NULL,
+	"credential" text NOT NULL,
 	"max_concurrent_runs" integer DEFAULT 10 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );

@@ -1,0 +1,36 @@
+{
+  "name": "@simple/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@simple/brand": "workspace:*",
+    "@simple/contracts": "workspace:*",
+    "@simple/i18n": "workspace:*",
+    "@simple/ui-web": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fake-indexeddb": "^6.0.0",
+    "idb": "^8.0.4",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-markdown": "^10.1.0",
+    "react-router": "^8.5.5",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "virtua": "^0.56.1",
+    "vite": "catalog:",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "catalog:",
+    "zustand": "^5.1.1"
+  }
+}

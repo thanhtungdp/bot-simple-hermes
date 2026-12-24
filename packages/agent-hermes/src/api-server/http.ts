@@ -17,8 +17,9 @@ const errorMessage = async (response: Response): Promise<string> => {
 async function toError(response: Response): Promise<AgentError> {
   const message = await errorMessage(response)
   const retryAfter = Number(response.headers.get('retry-after')) * 1000 || undefined
-  if (response.status === 401 || response.status === 403)
-    return new AgentError('unauthorized', message)
+  if (response.status === 401 || response.status === 403) {
+    return new AgentError('unauthorized', 'Hermes từ chối khóa API này')
+  }
   if (response.status === 404) return new AgentError('gone', message)
   if (response.status === 429 || response.status === 503) {
     return new AgentError('busy', message, retryAfter)
@@ -49,7 +50,7 @@ export async function callHermes(
       method: options.method ?? 'GET',
       redirect: 'error',
       headers: {
-        authorization: `Bearer ${endpoint.apiKey}`,
+        authorization: `Bearer ${endpoint.credential}`,
         ...(options.body === undefined ? {} : { 'content-type': 'application/json' }),
         ...options.headers,
       },

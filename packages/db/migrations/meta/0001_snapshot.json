@@ -1,5 +1,5 @@
 {
-  "id": "32688737-be98-4d4e-ae23-f8214a5efd33",
+  "id": "eb73364f-b66e-4bf6-a7d0-6840226e3e0c",
   "prevId": "c1e527e1-bcde-43a0-b821-76b8d0d4bf32",
   "version": "7",
   "dialect": "postgresql",
@@ -223,8 +223,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "api_key": {
-          "name": "api_key",
+        "credential": {
+          "name": "credential",
           "type": "text",
           "primaryKey": false,
           "notNull": true

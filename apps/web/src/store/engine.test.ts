@@ -1,0 +1,199 @@
+import 'fake-indexeddb/auto'
+import type { Conversation, Message } from '@simple/contracts'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { type Api, ApiError, NetworkError } from '../lib/api'
+import { type LocalDb, openLocalDb } from '../lib/local-db'
+import { createChatStore } from './chat-store'
+import { ChatEngine } from './engine'
+import { appendLive } from './merge'
+
+const ME = '00000000-0000-7000-8000-000000000001'
+const ROOM = '00000000-0000-7000-8000-000000000002'
+
+/** Máy chủ giả giữ đúng hai lời hứa của máy chủ thật: số thứ tự liền nhau và chống trùng clientId. */
+function createServer() {
+  const messages: Message[] = []
+  const state = { offline: false, loseReply: false, refuse: false, calls: 0 }
+  const post = (text: string, clientId: string | null = null): Message => {
+    const existing = clientId && messages.find((m) => m.clientId === clientId)
+    if (existing) return existing
+    const message: Message = {
+      id: crypto.randomUUID(),
+      conversationId: ROOM,
+      seq: messages.length + 1,
+      sender: { kind: 'user', id: ME, name: 'Tôi' },
+      text,
+      clientId,
+      runId: null,
+      createdAt: new Date().toISOString(),
+    }
+    messages.push(message)
+    return message
+  }
+  const room = (): Conversation => ({
+    id: ROOM,
+    kind: 'direct',
+    title: 'Bot',
+    agent: null,
+    lastSeq: messages.length,
+    lastReadSeq: 0,
+    lastMessage: messages.at(-1) ?? null,
+    createdAt: new Date(0).toISOString(),
+  })
+  const reach = () => {
+    state.calls += 1
+    if (state.offline) throw new NetworkError('network')
+  }
+  const api = {
+    conversations: async () => {
+      reach()
+      return { items: [room()] }
+    },
+    messages: async (
+      _id: string,
+      range: { afterSeq?: number; beforeSeq?: number; limit: number },
+    ) => {
+      reach()
+      const { afterSeq, beforeSeq = Number.POSITIVE_INFINITY, limit } = range
+      if (afterSeq !== undefined) {
+        return { items: messages.filter((m) => m.seq > afterSeq).slice(0, limit) }
+      }
+      return { items: messages.filter((m) => m.seq < beforeSeq).slice(-limit) }
+    },
+    agents: async () => ({ items: [] }),
+    runs: async () => ({ items: [] }),
+    sendMessage: async (_id: string, body: { text: string; clientId: string }) => {
+      reach()
+      if (state.refuse) throw new ApiError(400, 'bad_request', 'không hợp lệ')
+      const message = post(body.text, body.clientId)
+      if (state.loseReply) throw new NetworkError('network')
+      return message
+    },
+    markRead: async () => ({ ok: true }),
+  }
+  return { state, messages, post, api: api as unknown as Api }
+}
+
+let server: ReturnType<typeof createServer>
+let db: LocalDb
+
+const createEngine = () => new ChatEngine(server.api, db, createChatStore(), ME, () => {})
+const texts = (engine: ChatEngine) =>
+  (engine.store.getState().messages[ROOM] ?? []).map((m) => m.text)
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50))
+
+beforeEach(async () => {
+  server = createServer()
+  db = await openLocalDb(crypto.randomUUID())
+})
+
+describe('đồng bộ', () => {
+  it('mất mạng rồi có lại: không mất và không trùng tin', async () => {
+    const engine = createEngine()
+    await engine.sync()
+    await engine.open(ROOM)
+    server.state.offline = true
+    engine.send(ROOM, 'viết lúc mất mạng')
+    engine.send(ROOM, 'tin thứ hai')
+    server.post('người khác gửi')
+    await settle()
+    expect(engine.store.getState().pending.map((p) => p.state)).toEqual(['waiting', 'waiting'])
+
+    server.state.offline = false
+    await engine.sync()
+    await settle()
+    expect(texts(engine)).toEqual(['người khác gửi', 'viết lúc mất mạng', 'tin thứ hai'])
+    expect(engine.store.getState().pending).toEqual([])
+  })
+
+  it('máy chủ đã nhận nhưng câu trả lời bị mất: vẫn chỉ một tin', async () => {
+    const engine = createEngine()
+    await engine.sync()
+    await engine.open(ROOM)
+    server.state.loseReply = true
+    engine.send(ROOM, 'chỉ một lần')
+    await settle()
+    server.state.loseReply = false
+    await engine.sync()
+    await settle()
+    expect(texts(engine)).toEqual(['chỉ một lần'])
+    expect(server.messages).toHaveLength(1)
+    expect(engine.store.getState().pending).toEqual([])
+  })
+
+  it('đóng app khi chưa gửi được: mở lại vẫn còn và tự gửi', async () => {
+    const first = createEngine()
+    await first.sync()
+    server.state.offline = true
+    first.send(ROOM, 'đừng làm mất')
+    await settle()
+
+    server.state.offline = false
+    const second = createEngine()
+    await second.hydrate()
+    await second.sync()
+    await settle()
+    expect(server.messages.map((m) => m.text)).toEqual(['đừng làm mất'])
+  })
+
+  it('lỡ một tin ở giữa thì tự lấy bù', async () => {
+    const engine = createEngine()
+    await engine.sync()
+    server.post('1')
+    await engine.open(ROOM)
+    server.post('2')
+    engine.receive({ type: 'message', message: server.post('3') })
+    await settle()
+    expect(texts(engine)).toEqual(['1', '2', '3'])
+  })
+
+  it('mở lại kênh cũ thấy ngay từ bản trên máy', async () => {
+    server.post('cũ')
+    const first = createEngine()
+    await first.sync()
+    await first.open(ROOM)
+    server.state.offline = true
+    const second = createEngine()
+    await second.hydrate()
+    await second.open(ROOM)
+    expect(texts(second)).toEqual(['cũ'])
+  })
+
+  it('thiếu quá nhiều thì lấy trang cuối, cuộn lên tải tiếp phần trước', async () => {
+    const engine = createEngine()
+    await engine.sync()
+    server.post('đầu tiên')
+    await engine.open(ROOM)
+    for (let i = 2; i <= 600; i++) server.post(String(i))
+    await engine.sync()
+    const seqs = () => (engine.store.getState().messages[ROOM] ?? []).map((m) => m.seq)
+    expect(seqs()).toEqual(Array.from({ length: 50 }, (_, i) => 551 + i))
+    await engine.loadOlder(ROOM)
+    expect(seqs()).toEqual(Array.from({ length: 100 }, (_, i) => 501 + i))
+  })
+
+  it('máy chủ từ chối thì báo lỗi, tin sau vẫn đi', async () => {
+    const engine = createEngine()
+    await engine.sync()
+    await engine.open(ROOM)
+    server.state.refuse = true
+    engine.send(ROOM, 'bị từ chối')
+    await settle()
+    server.state.refuse = false
+    engine.send(ROOM, 'tin tốt')
+    await settle()
+    expect(texts(engine)).toEqual(['tin tốt'])
+    expect(engine.store.getState().pending).toMatchObject([{ state: 'failed' }])
+  })
+})
+
+describe('chữ bot đang viết', () => {
+  it('nối tiếp, bỏ phần gửi lại, và không ghép hai đoạn bị hở', () => {
+    const one = appendLive(undefined, { offset: 0, delta: 'Xin ' })
+    const two = appendLive(one, { offset: 4, delta: 'chào' })
+    expect(two.text).toBe('Xin chào')
+    expect(appendLive(two, { offset: 4, delta: 'chào anh' }).text).toBe('Xin chào anh')
+    expect(appendLive(two, { offset: 20, delta: 'sau' })).toEqual({ start: 20, text: 'sau' })
+    expect(appendLive(two, { offset: 0, delta: 'Lại' })).toEqual({ start: 0, text: 'Lại' })
+  })
+})

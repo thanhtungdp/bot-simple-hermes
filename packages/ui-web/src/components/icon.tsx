@@ -1,0 +1,53 @@
+/** Bộ nét vẽ lấy từ bản thiết kế, khung 24 × 24. */
+const PATHS = {
+  chat: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+  settings:
+    'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM19 12l2-1.5-2-3.5-2.4 1a7 7 0 0 0-1.7-1L14.5 4.5h-5L9.1 7a7 7 0 0 0-1.7 1L5 7l-2 3.5L5 12l-2 1.5L5 17l2.4-1a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.5Z',
+  back: 'm15 5-7 7 7 7',
+  close: 'm6 6 12 12M18 6 6 18',
+  plus: 'M12 5v14M5 12h14',
+  send: 'M12 19V5M6 11l6-6 6 6',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4',
+  check: 'm5 12.5 4.5 4.5L19 7',
+  chevronDown: 'm6 9 6 6 6-6',
+  chevronUp: 'm6 15 6-6 6 6',
+  panel: 'M7 4h10a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM15 4v16',
+  stop: 'M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
+  retry: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
+  file: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h4',
+  attach:
+    'm20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4L14.5 7',
+  download: 'M12 4v11M7 10.5l5 5 5-5M5 20h14',
+  zoomOut: 'M5 12h14',
+  zoomIn: 'M12 5v14M5 12h14',
+  expand: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',
+  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21a8 8 0 0 1 16 0',
+  connect: 'M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4',
+  signOut: 'M14 4H6v16h8M10 12h11M17 8l4 4-4 4',
+  alert: 'M12 4 2.5 20h19ZM12 10v4.5M12 17.3v.2',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3.5 2',
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  eyeOff:
+    'M4 4l16 16M9.5 6A9.5 9.5 0 0 1 21.5 12a16 16 0 0 1-2.7 3.5M6 8a16 16 0 0 0-3.5 4S6 18.5 12 18.5a9 9 0 0 0 3.5-.7',
+} as const
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="shrink-0"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}

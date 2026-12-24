@@ -47,7 +47,7 @@ export function registerAuthRoutes(app: FastifyInstance, services: Services, aut
   }
 
   app.post(
-    '/setup',
+    '/auth/setup',
     { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
     async (request) =>
       execute(services, createOwnerAccount, request.body, {

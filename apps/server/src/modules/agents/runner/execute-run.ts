@@ -132,7 +132,7 @@ export function executeRun(services: Services, runId: string, parentLog: Logger)
     try {
       await notifyRun(db, loaded)
       const adapter = adapterFor(loaded.server.kind)
-      const endpoint = endpointOf(loaded.server, loaded.agent.profile, services.secrets)
+      const endpoint = endpointOf(loaded.server, loaded.agent.profile, services)
       const externalId = loaded.run.externalId ?? (await start(adapter, endpoint, loaded))
       await db.update(agentRuns).set({ externalId }).where(eq(agentRuns.id, runId))
       loaded.run.externalId = externalId

@@ -1,0 +1,151 @@
+import { BOT_COLORS } from '@simple/brand'
+import type { Agent } from '@simple/contracts'
+import { searchKey, shortTime } from '@simple/i18n'
+import { BotFace, Button, cx, Icon, toast } from '@simple/ui-web'
+import { useMemo, useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { useChat, useEngine } from '../../app/chat-provider'
+import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
+import { describeError } from '../../lib/describe-error'
+import { moodOf } from './bot-status'
+import { activeRun } from './timeline'
+
+const rowClass = 'flex min-h-18 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left'
+
+function ConversationRow({ id }: { id: string }) {
+  const { t, locale } = useLocale()
+  const me = useMe()
+  const item = useChat((state) => state.conversations.find((c) => c.id === id))
+  const run = useChat((state) => activeRun(state.runs[id]))
+  const draft = useChat((state) => state.drafts[id])
+  if (!item) return null
+  const last = item.lastMessage
+  const mine = last?.sender.id === me.id ? `${t('chat.you')}: ` : ''
+  const unread = Math.max(0, item.lastSeq - item.lastReadSeq)
+  return (
+    <NavLink
+      to={`/c/${id}`}
+      className={({ isActive }) => cx(rowClass, isActive ? 'bg-selected' : 'hover:bg-hover')}
+    >
+      {item.agent && (
+        <BotFace color={item.agent.color} shape={item.agent.shape} mood={moodOf(run)} />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="truncate font-semibold">{item.title}</span>
+          {last && (
+            <time dateTime={last.createdAt} className="shrink-0 text-[12px] text-muted">
+              {shortTime(last.createdAt, locale)}
+            </time>
+          )}
+        </span>
+        <span className="flex items-center justify-between gap-2">
+          <span className="truncate text-sm text-muted">
+            {run ? t(`run.${run.status}`) : draft || (last ? mine + last.text : item.agent?.role)}
+          </span>
+          {unread > 0 && (
+            <span className="min-w-5 shrink-0 rounded-full bg-accent px-1.5 text-center text-[12px] font-bold text-on-accent">
+              {unread > 99 ? '99+' : unread}
+            </span>
+          )}
+        </span>
+      </span>
+    </NavLink>
+  )
+}
+
+function AgentRow({ agent }: { agent: Agent }) {
+  const { t } = useLocale()
+  const engine = useEngine()
+  const navigate = useNavigate()
+  const open = async () => {
+    try {
+      navigate(`/c/${await engine.openAgent(agent.id)}`)
+    } catch (error) {
+      toast(describeError(t, error))
+    }
+  }
+  return (
+    <button type="button" onClick={open} className={cx(rowClass, 'hover:bg-hover')}>
+      <BotFace color={agent.color} shape={agent.shape} mood="sleep" />
+      <span className="min-w-0">
+        <span className="block truncate font-semibold">{agent.name}</span>
+        <span className="block truncate text-sm text-muted">{agent.role}</span>
+      </span>
+    </button>
+  )
+}
+
+function NoBots() {
+  const { t } = useLocale()
+  const canManage = useMe().permissions.includes('agents.manage')
+  return (
+    <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
+      <BotFace color={BOT_COLORS[4]} shape="round" mood="sleep" size={72} />
+      <p className="font-semibold">{t('chat.noBots')}</p>
+      {canManage && (
+        <>
+          <p className="text-sm text-muted">{t('chat.noBotsHint')}</p>
+          <Link to="/settings/agents">
+            <Button tabIndex={-1} icon="connect">
+              {t('chat.connectBot')}
+            </Button>
+          </Link>
+        </>
+      )}
+    </div>
+  )
+}
+
+export function ConversationList() {
+  const { t } = useLocale()
+  const [search, setSearch] = useState('')
+  const conversations = useChat((state) => state.conversations)
+  const agents = useChat((state) => state.agents)
+  const ready = useChat((state) => state.ready)
+
+  const { rooms, others } = useMemo(() => {
+    const key = searchKey(search.trim())
+    const opened = new Set(conversations.map((item) => item.agent?.id))
+    return {
+      rooms: conversations.filter((item) => searchKey(item.title).includes(key)),
+      others: agents.filter(
+        (item) => item.enabled && !opened.has(item.id) && searchKey(item.name).includes(key),
+      ),
+    }
+  }, [conversations, agents, search])
+
+  const empty = ready && conversations.length + agents.length === 0
+  return (
+    <section
+      aria-label={t('chat.list')}
+      className="flex h-full min-w-0 flex-col border-line bg-surface sm:border-r"
+    >
+      <h1 className="px-5 pt-5 pb-3 text-2xl font-bold">{t('nav.chat')}</h1>
+      <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-field px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
+        <Icon name="search" size={18} />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t('chat.search')}
+          aria-label={t('chat.search')}
+          className="min-w-0 flex-1 bg-transparent text-ink outline-none"
+        />
+      </label>
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+        {rooms.map((item) => (
+          <ConversationRow key={item.id} id={item.id} />
+        ))}
+        {others.map((agent) => (
+          <AgentRow key={agent.id} agent={agent} />
+        ))}
+        {empty && <NoBots />}
+        {!empty && ready && rooms.length + others.length === 0 && (
+          <p className="px-4 py-8 text-center text-muted">{t('chat.noResult')}</p>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,51 @@
+import { en } from './en'
+import { type MessageKey, vi } from './vi'
+
+export type { MessageKey } from './vi'
+export type Locale = 'vi' | 'en'
+export const LOCALES: { id: Locale; name: string }[] = [
+  { id: 'vi', name: 'Tiếng Việt' },
+  { id: 'en', name: 'English' },
+]
+
+export type Params = Record<string, string | number>
+export type Translate = (key: MessageKey, params?: Params) => string
+
+const DICTIONARIES: Record<Locale, Record<MessageKey, string>> = { vi, en }
+
+export function createTranslator(locale: Locale): Translate {
+  const dictionary = DICTIONARIES[locale]
+  return (key, params) =>
+    dictionary[key].replace(/\{(\w+)\}/g, (whole, name: string) => String(params?.[name] ?? whole))
+}
+
+/** Hôm nay thì hiện giờ, khác ngày thì hiện ngày. */
+export function shortTime(iso: string, locale: Locale, now = new Date()): string {
+  const date = new Date(iso)
+  const sameDay = date.toDateString() === now.toDateString()
+  return new Intl.DateTimeFormat(
+    locale,
+    sameDay ? { hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit' },
+  ).format(date)
+}
+
+export const clockTime = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+
+export const dayLabel = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(
+    new Date(iso),
+  )
+
+export function detectLocale(languages: readonly string[]): Locale {
+  const match = languages.map((l) => l.slice(0, 2)).find((l) => l === 'vi' || l === 'en')
+  return (match as Locale | undefined) ?? 'vi'
+}
+
+/** Bỏ dấu để gõ "bao gia" vẫn tìm ra "Báo Giá". */
+export const searchKey = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()

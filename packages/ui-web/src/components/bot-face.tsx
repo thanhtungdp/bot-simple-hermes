@@ -1,0 +1,73 @@
+import {
+  BOT_INK,
+  BOT_SCREEN_LIGHT,
+  BOT_SHAPES,
+  BOT_VIEWBOX,
+  type BotMood,
+  type BotShapeName,
+} from '@simple/brand'
+import './bot-face.css'
+
+export interface BotFaceProps {
+  color: string
+  shape: BotShapeName
+  mood?: BotMood
+  size?: number
+}
+
+const line = { fill: 'none', stroke: BOT_INK, strokeWidth: 4, strokeLinecap: 'round' } as const
+
+function Eyes({ mood }: { mood: BotMood }) {
+  if (mood === 'done') return <path d="M18 31q5.5-9 11 0M35 31q5.5-9 11 0" {...line} />
+  if (mood === 'sleep') return <path d="M18 29h10M36 29h10" {...line} />
+  return (
+    <>
+      <rect className="eye" x="20" y="21" width="7" height="13" rx="3.5" fill={BOT_INK} />
+      <rect className="eye" x="37" y="21" width="7" height="13" rx="3.5" fill={BOT_INK} />
+    </>
+  )
+}
+
+/** Nhìn mặt bot là biết đang làm gì: rảnh, đang nghĩ, đang làm, chờ duyệt, xong, tạm dừng. */
+export function BotFace({ color, shape, mood = 'idle', size = 44 }: BotFaceProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={`bot bot-${mood}`}
+      width={size}
+      height={size}
+      viewBox={BOT_VIEWBOX}
+    >
+      <g className="body">
+        <path d={BOT_SHAPES[shape]} fill={color} />
+        <g className="eyes">
+          <Eyes mood={mood} />
+        </g>
+        {mood === 'typing' && (
+          <g fill={BOT_INK}>
+            <circle className="dot" cx="24" cy="43" r="2.6" />
+            <circle className="dot" cx="32" cy="43" r="2.6" />
+            <circle className="dot" cx="40" cy="43" r="2.6" />
+          </g>
+        )}
+      </g>
+      {mood === 'working' && (
+        <g>
+          <rect x="15" y="42" width="34" height="19" rx="4" fill={BOT_INK} />
+          <circle cx="32" cy="51.5" r="2.5" fill={BOT_SCREEN_LIGHT} />
+        </g>
+      )}
+      {mood === 'ask' && (
+        <g>
+          <circle cx="53" cy="11" r="10" fill={BOT_INK} />
+          <path
+            d="M53 5.5v6.5M53 16v.2"
+            stroke={BOT_SCREEN_LIGHT}
+            strokeWidth={3}
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+    </svg>
+  )
+}

@@ -16,9 +16,20 @@ export const Agent = z.object({
 })
 export type Agent = z.infer<typeof Agent>
 
+/** `hermes` nối qua dashboard. `hermes-api` là đường dự phòng qua API server. */
+export const AgentServerKind = z.enum(['hermes', 'hermes-api'])
+export type AgentServerKind = z.infer<typeof AgentServerKind>
+
+export const AgentProfile = z.object({
+  id: z.string().nullable().describe('Rỗng là bot mặc định của máy chủ.'),
+  name: z.string(),
+  model: z.string().nullable(),
+})
+export type AgentProfile = z.infer<typeof AgentProfile>
+
 export const AgentServer = z.object({
   id: Id,
-  kind: z.enum(['hermes']),
+  kind: AgentServerKind,
   name: z.string(),
   baseUrl: z.string(),
   maxConcurrentRuns: z.number().int(),

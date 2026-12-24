@@ -1,0 +1,76 @@
+import type { Me } from '@simple/contracts'
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
+import { ApiError, api } from '../lib/api'
+import { wipeLocalDb } from '../lib/local-db'
+import { useLocale } from './locale'
+
+const KEY = 'simple.me'
+
+/** Nhớ người đang đăng nhập để mở app được cả khi mất mạng. Máy chủ vẫn là nơi quyết định quyền. */
+function readCached(): Me | null {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+interface SessionValue {
+  /** `undefined` là chưa biết, `null` là chưa đăng nhập. */
+  me: Me | null | undefined
+  refresh: () => Promise<void>
+  signOut: () => Promise<void>
+  /** Phiên đã hết ở máy chủ. */
+  expire: () => void
+}
+
+const Context = createContext<SessionValue | null>(null)
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [me, setMe] = useState<Me | null | undefined>(() => readCached() ?? undefined)
+  const { setLocale } = useLocale()
+
+  const value = useMemo<SessionValue>(() => {
+    const keep = (next: Me | null) => {
+      if (next) localStorage.setItem(KEY, JSON.stringify(next))
+      else localStorage.removeItem(KEY)
+      setMe(next)
+    }
+    const refresh = async () => {
+      try {
+        const next = await api.me()
+        keep(next)
+        setLocale(next.locale)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) keep(null)
+        else setMe((current) => current ?? null)
+      }
+    }
+    return {
+      me,
+      refresh,
+      expire: () => keep(null),
+      signOut: async () => {
+        await api.signOut()
+        keep(null)
+        if (me) await wipeLocalDb(me.id)
+      },
+    }
+  }, [me, setLocale])
+
+  // Chỉ hỏi máy chủ một lần khi mở app
+  useEffect(() => void value.refresh(), [])
+  return <Context value={value}>{children}</Context>
+}
+
+export function useSession(): SessionValue {
+  const value = useContext(Context)
+  if (!value) throw new Error('Thiếu SessionProvider')
+  return value
+}
+
+export function useMe(): Me {
+  const { me } = useSession()
+  if (!me) throw new Error('Màn hình này cần đăng nhập')
+  return me
+}

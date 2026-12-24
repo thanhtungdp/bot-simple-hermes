@@ -38,12 +38,14 @@ describe('tạo chủ sở hữu và đăng nhập', () => {
       password: PASSWORD,
       locale: 'vi',
     }
-    expect((await post('/setup', { ...body, token: 'sai' })).statusCode).toBe(403)
-    expect((await post('/setup', { ...body, password: 'ngan' })).statusCode).toBe(400)
-    expect((await post('/setup', body)).statusCode).toBe(200)
-    expect((await post('/setup', body)).statusCode).toBe(403)
+    expect((await post('/auth/setup', { ...body, token: 'sai' })).statusCode).toBe(403)
+    expect((await post('/auth/setup', { ...body, password: 'ngan' })).statusCode).toBe(400)
+    expect((await post('/auth/setup', body)).statusCode).toBe(200)
+    expect((await post('/auth/setup', body)).statusCode).toBe(403)
     const second = new URL(await createSetupLink(h.services.db, ORIGIN))
-    expect((await post('/setup', { ...body, token: second.hash.slice(1) })).statusCode).toBe(409)
+    expect((await post('/auth/setup', { ...body, token: second.hash.slice(1) })).statusCode).toBe(
+      409,
+    )
   })
 
   it('đăng nhập, dùng phiên, đăng xuất', async () => {

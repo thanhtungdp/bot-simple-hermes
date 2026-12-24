@@ -1,0 +1,260 @@
+import type { LiveMessage, Message, Run } from '@simple/contracts'
+import { type Api, ApiError } from '../lib/api'
+import type { LocalDb } from '../lib/local-db'
+import type { ChatStore, PendingMessage } from './chat-store'
+import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
+
+const PAGE = 50
+const CATCH_UP_PAGE = 200
+/** Thiếu nhiều hơn mức này thì tải lại trang cuối cho nhanh, phần giữa tải khi cuộn lên. */
+const MAX_GAP = 400
+
+/** Nơi duy nhất thay đổi trạng thái chat: đồng bộ với máy chủ, bản sao trên máy và tin chờ gửi. */
+export class ChatEngine {
+  private readonly queues = new Map<string, Promise<void>>()
+
+  constructor(
+    private readonly api: Api,
+    private readonly db: LocalDb,
+    readonly store: ChatStore,
+    private readonly userId: string,
+    private readonly onSignedOut: () => void,
+  ) {}
+
+  async hydrate() {
+    const [conversations, pending] = await Promise.all([this.db.conversations(), this.db.pending()])
+    const waiting = pending.map((item) =>
+      item.state === 'sending' ? { ...item, state: 'waiting' as const } : item,
+    )
+    this.store.setState({ conversations, pending: waiting, ready: conversations.length > 0 })
+  }
+
+  /** Gọi mỗi lần nối được: lấy phần đã lỡ rồi gửi các tin đang chờ. */
+  sync = async () => {
+    await this.guard(async () => {
+      await this.refreshConversations()
+      const open = Object.keys(this.store.getState().messages)
+      await Promise.all(open.flatMap((id) => [this.catchUp(id), this.loadRuns(id)]))
+    })
+    const ids = new Set(this.store.getState().pending.map((item) => item.conversationId))
+    for (const id of ids) this.flush(id)
+  }
+
+  async refreshConversations() {
+    const [{ items }, agents] = await Promise.all([this.api.conversations(), this.api.agents()])
+    this.store.setState({ conversations: items, agents: agents.items, ready: true })
+    await this.db.saveConversations(items)
+  }
+
+  /** Cuộc nhắn riêng với một bot, tạo mới nếu chưa có. */
+  async openAgent(agentId: string): Promise<string> {
+    const conversation = await this.api.openAgent(agentId)
+    const { conversations } = this.store.getState()
+    if (!conversations.some((item) => item.id === conversation.id)) {
+      this.store.setState({ conversations: [conversation, ...conversations] })
+    }
+    return conversation.id
+  }
+
+  open(id: string) {
+    return this.guard(async () => {
+      if (!this.store.getState().messages[id]) {
+        const local = await this.db.recentMessages(id, PAGE)
+        this.patchMessages(id, () => local)
+      }
+      await Promise.all([this.catchUp(id), this.loadRuns(id)])
+    })
+  }
+
+  /** Lần lượt theo từng cuộc trò chuyện để hai lần đồng bộ không ghi đè nhau. */
+  private catchUp(id: string): Promise<void> {
+    return this.inOrder(`sync:${id}`, async () => {
+      const { conversations } = this.store.getState()
+      const target = conversations.find((item) => item.id === id)?.lastSeq
+      const last = this.messagesOf(id).at(-1)?.seq
+      if (last === undefined || (target !== undefined && target - last > MAX_GAP)) {
+        const { items } = await this.api.messages(id, { limit: PAGE })
+        await this.db.clearMessages(id)
+        this.patchMessages(id, () => items)
+        this.setReachedStart(id, items.length < PAGE)
+        return this.db.saveMessages(items)
+      }
+      for (let after = last; ; ) {
+        const { items } = await this.api.messages(id, { afterSeq: after, limit: CATCH_UP_PAGE })
+        this.patchMessages(id, (current) => mergeMessages(current, items))
+        this.settlePending(items)
+        await this.db.saveMessages(items)
+        after = items.at(-1)?.seq ?? after
+        if (items.length < CATCH_UP_PAGE) return
+      }
+    })
+  }
+
+  loadOlder(id: string) {
+    return this.guard(() =>
+      this.inOrder(`sync:${id}`, async () => {
+        const first = this.messagesOf(id)[0]?.seq
+        if (first === undefined || this.store.getState().reachedStart[id]) return
+        const { items } = await this.api.messages(id, { beforeSeq: first, limit: PAGE })
+        this.patchMessages(id, (current) => mergeMessages(current, items))
+        this.setReachedStart(id, items.length < PAGE)
+        await this.db.saveMessages(items)
+      }),
+    )
+  }
+
+  private async loadRuns(id: string) {
+    const { items } = await this.api.runs(id)
+    this.store.setState(({ runs }) => ({ runs: { ...runs, [id]: items } }))
+  }
+
+  receive = (event: LiveMessage) => {
+    if (event.type === 'resync') void this.sync()
+    if (event.type === 'message') this.receiveMessage(event.message)
+    if (event.type === 'run') this.receiveRun(event.run)
+    if (event.type === 'text') {
+      this.store.setState(({ live }) => ({
+        live: { ...live, [event.runId]: appendLive(live[event.runId], event) },
+      }))
+    }
+  }
+
+  private receiveMessage(message: Message) {
+    const id = message.conversationId
+    const { conversations, messages } = this.store.getState()
+    if (!conversations.some((item) => item.id === id)) {
+      void this.guard(() => this.refreshConversations())
+    }
+    this.store.setState({ conversations: withLastMessage(conversations, message) })
+
+    const current = messages[id]
+    const expected = (current?.at(-1)?.seq ?? 0) + 1
+    if (current && message.seq > expected) void this.guard(() => this.catchUp(id))
+    else if (current && message.seq === expected) {
+      this.patchMessages(id, (list) => mergeMessages(list, [message]))
+      void this.db.saveMessages([message])
+    }
+    this.settlePending([message])
+    if (message.runId) this.dropLive(message.runId)
+  }
+
+  receiveRun(run: Run) {
+    this.store.setState(({ runs }) => ({
+      runs: { ...runs, [run.conversationId]: mergeRun(runs[run.conversationId] ?? [], run) },
+    }))
+    if (run.status === 'queued') this.dropLive(run.id)
+  }
+
+  send(conversationId: string, text: string) {
+    const item: PendingMessage = {
+      clientId: crypto.randomUUID(),
+      conversationId,
+      text,
+      createdAt: new Date().toISOString(),
+      state: 'waiting',
+    }
+    this.store.setState(({ pending }) => ({ pending: [...pending, item] }))
+    void this.db.savePending(item).finally(() => this.flush(conversationId))
+  }
+
+  retry(clientId: string) {
+    const item = this.store.getState().pending.find((p) => p.clientId === clientId)
+    if (!item) return
+    this.patchPending(clientId, 'waiting')
+    this.flush(item.conversationId)
+  }
+
+  discard(clientId: string) {
+    this.store.setState(({ pending }) => ({
+      pending: pending.filter((item) => item.clientId !== clientId),
+    }))
+    void this.db.deletePending(clientId)
+  }
+
+  /** Gửi lần lượt để tin không đảo thứ tự. Mất mạng thì dừng lại chờ lần nối sau. */
+  private flush(conversationId: string) {
+    void this.inOrder(`send:${conversationId}`, async () => {
+      for (;;) {
+        const item = this.store
+          .getState()
+          .pending.find((p) => p.conversationId === conversationId && p.state === 'waiting')
+        if (!item) return
+        this.patchPending(item.clientId, 'sending')
+        try {
+          const { text, clientId } = item
+          this.receiveMessage(await this.api.sendMessage(conversationId, { text, clientId }))
+        } catch (error) {
+          const refused = error instanceof ApiError && error.status !== 401 && error.status !== 429
+          this.patchPending(item.clientId, refused ? 'failed' : 'waiting')
+          if (error instanceof ApiError && error.status === 401) this.onSignedOut()
+          if (!refused) return
+        }
+      }
+    })
+  }
+
+  markRead(id: string) {
+    const conversation = this.store.getState().conversations.find((item) => item.id === id)
+    if (!conversation || conversation.lastReadSeq >= conversation.lastSeq) return
+    const { lastSeq } = conversation
+    this.store.setState(({ conversations }) => ({
+      conversations: conversations.map((item) =>
+        item.id === id ? { ...item, lastReadSeq: lastSeq } : item,
+      ),
+    }))
+    void this.guard(async () => void (await this.api.markRead(id, lastSeq)))
+  }
+
+  setDraft(id: string, text: string) {
+    this.store.setState(({ drafts }) => ({ drafts: { ...drafts, [id]: text } }))
+  }
+
+  private messagesOf = (id: string) => this.store.getState().messages[id] ?? []
+
+  private patchMessages(id: string, update: (current: Message[]) => Message[]) {
+    this.store.setState(({ messages }) => ({
+      messages: { ...messages, [id]: update(messages[id] ?? []) },
+    }))
+  }
+
+  private setReachedStart(id: string, value: boolean) {
+    this.store.setState(({ reachedStart }) => ({ reachedStart: { ...reachedStart, [id]: value } }))
+  }
+
+  private patchPending(clientId: string, state: PendingMessage['state']) {
+    this.store.setState(({ pending }) => ({
+      pending: pending.map((item) => (item.clientId === clientId ? { ...item, state } : item)),
+    }))
+    const item = this.store.getState().pending.find((p) => p.clientId === clientId)
+    if (item) void this.db.savePending(item)
+  }
+
+  /** Tin đã có trên máy chủ thì bỏ bản chờ gửi, kể cả khi câu trả lời của lần gửi bị mất. */
+  private settlePending(messages: Message[]) {
+    const pending = this.store.getState().pending
+    for (const { clientId, sender } of messages) {
+      if (sender.id !== this.userId || !clientId) continue
+      if (pending.some((item) => item.clientId === clientId)) this.discard(clientId)
+    }
+  }
+
+  private dropLive(runId: string) {
+    this.store.setState(({ live: { [runId]: _, ...live } }) => ({ live }))
+  }
+
+  private inOrder(key: string, task: () => Promise<void>): Promise<void> {
+    const next = (this.queues.get(key) ?? Promise.resolve()).catch(() => {}).then(task)
+    this.queues.set(key, next)
+    return next
+  }
+
+  /** Lỗi mạng được bỏ qua ở đây vì lần nối sau sẽ đồng bộ lại. */
+  private async guard(task: () => Promise<void>) {
+    try {
+      await task()
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) this.onSignedOut()
+      else if (error instanceof ApiError) throw error
+    }
+  }
+}

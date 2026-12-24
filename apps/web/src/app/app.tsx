@@ -1,0 +1,63 @@
+import { applyTheme, Spinner, ToastProvider } from '@simple/ui-web'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { LoginPage } from '../features/auth/login-page'
+import { SetupPage } from '../features/auth/setup-page'
+import { ChatPage } from '../features/chat/chat-page'
+import { ChatProvider } from './chat-provider'
+import { LocaleProvider, useLocale } from './locale'
+import { SessionProvider, useSession } from './session'
+import { Shell } from './shell'
+
+const SettingsPage = lazy(() => import('../features/settings/settings-page'))
+
+applyTheme()
+
+function Waiting() {
+  const { t } = useLocale()
+  return (
+    <div role="status" className="grid h-full w-full place-items-center text-accent">
+      <span className="sr-only">{t('common.loading')}</span>
+      <Spinner size={32} />
+    </div>
+  )
+}
+
+function SignedIn() {
+  const { me } = useSession()
+  const { pathname } = useLocation()
+  if (me === undefined) return <Waiting />
+  if (me === null) return <Navigate to="/login" replace state={{ from: pathname }} />
+  return (
+    <ChatProvider>
+      <Outlet />
+    </ChatProvider>
+  )
+}
+
+export function App() {
+  return (
+    <LocaleProvider>
+      <ToastProvider>
+        <BrowserRouter>
+          <SessionProvider>
+            <Suspense fallback={<Waiting />}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/setup" element={<SetupPage />} />
+                <Route element={<SignedIn />}>
+                  <Route element={<Shell />}>
+                    <Route path="/" element={<ChatPage />} />
+                    <Route path="/c/:id" element={<ChatPage />} />
+                    <Route path="/settings/:tab?" element={<SettingsPage />} />
+                  </Route>
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </SessionProvider>
+        </BrowserRouter>
+      </ToastProvider>
+    </LocaleProvider>
+  )
+}

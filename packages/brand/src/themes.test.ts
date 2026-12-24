@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { THEMES, type ThemeTokens } from './themes'
+
+const luminance = (hex: string) => {
+  const channel = (index: number) => {
+    const value = Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2)
+}
+const contrast = (a: string, b: string) => {
+  const [light = 0, dark = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+const TEXT_PAIRS: [keyof ThemeTokens, keyof ThemeTokens][] = [
+  ['ink', 'surface'],
+  ['ink', 'selected'],
+  ['muted', 'surface'],
+  ['muted', 'hover'],
+  ['muted', 'wall'],
+  ['muted', 'selected'],
+  ['accent', 'surface'],
+  ['accent', 'secondary'],
+  ['onAccent', 'accent'],
+  ['railInk', 'rail'],
+  ['railActiveInk', 'railActive'],
+  ['bubbleMeInk', 'bubbleMe'],
+  ['ink', 'bubbleThem'],
+  ['onSignal', 'danger'],
+  ['danger', 'dangerSoft'],
+  ['danger', 'surface'],
+]
+
+describe.each(THEMES)('theme $id', ({ tokens }) => {
+  it.each(TEXT_PAIRS)('%s đọc rõ trên nền %s', (text, background) => {
+    expect(contrast(tokens[text], tokens[background])).toBeGreaterThanOrEqual(4.5)
+  })
+})

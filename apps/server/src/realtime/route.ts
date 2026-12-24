@@ -1,4 +1,5 @@
 import websocket from '@fastify/websocket'
+import type { LiveMessage } from '@simple/contracts'
 import type { FastifyInstance } from 'fastify'
 import { createAuthenticator, isSameOrigin, requirePrincipal } from '../http/auth'
 import { AppError } from '../kernel/errors'
@@ -51,6 +52,7 @@ export async function registerRealtime(
         if (!alive) return socket.terminate()
         alive = false
         socket.ping()
+        socket.send(JSON.stringify({ type: 'beat' } satisfies LiveMessage))
         const current = await authenticate(request).catch(() => undefined)
         if (current === null) socket.close(SESSION_ENDED, 'Phiên đã hết')
       }, CHECK_MS)

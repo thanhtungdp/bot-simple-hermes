@@ -1,0 +1,97 @@
+@import "@simple/brand/fonts.css";
+@import "tailwindcss";
+@source "./**/*.tsx";
+
+@theme inline {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ink: var(--s-ink);
+  --color-muted: var(--s-muted);
+  --color-line: var(--s-line);
+  --color-accent: var(--s-accent);
+  --color-on-accent: var(--s-on-accent);
+  --color-surface: var(--s-surface);
+  --color-wall: var(--s-wall);
+  --color-rail: var(--s-rail);
+  --color-rail-ink: var(--s-rail-ink);
+  --color-rail-active: var(--s-rail-active);
+  --color-rail-active-ink: var(--s-rail-active-ink);
+  --color-logo: var(--s-logo);
+  --color-logo-face: var(--s-logo-face);
+  --color-hover: var(--s-hover);
+  --color-selected: var(--s-selected);
+  --color-field: var(--s-field);
+  --color-field-line: var(--s-field-line);
+  --color-secondary: var(--s-secondary);
+  --color-bubble-me: var(--s-bubble-me);
+  --color-bubble-me-ink: var(--s-bubble-me-ink);
+  --color-bubble-them: var(--s-bubble-them);
+  --color-file-me: var(--s-file-me);
+  --color-file-them: var(--s-file-them);
+  --color-danger: var(--s-danger);
+  --color-danger-soft: var(--s-danger-soft);
+  --color-success: var(--s-success);
+  --color-on-signal: var(--s-on-signal);
+  --color-overlay: var(--s-overlay);
+  --radius-bubble: var(--s-bubble-radius);
+  --shadow-pop: var(--s-shadow);
+  --animate-pop: s-pop 0.22s ease-out;
+  --animate-dot: s-dot 1s ease-in-out infinite;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--s-surface);
+    color: var(--s-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    overscroll-behavior: none;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--s-accent);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--s-field-line) transparent;
+  }
+}
+
+@keyframes s-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes s-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

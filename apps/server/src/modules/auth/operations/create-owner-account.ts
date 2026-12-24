@@ -11,7 +11,7 @@ import { MIN_PASSWORD } from '../better-auth'
 
 const SETUP_LOCK = 727_002
 
-/** Thao tác nội bộ, chỉ route `/setup` gọi được. Link dùng một lần chính là quyền. */
+/** Thao tác nội bộ, chỉ route `/auth/setup` gọi được. Link dùng một lần chính là quyền. */
 export const createOwnerAccount = defineOperation({
   name: 'auth.createOwner',
   summary: 'Tạo chủ sở hữu từ link thiết lập',

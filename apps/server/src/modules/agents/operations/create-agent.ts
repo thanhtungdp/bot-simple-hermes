@@ -1,7 +1,8 @@
 import { Agent, BotShape, Id } from '@simple/contracts'
 import { z } from 'zod'
+import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
-import { checkEndpoint, endpointOf } from '../adapters'
+import { checkServer, endpointOf } from '../adapters'
 import { getServer, insertAgent } from '../agents.repo'
 
 export const createAgent = defineOperation({
@@ -25,7 +26,14 @@ export const createAgent = defineOperation({
   http: { method: 'POST', path: '/v1/agents' },
   handler: async (ctx, input) => {
     const server = await getServer(ctx.tx, input.serverId)
-    await checkEndpoint(server.kind, endpointOf(server, input.profile, ctx.services.secrets))
+    const { profiles } = await checkServer(
+      server.kind,
+      endpointOf(server, input.profile, ctx.services),
+    )
+    // Đường API server không liệt kê được profile, adapter đã thử thẳng profile đó khi kết nối.
+    if (server.kind === 'hermes' && !profiles.some(({ id }) => id === input.profile)) {
+      throw new AppError('bad_request', 'Máy chủ không có profile này')
+    }
     return insertAgent(ctx.tx, input)
   },
 })

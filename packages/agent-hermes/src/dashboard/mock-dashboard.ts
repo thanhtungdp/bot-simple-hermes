@@ -1,0 +1,125 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { WebSocketServer } from 'ws'
+
+type Params = Record<string, unknown>
+type Socket = { send: (data: string) => void; close: () => void; terminate: () => void }
+
+export const MOCK_LOGIN = { method: 'password', username: 'admin', password: 'mat-khau' } as const
+
+/** Dashboard giả lập một phiên chat, theo đúng định dạng đã đo được trên Hermes 1.1.0. */
+export async function startMockDashboard() {
+  const state = {
+    epoch: 'dot-1',
+    renewSession: false,
+    prompts: [] as Params[],
+    receipt: { status: 'started', outcome: null as string | null, result: undefined as unknown },
+  }
+  const calls: { method: string; params: Params }[] = []
+  const submissions = new Map<string, string>()
+  const events: Params[] = []
+  const sockets = new Set<Socket>()
+  const tickets = new Set<string>()
+
+  const http = createServer(async (request, response) => {
+    let body = ''
+    for await (const chunk of request) body += chunk
+    const json = (status: number, data: unknown, cookies: string[] = []) =>
+      response
+        .writeHead(status, { 'content-type': 'application/json', 'set-cookie': cookies })
+        .end(JSON.stringify(data))
+    if (request.url === '/api/auth/providers') {
+      return json(200, { providers: [{ name: 'basic', supports_password: true }] })
+    }
+    if (request.url === '/auth/password-login') {
+      if (JSON.parse(body).password !== MOCK_LOGIN.password) return json(401, {})
+      return json(200, { ok: true }, ['at=1; Max-Age=60; HttpOnly', 'rt=1; Max-Age=600'])
+    }
+    if (request.url === '/api/auth/ws-ticket') {
+      if (!request.headers.cookie?.includes('rt=')) return json(401, {})
+      const ticket = `ve-${tickets.size}`
+      tickets.add(ticket)
+      return json(200, { ticket }, state.renewSession ? ['rt=2; Max-Age=600'] : [])
+    }
+    json(404, {})
+  })
+
+  const answer = (method: string, params: Params): unknown => {
+    switch (method) {
+      case 'profiles.list':
+        return {
+          profiles: [
+            { name: 'default', is_default: true, model: 'm1' },
+            { name: 'bao-gia', is_default: false, display_name: 'Báo giá' },
+          ],
+        }
+      case 'session.create':
+        return { session_id: 'p1', replay_epoch: state.epoch, last_sequence: events.length }
+      case 'prompt.submit': {
+        const key = String(params.submission_id)
+        if (!submissions.has(key)) submissions.set(key, `a${submissions.size + 1}`)
+        return { admission_id: submissions.get(key), status: 'queued' }
+      }
+      case 'session.resume':
+        return { prompts: state.prompts }
+      case 'session.events.since': {
+        const known = params.replay_epoch === state.epoch
+        return {
+          events: known ? events.filter((e) => Number(e.seq) > Number(params.last_seen)) : [],
+          latest_seq: events.length,
+          replay_epoch: state.epoch,
+        }
+      }
+      case 'prompt.receipt':
+        return { admission_id: params.admission_id, execution_generation: 7, ...state.receipt }
+      default:
+        return {}
+    }
+  }
+
+  const server = new WebSocketServer({ server: http, path: '/api/ws' })
+  server.on('connection', (socket, request) => {
+    const ticket = new URL(request.url ?? '', 'http://x').searchParams.get('ticket') ?? ''
+    if (!tickets.delete(ticket)) return socket.close(4401)
+    sockets.add(socket)
+    socket.on('close', () => sockets.delete(socket))
+    socket.on('message', (data) => {
+      const { id, method, params } = JSON.parse(String(data))
+      if (!method) return
+      calls.push({ method, params })
+      socket.send(JSON.stringify({ jsonrpc: '2.0', id, result: answer(method, params) }))
+    })
+  })
+
+  await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve))
+  return {
+    url: `http://127.0.0.1:${(http.address() as AddressInfo).port}`,
+    state,
+    calls,
+    submissions,
+    emit(type: string, payload: Params, admission_id = 'a1') {
+      const event = { type, payload, admission_id, session_id: 'p1', seq: events.length + 1 }
+      events.push(event)
+      const frame = JSON.stringify({ jsonrpc: '2.0', method: 'event', params: event })
+      for (const socket of sockets) socket.send(frame)
+    },
+    dropSockets() {
+      for (const socket of sockets) socket.terminate()
+    },
+    async called(method: string) {
+      for (let i = 0; i < 300; i++) {
+        const found = calls.find((call) => call.method === method)
+        if (found) return found.params
+        await new Promise((resolve) => setTimeout(resolve, 10))
+      }
+      throw new Error(`Chưa thấy lời gọi ${method}`)
+    },
+    close() {
+      for (const socket of sockets) socket.terminate()
+      server.close()
+      http.close()
+    },
+  }
+}
+
+export type MockDashboard = Awaited<ReturnType<typeof startMockDashboard>>

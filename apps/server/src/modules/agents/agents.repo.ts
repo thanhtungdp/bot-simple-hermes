@@ -18,6 +18,16 @@ export async function insertServer(tx: Tx, values: typeof agentServers.$inferIns
   return toServer(row)
 }
 
+export async function updateCredential(tx: Tx, id: string, credential: string) {
+  const [row] = await tx
+    .update(agentServers)
+    .set({ credential })
+    .where(eq(agentServers.id, id))
+    .returning()
+  if (!row) throw notFound('máy chủ')
+  return toServer(row)
+}
+
 export async function findServers(tx: Tx) {
   return (await tx.select().from(agentServers).orderBy(asc(agentServers.id))).map(toServer)
 }

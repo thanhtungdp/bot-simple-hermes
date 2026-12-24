@@ -1,0 +1,66 @@
+import { Field } from '@base-ui/react/field'
+import type { InputHTMLAttributes, ReactNode } from 'react'
+import { cx } from '../cx'
+
+export const fieldBox = cx(
+  'h-12 w-full rounded-[14px] border-[1.5px] border-field-line bg-field px-4 text-ink',
+  'placeholder:text-muted disabled:opacity-60 data-invalid:border-danger',
+)
+
+export interface FieldShellProps {
+  label: string
+  hint?: string
+  error?: string
+  children: ReactNode
+}
+
+/** Nhãn, ô nhập, gợi ý và lỗi được nối với nhau để trình đọc màn hình đọc đủ. */
+export function FieldShell({ label, hint, error, children }: FieldShellProps) {
+  return (
+    <Field.Root invalid={Boolean(error)} className="flex flex-col gap-1.5">
+      <Field.Label className="text-sm font-semibold">{label}</Field.Label>
+      {children}
+      {hint && !error && (
+        <Field.Description className="text-[13px] text-muted">{hint}</Field.Description>
+      )}
+      {error && (
+        <Field.Error match className="text-[13px] font-medium text-danger">
+          {error}
+        </Field.Error>
+      )}
+    </Field.Root>
+  )
+}
+
+export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
+  label: string
+  hint?: string
+  error?: string
+  value: string
+  onChange: (value: string) => void
+  trailing?: ReactNode
+}
+
+export function TextField({
+  label,
+  hint,
+  error,
+  onChange,
+  trailing,
+  className,
+  defaultValue: _,
+  ...rest
+}: TextFieldProps) {
+  return (
+    <FieldShell label={label} hint={hint} error={error}>
+      <span className="relative block">
+        <Field.Control
+          {...rest}
+          onValueChange={onChange}
+          className={cx(fieldBox, trailing ? 'pr-13' : undefined, className)}
+        />
+        {trailing && <span className="absolute inset-y-0.5 right-1">{trailing}</span>}
+      </span>
+    </FieldShell>
+  )
+}

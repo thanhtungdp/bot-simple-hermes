@@ -2,14 +2,20 @@
 
 export interface AgentEndpoint {
   baseUrl: string
-  apiKey: string
   /** Bỏ trống thì dùng bot mặc định của máy chủ. */
   profile: string | null
+  /** Thứ adapter trả về lúc đăng nhập. Phần còn lại của Simple chỉ cất giữ, không đọc bên trong. */
+  credential: string
+  /** Máy chủ gia hạn phiên thì adapter đưa bản mới để lưu lại. */
+  saveCredential: (credential: string) => Promise<void>
 }
 
+export type AgentLogin =
+  { method: 'password'; username: string; password: string } | { method: 'key'; key: string }
+
 export interface ServerInfo {
-  model: string | null
-  features: string[]
+  /** Các bot có sẵn trên máy chủ. `id` rỗng là bot mặc định. */
+  profiles: { id: string | null; name: string; model: string | null }[]
 }
 
 export interface StartRun {
@@ -44,6 +50,8 @@ export type AgentEvent =
   | { type: 'finished'; outcome: RunOutcome }
 
 export interface AgentAdapter {
+  /** Đổi thông tin đăng nhập lấy thứ dùng lâu dài. Mật khẩu không được giữ lại. */
+  login(baseUrl: string, login: AgentLogin): Promise<string>
   check(endpoint: AgentEndpoint): Promise<ServerInfo>
   start(endpoint: AgentEndpoint, run: StartRun): Promise<{ externalId: string }>
   /** Phát lại từ đầu lượt chạy, nên Worker khởi động lại vẫn nối tiếp được. */

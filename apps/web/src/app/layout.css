@@ -1,0 +1,10 @@
+/* Bề rộng cột danh sách. Máy gập có bản lề thì mép cột trùng đúng bản lề. */
+.list-column {
+  width: clamp(224px, 27vw, 296px);
+}
+@media (horizontal-viewport-segments: 2) {
+  .list-column {
+    width: calc(env(viewport-segment-right 0 0) - 80px);
+    margin-right: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@simple/ui-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build -o dist-storybook"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@simple/brand": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "^11.1.0",
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "storybook": "^11.1.0",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

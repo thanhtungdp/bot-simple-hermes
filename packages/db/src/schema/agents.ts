@@ -15,11 +15,11 @@ import { users } from './users'
 
 export const agentServers = pgTable('agent_servers', {
   id: id(),
-  kind: text('kind', { enum: ['hermes'] }).notNull(),
+  kind: text('kind', { enum: ['hermes', 'hermes-api'] }).notNull(),
   name: text('name').notNull(),
   baseUrl: text('base_url').notNull(),
-  /** Đã mã hóa. */
-  apiKey: text('api_key').notNull(),
+  /** Phiên đăng nhập hoặc khóa, đã mã hóa. Không bao giờ là mật khẩu. */
+  credential: text('credential').notNull(),
   maxConcurrentRuns: integer('max_concurrent_runs').notNull().default(10),
   createdAt: createdAt(),
 })

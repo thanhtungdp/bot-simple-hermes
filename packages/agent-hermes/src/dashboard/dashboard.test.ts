@@ -1,0 +1,153 @@
+import type { AgentEndpoint, AgentEvent } from '@simple/agent-core'
+import { beforeEach, expect, it } from 'vitest'
+import { hermesAdapter } from '.'
+import { MOCK_LOGIN, type MockDashboard, startMockDashboard } from './mock-dashboard'
+
+let hermes: MockDashboard
+let endpoint: AgentEndpoint
+let saved: string[]
+
+beforeEach(async () => {
+  hermes = await startMockDashboard()
+  saved = []
+  endpoint = {
+    baseUrl: hermes.url,
+    profile: null,
+    credential: await hermesAdapter.login(hermes.url, MOCK_LOGIN),
+    saveCredential: async (next) => void saved.push(next),
+  }
+  return () => hermes.close()
+})
+
+const start = (idempotencyKey = 'k1') =>
+  hermesAdapter.start(endpoint, {
+    idempotencyKey,
+    sessionId: 'phong-1',
+    memoryScope: '',
+    input: 'Làm báo giá',
+  })
+
+function follow(externalId: string) {
+  const events: AgentEvent[] = []
+  const done = (async () => {
+    const stream = hermesAdapter.events(endpoint, externalId, new AbortController().signal)
+    for await (const event of stream) events.push(event)
+    return events
+  })()
+  return { events, done }
+}
+
+const complete = (text: string) => hermes.emit('message.complete', { text, outcome: 'completed' })
+
+it('sai mật khẩu báo rõ, và thứ được giữ lại không chứa mật khẩu', async () => {
+  const wrong = hermesAdapter.login(hermes.url, { ...MOCK_LOGIN, password: 'sai' })
+  await expect(wrong).rejects.toMatchObject({ code: 'unauthorized' })
+  expect(endpoint.credential).not.toContain(MOCK_LOGIN.password)
+})
+
+it('liệt kê các profile, bot mặc định có mã rỗng', async () => {
+  expect((await hermesAdapter.check(endpoint)).profiles).toEqual([
+    { id: null, name: 'default', model: 'm1' },
+    { id: 'bao-gia', name: 'Báo giá', model: null },
+  ])
+})
+
+it('chạy từ đầu tới cuối, bỏ qua sự kiện của lượt khác', async () => {
+  const run = follow((await start()).externalId)
+  await hermes.called('prompt.receipt')
+  hermes.emit('message.delta', { text: 'của lượt khác' }, 'a0')
+  hermes.emit('tool.start', { tool_id: 't1', name: 'terminal', context: 'ls' })
+  hermes.emit('tool.complete', { tool_id: 't1', is_error: false })
+  hermes.emit('message.delta', { text: 'Xong' })
+  complete('Xong')
+  expect(await run.done).toEqual([
+    { type: 'step', externalId: 't1', status: 'running', label: 'terminal', detail: 'ls' },
+    { type: 'step', externalId: 't1', status: 'done' },
+    { type: 'text', delta: 'Xong' },
+    { type: 'finished', outcome: { status: 'completed', text: 'Xong' } },
+  ])
+})
+
+it('giao lại cùng mã thì vẫn là lượt cũ', async () => {
+  const [first, second] = [await start(), await start()]
+  expect(second).toEqual(first)
+  expect(hermes.submissions.size).toBe(1)
+})
+
+it('đứt kết nối thì đọc tiếp, không mất và không lặp', async () => {
+  const run = follow((await start()).externalId)
+  await hermes.called('prompt.receipt')
+  hermes.emit('message.delta', { text: 'Một ' })
+  await expect.poll(() => run.events.length).toBe(1)
+  hermes.dropSockets()
+  hermes.emit('message.delta', { text: 'hai' })
+  complete('Một hai')
+  expect((await run.done).map((e) => (e.type === 'text' ? e.delta : e.type))).toEqual([
+    'Một ',
+    'hai',
+    'finished',
+  ])
+})
+
+it('Hermes khởi động lại sau khi xong việc thì lấy kết quả từ biên nhận', async () => {
+  const { externalId } = await start()
+  hermes.state.epoch = 'dot-2'
+  hermes.state.receipt = {
+    status: 'terminal',
+    outcome: 'completed',
+    result: { final_response: 'Đã xong' },
+  }
+  expect(await follow(externalId).done).toEqual([
+    { type: 'finished', outcome: { status: 'completed', text: 'Đã xong' } },
+  ])
+})
+
+it('Hermes tắt giữa chừng thì báo lỗi và mở khóa cho tin sau', async () => {
+  const { externalId } = await start()
+  hermes.state.receipt = { status: 'unknown', outcome: null, result: undefined }
+  const [event] = await follow(externalId).done
+  expect(event).toMatchObject({ type: 'finished', outcome: { status: 'failed' } })
+  expect(await hermes.called('prompt.resolve_unknown')).toMatchObject({
+    admission_id: 'a1',
+    execution_generation: 7,
+  })
+})
+
+it('nối lại vẫn thấy yêu cầu đang chờ duyệt, và trả lời đúng yêu cầu đó', async () => {
+  endpoint.profile = 'bao-gia'
+  const { externalId } = await start()
+  hermes.state.prompts = [
+    { kind: 'approval', prompt_id: 'x1', execution_generation: 3, command: 'rm cu.txt' },
+  ]
+  const run = follow(externalId)
+  await expect.poll(() => run.events.length).toBe(1)
+  const [event] = run.events
+  if (event?.type !== 'prompt') throw new Error('Thiếu yêu cầu duyệt')
+  await hermesAdapter.respond(endpoint, externalId, event.prompt, 'once')
+  expect(await hermes.called('approval.respond')).toEqual({
+    session_id: 'p1',
+    execution_generation: 3,
+    prompt_id: 'x1',
+    choice: 'once',
+    profile: 'bao-gia',
+  })
+  complete('ok')
+  await run.done
+})
+
+it('dừng đúng lượt đang chạy', async () => {
+  await hermesAdapter.stop(endpoint, (await start()).externalId)
+  expect(await hermes.called('prompt.cancel')).toEqual({ session_id: 'p1', admission_id: 'a1' })
+})
+
+it('Hermes gia hạn phiên thì lưu bản mới', async () => {
+  hermes.state.renewSession = true
+  await hermesAdapter.check(endpoint)
+  expect(saved.at(-1)).toContain('"rt":{"value":"2"')
+})
+
+it('phiên hết hạn thì báo cần kết nối lại, không thử mãi', async () => {
+  const { externalId } = await start()
+  endpoint.credential = '{}'
+  await expect(follow(externalId).done).rejects.toMatchObject({ code: 'unauthorized' })
+})

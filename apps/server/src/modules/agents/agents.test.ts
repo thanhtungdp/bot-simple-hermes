@@ -35,11 +35,11 @@ beforeEach(async () => {
   }
 })
 
-const connect = (apiKey = MOCK_KEY, maxConcurrentRuns = 10) =>
+const connect = (key = MOCK_KEY, maxConcurrentRuns = 10) =>
   h.call(token, 'POST', '/v1/agent-servers', {
     name: 'Máy chủ chính',
     baseUrl: hermes.url,
-    apiKey,
+    login: { method: 'key', key },
     maxConcurrentRuns,
   })
 
@@ -213,7 +213,7 @@ describe('nối máy chủ', () => {
     const rows = await h.services.db.select().from(agentServers)
     expect(JSON.stringify(rows)).not.toContain(MOCK_KEY)
     expect(JSON.stringify((await h.call(token, 'GET', '/v1/agent-servers')).body)).not.toMatch(
-      /apiKey/,
+      /credential|login/,
     )
   })
 })

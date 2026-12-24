@@ -11,7 +11,7 @@ const REDACT = [
   'password',
   'token',
   'text',
-  'apiKey',
+  'credential',
   'req.headers.authorization',
   'req.headers.cookie',
   '*.authorization',
@@ -20,7 +20,7 @@ const REDACT = [
   '*.password',
   '*.token',
   '*.text',
-  '*.apiKey',
+  '*.credential',
 ]
 
 interface DatabaseError extends Error {
