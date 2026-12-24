@@ -63,6 +63,17 @@ export const signInServer = (kind: AgentServerKind, baseUrl: string, login: Agen
 export const checkServer = (kind: AgentServerKind, endpoint: AgentEndpoint) =>
   explain(() => adapterFor(kind).check(endpoint))
 
+/** Bot có màn hình riêng thì trả về đường nối tới nó. */
+export async function screenOf(services: Services, agentId: string) {
+  const { serverId, profile } = await getAgent(services.db, agentId)
+  const server = await getServer(services.db, serverId)
+  const { screen } = adapterFor(server.kind)
+  if (!screen) {
+    throw new AppError('bad_request', 'Xem màn hình cần nối Hermes bằng tài khoản dashboard')
+  }
+  return { screen, serverId, endpoint: endpointOf(server, profile, services) }
+}
+
 export async function skillsOf({ tx, services }: OperationContext, agentId: string) {
   const { serverId, profile } = await getAgent(tx, agentId)
   const server = await getServer(tx, serverId)

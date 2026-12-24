@@ -1,10 +1,11 @@
 import { BOT_COLORS } from '@simple/brand'
 import type { Conversation } from '@simple/contracts'
 import { BotFace, cx } from '@simple/ui-web'
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
 import { placePath } from '../../lib/paths'
 import { useColumns } from '../../lib/use-media'
 import { topicAt, topicKey } from '../../store/topics'
@@ -15,6 +16,10 @@ import { BotPanel } from './bot-panel'
 import { ConversationList } from './conversation-list'
 import { ThreadPanel } from './thread-panel'
 import { ThreadView } from './thread-view'
+
+const ScreenPanel = lazy(async () => ({
+  default: (await import('../screen/screen-panel')).ScreenPanel,
+}))
 
 function NothingOpen() {
   const { t } = useLocale()
@@ -33,26 +38,36 @@ function SidePanel({
   conversation,
   threadId,
   topicId,
+  screenOpen,
+  onCloseScreen,
   onClosePanel,
 }: {
   conversation: Conversation
   threadId: string | undefined
   /** Đóng luồng trả lời thì về lại topic này. */
   topicId: string | null
+  /** Đang xem màn hình máy tính của bot. */
+  screenOpen: boolean
+  onCloseScreen: () => void
   onClosePanel: () => void
 }) {
   const navigate = useNavigate()
   const wide = useColumns() === 3
-  const width = threadId
-    ? wide
-      ? 'divider-l w-[min(440px,42%)]'
-      : 'w-full'
-    : wide
-      ? 'w-90'
-      : 'w-full sm:max-w-90'
+  const { agent } = conversation
+  const width = () => {
+    if (screenOpen) return wide ? 'divider-l w-[58%]' : 'w-full'
+    if (threadId) return wide ? 'divider-l w-[min(440px,42%)]' : 'w-full'
+    return wide ? 'w-90' : 'w-full sm:max-w-90'
+  }
   return (
-    <div className={cx(wide ? 'shrink-0' : 'cover absolute inset-y-0 right-0 z-10', 'flex', width)}>
-      {threadId ? (
+    <div
+      className={cx(wide ? 'shrink-0' : 'cover absolute inset-y-0 right-0 z-10', 'flex', width())}
+    >
+      {screenOpen && agent ? (
+        <Suspense>
+          <ScreenPanel key={agent.id} agent={agent} onClose={onCloseScreen} />
+        </Suspense>
+      ) : threadId ? (
         <ThreadPanel
           key={threadId}
           conversation={conversation}
@@ -97,10 +112,13 @@ export function ChatPage() {
     },
     [engine, columns],
   )
+  const manages = useMe().permissions.includes('agents.manage')
+  const [screenOpen, setScreenOpen] = useState(false)
   // Màn hình hẹp thì bảng che hết khung chat, nên chuyển qua cuộc trò chuyện khác là đóng.
   const [shownId, setShownId] = useState(id)
   if (shownId !== id) {
     setShownId(id)
+    setScreenOpen(false)
     if (columns !== 3) setPanel(false)
   }
 
@@ -133,7 +151,7 @@ export function ChatPage() {
   if (!id && !phone && last && resumable) {
     return <Navigate to={placePath(engine.trail.placeOf(last))} replace />
   }
-  const showSide = Boolean(threadId) || panelOpen
+  const showSide = Boolean(threadId) || panelOpen || screenOpen
   return (
     <>
       {(!phone || !id) && (
@@ -151,6 +169,7 @@ export function ChatPage() {
                 showBack={phone}
                 panelOpen={panelOpen}
                 onTogglePanel={() => setPanelOpen(!panelOpen)}
+                onOpenScreen={manages && conversation.agent ? () => setScreenOpen(true) : undefined}
               />
             </div>
           ) : (
@@ -161,6 +180,8 @@ export function ChatPage() {
               conversation={conversation}
               threadId={threadId}
               topicId={topicKey(topic)}
+              screenOpen={screenOpen}
+              onCloseScreen={() => setScreenOpen(false)}
               onClosePanel={() => setPanelOpen(false)}
             />
           )}

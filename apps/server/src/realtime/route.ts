@@ -10,6 +10,8 @@ import type { Hub } from './hub'
 const CHECK_MS = 30_000
 /** Máy khách đọc quá chậm thì ngắt, nối lại sẽ tự đồng bộ phần thiếu. */
 const MAX_BUFFERED = 1024 * 1024
+/** Đủ cho một lần dán chữ vào màn hình của bot. */
+const MAX_PAYLOAD = 256 * 1024
 const SESSION_ENDED = 4401
 
 export async function registerRealtime(
@@ -19,7 +21,7 @@ export async function registerRealtime(
   hub: Hub,
 ) {
   const authenticate = createAuthenticator(services, auth)
-  await app.register(websocket, { options: { maxPayload: 1024 } })
+  await app.register(websocket, { options: { maxPayload: MAX_PAYLOAD } })
 
   app.get(
     '/ws',

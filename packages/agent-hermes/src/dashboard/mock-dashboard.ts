@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { WebSocketServer } from 'ws'
+import { mockDisplay } from './mock-display'
 
 type Params = Record<string, unknown>
 type Socket = { send: (data: string) => void; close: () => void; terminate: () => void }
@@ -32,6 +33,11 @@ export async function startMockDashboard() {
   const events: Params[] = []
   const sockets = new Set<Socket>()
   const tickets = new Set<string>()
+  const broadcast = (params: Params) => {
+    const frame = JSON.stringify({ jsonrpc: '2.0', method: 'event', params })
+    for (const socket of sockets) socket.send(frame)
+  }
+  const display = mockDisplay((type, payload) => broadcast({ type, payload }))
 
   const http = createServer(async (request, response) => {
     let body = ''
@@ -85,8 +91,13 @@ export async function startMockDashboard() {
       return json(200, { ok: true })
     }
     if (url.pathname === '/api/config') {
-      if (request.method === 'PUT') state.voice = JSON.parse(body).config.tts.edge.voice
-      return json(200, { tts: { provider: 'edge', edge: { voice: state.voice } } })
+      const { tts, bot_desktop } = request.method === 'PUT' ? JSON.parse(body).config : {}
+      if (tts) state.voice = tts.edge.voice
+      if (bot_desktop) display.state.autoStart = bot_desktop.auto_start
+      return json(200, {
+        tts: { provider: 'edge', edge: { voice: state.voice } },
+        bot_desktop: { auto_start: display.state.autoStart },
+      })
     }
     if (url.pathname === '/api/skills') return json(200, state.skills)
     if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {
@@ -138,13 +149,17 @@ export async function startMockDashboard() {
       case 'llm.oneshot':
         return { text: `[${params.input}]` }
       default:
-        return {}
+        return method.startsWith('display.') ? display.answer(method, params) : {}
     }
   }
 
-  const server = new WebSocketServer({ server: http, path: '/api/ws' })
+  const server = new WebSocketServer({ server: http })
   server.on('connection', (socket, request) => {
-    const ticket = new URL(request.url ?? '', 'http://x').searchParams.get('ticket') ?? ''
+    const { pathname, searchParams } = new URL(request.url ?? '', 'http://x')
+    if (pathname === '/api/display/ws') {
+      return display.connect(socket, searchParams.get('display_ticket') ?? '')
+    }
+    const ticket = searchParams.get('ticket') ?? ''
     if (!tickets.delete(ticket)) return socket.close(4401)
     sockets.add(socket)
     socket.on('close', () => sockets.delete(socket))
@@ -162,13 +177,13 @@ export async function startMockDashboard() {
   return {
     url: `http://127.0.0.1:${(http.address() as AddressInfo).port}`,
     state,
+    display: display.state,
     calls,
     submissions,
     emit(type: string, payload: Params, admission_id = 'a1') {
       const event = { type, payload, admission_id, session_id: 'p1', seq: events.length + 1 }
       events.push(event)
-      const frame = JSON.stringify({ jsonrpc: '2.0', method: 'event', params: event })
-      for (const socket of sockets) socket.send(frame)
+      broadcast(event)
     },
     dropSockets() {
       for (const socket of sockets) socket.terminate()

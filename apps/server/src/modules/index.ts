@@ -12,6 +12,7 @@ import { mailOperations } from './mail'
 import { notificationOperations } from './notifications'
 import { organizationOperations } from './organization'
 import { permissionGroupOperations } from './permission-groups'
+import { screenOperations } from './screens'
 import { systemOperations } from './system'
 import { userOperations } from './users'
 import { webhookOperations } from './webhooks'
@@ -31,6 +32,7 @@ export const operations: readonly AnyOperation[] = [
   ...notificationOperations,
   ...organizationOperations,
   ...mailOperations,
+  ...screenOperations,
   ...systemOperations,
   ...auditOperations,
 ]

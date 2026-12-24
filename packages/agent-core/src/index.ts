@@ -99,6 +99,7 @@ export interface AgentAdapter {
   /** Chép lời một đoạn ghi âm bằng dịch vụ nghe mà máy chủ bot đã cài. */
   transcribe?(endpoint: AgentEndpoint, audio: InputFile): Promise<string>
   voice?: AgentVoice
+  screen?: AgentScreen
   skills?: {
     list(endpoint: AgentEndpoint): Promise<AgentSkill[]>
     set(endpoint: AgentEndpoint, name: string, enabled: boolean): Promise<void>
@@ -132,6 +133,49 @@ export interface LiveCall {
   dialect: 'standard' | 'frameless'
   /** Mã phải báo lại khi gác máy, nếu có. */
   releaseId: string | null
+}
+
+/** Màn hình máy tính riêng của bot, để người xem trực tiếp và cầm chuột thay bot khi cần. */
+export interface AgentScreen {
+  status(endpoint: AgentEndpoint): Promise<ScreenStatus>
+  start(endpoint: AgentEndpoint): Promise<void>
+  /** Tắt kể cả khi có người đang điều khiển. */
+  stop(endpoint: AgentEndpoint): Promise<void>
+  setAutoStart(endpoint: AgentEndpoint, enabled: boolean): Promise<void>
+  open(endpoint: AgentEndpoint, events: ScreenEvents): Promise<ScreenView>
+}
+
+export interface ScreenStatus {
+  installed: boolean
+  running: boolean
+  /** Lý do chưa bật được lúc này, ví dụ máy thiếu bộ nhớ. */
+  blocker: string | null
+  /** Lệnh cài phần còn thiếu trên máy chủ bot. */
+  installCommand: string | null
+  /** Bot tự bật màn hình khi cần. */
+  autoStart: boolean
+  /** Các bot có cùng mã này dùng chung một màn hình. */
+  key: string
+}
+
+export type ScreenHolder = 'bot' | 'me' | 'other'
+
+export interface ScreenEvents {
+  /** Dữ liệu hình ảnh theo chuẩn RFB, chuyển nguyên cho phần hiển thị. */
+  onData: (data: Uint8Array) => void
+  onHolder: (holder: ScreenHolder) => void
+  onClose: () => void
+}
+
+export interface ScreenView {
+  holder: ScreenHolder
+  key: string
+  take(): Promise<void>
+  /** Trả lại cho bot, kể cả khi người đang cầm là người khác. */
+  handBack(): Promise<void>
+  send(data: Uint8Array): void
+  /** `lost` là mất mạng giữa chừng: giữ nguyên quyền để bot không chen vào lúc người đang đăng nhập dở. */
+  close(lost: boolean): void
 }
 
 export interface AgentSkill {

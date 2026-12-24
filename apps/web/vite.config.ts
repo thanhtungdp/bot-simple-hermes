@@ -53,6 +53,7 @@ export default defineConfig({
           '**/pdf*',
           '**/pdf/**',
           '**/sheet*',
+          '**/{novnc,rfb,screen-panel}*',
           // Kiểu chữ tùy chọn, chỉ tải khi có người chọn.
           '**/{lexend,roboto,noto-serif}-*.woff2',
         ],

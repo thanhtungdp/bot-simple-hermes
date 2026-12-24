@@ -30,6 +30,7 @@ import type {
   Profile,
   Reaction,
   Run,
+  ScreenStatus,
   SharedFile,
   SharedFilter,
   SharedLink,
@@ -309,6 +310,13 @@ export const api = {
       request<LiveCall>('POST', `/v1/conversations/${id}/voice/open`, { sdp }, 50_000),
     close: (id: string, releaseId: string) =>
       request('POST', `/v1/conversations/${id}/voice/close`, { releaseId }),
+  },
+  screen: {
+    status: (agentId: string) => request<ScreenStatus>('GET', `/v1/agents/${agentId}/screen`),
+    start: (agentId: string) => request('POST', `/v1/agents/${agentId}/screen/start`, {}, 70_000),
+    stop: (agentId: string) => request('POST', `/v1/agents/${agentId}/screen/stop`, {}, 70_000),
+    setAutoStart: (agentId: string, enabled: boolean) =>
+      request('POST', `/v1/agents/${agentId}/screen/auto-start`, { enabled }),
   },
   botVoice: (agentId: string) =>
     request<{ live: boolean; provider: string | null; voice: string | null }>(

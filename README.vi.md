@@ -38,7 +38,7 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.9 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
+Bản 0.10 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã đo với 100 người cùng dùng, 300 nhóm và hơn 3 triệu tin
 (một năm dữ liệu) trên hai nhân xử lý: 95% lần mở nhóm xong trong 0,07 giây.
 
 |                              |                                                                                           |
@@ -50,6 +50,7 @@ Bản 0.9 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file. Đã 
 | **Topic trong nhóm**         | Chia một nhóm thành nhiều topic như Telegram, mỗi topic có số chưa đọc và tắt báo riêng   |
 | **Biết bot đã nhận việc**    | Bot thả tim khi nhận tin, đổi thành like khi trả lời xong. Mỗi bot chọn được kiểu riêng   |
 | **Gọi thoại với bot**        | Nói như gọi điện, bot trả lời bằng giọng. Miễn phí, hoặc liền mạch khi Hermes có GPT-Live |
+| **Màn hình của bot**         | Xem trực tiếp bot làm việc trên máy tính của nó, cầm chuột làm hộ khi cần rồi trả lại     |
 | **Tin thoại**                | Thu tới 10 phút, nghe lại nhanh 1,5x hoặc 2x. Bot đọc được khi Hermes có nhận giọng nói   |
 | **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                     |
 | **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file                    |
@@ -162,6 +163,7 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Nhắn riêng giữa hai người, tin thoại, token cho từng bot
 - [x] Giữ và vuốt tin nhắn, trích dẫn, topic trong nhóm, bot báo đã nhận và đã xong
 - [x] Gọi thoại với bot, nói chen vào để ngắt lời
+- [x] Xem và điều khiển màn hình của bot
 - [ ] Mini app và sơ đồ trách nhiệm
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes

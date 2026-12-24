@@ -279,6 +279,9 @@ export const admin = {
   'bots.liveOn': 'Hermes has a GPT-Live account, so calls are fluid and use the GPT-Live voice.',
   'bots.liveOff':
     'Calls take turns: the bot answers after you finish. For fluid calls, sign in to ChatGPT or add an OpenAI key in Hermes.',
+  'bots.screenAuto': 'Let the bot turn on its screen when needed',
+  'bots.screenAutoHint':
+    'Every bot that shares this profile changes too. The screen needs about 1.5 GB of free memory.',
   'bots.skillsHint':
     'Changes apply on the Hermes server right away, for every bot that shares this profile.',
   'bots.skillsFind': 'Find a skill',

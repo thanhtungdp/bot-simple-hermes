@@ -2,7 +2,7 @@
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
-	@api path /v1/* /auth/* /mcp /mcp/* /hooks/* /bot* /docs /docs/* /openapi.json /manifest.webmanifest /health/* /ws
+	@api path /v1/* /auth/* /mcp /mcp/* /hooks/* /bot* /docs /docs/* /openapi.json /manifest.webmanifest /health/* /ws /ws/*
 	handle @api {
 		reverse_proxy api:3000 {
 			flush_interval -1

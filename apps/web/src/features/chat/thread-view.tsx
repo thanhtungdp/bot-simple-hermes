@@ -87,8 +87,10 @@ export function ThreadView(props: {
   showBack: boolean
   panelOpen: boolean
   onTogglePanel: () => void
+  /** Trống khi người này không được xem màn hình của bot. */
+  onOpenScreen: (() => void) | undefined
 }) {
-  const { conversation, topic, showBack, panelOpen, onTogglePanel } = props
+  const { conversation, topic, showBack, panelOpen, onTogglePanel, onOpenScreen } = props
   const { id, title, agent, peer, lastSeq } = conversation
   const topicId = topicKey(topic)
   const place = useMemo(() => ({ conversationId: id, threadId: null, topicId }), [id, topicId])
@@ -112,6 +114,9 @@ export function ThreadView(props: {
           <IconButton icon="back" label={t('common.back')} onClick={() => navigate('/')} />
         )}
         <Heading conversation={conversation} topic={topic} />
+        {onOpenScreen && (
+          <IconButton icon="screen" label={t('screen.open')} onClick={onOpenScreen} />
+        )}
         <CallButton conversation={conversation} />
         <IconButton
           icon="panel"

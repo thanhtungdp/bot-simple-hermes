@@ -274,6 +274,9 @@ export const admin = {
     'Hermes đã có tài khoản GPT-Live, nên cuộc gọi sẽ liền mạch và dùng giọng của GPT-Live.',
   'bots.liveOff':
     'Đang gọi theo lượt: bạn nói xong thì bot trả lời. Muốn liền mạch, đăng nhập ChatGPT hoặc thêm khóa OpenAI trong Hermes.',
+  'bots.screenAuto': 'Bot tự bật màn hình khi cần',
+  'bots.screenAutoHint':
+    'Mọi bot dùng chung profile đều đổi theo. Màn hình cần khoảng 1,5 GB bộ nhớ trống.',
   'bots.skillsHint': 'Đổi ngay trên máy chủ Hermes. Mọi bot dùng chung profile này đều đổi theo.',
   'bots.skillsFind': 'Tìm skill',
   'bots.skillsNone': 'Không có skill nào.',

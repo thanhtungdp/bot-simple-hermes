@@ -12,6 +12,7 @@ import { registerBotApi } from '../modules/bot-api'
 import { registerFiles } from '../modules/files'
 import { registerInboundHooks } from '../modules/inbound-hooks'
 import { registerOrganization } from '../modules/organization'
+import { registerScreens } from '../modules/screens'
 import { registerMaintenanceGate } from '../modules/system'
 import { registerAvatars } from '../modules/users'
 import type { Logger } from '../platform/logger'
@@ -104,6 +105,7 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
   registerAvatars(app, services)
   registerAuthRoutes(app, services, auth)
   await registerRealtime(app, services, auth, hub)
+  registerScreens(app, services, auth)
   const bridge = startBridge(services, hub, logger)
   app.addHook('onClose', () => bridge.close())
   return app

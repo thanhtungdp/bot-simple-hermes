@@ -1,9 +1,10 @@
+import { createHmac } from 'node:crypto'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Writable } from 'node:stream'
 import { PERMISSIONS, type Permission, type Role } from '@simple/contracts'
-import { createDatabase, users } from '@simple/db'
+import { createDatabase, sessions, users } from '@simple/db'
 import pino from 'pino'
 import { inject } from 'vitest'
 import { createApp } from '../src/http/app'
@@ -67,6 +68,16 @@ export async function createHarness(env: Record<string, string> = {}) {
     return { user, token, key }
   }
 
+  /** Cookie của một phiên đăng nhập thật, cho những chỗ không nhận khóa API. */
+  const signIn = async (role: Role) => {
+    const { user } = await createUser(role)
+    const token = crypto.randomUUID()
+    const expiresAt = new Date(Date.now() + 3_600_000)
+    await services.db.insert(sessions).values({ userId: user.id, token, expiresAt })
+    const signature = createHmac('sha256', config.APP_SECRET).update(token).digest('base64')
+    return `__Secure-simple.session_token=${encodeURIComponent(`${token}.${signature}`)}`
+  }
+
   const call = async (
     token: string | undefined,
     method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
@@ -89,6 +100,7 @@ export async function createHarness(env: Record<string, string> = {}) {
     log,
     lines,
     createUser,
+    signIn,
     call,
     jobs: createJobs(services, log),
     close: async () => {

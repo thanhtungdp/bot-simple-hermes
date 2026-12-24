@@ -11,6 +11,7 @@ import { PersonFace } from '../people/person-face'
 import { Section } from '../room/section'
 import { BotLookFields, trimmed } from './bot-look-fields'
 import { BotTokenCard } from './bot-token'
+import { ScreenField } from './screen-field'
 import { SkillList } from './skill-list'
 import { VoiceField } from './voice-field'
 
@@ -188,6 +189,9 @@ export function EditBotDialog({
         </Section>
         <Section title={t('call.title')} icon="phone">
           <VoiceField agentId={agent.id} />
+        </Section>
+        <Section title={t('screen.title')} icon="screen">
+          <ScreenField agentId={agent.id} />
         </Section>
         <Section title={t('token.title')} icon="key">
           <BotTokenCard agentId={agent.id} />

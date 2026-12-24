@@ -1,5 +1,5 @@
 import type { Agent, AgentServer } from '@simple/contracts'
-import { agentServers, agents, agentUsers, type Tx, users } from '@simple/db'
+import { agentServers, agents, agentUsers, type Db, type Tx, users } from '@simple/db'
 import { asc, eq, inArray } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 
@@ -32,7 +32,7 @@ export async function findServers(tx: Tx) {
   return (await tx.select().from(agentServers).orderBy(asc(agentServers.id))).map(toServer)
 }
 
-export async function getServer(tx: Tx, id: string) {
+export async function getServer(tx: Db | Tx, id: string) {
   const [row] = await tx.select().from(agentServers).where(eq(agentServers.id, id))
   if (!row) throw notFound('máy chủ')
   return row
@@ -44,7 +44,7 @@ export async function insertAgent(tx: Tx, values: typeof agents.$inferInsert): P
   return row
 }
 
-export async function getAgent(tx: Tx, id: string): Promise<Agent> {
+export async function getAgent(tx: Db | Tx, id: string): Promise<Agent> {
   const [row] = await tx.select().from(agents).where(eq(agents.id, id))
   if (!row) throw notFound('bot')
   return row
