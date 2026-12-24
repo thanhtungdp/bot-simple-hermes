@@ -2,12 +2,12 @@ import { Id, Topic, TopicIcon, TopicTitle } from '@simple/contracts'
 import { z } from 'zod'
 import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
-import { getChannel } from '../channel.repo'
+import { getTopicRoom } from '../channel.repo'
 import { insertTopic, notifyMembers } from '../topics.repo'
 
 export const createTopic = defineOperation({
   name: 'chat.createTopic',
-  summary: 'Mở một topic mới trong kênh đã bật topic. Ai trong kênh cũng mở được',
+  summary: 'Mở một topic mới trong kênh, hoặc cuộc nhắn riêng với bot, đã bật topic',
   kind: 'mutation',
   input: z.object({ conversationId: Id, title: TopicTitle, icon: TopicIcon.default('💬') }),
   output: Topic,
@@ -16,8 +16,9 @@ export const createTopic = defineOperation({
   mcp: { expose: true },
   emits: ['topic.created'],
   handler: async (ctx, input) => {
-    const channel = await getChannel(ctx, input.conversationId)
-    if (!channel.topicsEnabled) throw new AppError('bad_request', 'Kênh này chưa bật topic')
+    const channel = await getTopicRoom(ctx, input.conversationId)
+    if (!channel.topicsEnabled)
+      throw new AppError('bad_request', 'Cuộc trò chuyện này chưa bật topic')
     const topic = await insertTopic(ctx.tx, {
       ...input,
       createdBy: ctx.userId,

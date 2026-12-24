@@ -48,11 +48,24 @@ export const findMembers = (tx: Tx, conversationId: string) =>
     .where(and(eq(members.conversationId, conversationId), isNull(users.disabledAt)))
     .orderBy(asc(users.name))
 
-/** Kênh mà người gọi đang ở trong. Cuộc nhắn riêng với bot không đổi được thành viên. */
+/** Kênh mà người gọi đang ở trong. Cuộc nhắn riêng không đổi được thành viên. */
 export async function getChannel(ctx: OperationContext, id: string) {
   await assertMember(ctx.tx, id, ctx.userId)
   const [row] = await ctx.tx.select().from(conversations).where(eq(conversations.id, id))
   if (row?.kind !== 'channel') throw new AppError('bad_request', 'Chỉ làm được với kênh nhóm')
+  return row
+}
+
+/** Nơi chia topic được: kênh nhóm, và cuộc nhắn riêng với bot. */
+export async function getTopicRoom(ctx: OperationContext, id: string) {
+  await assertMember(ctx.tx, id, ctx.userId)
+  const [row] = await ctx.tx.select().from(conversations).where(eq(conversations.id, id))
+  if (!row || (row.kind !== 'channel' && !row.agentId)) {
+    throw new AppError(
+      'bad_request',
+      'Chỉ chia topic được trong kênh nhóm và khi nhắn riêng với bot',
+    )
+  }
   return row
 }
 

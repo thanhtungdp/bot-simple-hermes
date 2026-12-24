@@ -54,7 +54,7 @@ function Heading({
 }) {
   const { id, title, agent, peer, agents, memberCount } = conversation
   const { t } = useLocale()
-  const run = useChat((state) => activeRun(state.runs[id]))
+  const run = useChat((state) => activeRun(state.runs[id], topic && topicKey(topic)))
   const activity = useActivity({ conversationId: id, topicId: topic && topicKey(topic) })
   const own = topicKey(topic) !== null
   const size = t('channel.size', { people: memberCount, bots: agents.length })
@@ -105,7 +105,12 @@ export function ThreadView(props: {
   )
   useMarkRead(id, lastSeq, topic)
   const locked = topic?.closed && !canManageChannel(me, conversation)
-  const name = place.topicId && topic ? topic.title : title
+  const name = topicId && topic ? topic.title : title
+  const placeholder = topicId
+    ? 'topic.placeholder'
+    : agent || peer
+      ? 'chat.placeholder'
+      : 'channel.placeholder'
 
   return (
     <DropZone place={place} wallpaper={conversation.wallpaper}>
@@ -117,7 +122,7 @@ export function ThreadView(props: {
         {onOpenScreen && (
           <IconButton icon="screen" label={t('screen.open')} onClick={onOpenScreen} />
         )}
-        <CallButton conversation={conversation} />
+        <CallButton conversation={conversation} topicId={topicId} />
         <IconButton
           icon="panel"
           label={t(agent ? 'chat.openPanel' : peer ? 'person.openPanel' : 'channel.openPanel')}
@@ -152,7 +157,7 @@ export function ThreadView(props: {
             <Composer
               conversation={conversation}
               place={place}
-              placeholder={t(agent || peer ? 'chat.placeholder' : 'channel.placeholder', { name })}
+              placeholder={t(placeholder, { name })}
             />
           )}
         </div>

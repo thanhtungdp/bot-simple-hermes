@@ -306,8 +306,8 @@ export const api = {
       ),
     speak: (id: string, text: string) =>
       request<{ audio: string }>('POST', `/v1/conversations/${id}/voice/speak`, { text }, 60_000),
-    open: (id: string, sdp: string) =>
-      request<LiveCall>('POST', `/v1/conversations/${id}/voice/open`, { sdp }, 50_000),
+    open: (id: string, topicId: string | null, sdp: string) =>
+      request<LiveCall>('POST', `/v1/conversations/${id}/voice/open`, { topicId, sdp }, 50_000),
     close: (id: string, releaseId: string) =>
       request('POST', `/v1/conversations/${id}/voice/close`, { releaseId }),
   },

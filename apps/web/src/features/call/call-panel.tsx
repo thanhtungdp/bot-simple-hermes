@@ -89,7 +89,7 @@ function OpenCall({ call }: { call: CallState }) {
   const { t } = useLocale()
   const calls = useCalls()
   const phone = useColumns() === 1
-  const { conversation, phase, heard, said, problem, muted } = call
+  const { conversation, topicId, phase, heard, said, problem, muted } = call
   const { agent, title } = conversation
   return (
     <section
@@ -127,7 +127,7 @@ function OpenCall({ call }: { call: CallState }) {
           {(phase === 'listening' || phase === 'hearing') && (
             <Waves active={phase === 'hearing'} muted={muted} />
           )}
-          {phase === 'thinking' && <CallSteps conversationId={conversation.id} />}
+          {phase === 'thinking' && <CallSteps conversationId={conversation.id} topicId={topicId} />}
         </div>
         <div
           aria-live="polite"

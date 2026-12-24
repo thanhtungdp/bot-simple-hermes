@@ -45,7 +45,7 @@ async function readersOf(tx: Tx, message: Message): Promise<(string | null)[]> {
   const called = message.mentions.filter(({ kind }) => kind === 'user').map(({ id }) => id)
   // Trích dẫn tin của ai thì người đó cũng được báo.
   if (replyTo?.sender.kind === 'user' && replyTo.sender.id) called.push(replyTo.sender.id)
-  const topic = conversation?.kind === 'channel' ? await statesFor(tx, message) : []
+  const topic = await statesFor(tx, message)
   const quiet = new Set(topic.flatMap((state) => (state.muted ? state.userId : [])))
   // Đã tắt thông báo thì chỉ còn báo khi có người gọi đích danh.
   const people = everyone.flatMap(({ id, muted }) =>

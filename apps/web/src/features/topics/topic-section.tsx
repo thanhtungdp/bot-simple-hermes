@@ -7,7 +7,7 @@ import { api } from '../../lib/api'
 import { canManageChannel } from '../../lib/can-manage'
 import { describeError } from '../../lib/describe-error'
 
-/** Công tắc chia topic, trong bảng thông tin kênh. */
+/** Công tắc chia topic, trong bảng thông tin kênh và bot. */
 export function TopicSwitch({ conversation }: { conversation: Conversation }) {
   const { t } = useLocale()
   const engine = useEngine()
@@ -28,7 +28,9 @@ export function TopicSwitch({ conversation }: { conversation: Conversation }) {
         disabled={!canManageChannel(me, conversation)}
         onChange={change}
       />
-      <p className="text-[13px] text-muted">{t('topic.enableHint')}</p>
+      <p className="text-[13px] text-muted">
+        {t(conversation.agent ? 'topic.enableBotHint' : 'topic.enableHint')}
+      </p>
     </div>
   )
 }

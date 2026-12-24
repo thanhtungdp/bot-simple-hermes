@@ -1,5 +1,5 @@
 import { conversations, type Db, messages, topics } from '@simple/db'
-import { and, desc, eq, gt, isNull, lt, ne, or } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, lt, ne, or, type SQL } from 'drizzle-orm'
 
 const MAX_CONTEXT = 15
 const MAX_LINE = 600
@@ -18,8 +18,23 @@ export async function withQuote(db: Db, { text, replyToId }: MessageRow): Promis
   return `[Replying to this message from ${quoted.name}:\n${quoted.text.slice(0, MAX_QUOTE)}]\n\n${text}`
 }
 
+/** Chỉ các tin cùng luồng trả lời, cùng topic, hoặc cùng luồng chính với tin này. */
+const samePlace = ({ threadId, topicId }: MessageRow, topicsEnabled: boolean) =>
+  threadId
+    ? or(eq(messages.id, threadId), eq(messages.threadId, threadId))
+    : and(
+        isNull(messages.threadId),
+        topicsEnabled && !topicId ? isNull(messages.topicId) : undefined,
+        topicId ? eq(messages.topicId, topicId) : undefined,
+      )
+
 /** Tin tự động mà phần mềm khác gửi dưới tên bot. Bot cần biết để trả lời khi người dùng hỏi về nó. */
-async function withNotices(db: Db, trigger: MessageRow, afterSeq: number): Promise<string> {
+async function withNotices(
+  db: Db,
+  trigger: MessageRow,
+  scope: SQL | undefined,
+  afterSeq: number,
+): Promise<string> {
   const text = await withQuote(db, trigger)
   const notices = await db
     .select({ text: messages.text })
@@ -27,6 +42,7 @@ async function withNotices(db: Db, trigger: MessageRow, afterSeq: number): Promi
     .where(
       and(
         eq(messages.conversationId, trigger.conversationId),
+        scope,
         gt(messages.seq, afterSeq),
         lt(messages.seq, trigger.seq),
         eq(messages.senderKind, 'agent'),
@@ -41,14 +57,15 @@ async function withNotices(db: Db, trigger: MessageRow, afterSeq: number): Promi
   return `Automated notices posted here under your name, for context only:\n${lines.join('\n')}\n\n${text}`
 }
 
-async function withThreadRoot(db: Db, trigger: MessageRow, threadId: string): Promise<string> {
-  const text = await withQuote(db, trigger)
+/** Cho bot biết đang ở luồng nào hay topic nào. */
+async function placeNote(db: Db, threadId: string | null, topic: string | undefined) {
+  if (!threadId) return topic ? `[Topic "${topic}"]\n\n` : ''
   const [root] = await db
     .select({ name: messages.senderName, text: messages.text })
     .from(messages)
     .where(eq(messages.id, threadId))
-  if (!root?.text) return text
-  return `[This is a side thread about an earlier message from ${root.name}:\n${root.text.slice(0, MAX_QUOTE)}]\n\n${text}`
+  if (!root?.text) return ''
+  return `[This is a side thread about an earlier message from ${root.name}:\n${root.text.slice(0, MAX_QUOTE)}]\n\n`
 }
 
 /**
@@ -71,21 +88,17 @@ export async function buildInput(
         .where(eq(messages.id, previousTriggerId))
     : []
   const { threadId, topicId } = trigger
-  if (conversation?.kind !== 'channel') {
-    // Luồng riêng là một mạch nhớ mới, nên lần đầu phải cho bot biết tin mở đầu.
-    if (threadId && !previous) return withThreadRoot(db, trigger, threadId)
-    return withNotices(db, trigger, previous?.seq ?? 0)
-  }
   const [topic] = topicId ? await db.select().from(topics).where(eq(topics.id, topicId)) : []
-  // Bot nhớ cả kênh thành một mạch thì phần đã lỡ nằm ở mọi chủ đề.
+  const inScope = samePlace(trigger, conversation?.topicsEnabled ?? false)
+  // Bot nhớ cả cuộc trò chuyện thành một mạch thì phần đã lỡ nằm ở mọi topic và luồng.
   const everywhere = wholeChannel && previous !== undefined
-  const inScope = threadId
-    ? or(eq(messages.id, threadId), eq(messages.threadId, threadId))
-    : and(
-        isNull(messages.threadId),
-        conversation.topicsEnabled && !topicId ? isNull(messages.topicId) : undefined,
-        topicId ? eq(messages.topicId, topicId) : undefined,
-      )
+  if (conversation?.kind !== 'channel') {
+    const scope = everywhere ? undefined : inScope
+    const text = await withNotices(db, trigger, scope, previous?.seq ?? 0)
+    // Mỗi luồng và topic là một mạch nhớ mới, nên chỉ lần đầu mới phải giới thiệu. Nhớ chung một mạch
+    // thì lần nào cũng phải nói đang ở đâu.
+    return previous && !wholeChannel ? text : (await placeNote(db, threadId, topic?.title)) + text
+  }
   const recent = await db
     .select({ name: messages.senderName, kind: messages.senderKind, text: messages.text })
     .from(messages)

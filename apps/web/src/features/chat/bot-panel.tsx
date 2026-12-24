@@ -3,6 +3,7 @@ import { BotFace } from '@simple/ui-web'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { RoomPanel } from '../room/room-panel'
+import { TopicSwitch } from '../topics/topic-section'
 import { moodOf } from './bot-status'
 import { activeRun } from './timeline'
 
@@ -30,6 +31,8 @@ export function BotPanel({
         </span>
       }
       onClose={onClose}
-    />
+    >
+      <TopicSwitch conversation={conversation} />
+    </RoomPanel>
   )
 }

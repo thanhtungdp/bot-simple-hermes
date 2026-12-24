@@ -133,6 +133,8 @@ export const chat = {
   'topic.enable': 'Split this channel into topics',
   'topic.enableHint':
     'Each topic is its own stream, and anyone in the channel can start one. Turn it off and all messages go back to one stream.',
+  'topic.enableBotHint':
+    'Each topic is its own chat, and the bot remembers each one separately. Turn it off to bring all messages back together.',
   'topic.new': 'New topic',
   'topic.create': 'Create topic',
   'topic.edit': 'Edit topic',

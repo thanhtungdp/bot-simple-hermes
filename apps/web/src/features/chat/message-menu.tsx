@@ -60,11 +60,9 @@ export function MessageMenu({
     state.board[conversationId]?.find((item) => item.message?.id === id),
   )
   const translated = useChat((state) => state.translations[`${id}:${locale}`] !== undefined)
-  // Mã luồng chỉ dùng để nhắn tự động vào kênh.
+  // Mã luồng dùng để nhắn tự động bằng token của bot.
   const postable = useChat((state) =>
-    state.conversations.some(
-      ({ id, kind, agents }) => id === conversationId && kind === 'channel' && agents.length > 0,
-    ),
+    state.conversations.some(({ id, agents }) => id === conversationId && agents.length > 0),
   )
   const canWrite = me.permissions.includes('chat.write')
 

@@ -66,7 +66,9 @@ export function buildTimeline(
   return items
 }
 
-export const activeRun = (runs: Run[] | undefined) => runs?.find(isActive)
+/** Việc đang chạy. Có `topicId` thì chỉ tính topic đó, `null` là topic chung. */
+export const activeRun = (runs: Run[] | undefined, topicId?: string | null) =>
+  runs?.find((run) => isActive(run) && (topicId === undefined || run.topicId === topicId))
 
 /** Phần thuộc về một chủ đề, hoặc tất cả khi là cuộc nhắn riêng. */
 export const inThread = (messages: Message[], threadId: string) =>

@@ -37,6 +37,7 @@ export interface CallSetup {
   api: Api
   engine: ChatEngine
   conversation: Conversation
+  topicId: string | null
   mic: MediaStream
   /** Âm thanh phát ra. Phải tạo ngay trong cú bấm gọi, nếu không iPhone sẽ chặn. */
   audio: AudioContext
@@ -48,17 +49,19 @@ export interface CallSetup {
 export class Questions {
   private current: { run?: Run; stop: () => void } | undefined
 
-  constructor(private readonly setup: Pick<CallSetup, 'api' | 'engine' | 'conversation'>) {}
+  constructor(
+    private readonly setup: Pick<CallSetup, 'api' | 'engine' | 'conversation' | 'topicId'>,
+  ) {}
 
   async ask(text: string, events: ReplyEvents) {
-    const { api, engine, conversation } = this.setup
+    const { api, engine, conversation, topicId } = this.setup
     this.drop()
     const message = await api.sendMessage(conversation.id, {
       text,
       clientId: crypto.randomUUID(),
       fileIds: [],
       threadId: null,
-      topicId: null,
+      topicId,
       replyToId: null,
       spoken: true,
     })

@@ -15,13 +15,14 @@ export const voiceOpen = defineOperation({
   kind: 'mutation',
   input: z.object({
     conversationId: Id,
+    topicId: Id.nullable().default(null).describe('Topic đang mở lúc gọi.'),
     sdp: z.string().min(1).max(100_000).describe('Lời mời WebRTC, giữ nguyên từng ký tự.'),
   }),
   output: LiveCall,
   permission: 'chat.write',
   secretOutput: true,
   http: { method: 'POST', path: '/v1/conversations/:conversationId/voice/open' },
-  handler: async (ctx, { conversationId, sdp }) => {
+  handler: async (ctx, { conversationId, topicId, sdp }) => {
     const { voice, endpoint } = await assertVoice(ctx, conversationId)
     const recent = await ctx.tx
       .select({ kind: messages.senderKind, text: messages.text })
@@ -30,6 +31,7 @@ export const voiceOpen = defineOperation({
         and(
           eq(messages.conversationId, conversationId),
           isNull(messages.threadId),
+          topicId ? eq(messages.topicId, topicId) : isNull(messages.topicId),
           isNull(messages.erasedAt),
           ne(messages.text, ''),
         ),

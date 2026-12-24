@@ -176,8 +176,8 @@ export interface Target {
 }
 
 /**
- * Chỗ tin sẽ nằm. `message_thread_id` là số của một topic, hoặc của tin mở đầu một chủ đề. Trả lời
- * một tin thì vào chủ đề của tin đó, còn trong topic và cuộc nhắn riêng thì trích dẫn nó.
+ * Chỗ tin sẽ nằm. `message_thread_id` là số của một topic, hoặc của tin mở đầu một luồng. Trả lời một
+ * tin trong kênh thì vào luồng của tin đó, còn trong topic và cuộc nhắn riêng thì trích dẫn nó.
  */
 export async function resolveTarget(
   tx: Tx,
@@ -185,8 +185,7 @@ export async function resolveTarget(
   { threadRef, replyRef }: { threadRef?: string | undefined; replyRef?: string | undefined },
 ): Promise<Target> {
   const inChannel = kind === 'channel'
-  const topic =
-    threadRef && inChannel ? await findOpenTopic(tx, conversationId, threadRef) : undefined
+  const topic = threadRef ? await findOpenTopic(tx, conversationId, threadRef) : undefined
   // Bất kỳ tin nào trong chủ đề cũng dẫn về tin mở đầu của chủ đề đó.
   const inThread = async (message: typeof messages.$inferSelect): Promise<Target> => {
     const { threadId, topicId } = message
@@ -195,13 +194,13 @@ export async function resolveTarget(
   }
   let target: Target = { threadId: null, topicId: null, replyToId: null, number: null }
   if (topic) target = { ...target, topicId: topic.placeId, number: topic.number }
-  else if (threadRef && inChannel) {
+  else if (threadRef) {
     target = await inThread(await findMessageRef(tx, conversationId, threadRef))
   }
   if (!replyRef) return target
   const replied = await findMessageRef(tx, conversationId, replyRef)
-  if (inChannel && !topic && !target.threadId) {
-    if (!replied.topicId || replied.threadId) return inThread(replied)
+  if (!topic && !target.threadId) {
+    if (replied.threadId || (inChannel && !replied.topicId)) return inThread(replied)
     target.topicId = replied.topicId
   }
   await assertQuotable(tx, conversationId, replied.id)

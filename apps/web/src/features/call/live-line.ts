@@ -48,7 +48,7 @@ export async function openLiveLine(setup: CallSetup): Promise<CallLine> {
   try {
     await peer.setLocalDescription(await peer.createOffer())
     await gathered(peer)
-    call = await api.voice.open(id, peer.localDescription?.sdp ?? '')
+    call = await api.voice.open(id, setup.topicId, peer.localDescription?.sdp ?? '')
     await peer.setRemoteDescription({ type: 'answer', sdp: call.sdp })
     await opened(channel)
   } catch (error) {

@@ -5,9 +5,15 @@ import { activeRun } from '../chat/timeline'
 import { recentSteps } from './step-words'
 
 /** Bot đang làm gì, tóm gọn vài dòng. Việc xong thì mờ đi, việc đang làm nằm dưới cùng. */
-export function CallSteps({ conversationId }: { conversationId: string }) {
+export function CallSteps({
+  conversationId,
+  topicId,
+}: {
+  conversationId: string
+  topicId: string | null
+}) {
   const { t } = useLocale()
-  const run = useChat((state) => activeRun(state.runs[conversationId]))
+  const run = useChat((state) => activeRun(state.runs[conversationId], topicId))
   const writing = useChat((state) => Boolean(run && state.live[run.id]?.text))
   const rows = recentSteps(run?.steps ?? [])
   const busy = rows.some(({ status }) => status === 'running')

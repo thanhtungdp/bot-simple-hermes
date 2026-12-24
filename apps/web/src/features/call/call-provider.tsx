@@ -29,9 +29,9 @@ export const useCall = <T,>(select: (call: CallState | null) => T): T =>
 export function useStartCall() {
   const calls = useCalls()
   const { t, locale } = useLocale()
-  return async (conversation: Conversation) => {
+  return async (conversation: Conversation, topicId: string | null) => {
     try {
-      await calls.start(conversation, locale)
+      await calls.start({ conversation, topicId }, locale)
     } catch (error) {
       if (error instanceof MicBlocked) toast(t('voice.blocked'))
       else if (error instanceof NoVoice) toast(t('call.unsupported'))

@@ -132,6 +132,8 @@ export const chat = {
   'topic.enable': 'Chia kênh thành các topic',
   'topic.enableHint':
     'Mỗi topic là một luồng tin riêng, ai trong kênh cũng mở được. Tắt đi thì mọi tin về lại một luồng.',
+  'topic.enableBotHint':
+    'Mỗi topic là một cuộc trò chuyện riêng, bot nhớ riêng từng topic. Tắt đi thì mọi tin về lại một luồng.',
   'topic.new': 'Topic mới',
   'topic.create': 'Tạo topic',
   'topic.edit': 'Sửa topic',

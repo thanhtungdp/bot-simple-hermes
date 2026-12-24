@@ -4,7 +4,7 @@ import { and, asc, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm
 import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { notifyConversations } from '../../platform/live'
-import { assertChannelManager, findMembers, getChannel, isChannelManager } from './channel.repo'
+import { assertChannelManager, findMembers, getTopicRoom, isChannelManager } from './channel.repo'
 
 type TopicRow = typeof topics.$inferSelect
 
@@ -77,7 +77,7 @@ export async function getTopic(tx: Tx, id: string): Promise<TopicRow> {
 /** Người mở topic sửa được topic của mình, người quản lý kênh sửa được mọi topic. */
 export async function getManagedTopic(ctx: OperationContext, id: string) {
   const topic = await getTopic(ctx.tx, id)
-  const channel = await getChannel(ctx, topic.conversationId)
+  const channel = await getTopicRoom(ctx, topic.conversationId)
   if (topic.createdBy !== ctx.userId || topic.general) assertChannelManager(ctx, channel)
   return topic
 }

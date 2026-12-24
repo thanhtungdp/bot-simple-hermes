@@ -191,7 +191,8 @@ export async function loadRun(db: Db, id: string) {
     .limit(1)
   const input = await buildInput(db, row.message, {
     previousTriggerId: last?.triggerId ?? null,
-    wholeChannel: row.run.lane === row.run.conversationId,
+    // Topic chung cũng dùng mạch này, nhưng chỉ nhớ phần của nó khi bot nhớ riêng từng topic.
+    wholeChannel: row.agent.memory === 'channel' && row.run.lane === row.run.conversationId,
   })
   return {
     ...row,

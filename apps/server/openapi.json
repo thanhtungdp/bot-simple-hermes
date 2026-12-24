@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.10.1"
+    "version": "0.11.0"
   },
   "security": [
     {
@@ -11374,7 +11374,7 @@
     "/v1/conversations/{id}/topics-enabled": {
       "post": {
         "operationId": "chat.setTopics",
-        "summary": "Bật hoặc tắt chia topic trong kênh. Tắt thì mọi tin nằm chung một luồng, không mất tin",
+        "summary": "Bật hoặc tắt chia topic trong kênh hoặc cuộc nhắn riêng với bot. Tắt thì mọi tin nằm chung một luồng, không mất tin",
         "tags": [
           "chat"
         ],
@@ -12315,7 +12315,7 @@
     "/v1/conversations/{conversationId}/topics": {
       "post": {
         "operationId": "chat.createTopic",
-        "summary": "Mở một topic mới trong kênh đã bật topic. Ai trong kênh cũng mở được",
+        "summary": "Mở một topic mới trong kênh, hoặc cuộc nhắn riêng với bot, đã bật topic",
         "tags": [
           "chat"
         ],
@@ -19973,6 +19973,20 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "topicId": {
+                    "default": null,
+                    "description": "Topic đang mở lúc gọi.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "sdp": {
                     "type": "string",
                     "minLength": 1,
@@ -25015,7 +25029,7 @@
                       "integer",
                       "string"
                     ],
-                    "description": "Số của topic, hoặc message_id của tin mở đầu chủ đề. Chỉ dùng trong kênh."
+                    "description": "Số của topic, hoặc message_id của tin mở đầu một luồng trả lời."
                   },
                   "reply_parameters": {
                     "type": "object",
@@ -25084,7 +25098,7 @@
                       "integer",
                       "string"
                     ],
-                    "description": "Số của topic, hoặc message_id của tin mở đầu chủ đề. Chỉ dùng trong kênh."
+                    "description": "Số của topic, hoặc message_id của tin mở đầu một luồng trả lời."
                   },
                   "reply_parameters": {
                     "type": "object",
@@ -25157,7 +25171,7 @@
                       "integer",
                       "string"
                     ],
-                    "description": "Số của topic, hoặc message_id của tin mở đầu chủ đề. Chỉ dùng trong kênh."
+                    "description": "Số của topic, hoặc message_id của tin mở đầu một luồng trả lời."
                   },
                   "reply_parameters": {
                     "type": "object",

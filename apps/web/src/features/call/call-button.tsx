@@ -4,7 +4,14 @@ import { useLocale } from '../../app/locale'
 import { useCall, useStartCall } from './call-provider'
 import { canCall } from './call-store'
 
-export function CallButton({ conversation }: { conversation: Conversation }) {
+export function CallButton({
+  conversation,
+  topicId,
+}: {
+  conversation: Conversation
+  /** Nói trong topic nào thì tin nằm ở topic đó. */
+  topicId: string | null
+}) {
   const { t } = useLocale()
   const start = useStartCall()
   const busy = useCall((call) => call !== null)
@@ -14,7 +21,7 @@ export function CallButton({ conversation }: { conversation: Conversation }) {
       icon="phone"
       label={t('call.start', { name: conversation.title })}
       disabled={busy}
-      onClick={() => void start(conversation)}
+      onClick={() => void start(conversation, topicId)}
     />
   )
 }

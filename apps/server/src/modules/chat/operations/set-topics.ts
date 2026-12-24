@@ -4,13 +4,14 @@ import { createTranslator } from '@simple/i18n'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
-import { assertChannelManager, getChannel } from '../channel.repo'
+import { assertChannelManager, getTopicRoom } from '../channel.repo'
 import { getConversation } from '../conversations.repo'
 import { insertTopic, notifyMembers } from '../topics.repo'
 
 export const setTopics = defineOperation({
   name: 'chat.setTopics',
-  summary: 'Bật hoặc tắt chia topic trong kênh. Tắt thì mọi tin nằm chung một luồng, không mất tin',
+  summary:
+    'Bật hoặc tắt chia topic trong kênh hoặc cuộc nhắn riêng với bot. Tắt thì mọi tin nằm chung một luồng, không mất tin',
   kind: 'mutation',
   input: z.object({ id: Id, enabled: z.boolean() }),
   output: Conversation,
@@ -18,7 +19,7 @@ export const setTopics = defineOperation({
   http: { method: 'POST', path: '/v1/conversations/:id/topics-enabled' },
   handler: async (ctx, { id, enabled }) => {
     const { tx, userId } = ctx
-    const channel = await getChannel(ctx, id)
+    const channel = await getTopicRoom(ctx, id)
     assertChannelManager(ctx, channel)
     if (channel.topicsEnabled !== enabled) {
       await tx.update(conversations).set({ topicsEnabled: enabled }).where(eq(conversations.id, id))

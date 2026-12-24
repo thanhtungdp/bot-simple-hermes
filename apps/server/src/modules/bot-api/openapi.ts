@@ -4,7 +4,7 @@ const target = {
   chat_id: { ...string, description: 'Mã kênh, mã người, hoặc email của người nhận.' },
   message_thread_id: {
     type: ['integer', 'string'],
-    description: 'Số của topic, hoặc message_id của tin mở đầu chủ đề. Chỉ dùng trong kênh.',
+    description: 'Số của topic, hoặc message_id của tin mở đầu một luồng trả lời.',
   },
   reply_parameters: {
     type: 'object',

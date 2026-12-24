@@ -9,6 +9,7 @@ import { openTurnsLine } from './turns-line'
 
 export interface CallState {
   conversation: Conversation
+  topicId: string | null
   phase: CallPhase
   /** Lúc nối máy xong. */
   since: number | null
@@ -46,7 +47,10 @@ export class Calls {
   level = () => this.line?.level() ?? 0
 
   /** Phải gọi ngay trong cú bấm của người dùng. Ném lỗi khi không gọi được. */
-  async start(conversation: Conversation, language: string) {
+  async start(
+    { conversation, topicId }: Pick<CallState, 'conversation' | 'topicId'>,
+    language: string,
+  ) {
     if (this.store.getState().call) return
     const attempt = ++this.attempt
     const audio = new AudioContext()
@@ -55,6 +59,7 @@ export class Calls {
     this.store.setState({
       call: {
         conversation,
+        topicId,
         phase: 'connecting',
         since: null,
         heard: '',
@@ -74,7 +79,14 @@ export class Calls {
       }
       if (attempt !== this.attempt) return release()
       this.free = release
-      const line = await this.open({ conversation, language, mic, audio, ...this.shared(attempt) })
+      const line = await this.open({
+        conversation,
+        topicId,
+        language,
+        mic,
+        audio,
+        ...this.shared(attempt),
+      })
       if (attempt !== this.attempt) return line.close()
       this.line = line
       this.patch({ since: Date.now() })
