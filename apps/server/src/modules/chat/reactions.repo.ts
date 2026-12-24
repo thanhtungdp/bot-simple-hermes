@@ -1,6 +1,7 @@
 import type { Emoji, Reaction } from '@simple/contracts'
-import { type Db, messageReactions, messages, type Tx, users } from '@simple/db'
-import { and, asc, eq, gte, inArray } from 'drizzle-orm'
+import { agents, type Db, messageReactions, messages, type Tx, users } from '@simple/db'
+import { and, asc, eq, gte, inArray, sql } from 'drizzle-orm'
+import { notifyLive } from '../../platform/live'
 
 type Row = { messageId: string; emoji: string; id: string; name: string }
 
@@ -19,8 +20,8 @@ function grouped(rows: Row[]) {
 const COLUMNS = {
   messageId: messageReactions.messageId,
   emoji: messageReactions.emoji,
-  id: users.id,
-  name: users.name,
+  id: sql<string>`coalesce(${users.id}, ${agents.id})`,
+  name: sql<string>`coalesce(${users.name}, ${agents.name})`,
 }
 
 export async function reactionsOf(db: Db | Tx, messageIds: string[]) {
@@ -28,7 +29,8 @@ export async function reactionsOf(db: Db | Tx, messageIds: string[]) {
   const rows = await db
     .select(COLUMNS)
     .from(messageReactions)
-    .innerJoin(users, eq(users.id, messageReactions.userId))
+    .leftJoin(users, eq(users.id, messageReactions.userId))
+    .leftJoin(agents, eq(agents.id, messageReactions.agentId))
     .where(inArray(messageReactions.messageId, messageIds))
     .orderBy(asc(messageReactions.createdAt))
   return grouped(rows)
@@ -39,7 +41,8 @@ export async function reactionsSince(tx: Tx, conversationId: string, fromSeq: nu
     .select(COLUMNS)
     .from(messageReactions)
     .innerJoin(messages, eq(messages.id, messageReactions.messageId))
-    .innerJoin(users, eq(users.id, messageReactions.userId))
+    .leftJoin(users, eq(users.id, messageReactions.userId))
+    .leftJoin(agents, eq(agents.id, messageReactions.agentId))
     .where(and(eq(messages.conversationId, conversationId), gte(messages.seq, fromSeq)))
     .orderBy(asc(messageReactions.createdAt))
   return grouped(rows)
@@ -68,4 +71,23 @@ export async function setReaction(
         )
         .returning({ emoji: messageReactions.emoji })
   return changed.length > 0
+}
+
+/** Cảm xúc cho biết bot đang làm tới đâu với một tin. Mỗi bot chỉ giữ một, đặt cái mới thì thay cái cũ. */
+export async function setAgentReaction(
+  tx: Tx,
+  key: { messageId: string; agentId: string },
+  emoji: Emoji | null,
+) {
+  await tx
+    .delete(messageReactions)
+    .where(
+      and(eq(messageReactions.messageId, key.messageId), eq(messageReactions.agentId, key.agentId)),
+    )
+  if (emoji) await tx.insert(messageReactions).values({ ...key, emoji })
+  const [message] = await tx
+    .select({ conversationId: messages.conversationId })
+    .from(messages)
+    .where(eq(messages.id, key.messageId))
+  if (message) await notifyLive(tx, { type: 'reactions', ...message, messageId: key.messageId })
 }

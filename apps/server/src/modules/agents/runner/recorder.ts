@@ -1,10 +1,11 @@
 import type { AgentEvent, AgentPrompt } from '@simple/agent-core'
-import { agentRuns, approvals, type Db, runSteps, type Tx } from '@simple/db'
+import { agentRuns, approvals, type Db, runSteps, type Tx, topics } from '@simple/db'
 import { and, eq, isNull, notInArray } from 'drizzle-orm'
 import { notifyLive } from '../../../platform/live'
 import { appendEvent } from '../../../platform/outbox'
 import { appendMessage } from '../../chat'
 import type { LoadedRun } from './queue'
+import { reactToEnd } from './reactions'
 import type { FinalOutcome } from './run-files'
 
 const FINISHED = ['completed', 'failed', 'stopped'] as const
@@ -66,6 +67,19 @@ export function recordPrompt(db: Db, loaded: LoadedRun, prompt: AgentPrompt) {
   })
 }
 
+/**
+ * Trong topic, bot trả lời thẳng vào luồng chung. Nếu đã có tin khác chen vào sau câu hỏi thì trích
+ * dẫn câu hỏi, để mọi người biết bot đang trả lời ai.
+ */
+async function quotedTrigger(tx: Tx, { run, message }: LoadedRun): Promise<string | null> {
+  if (run.threadId || !message.topicId) return null
+  const [topic] = await tx
+    .select({ lastSeq: topics.lastSeq })
+    .from(topics)
+    .where(eq(topics.id, message.topicId))
+  return topic && topic.lastSeq > message.seq ? message.id : null
+}
+
 /** Kết quả chỉ được ghi một lần, dù hai Worker cùng báo xong. */
 export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) {
   return db.transaction(async (tx) => {
@@ -88,6 +102,8 @@ export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) 
       .returning({ id: approvals.id })
     if (dropped.length > 0) await notifyLive(tx, { type: 'approvals' })
 
+    const completed = outcome.status === 'completed'
+    await reactToEnd(tx, loaded.agent, loaded.run.id, completed)
     if (outcome.status === 'completed') {
       if (outcome.text.trim() || outcome.fileIds.length > 0) {
         const { message } = await appendMessage(tx, {
@@ -97,6 +113,8 @@ export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) 
           fileIds: outcome.fileIds,
           runId: loaded.run.id,
           threadId: loaded.run.threadId,
+          topicId: loaded.message.topicId,
+          replyToId: await quotedTrigger(tx, loaded),
           needsReview: loaded.agent.reviewFiles && outcome.fileIds.length > 0,
         })
         if (message.review) await notifyLive(tx, { type: 'approvals' })

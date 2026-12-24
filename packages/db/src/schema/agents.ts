@@ -14,6 +14,8 @@ import { conversations, messages } from './chat'
 import { at, createdAt, id } from './columns'
 import { users } from './users'
 
+const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '👀'] as const
+
 export const agentServers = pgTable('agent_servers', {
   id: id(),
   kind: text('kind', { enum: ['hermes', 'hermes-api'] }).notNull(),
@@ -51,6 +53,9 @@ export const agents = pgTable('agents', {
   memory: text('memory', { enum: ['thread', 'channel'] })
     .notNull()
     .default('thread'),
+  /** Cảm xúc bot thả vào tin giao việc khi nhận việc và khi trả lời xong. Trống là không thả. */
+  startReaction: text('start_reaction', { enum: REACTIONS }).default('❤️'),
+  doneReaction: text('done_reaction', { enum: REACTIONS }).default('👍'),
   createdAt: createdAt(),
 })
 

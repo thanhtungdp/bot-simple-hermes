@@ -40,11 +40,12 @@ export function ReactionChips({ message }: { message: Message }) {
             title={names}
             onClick={() => toggle(emoji)}
             className={cx(
-              'h-8 min-w-11 rounded-full border-[1.5px] bg-surface px-2.5 text-sm font-semibold',
+              'h-7 min-w-9 rounded-full border-[1.5px] bg-surface px-2 text-sm font-semibold',
               mine ? 'border-accent text-accent' : 'border-line',
             )}
           >
-            {emoji} {users.length}
+            {emoji}
+            {users.length > 1 && ` ${users.length}`}
           </button>
         )
       })}

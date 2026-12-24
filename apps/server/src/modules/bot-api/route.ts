@@ -82,8 +82,8 @@ async function send(services: Services, request: FastifyRequest, bot: Bot, field
     chatId,
     text: toMarkdown(content, fields.parse_mode),
     fileIds,
-    threadRef:
-      fields.message_thread_id ?? fields.reply_to_message_id ?? fields.reply_parameters?.message_id,
+    threadRef: fields.message_thread_id,
+    replyRef: fields.reply_to_message_id ?? fields.reply_parameters?.message_id,
   }
   return describeMessage(bot, (await execute(services, postBotMessage, input, meta)) as Posted)
 }

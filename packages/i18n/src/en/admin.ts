@@ -266,7 +266,7 @@ export const admin = {
   'bots.busy.interrupt': 'Drop the old task, start the new one',
   'bots.busyHint': 'Only for messages from the same person. Other people’s tasks are left alone.',
   'bots.memory': 'Memory in channels',
-  'bots.memory.thread': 'Separate memory for each topic',
+  'bots.memory.thread': 'Separate memory for each topic and thread',
   'bots.memory.channel': 'One memory for the whole channel',
   'bots.skills': 'Skills',
   'bots.skillsHint':
@@ -274,6 +274,11 @@ export const admin = {
   'bots.skillsFind': 'Find a skill',
   'bots.skillsNone': 'No skills.',
 
+  'bots.startReaction': 'When it picks up the work, react with',
+  'bots.doneReaction': 'When it has answered, change to',
+  'bots.reactionHint':
+    'Shown on the message that gave the work, so people know it was seen and done.',
+  'bots.noReaction': 'No reaction',
   'bots.reviewFiles': 'Files need approval',
   'bots.reviewFilesHint':
     'Each file gets Approve and Request changes buttons. The bot is told not to send it out before approval.',
@@ -334,7 +339,7 @@ export const admin = {
   'token.revokeBody': 'Every app that uses this token will stop being able to post.',
   'token.where': 'Send to',
   'token.whereHint':
-    'A bot can only post in channels it has been added to. To reply in a thread, add message_thread_id: open the first message of the thread and choose Copy thread ID.',
+    'A bot can only post in channels it has been added to. To post in a topic or thread, add message_thread_id: hold that topic or message and choose Copy ID.',
   'token.channel': 'Channel {name}',
   'token.sample': 'Example command',
   'token.sampleText': '<b>+$500.00</b>\\nBalance: $1,200.00\\nNote: Payment from client A',

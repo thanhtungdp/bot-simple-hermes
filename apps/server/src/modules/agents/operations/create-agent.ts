@@ -22,6 +22,8 @@ export const createAgent = defineOperation({
     reviewFiles: AgentProfileFields.reviewFiles.default(false),
     busyMode: AgentProfileFields.busyMode.default('queue'),
     memory: AgentProfileFields.memory.default('thread'),
+    startReaction: AgentProfileFields.startReaction.default('❤️'),
+    doneReaction: AgentProfileFields.doneReaction.default('👍'),
   }),
   output: Agent,
   permission: 'agents.manage',

@@ -34,7 +34,10 @@ export async function eraseExpired(services: Services) {
           and(
             isNotNull(outbox.dispatchedAt),
             sql`${outbox.type} = 'message.created'`,
-            inArray(sql`${outbox.payload}->>'id'`, ids),
+            or(
+              inArray(sql`${outbox.payload}->>'id'`, ids),
+              inArray(sql`${outbox.payload}->'replyTo'->>'id'`, ids),
+            ),
           ),
         )
       await tx

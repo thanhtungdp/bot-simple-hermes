@@ -20,6 +20,7 @@ import { notifyLive } from '../../../platform/live'
 import { filesOfMessages } from '../../files'
 import { requestStop } from '../control.repo'
 import { buildInput } from './channel-input'
+import { reactToStart } from './reactions'
 import { findTargets } from './targets'
 
 const CLAIM_LOCK = 727_003
@@ -34,9 +35,10 @@ export const queueRuns: Subscriber = async (tx, events) => {
     const message = Message.parse(event.payload)
     if (message.sender.kind !== 'user') continue
     const { bots, threadId } = await findTargets(tx, message)
-    for (const { id: agentId, memory, busyMode } of bots) {
-      const { conversationId } = message
-      const lane = memory === 'channel' ? conversationId : (threadId ?? conversationId)
+    for (const agent of bots) {
+      const { id: agentId, memory, busyMode } = agent
+      const { conversationId, topicId } = message
+      const lane = memory === 'channel' ? conversationId : (threadId ?? topicId ?? conversationId)
       const work = { agentId, lane, requestedBy: message.sender.id }
       if (busyMode === 'interrupt') await stopEarlier(tx, work)
       const [run] = await tx
@@ -50,6 +52,7 @@ export const queueRuns: Subscriber = async (tx, events) => {
         .onConflictDoNothing()
         .returning({ id: agentRuns.id })
       if (!run) continue
+      await reactToStart(tx, agent, message.id)
       await notifyLive(tx, { type: 'run', conversationId, runId: run.id })
     }
   }

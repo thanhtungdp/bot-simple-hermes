@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { placePath } from '../../lib/paths'
 import { useColumns } from '../../lib/use-media'
+import { topicAt, topicKey } from '../../store/topics'
 import { ChannelPanel } from '../channels/channel-panel'
 import { FileViewer } from '../files/file-viewer'
 import { PersonPanel } from '../people/person-panel'
@@ -30,10 +32,13 @@ function NothingOpen() {
 function SidePanel({
   conversation,
   threadId,
+  topicId,
   onClosePanel,
 }: {
   conversation: Conversation
   threadId: string | undefined
+  /** Đóng luồng trả lời thì về lại topic này. */
+  topicId: string | null
   onClosePanel: () => void
 }) {
   const navigate = useNavigate()
@@ -53,7 +58,7 @@ function SidePanel({
           conversation={conversation}
           threadId={threadId}
           fullScreen={!wide}
-          onClose={() => navigate(`/c/${conversation.id}`)}
+          onClose={() => navigate(placePath({ conversationId: conversation.id, topicId }))}
         />
       ) : conversation.agent ? (
         <BotPanel conversation={conversation} onClose={onClosePanel} />
@@ -67,10 +72,15 @@ function SidePanel({
 }
 
 export function ChatPage() {
-  const { id, threadId } = useParams()
+  const { id, threadId, topicId } = useParams()
   const engine = useEngine()
   const columns = useColumns()
   const conversation = useChat((state) => state.conversations.find((item) => item.id === id))
+  // Luồng trả lời nằm trong topic của tin mở đầu.
+  const rootTopic = useChat(
+    (state) => state.messages[id ?? '']?.find((message) => message.id === threadId)?.topicId,
+  )
+  const topic = conversation && topicAt(conversation, threadId ? rootTopic : topicId)
   const [panelOpen, setPanelOpen] = useState(columns === 3)
 
   useEffect(() => {
@@ -92,6 +102,7 @@ export function ChatPage() {
             <div className="flex min-w-0 flex-1" inert={showSide && columns !== 3}>
               <ThreadView
                 conversation={conversation}
+                topic={topic}
                 showBack={phone}
                 panelOpen={panelOpen}
                 onTogglePanel={() => setPanelOpen(!panelOpen)}
@@ -104,6 +115,7 @@ export function ChatPage() {
             <SidePanel
               conversation={conversation}
               threadId={threadId}
+              topicId={topicKey(topic)}
               onClosePanel={() => setPanelOpen(false)}
             />
           )}

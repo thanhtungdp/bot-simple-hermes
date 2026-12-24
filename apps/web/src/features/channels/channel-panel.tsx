@@ -6,6 +6,7 @@ import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api, type MemberChange } from '../../lib/api'
+import { canManageChannel } from '../../lib/can-manage'
 import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { ConversationFace } from '../chat/conversation-face'
@@ -14,6 +15,7 @@ import { useOpenPerson } from '../people/use-open-person'
 import { QuickActions } from '../room/quick-actions'
 import { RoomSections } from '../room/room-sections'
 import { Section } from '../room/section'
+import { TopicSwitch } from '../topics/topic-section'
 import { AddToChannelDialog, RenameChannelDialog } from './edit-channel-dialogs'
 
 function Row(props: {
@@ -67,12 +69,12 @@ export function ChannelPanel({
   const { t } = useLocale()
   const me = useMe()
   const navigate = useNavigate()
-  const { id, title, agents, createdBy } = conversation
+  const { id, title, agents } = conversation
   const members = useChat((state) => state.members[id])
   const [open, setOpen] = useState<'add' | 'rename' | 'leave'>()
   const openPerson = useOpenPerson()
   const { busy, run } = useTask()
-  const canManage = createdBy === me.id || me.permissions.includes('users.manage')
+  const canManage = canManageChannel(me, conversation)
 
   const change = (next: MemberChange, after?: () => void) =>
     run(async () => {
@@ -111,6 +113,7 @@ export function ChannelPanel({
           </Button>
         </div>
         <QuickActions conversation={conversation} />
+        <TopicSwitch conversation={conversation} />
         <Section
           title={t('channel.members')}
           icon="users"

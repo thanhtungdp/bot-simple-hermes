@@ -5,6 +5,8 @@ import { defineOperation } from '../../../kernel/operation'
 import { assertMember } from '../../../platform/membership'
 import { assertThread, resolveMentions } from '../channel.repo'
 import { appendMessage } from '../chat.repo'
+import { assertQuotable } from '../quotes.repo'
+import { resolveTopic } from '../topics.repo'
 
 export const sendMessage = defineOperation({
   name: 'chat.sendMessage',
@@ -21,6 +23,10 @@ export const sendMessage = defineOperation({
     threadId: Id.nullable()
       .default(null)
       .describe('Trả lời vào chủ đề của tin này. Chỉ dùng trong kênh nhóm.'),
+    topicId: Id.nullable()
+      .default(null)
+      .describe('Nhắn vào topic này của kênh. Trả lời trong chủ đề thì không cần.'),
+    replyToId: Id.nullable().default(null).describe('Trích dẫn tin này.'),
     clientId: z
       .string()
       .min(1)
@@ -38,10 +44,14 @@ export const sendMessage = defineOperation({
       throw new AppError('bad_request', 'Tin nhắn cần có chữ hoặc file')
     }
     await assertMember(ctx.tx, input.conversationId, ctx.userId)
-    if (input.threadId) await assertThread(ctx.tx, input.conversationId, input.threadId)
+    const { conversationId, threadId, replyToId } = input
+    const wanted = threadId ? await assertThread(ctx.tx, conversationId, threadId) : input.topicId
+    const topicId = await resolveTopic(ctx, conversationId, wanted)
+    if (replyToId) await assertQuotable(ctx.tx, conversationId, replyToId)
     const mentions = await resolveMentions(ctx.tx, { ...input, userId: ctx.userId })
     const { message, created } = await appendMessage(ctx.tx, {
       ...input,
+      topicId,
       mentions,
       sender: { kind: 'user', id: ctx.userId, name: ctx.principal.name },
     })

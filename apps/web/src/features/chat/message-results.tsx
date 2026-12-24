@@ -7,6 +7,7 @@ import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { api, NetworkError } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
+import { messagePath } from '../../lib/paths'
 import { ConversationFace } from './conversation-face'
 
 const PAGE = 30
@@ -66,9 +67,6 @@ function Highlighted({ text, query }: { text: string; query: string }) {
   return [...parts, text.slice(from)]
 }
 
-const pathOf = ({ conversationId, threadId, seq }: Message) =>
-  `/c/${conversationId}${threadId ? `/t/${threadId}` : ''}?at=${seq}`
-
 function ResultRow({ message, query }: { message: Message; query: string }) {
   const { t, locale } = useLocale()
   const room = useChat((state) =>
@@ -80,7 +78,7 @@ function ResultRow({ message, query }: { message: Message; query: string }) {
   const line = snippetOf(previewOf({ text: text ?? message.text, files: message.files }, t), query)
   return (
     <Link
-      to={pathOf(message)}
+      to={messagePath(message)}
       className="flex min-h-18 items-center gap-3 rounded-2xl px-3 py-2 hover:bg-hover"
     >
       <ConversationFace conversation={room} size={36} />

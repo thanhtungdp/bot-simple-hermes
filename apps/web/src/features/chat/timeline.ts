@@ -115,7 +115,9 @@ export function buildChannelTimeline(
   }
 
   const items: TimelineItem[] = [...orphans]
-  for (const item of buildTimeline(main, [], pending, new Set(threads.keys()))) {
+  // Trong topic, bot trả lời thẳng vào luồng chính nên việc của nó cũng nằm ở đây.
+  const here = runs.filter(({ threadId }) => !threadId)
+  for (const item of buildTimeline(main, here, pending, new Set(threads.keys()))) {
     if (item.type !== 'message') items.push(item)
     else {
       const thread = threads.get(item.message.id) ?? { count: 0, last: undefined, run: undefined }

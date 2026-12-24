@@ -3,6 +3,7 @@ import { conversations, members, messages, pushQueue, type Tx } from '@simple/db
 import { and, eq, or } from 'drizzle-orm'
 import type { DomainEvent, Subscriber } from '../../platform/dispatcher'
 import { findApprovers, findReview } from '../agents'
+import { statesFor } from '../chat'
 import { findApproval, findRunWithAgent, type QueuedPush } from './notifications.repo'
 
 /** Chờ một chút: ai đang mở cuộc trò chuyện thì đã đọc xong và không cần báo nữa. */
@@ -35,15 +36,21 @@ const threadPeople = async (tx: Tx, threadId: string) =>
  * cho bot, người được gọi bằng @, và người đang theo dõi chủ đề. Tin tự động thì báo cả kênh.
  */
 async function readersOf(tx: Tx, message: Message): Promise<(string | null)[]> {
-  const { conversationId, sender, runId, threadId } = message
+  const { conversationId, sender, runId, threadId, replyTo } = message
   const [conversation] = await tx
     .select({ kind: conversations.kind })
     .from(conversations)
     .where(eq(conversations.id, conversationId))
   const everyone = await membersOf(tx, conversationId)
   const called = message.mentions.filter(({ kind }) => kind === 'user').map(({ id }) => id)
+  // Trích dẫn tin của ai thì người đó cũng được báo.
+  if (replyTo?.sender.kind === 'user' && replyTo.sender.id) called.push(replyTo.sender.id)
+  const topic = conversation?.kind === 'channel' ? await statesFor(tx, message) : []
+  const quiet = new Set(topic.flatMap((state) => (state.muted ? state.userId : [])))
   // Đã tắt thông báo thì chỉ còn báo khi có người gọi đích danh.
-  const people = everyone.flatMap(({ id, muted }) => (muted && !called.includes(id) ? [] : id))
+  const people = everyone.flatMap(({ id, muted }) =>
+    (muted || quiet.has(id)) && !called.includes(id) ? [] : id,
+  )
   // Tin của hệ thống là lời nhắc hẹn, cả nhóm đều cần biết.
   if (conversation?.kind === 'direct' || sender.kind === 'system') return people
 

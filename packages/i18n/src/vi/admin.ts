@@ -260,13 +260,17 @@ export const admin = {
   'bots.busy.interrupt': 'Bỏ việc cũ, làm tin mới',
   'bots.busyHint': 'Chỉ áp dụng cho tin của cùng một người. Việc của người khác không bị đụng tới.',
   'bots.memory': 'Cách nhớ trong kênh',
-  'bots.memory.thread': 'Nhớ riêng từng chủ đề',
+  'bots.memory.thread': 'Nhớ riêng từng topic và luồng',
   'bots.memory.channel': 'Nhớ cả kênh thành một mạch',
   'bots.skills': 'Skill',
   'bots.skillsHint': 'Đổi ngay trên máy chủ Hermes. Mọi bot dùng chung profile này đều đổi theo.',
   'bots.skillsFind': 'Tìm skill',
   'bots.skillsNone': 'Không có skill nào.',
 
+  'bots.startReaction': 'Khi nhận việc, bot thả',
+  'bots.doneReaction': 'Khi trả lời xong, bot đổi thành',
+  'bots.reactionHint': 'Thả vào tin của người giao việc, để biết bot đã thấy và đã xong.',
+  'bots.noReaction': 'Không thả gì',
   'bots.reviewFiles': 'File làm ra phải được duyệt',
   'bots.reviewFilesHint':
     'Dưới mỗi file có nút Duyệt và gửi, Sửa lại. Bot được dặn không gửi ra ngoài khi chưa duyệt.',
@@ -327,7 +331,7 @@ export const admin = {
   'token.revokeBody': 'Mọi phần mềm đang dùng token này sẽ không nhắn tin được nữa.',
   'token.where': 'Gửi tới đâu',
   'token.whereHint':
-    'Bot chỉ nhắn được vào kênh đã thêm bot. Muốn trả lời vào một chủ đề, thêm message_thread_id: mở tin đầu chủ đề, chọn Chép mã chủ đề.',
+    'Bot chỉ nhắn được vào kênh đã thêm bot. Muốn gửi vào một topic hoặc luồng, thêm message_thread_id: giữ vào topic hoặc tin đó, chọn Chép mã.',
   'token.channel': 'Kênh {name}',
   'token.sample': 'Lệnh mẫu',
   'token.sampleText': '<b>+5.000.000đ</b>\\nSố dư: 12.000.000đ\\nNội dung: Khách A chuyển khoản',

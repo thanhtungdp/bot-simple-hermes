@@ -4,35 +4,22 @@ import { BotFace, cx, Icon } from '@simple/ui-web'
 import { Link } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { placePath } from '../../lib/paths'
 import { PersonFace } from '../people/person-face'
 import { moodOf } from './bot-status'
 import type { ThreadSummary } from './timeline'
 import { useAgentLook } from './use-agent-look'
 
-const threadPath = (conversationId: string, threadId: string) =>
-  `/c/${conversationId}/t/${threadId}`
-
-/** Dưới mỗi tin ở luồng chính: mở chủ đề, kèm tình hình bot đang làm tới đâu. */
+/** Dưới tin đã có trả lời: mở luồng trả lời, kèm tình hình bot đang làm tới đâu. */
 export function ThreadLink({ message, thread }: { message: Message; thread: ThreadSummary }) {
   const { t, locale } = useLocale()
   const { count, last, run } = thread
   const agentId = run?.agentId ?? (last?.sender.kind === 'agent' ? last.sender.id : null)
   const agent = useAgentLook(message.conversationId, agentId)
-  const to = threadPath(message.conversationId, message.id)
-  if (count === 0 && !run) {
-    return (
-      <Link
-        to={to}
-        className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] text-muted hover:bg-hover hover:text-accent"
-      >
-        <Icon name="reply" size={14} />
-        {t('thread.reply')}
-      </Link>
-    )
-  }
+  if (count === 0 && !run) return null
   return (
     <Link
-      to={to}
+      to={placePath({ ...message, threadId: message.id })}
       className="mt-1 flex min-h-11 max-w-[min(100%,420px)] items-center gap-2 rounded-2xl border border-line bg-surface py-1.5 pr-3 pl-2 text-[13px] hover:bg-hover"
     >
       {agent ? (
@@ -62,10 +49,10 @@ export function ActivityRow({ threadId, message }: { threadId: string; message: 
   )
   return (
     <Link
-      to={threadPath(message.conversationId, threadId)}
+      to={placePath({ ...message, threadId })}
       className="mx-auto flex min-h-9 w-fit max-w-full items-center gap-1.5 rounded-full bg-surface/70 px-3 text-[13px] text-muted hover:bg-surface"
     >
-      <Icon name="reply" size={14} />
+      <Icon name="thread" size={14} />
       <span className="truncate">
         {root
           ? t('thread.activity', {

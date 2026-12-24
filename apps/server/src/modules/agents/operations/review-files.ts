@@ -36,7 +36,7 @@ export const reviewFiles = defineOperation({
     if (!user) throw notFound('người dùng')
 
     const message = await closeReview(tx, messageId, { approve, by: user.name })
-    const { conversationId, threadId, files } = message
+    const { conversationId, threadId, topicId, files } = message
     const [room] = await tx
       .select({ kind: conversations.kind })
       .from(conversations)
@@ -53,6 +53,7 @@ export const reviewFiles = defineOperation({
     const reply = await appendMessage(tx, {
       conversationId,
       threadId,
+      topicId,
       sender: { kind: 'user', id: user.id, name: user.name },
       text: inChannel ? `@${agent.name} ${text}` : text,
       mentions: inChannel ? [{ kind: 'agent', id: agent.id, name: agent.name }] : [],

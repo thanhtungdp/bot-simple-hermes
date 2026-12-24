@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import { Agent, Approval } from './agents'
 import { Id, Timestamp } from './common'
+import { Emoji } from './emoji'
 import { FileInfo } from './files'
-import { MAX_MESSAGE_LENGTH, MESSAGE_TTLS, REACTIONS } from './limits'
+import { MAX_MESSAGE_LENGTH, MESSAGE_TTLS } from './limits'
+import { Topic } from './topics'
 import { Person } from './users'
 
 export const ConversationKind = z.enum(['direct', 'channel'])
@@ -12,10 +14,7 @@ export const SenderKind = z.enum(['user', 'agent', 'webhook', 'system'])
 export const Mention = z.object({ kind: z.enum(['user', 'agent']), id: Id, name: z.string() })
 export type Mention = z.infer<typeof Mention>
 
-export const Emoji = z.enum(REACTIONS)
-export type Emoji = z.infer<typeof Emoji>
-
-/** Một cảm xúc và những người đã thả, ai thả trước đứng trước. */
+/** Một cảm xúc và những người hoặc bot đã thả, ai thả trước đứng trước. */
 export const Reaction = z.object({ emoji: Emoji, users: z.array(Person) })
 export type Reaction = z.infer<typeof Reaction>
 
@@ -27,6 +26,18 @@ export const FileReview = z.object({
 })
 export type FileReview = z.infer<typeof FileReview>
 
+/** Phần đầu của tin được trích dẫn. */
+export const Quote = z.object({
+  id: Id,
+  seq: z.number().int(),
+  sender: z.object({ kind: SenderKind, id: Id.nullable(), name: z.string() }),
+  text: z.string(),
+  files: z.array(FileInfo).describe('File đầu tiên của tin đó, nếu có.'),
+  expiresAt: Timestamp.nullable(),
+  erased: z.boolean(),
+})
+export type Quote = z.infer<typeof Quote>
+
 export const Message = z.object({
   id: Id,
   conversationId: Id,
@@ -37,6 +48,10 @@ export const Message = z.object({
   threadId: Id.nullable()
     .default(null)
     .describe('Tin mở đầu chủ đề mà tin này trả lời. Chỉ có trong kênh nhóm.'),
+  topicId: Id.nullable()
+    .default(null)
+    .describe('Topic chứa tin này. Rỗng là topic chung, hoặc kênh không chia topic.'),
+  replyTo: Quote.nullable().default(null).describe('Tin được trích dẫn.'),
   mentions: z.array(Mention).default([]).describe('Những người và bot được gọi bằng @ trong kênh.'),
   reactions: z.array(Reaction).default([]),
   clientId: z.string().nullable(),
@@ -103,6 +118,8 @@ export const Conversation = z.object({
   muted: z.boolean().describe('Chỉ báo khi được gọi bằng @.'),
   pinned: z.boolean().describe('Luôn nằm trên đầu danh sách.'),
   ttlHours: MessageTtl.nullable(),
+  topicsEnabled: z.boolean().default(false),
+  topics: z.array(Topic).default([]).describe('Rỗng khi kênh không chia topic.'),
   createdAt: Timestamp,
 })
 export type Conversation = z.infer<typeof Conversation>

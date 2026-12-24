@@ -9,6 +9,7 @@ import { useLocale } from '../../app/locale'
 import { usePreview } from '../../app/preview'
 import { useMe } from '../../app/session'
 import { describeError } from '../../lib/describe-error'
+import { unreadOf } from '../../store/topics'
 import { CreateChannelDialog } from '../channels/create-channel-dialog'
 import { PushInvite } from '../notifications/push-invite'
 import { NewChatDialog } from '../people/new-chat-dialog'
@@ -49,7 +50,7 @@ function ConversationRow({ id }: { id: string }) {
     : (item.agent?.role ?? t('person.direct'))
   const lastText = last && (last.erased ? t('message.erased') : sender + previewOf(last, t))
   const preview = lastText ?? subtitle
-  const unread = Math.max(0, item.lastSeq - item.lastReadSeq)
+  const unread = unreadOf(item)
   return (
     <NavLink
       to={`/c/${id}`}

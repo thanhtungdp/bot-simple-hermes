@@ -1,10 +1,15 @@
-import type { Conversation } from '@simple/contracts'
+import type { Conversation, Topic } from '@simple/contracts'
 import { IconButton, Spinner } from '@simple/ui-web'
 import { useNavigate } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
+import { canManageChannel } from '../../lib/can-manage'
+import { placeKey } from '../../store/chat-store'
+import { topicKey } from '../../store/topics'
 import { DropZone } from '../files/drop-zone'
 import { PinnedBar } from '../room/pinned-bar'
+import { TopicRail } from '../topics/topic-rail'
 import { Composer } from './composer'
 import { ConversationFace } from './conversation-face'
 import { MessageList } from './message-list'
@@ -35,42 +40,72 @@ function EmptyThread({ conversation }: { conversation: Conversation }) {
   )
 }
 
+/** Tên nơi đang xem và một dòng phụ. Topic riêng thì hiện topic, còn lại hiện cuộc trò chuyện. */
+function Heading({
+  conversation,
+  topic,
+}: {
+  conversation: Conversation
+  topic: Topic | undefined
+}) {
+  const { id, title, agent, peer, agents, memberCount } = conversation
+  const { t } = useLocale()
+  const run = useChat((state) => activeRun(state.runs[id]))
+  const own = topicKey(topic) !== null
+  const size = t('channel.size', { people: memberCount, bots: agents.length })
+  const status = agent
+    ? t(run ? `run.${run.status}` : 'run.idle')
+    : peer
+      ? t('person.direct')
+      : size
+  return (
+    <>
+      {own ? (
+        <span className="grid size-10 shrink-0 place-items-center text-[26px]" aria-hidden="true">
+          {topic?.icon}
+        </span>
+      ) : (
+        <ConversationFace conversation={conversation} run={run} size={40} />
+      )}
+      <div className="min-w-0 flex-1 pl-1">
+        <h1 className="truncate font-bold">{own ? topic?.title : title}</h1>
+        <p className="truncate text-[13px] text-muted">{own ? title : status}</p>
+      </div>
+    </>
+  )
+}
+
 export function ThreadView(props: {
   conversation: Conversation
+  /** Topic đang xem, khi kênh có chia topic. */
+  topic: Topic | undefined
   showBack: boolean
   panelOpen: boolean
   onTogglePanel: () => void
 }) {
-  const { conversation, showBack, panelOpen, onTogglePanel } = props
-  const { id, title, agent, peer, agents, lastSeq, memberCount } = conversation
+  const { conversation, topic, showBack, panelOpen, onTogglePanel } = props
+  const { id, title, agent, peer, lastSeq } = conversation
+  const place = { conversationId: id, threadId: null, topicId: topicKey(topic) }
   const { t } = useLocale()
   const navigate = useNavigate()
-  const run = useChat((state) => activeRun(state.runs[id]))
+  const me = useMe()
   const link = useChat((state) => state.link)
   const hasItems = useChat(
     (state) =>
       Boolean(state.messages[id]?.some((message) => !message.erased)) ||
       state.pending.some((p) => p.conversationId === id),
   )
-  useMarkRead(id, lastSeq)
+  useMarkRead(id, lastSeq, topic)
+  const locked = topic?.closed && !canManageChannel(me, conversation)
+  const name = place.topicId && topic ? topic.title : title
 
   return (
-    <DropZone place={{ conversationId: id, threadId: null }}>
+    <DropZone place={place}>
       <header className="pane flex h-16 shrink-0 items-center gap-2 border-b border-line px-2 sm:px-4">
         {showBack && (
           <IconButton icon="back" label={t('common.back')} onClick={() => navigate('/')} />
         )}
-        <ConversationFace conversation={conversation} run={run} size={40} />
-        <div className="min-w-0 flex-1 pl-1">
-          <h1 className="truncate font-bold">{title}</h1>
-          <p className="truncate text-[13px] text-muted">
-            {agent
-              ? t(run ? `run.${run.status}` : 'run.idle')
-              : peer
-                ? t('person.direct')
-                : t('channel.size', { people: memberCount, bots: agents.length })}
-          </p>
-        </div>
+        <Heading conversation={conversation} topic={topic} />
         <IconButton
           icon="panel"
           label={t(agent ? 'chat.openPanel' : peer ? 'person.openPanel' : 'channel.openPanel')}
@@ -83,16 +118,33 @@ export function ThreadView(props: {
           {t(link === 'offline' ? 'network.offline' : 'network.connecting')}
         </p>
       )}
-      <PinnedBar conversationId={id} onOpen={panelOpen ? undefined : onTogglePanel} />
-      {hasItems ? (
-        <MessageList key={id} conversation={conversation} />
-      ) : (
-        <EmptyThread conversation={conversation} />
-      )}
-      <Composer
-        conversation={conversation}
-        placeholder={t(agent || peer ? 'chat.placeholder' : 'channel.placeholder', { name: title })}
-      />
+      <div className="flex min-h-0 flex-1">
+        {topic && <TopicRail conversation={conversation} current={topic} />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <PinnedBar conversationId={id} onOpen={panelOpen ? undefined : onTogglePanel} />
+          {hasItems || topic ? (
+            <MessageList
+              key={placeKey(place)}
+              conversation={conversation}
+              place={place}
+              empty={topic && t('topic.empty')}
+            />
+          ) : (
+            <EmptyThread conversation={conversation} />
+          )}
+          {locked ? (
+            <p className="p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-muted">
+              {t('topic.closed')}
+            </p>
+          ) : (
+            <Composer
+              conversation={conversation}
+              place={place}
+              placeholder={t(agent || peer ? 'chat.placeholder' : 'channel.placeholder', { name })}
+            />
+          )}
+        </div>
+      </div>
     </DropZone>
   )
 }

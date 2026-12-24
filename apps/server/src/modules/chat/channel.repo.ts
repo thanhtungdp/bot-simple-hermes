@@ -57,11 +57,13 @@ export async function getChannel(ctx: OperationContext, id: string) {
 }
 
 /** Người tạo kênh, hoặc người quản lý tài khoản. */
-export function assertChannelManager(
+export const isChannelManager = (
   { principal, userId }: OperationContext,
   { createdBy }: { createdBy: string | null },
-) {
-  if (createdBy !== userId && !principal.permissions.has('users.manage')) {
+) => createdBy === userId || principal.permissions.has('users.manage')
+
+export function assertChannelManager(ctx: OperationContext, channel: { createdBy: string | null }) {
+  if (!isChannelManager(ctx, channel)) {
     throw new AppError('forbidden', 'Chỉ người tạo kênh hoặc quản trị làm được việc này')
   }
 }
@@ -181,10 +183,17 @@ async function assertUsable(tx: Tx, userId: string, wanted: { id: string; name: 
     throw new AppError('forbidden', `Bạn chưa được dùng ${refused.name}, hoặc bot đang tắt`)
 }
 
-/** Chủ đề chỉ có một tầng: luôn trả lời vào tin mở đầu nằm ở luồng chính của kênh. */
+/**
+ * Chủ đề chỉ có một tầng: luôn trả lời vào tin mở đầu nằm ở luồng chính của kênh. Trả về topic của
+ * tin mở đầu, vì cả chủ đề nằm trong đó.
+ */
 export async function assertThread(tx: Tx, conversationId: string, threadId: string) {
   const [root] = await tx
-    .select({ threadId: messages.threadId, kind: conversations.kind })
+    .select({
+      threadId: messages.threadId,
+      topicId: messages.topicId,
+      kind: conversations.kind,
+    })
     .from(messages)
     .innerJoin(conversations, eq(conversations.id, messages.conversationId))
     .where(and(eq(messages.id, threadId), eq(messages.conversationId, conversationId)))
@@ -192,4 +201,5 @@ export async function assertThread(tx: Tx, conversationId: string, threadId: str
   if (root.threadId || root.kind !== 'channel') {
     throw new AppError('bad_request', 'Tin này không mở được chủ đề')
   }
+  return root.topicId
 }

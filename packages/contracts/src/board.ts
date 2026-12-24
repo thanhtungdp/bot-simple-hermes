@@ -17,6 +17,7 @@ export const BoardItem = z.object({
       id: Id,
       seq: z.number().int(),
       threadId: Id.nullable(),
+      topicId: Id.nullable().default(null),
       senderName: z.string(),
     })
     .nullable()

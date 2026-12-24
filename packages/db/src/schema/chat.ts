@@ -9,11 +9,13 @@ import {
   pgTable,
   primaryKey,
   text,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
 import { agents } from './agents'
 import { at, createdAt, id } from './columns'
+import { topics } from './topics'
 import { users } from './users'
 
 /** Bỏ dấu và chữ hoa bằng hàm khai báo trong bản nâng cấp 0008, để gõ "bao gia" vẫn ra "Báo giá". */
@@ -33,6 +35,8 @@ export const conversations = pgTable(
     createdBy: uuid('created_by').references(() => users.id),
     /** Tin mới tự xóa sau số giờ này. Trống là giữ mãi. */
     ttlHours: integer('ttl_hours'),
+    /** Kênh chia thành nhiều topic. */
+    topicsEnabled: boolean('topics_enabled').notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [
@@ -92,6 +96,12 @@ export const messages = pgTable(
     text: text('text').notNull(),
     /** Tin mở đầu chủ đề. Tin trả lời vẫn chung dãy số thứ tự với cả kênh. */
     threadId: uuid('thread_id').references((): AnyPgColumn => messages.id, { onDelete: 'cascade' }),
+    /** Trống là topic chung, hoặc kênh không chia topic. */
+    topicId: uuid('topic_id').references((): AnyPgColumn => topics.id),
+    /** Tin được trích dẫn. */
+    replyToId: uuid('reply_to_id').references((): AnyPgColumn => messages.id, {
+      onDelete: 'set null',
+    }),
     mentions: jsonb('mentions')
       .$type<{ kind: 'user' | 'agent'; id: string; name: string }[]>()
       .notNull()
@@ -111,6 +121,8 @@ export const messages = pgTable(
   (t) => [
     uniqueIndex('messages_seq_key').on(t.conversationId, t.seq),
     index('messages_thread_idx').on(t.threadId, t.seq).where(sql`${t.threadId} is not null`),
+    index('messages_topic_idx').on(t.topicId, t.seq).where(sql`${t.topicId} is not null`),
+    index('messages_reply_idx').on(t.replyToId).where(sql`${t.replyToId} is not null`),
     uniqueIndex('messages_client_key').on(t.conversationId, t.senderId, t.clientId),
     index('messages_expiry_idx')
       .on(t.expiresAt)
@@ -126,13 +138,17 @@ export const messageReactions = pgTable(
     messageId: uuid('message_id')
       .notNull()
       .references(() => messages.id, { onDelete: 'cascade' }),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Người hoặc bot đã thả, đúng một trong hai có giá trị. */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    agentId: uuid('agent_id').references((): AnyPgColumn => agents.id, { onDelete: 'cascade' }),
     emoji: text('emoji').notNull(),
     createdAt: createdAt(),
   },
-  (t) => [primaryKey({ columns: [t.messageId, t.userId, t.emoji] })],
+  (t) => [
+    unique('message_reactions_key')
+      .on(t.messageId, t.userId, t.agentId, t.emoji)
+      .nullsNotDistinct(),
+  ],
 )
 
 /** Nội dung nằm ở kho file. Bảng này giữ thông tin và quyết định ai được xem. */

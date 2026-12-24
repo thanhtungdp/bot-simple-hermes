@@ -1,9 +1,10 @@
 import type { Run } from '@simple/contracts'
-import { agentRuns, approvals, runSteps, type Tx } from '@simple/db'
+import { agentRuns, agents, approvals, runSteps, type Tx } from '@simple/db'
 import { eq } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import { notifyLive } from '../../platform/live'
 import { assertMember } from '../../platform/membership'
+import { reactToEnd, reactToStart } from './runner/reactions'
 import { findRun } from './runs.repo'
 
 type RunRow = typeof agentRuns.$inferSelect
@@ -23,6 +24,12 @@ export async function getOwnRun(tx: Tx, id: string, userId: string): Promise<Run
   return row
 }
 
+async function agentOf(tx: Tx, { agentId }: RunRow) {
+  const [agent] = await tx.select().from(agents).where(eq(agents.id, agentId))
+  if (!agent) throw notFound('bot')
+  return agent
+}
+
 /** Chưa chạy thì hủy ngay. Đang chạy thì Worker báo máy chủ bot dừng. */
 export async function requestStop(tx: Tx, run: RunRow): Promise<Run> {
   const now = new Date()
@@ -31,6 +38,7 @@ export async function requestStop(tx: Tx, run: RunRow): Promise<Run> {
       .update(agentRuns)
       .set({ status: 'stopped', finishedAt: now })
       .where(eq(agentRuns.id, run.id))
+    await reactToEnd(tx, await agentOf(tx, run), run.id, false)
   } else if (!run.finishedAt) {
     await tx.update(agentRuns).set({ stopRequestedAt: now }).where(eq(agentRuns.id, run.id))
   }
@@ -56,5 +64,6 @@ export async function requeueRun(tx: Tx, run: RunRow): Promise<Run> {
       finishedAt: null,
     })
     .where(eq(agentRuns.id, run.id))
+  await reactToStart(tx, await agentOf(tx, run), run.triggerMessageId)
   return reloadRun(tx, run.id)
 }

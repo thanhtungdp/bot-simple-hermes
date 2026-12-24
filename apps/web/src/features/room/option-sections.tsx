@@ -5,6 +5,7 @@ import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api } from '../../lib/api'
+import { canManageChannel } from '../../lib/can-manage'
 import { describeError } from '../../lib/describe-error'
 import { Section } from './section'
 
@@ -15,9 +16,9 @@ export function OptionSections({ conversation }: { conversation: Conversation })
   const { t } = useLocale()
   const engine = useEngine()
   const me = useMe()
-  const { id, ttlHours, createdBy, peer } = conversation
+  const { id, ttlHours, peer } = conversation
   const translating = useChat((state) => state.autoTranslate.includes(id))
-  const canManage = Boolean(peer) || createdBy === me.id || me.permissions.includes('users.manage')
+  const canManage = Boolean(peer) || canManageChannel(me, conversation)
 
   const setTtl = async (value: string) => {
     const next = MESSAGE_TTLS.find((hours) => String(hours) === value) ?? null

@@ -38,12 +38,15 @@ Nhiều công ty đã có AI agent, nhưng nó nằm trong terminal, trong dashb
 
 ## Dùng được ngay hôm nay
 
-Bản 0.5 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.6 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 |                              |                                                                                         |
 | ---------------------------- | --------------------------------------------------------------------------------------- |
 | **Chat với bot**             | Nhắn riêng từng bot, thấy chữ hiện dần, có bảng và định dạng, dừng hoặc làm lại được    |
 | **Nhắn riêng đồng nghiệp**   | Trò chuyện 1:1 giữa hai người, có file, bảng tin và tìm kiếm như với bot                |
+| **Giữ, vuốt để trả lời**     | Giữ vào tin để thả cảm xúc, trích dẫn, sao chép. Vuốt ngang để trả lời ngay             |
+| **Topic trong nhóm**         | Chia một nhóm thành nhiều topic như Telegram, mỗi topic có số chưa đọc và tắt báo riêng |
+| **Biết bot đã nhận việc**    | Bot thả tim khi nhận tin, đổi thành like khi trả lời xong. Mỗi bot chọn được kiểu riêng |
 | **Tin thoại**                | Thu tới 10 phút, nghe lại nhanh 1,5x hoặc 2x. Bot đọc được khi Hermes có nhận giọng nói |
 | **Duyệt lệnh**               | Bot xin phép trước việc rủi ro và hỏi lại khi chưa rõ                                   |
 | **File hai chiều**           | Gửi file cho bot và nhận file bot làm ra, mặc định tới 100 MB mỗi file                  |
@@ -60,7 +63,7 @@ Bản 0.5 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 | **Dễ đọc**                   | Bốn cỡ chữ, bốn kiểu chữ, chữ đậm và nền rõ, lưu theo tài khoản                         |
 | **Mất mạng vẫn dùng**        | Mở lại tin cũ khi không có mạng. Tin và file chưa gửi sẽ tự gửi sau                     |
 | **Vừa mọi màn hình**         | Điện thoại, máy tính bảng, máy tính, và máy gập như Galaxy Z Fold, Surface Duo          |
-| **Token cho từng bot**       | Báo biến động số dư, đơn mới vào nhóm, chủ đề hoặc cá nhân, gọi như Telegram Bot API    |
+| **Token cho từng bot**       | Báo biến động số dư, đơn mới vào nhóm, topic hoặc cá nhân, gọi như Telegram Bot API     |
 | **Nối với hệ thống của bạn** | REST API có tài liệu OpenAPI, máy chủ MCP và webhook hai chiều                          |
 
 <img src="docs/images/files-vi.jpg" alt="Simple trên máy gập và màn hình xem file Excel">
@@ -108,7 +111,7 @@ curl 'https://chat.congty.vn/bot<TOKEN>/sendMessage' \
 ```
 
 - `chat_id` là mã kênh, mã người dùng hoặc email. Bot phải ở trong kênh đó.
-- Thêm `message_thread_id` để trả lời vào một chủ đề. Mã là `message_id` nhận về khi gửi tin đầu, hoặc chọn **Chép mã chủ đề** ở tin đó.
+- Thêm `message_thread_id` để gửi vào một topic hoặc một luồng trả lời. Giữ vào topic hoặc tin đó rồi chọn **Chép mã** để lấy số.
 - Có `getMe`, `sendMessage`, `sendPhoto`, `sendDocument`, `sendVideo`, `sendAudio` và `sendVoice`. File phải được tải lên thẳng trong lệnh gọi.
 - Gửi kèm header `Idempotency-Key` thì gọi lại cũng không bị trùng tin.
 
@@ -143,7 +146,7 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Năm theme tối giản và màn hình chọn theme
 - [x] Bốn theme Liquid
 - [x] Thả cảm xúc, tìm trong mọi tin nhắn, chọn cỡ chữ và kiểu chữ
-- [x] Kênh nhóm có cả người và bot, gọi bot bằng @, trả lời theo chủ đề
+- [x] Kênh nhóm có cả người và bot, gọi bot bằng @, trả lời theo luồng
 - [x] Mời đồng nghiệp bằng link, vai trò, khóa tài khoản
 - [x] Chọn ai được dùng từng bot và ai duyệt lệnh
 - [x] Thông báo đẩy khi bot làm xong hoặc cần duyệt
@@ -151,6 +154,7 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 - [x] Bảng tin của nhóm, tin tự xóa, dịch tin
 - [x] Skill và trí nhớ của bot, duyệt file, nhóm quyền tự tạo
 - [x] Nhắn riêng giữa hai người, tin thoại, token cho từng bot
+- [x] Giữ và vuốt tin nhắn, trích dẫn, topic trong nhóm, bot báo đã nhận và đã xong
 - [ ] Mini app, sơ đồ trách nhiệm và gọi thoại
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes

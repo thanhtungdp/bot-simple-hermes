@@ -1,7 +1,7 @@
 import type { AgentLook, Run } from '@simple/contracts'
 import { clockTime, dayLabel } from '@simple/i18n'
 import { Button, Icon, toast } from '@simple/ui-web'
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
@@ -14,8 +14,9 @@ import { moodOf } from './bot-status'
 import { BotText } from './bot-text'
 import { MyRow, TheirRow } from './bubble'
 import { MentionText } from './mention-text'
-import { MessageActions } from './message-actions'
+import { MessageGestures } from './message-gestures'
 import { ReactionChips } from './message-reactions'
+import { PendingQuote, QuoteBlock } from './quote'
 import { ReviewBar } from './review-bar'
 import { RunSteps } from './run-steps'
 import { ActivityRow, ThreadLink } from './thread-link'
@@ -121,14 +122,14 @@ function PendingRow({ message }: { message: PendingMessage }) {
               <Button
                 variant="quiet"
                 className="shrink-0"
-                onClick={() => engine.retry(message.clientId)}
+                onClick={() => engine.outbox.retry(message.clientId)}
               >
                 {t('common.retry')}
               </Button>
               <Button
                 variant="quiet"
                 className="shrink-0"
-                onClick={() => engine.discard(message.clientId)}
+                onClick={() => engine.outbox.discard(message.clientId)}
               >
                 {t('common.delete')}
               </Button>
@@ -142,6 +143,7 @@ function PendingRow({ message }: { message: PendingMessage }) {
         </span>
       }
     >
+      {message.replyTo && <PendingQuote quote={message.replyTo} />}
       {message.files.length > 0 && <PendingFiles files={message.files} />}
       {message.text}
     </MyRow>
@@ -152,6 +154,8 @@ interface RowProps {
   item: TimelineItem
   conversationId: string
   showNames: boolean
+  /** Ô nhập của nơi đang xem, theo `placeKey`. */
+  draftKey: string
 }
 
 function RunItem({ run }: { run: Run }) {
@@ -161,9 +165,11 @@ function RunItem({ run }: { run: Run }) {
 function MessageRow({
   item,
   showNames,
+  draftKey,
 }: {
   item: Extract<TimelineItem, { type: 'message' }>
   showNames: boolean
+  draftKey: string
 }) {
   const me = useMe()
   const { message, run, first, thread } = item
@@ -175,51 +181,58 @@ function MessageRow({
       {thread && <ThreadLink message={message} thread={thread} />}
     </>
   )
-  const action = message.erased ? null : <MessageActions message={message} />
-  if (sender.id === me.id) {
-    return (
+  const quote = message.replyTo && <QuoteBlock message={message} quote={message.replyTo} />
+  const mine = sender.id === me.id
+  const row = (action: ReactNode) =>
+    mine ? (
       <MyRow footer={footer} action={action}>
+        {quote}
         {files.length > 0 && <MessageFiles files={files} mine />}
         {message.erased && <Erased />}
         <MentionText text={text} mentions={message.mentions} />
         <Translation message={message} />
         <Time at={message.createdAt} />
       </MyRow>
+    ) : (
+      <TheirRow
+        agent={agent}
+        name={sender.name}
+        senderId={sender.kind === 'user' ? sender.id : null}
+        showFace={first}
+        showName={showNames}
+        mood="idle"
+        footer={footer}
+        action={action}
+      >
+        {quote}
+        {run && <RunSteps steps={run.steps} startOpen={false} />}
+        {message.erased && <Erased />}
+        {sender.kind === 'agent' ? (
+          <BotText text={text} />
+        ) : (
+          <span className="whitespace-pre-wrap">
+            <MentionText text={text} mentions={message.mentions} />
+          </span>
+        )}
+        <Translation message={message} />
+        {files.length > 0 && (
+          <div className={text ? 'mt-2' : undefined}>
+            <MessageFiles files={files} mine={false} />
+          </div>
+        )}
+        <ReviewBar message={message} />
+        <Time at={message.createdAt} />
+      </TheirRow>
     )
-  }
+  if (message.erased) return row(null)
   return (
-    <TheirRow
-      agent={agent}
-      name={sender.name}
-      senderId={sender.kind === 'user' ? sender.id : null}
-      showFace={first}
-      showName={showNames}
-      mood="idle"
-      footer={footer}
-      action={action}
-    >
-      {run && <RunSteps steps={run.steps} startOpen={false} />}
-      {message.erased && <Erased />}
-      {sender.kind === 'agent' ? (
-        <BotText text={text} />
-      ) : (
-        <span className="whitespace-pre-wrap">
-          <MentionText text={text} mentions={message.mentions} />
-        </span>
-      )}
-      <Translation message={message} />
-      {files.length > 0 && (
-        <div className={text ? 'mt-2' : undefined}>
-          <MessageFiles files={files} mine={false} />
-        </div>
-      )}
-      <ReviewBar message={message} />
-      <Time at={message.createdAt} />
-    </TheirRow>
+    <MessageGestures message={message} mine={mine} canThread={Boolean(thread)} draftKey={draftKey}>
+      {row}
+    </MessageGestures>
   )
 }
 
-export const TimelineRow = memo(function TimelineRow({ item, showNames }: RowProps) {
+export const TimelineRow = memo(function TimelineRow({ item, showNames, draftKey }: RowProps) {
   const { locale } = useLocale()
   if (item.type === 'day') {
     return (
@@ -233,7 +246,7 @@ export const TimelineRow = memo(function TimelineRow({ item, showNames }: RowPro
   if (item.type === 'activity') {
     return <ActivityRow threadId={item.threadId} message={item.message} />
   }
-  return <MessageRow item={item} showNames={showNames} />
+  return <MessageRow item={item} showNames={showNames} draftKey={draftKey} />
 }, sameRow)
 
 /** Danh sách được dựng lại mỗi khi có tin mới, nên so nội dung thay vì so đối tượng bọc ngoài. */

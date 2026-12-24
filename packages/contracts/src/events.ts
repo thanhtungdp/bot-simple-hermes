@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { BoardKind } from './board'
-import { Emoji, Message } from './chat'
+import { Message } from './chat'
 import { Id } from './common'
+import { Emoji } from './emoji'
 
 const RunEvent = z.object({ runId: Id, conversationId: Id, agentId: Id })
 const ApprovalEvent = RunEvent.extend({ approvalId: Id, title: z.string() })
@@ -23,6 +24,7 @@ export const EVENT_SCHEMAS = {
     action: z.enum(['added', 'removed', 'voted']),
   }),
   'conversation.created': z.object({ conversationId: Id, title: z.string() }),
+  'topic.created': z.object({ conversationId: Id, topicId: Id, title: z.string() }),
   'run.completed': RunEvent,
   'run.failed': RunEvent.extend({ error: z.string() }),
   'approval.requested': ApprovalEvent,

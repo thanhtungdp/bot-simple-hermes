@@ -49,16 +49,16 @@ export function useDraftFiles(place: Place) {
         toast(t('files.tooMany', { max: MAX_FILES_PER_MESSAGE }))
         engine.files.drop(all.slice(MAX_FILES_PER_MESSAGE))
       }
-      engine.setDraftFiles(key, all.slice(0, MAX_FILES_PER_MESSAGE))
+      engine.drafts.setFiles(key, all.slice(0, MAX_FILES_PER_MESSAGE))
     },
     remove(file: LocalFile) {
       engine.files.drop([file])
-      engine.setDraftFiles(
+      engine.drafts.setFiles(
         key,
         current().filter((item) => item.key !== file.key),
       )
     },
-    clear: () => engine.setDraftFiles(key, []),
+    clear: () => engine.drafts.setFiles(key, []),
   }
 }
 

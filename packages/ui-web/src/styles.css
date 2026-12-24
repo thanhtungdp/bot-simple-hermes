@@ -134,6 +134,15 @@
   font-size: var(--s-text-size);
   font-weight: var(--s-text-weight);
 }
+/** Giữ tay hoặc vuốt ngang được. Điện thoại không bôi đen chữ và không mở bảng riêng của nó. */
+@utility holdable {
+  touch-action: pan-y;
+  @media (pointer: coarse) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
 /** Một mảng lớn của app. */
 @utility pane {
   background: var(--s-pane);

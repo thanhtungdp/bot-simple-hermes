@@ -23,17 +23,23 @@ async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
     .orderBy(asc(approvals.id))
   const triggerIds = rows.map((row) => row.triggerMessageId)
   const triggers = await db
-    .select({ id: messages.id, title: sql<string>`left(${messages.text}, ${TITLE_LENGTH})` })
+    .select({
+      id: messages.id,
+      topicId: messages.topicId,
+      title: sql<string>`left(${messages.text}, ${TITLE_LENGTH})`,
+    })
     .from(messages)
     .where(inArray(messages.id, triggerIds))
+  const byId = new Map(triggers.map((message) => [message.id, message]))
   return rows.map((row) => ({
     id: row.id,
     conversationId: row.conversationId,
     agentId: row.agentId,
     triggerMessageId: row.triggerMessageId,
     threadId: row.threadId,
+    topicId: byId.get(row.triggerMessageId)?.topicId ?? null,
     requestedBy: row.requestedBy,
-    title: triggers.find((message) => message.id === row.triggerMessageId)?.title ?? '',
+    title: byId.get(row.triggerMessageId)?.title ?? '',
     status: row.status,
     error: row.error,
     steps: steps.filter((step) => step.runId === row.id),

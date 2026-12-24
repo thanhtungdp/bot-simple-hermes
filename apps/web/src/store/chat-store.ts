@@ -7,6 +7,7 @@ import type {
   PendingApproval,
   PendingReview,
   Person,
+  Quote,
   Run,
 } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
@@ -29,6 +30,8 @@ export interface PendingMessage {
   clientId: string
   conversationId: string
   threadId: string | null
+  topicId?: string | null
+  replyTo?: Quote | null
   text: string
   files: LocalFile[]
   createdAt: string
@@ -43,12 +46,15 @@ export interface LiveText {
   text: string
 }
 
-/** Nơi đang viết: luồng chính của cuộc trò chuyện, hoặc một chủ đề trong kênh. */
+/** Nơi đang viết: luồng chính của cuộc trò chuyện, một topic, hoặc một luồng trả lời trong kênh. */
 export interface Place {
   conversationId: string
   threadId: string | null
+  /** Rỗng là topic chung, hoặc cuộc trò chuyện không chia topic. */
+  topicId: string | null
 }
-export const placeKey = ({ conversationId, threadId }: Place) => threadId ?? conversationId
+export const placeKey = ({ conversationId, threadId, topicId }: Place) =>
+  threadId ?? topicId ?? conversationId
 
 export type LinkState = 'connecting' | 'online' | 'offline'
 
@@ -81,6 +87,8 @@ export interface ChatState {
   /** Bản nháp tìm theo `placeKey`. */
   drafts: Record<string, string>
   draftFiles: Record<string, LocalFile[]>
+  /** Tin đang được trích dẫn ở từng ô nhập, tìm theo `placeKey`. */
+  quotes: Record<string, Quote | null>
   /** Phần đã tải lên của từng file, từ 0 tới 1. */
   uploads: Record<string, number>
 }
@@ -106,6 +114,7 @@ export const createChatStore = () =>
     pending: [],
     drafts: {},
     draftFiles: {},
+    quotes: {},
     uploads: {},
   }))
 

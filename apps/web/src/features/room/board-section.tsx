@@ -8,6 +8,7 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
+import { messagePath } from '../../lib/paths'
 import { useTask } from '../../lib/use-task'
 import { ConfirmDialog } from '../settings/confirm-dialog'
 import { BoardForm, type FormKind } from './board-form'
@@ -23,8 +24,7 @@ export const BOARD_ICONS: Record<BoardKind, IconName> = {
 const KINDS: FormKind[] = ['reminder', 'note', 'poll']
 
 export const pinPath = ({ conversationId, message }: BoardItem) =>
-  message &&
-  `/c/${conversationId}${message.threadId ? `/t/${message.threadId}` : ''}?at=${message.seq}`
+  message && messagePath({ ...message, conversationId })
 
 function Poll({ item }: { item: BoardItem }) {
   const { t } = useLocale()

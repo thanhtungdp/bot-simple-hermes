@@ -21,7 +21,7 @@ export function TheirRow(props: {
 }) {
   const { agent, name, mood } = props
   return (
-    <div className="group/row flex items-start gap-2">
+    <div className="flex items-start gap-2">
       <div className="w-9 shrink-0" aria-hidden="true">
         {props.showFace &&
           (agent ? (
@@ -31,8 +31,11 @@ export function TheirRow(props: {
           ))}
       </div>
       <div className="flex min-w-0 max-w-[88%] flex-col items-start">
-        <div className="flex max-w-full items-center max-sm:max-w-[calc(100%+8px)]">
-          <div className="reading min-w-0 rounded-bubble rounded-tl-md border border-bubble-edge bg-bubble-them px-3.5 py-2.5 wrap-anywhere">
+        <div className="flex max-w-full items-center">
+          <div
+            data-bubble
+            className="reading min-w-0 rounded-bubble rounded-tl-md border border-bubble-edge bg-bubble-them px-3.5 py-2.5 wrap-anywhere"
+          >
             {props.showName && props.showFace ? (
               <p className="text-[0.87em] font-semibold text-accent">{name}</p>
             ) : (
@@ -60,10 +63,11 @@ export function MyRow({
   children: ReactNode
 }) {
   return (
-    <div className="group/row flex flex-col items-end">
+    <div className="flex flex-col items-end">
       <div className="flex max-w-[92%] items-center">
         {action}
         <div
+          data-bubble
           className={cx(
             'reading min-w-0 rounded-bubble rounded-tr-md border border-bubble-edge bubble-me px-3.5 py-2.5 whitespace-pre-wrap wrap-anywhere',
             faded && 'opacity-70',

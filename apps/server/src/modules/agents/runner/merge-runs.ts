@@ -7,6 +7,7 @@ import type { Logger } from '../../../platform/logger'
 import type { Services } from '../../../platform/services'
 import { filesOfMessages } from '../../files'
 import { adapterFor, endpointOf } from '../adapters'
+import { withQuote } from './channel-input'
 
 const RETRY_MS = 5_000
 const waiting = alias(agentRuns, 'waiting')
@@ -65,7 +66,7 @@ export async function mergeIntoRunning(services: Services, log: Logger) {
     if (!held) continue
     try {
       const endpoint = endpointOf(server, agent.profile, services)
-      if (!(await steer(endpoint, into.externalId ?? '', message.text))) continue
+      if (!(await steer(endpoint, into.externalId ?? '', await withQuote(db, message)))) continue
       const now = new Date()
       await db
         .update(agentRuns)

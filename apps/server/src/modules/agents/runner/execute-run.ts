@@ -30,18 +30,17 @@ async function start(
   loaded: LoadedRun,
   log: Logger,
 ) {
-  const { run, previous } = loaded
+  const { run, previous, message } = loaded
+  const inChannel = Boolean(run.threadId ?? message.topicId)
   const { input, files } = await hearVoice(services, { adapter, endpoint }, loaded, log)
   for (let attempt = 1; ; attempt++) {
     try {
       const { externalId } = await adapter.start(endpoint, {
         idempotencyKey: `simple-${run.id}-${run.attempt}`,
-        sessionId: run.threadId
-          ? `simple-${run.lane}-${run.agentId}`
-          : `simple-${run.conversationId}`,
+        sessionId: inChannel ? `simple-${run.lane}-${run.agentId}` : `simple-${run.conversationId}`,
         previous,
         // Trí nhớ riêng của một người không được lộ ra trong kênh nhóm.
-        memoryScope: run.threadId
+        memoryScope: inChannel
           ? `simple:channel:${run.conversationId}`
           : `simple:user:${run.requestedBy}`,
         input,

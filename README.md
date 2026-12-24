@@ -38,12 +38,15 @@ Most teams already have an AI agent somewhere: in a terminal, a dashboard, a bro
 
 ## What you get today
 
-Version 0.5 works end to end, from install to finished file.
+Version 0.6 works end to end, from install to finished file.
 
 |                                |                                                                                                     |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
 | **Chat with bots**             | One-to-one chats, live typing, tables and formatted answers, stop and retry                         |
 | **Message your colleagues**    | Private chats between two people, with the same files, board and search as bot chats                |
+| **Hold or swipe to reply**     | Hold a message to react, quote or copy it. Swipe sideways to reply right away                       |
+| **Topics in groups**           | Split a group into topics, as in Telegram, each with its own unread count and mute setting          |
+| **Bots show they are on it**   | A bot adds a heart when it picks up your message and a thumbs up when it is done. Set per bot       |
 | **Voice messages**             | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text  |
 | **Approvals**                  | Bots ask before risky actions, and ask you when something is unclear                                |
 | **Files both ways**            | Send files to a bot and get files back, up to 100 MB each by default                                |
@@ -108,7 +111,7 @@ curl 'https://chat.example.com/bot<TOKEN>/sendMessage' \
 ```
 
 - `chat_id` is a channel ID, a user ID or an email address. The bot must be in that channel.
-- Add `message_thread_id` to reply in a thread. It is the `message_id` you got back for the first message, or choose **Copy thread ID** on that message.
+- Add `message_thread_id` to post in a topic or a thread. Hold that topic or message and choose **Copy ID** to get the number.
 - Available: `getMe`, `sendMessage`, `sendPhoto`, `sendDocument`, `sendVideo`, `sendAudio` and `sendVoice`. Files must be uploaded in the call itself.
 - Send an `Idempotency-Key` header and a retried call never posts twice.
 
@@ -151,6 +154,7 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 - [x] Group board, self-deleting messages, translation
 - [x] Bot skills and memory, file review, custom permission groups
 - [x] Private chats between people, voice messages, a token for every bot
+- [x] Hold and swipe messages, quoted replies, topics in groups, bot status reactions
 - [ ] Mini apps, accountability chart and voice calls
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes

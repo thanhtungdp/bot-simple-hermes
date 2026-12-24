@@ -17,6 +17,8 @@ const message = (seq: number, reactions: Reaction[] = []): Message => ({
   text: String(seq),
   files: [],
   threadId: null,
+  topicId: null,
+  replyTo: null,
   mentions: [],
   reactions,
   clientId: null,

@@ -32,8 +32,9 @@ export function ThreadPanel({
   const { t } = useLocale()
   const { id, title } = conversation
   const found = useThreadRoot(id, threadId)
+  const place = { conversationId: id, threadId, topicId: null }
   return (
-    <DropZone place={{ conversationId: id, threadId }}>
+    <DropZone place={place}>
       <header className="pane flex h-16 shrink-0 items-center gap-2 border-b border-line px-2 sm:px-4">
         {fullScreen && <IconButton icon="back" label={t('common.back')} onClick={onClose} />}
         <div className="min-w-0 flex-1 pl-1">
@@ -43,17 +44,13 @@ export function ThreadPanel({
         {!fullScreen && <IconButton icon="close" label={t('common.close')} onClick={onClose} />}
       </header>
       {found ? (
-        <MessageList key={threadId} conversation={conversation} threadId={threadId} />
+        <MessageList key={threadId} conversation={conversation} place={place} />
       ) : (
         <div className="grid flex-1 place-items-center">
           <Spinner size={28} />
         </div>
       )}
-      <Composer
-        conversation={conversation}
-        threadId={threadId}
-        placeholder={t('thread.placeholder')}
-      />
+      <Composer conversation={conversation} place={place} placeholder={t('thread.placeholder')} />
     </DropZone>
   )
 }

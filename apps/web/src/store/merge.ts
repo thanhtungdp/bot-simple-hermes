@@ -1,5 +1,6 @@
 import type { Conversation, Message, Run } from '@simple/contracts'
 import type { LiveText } from './chat-store'
+import { withTopicMessage } from './topics'
 
 /** Gộp theo số thứ tự: không trùng, luôn đúng trước sau dù tin tới lộn xộn. */
 export function mergeMessages(current: Message[], incoming: Message[]): Message[] {
@@ -12,11 +13,20 @@ export function mergeMessages(current: Message[], incoming: Message[]): Message[
 
 const activity = ({ lastMessage, createdAt }: Conversation) => lastMessage?.createdAt ?? createdAt
 
-export function withLastMessage(list: Conversation[], message: Message): Conversation[] {
+export function withLastMessage(
+  list: Conversation[],
+  message: Message,
+  userId: string,
+): Conversation[] {
   return list
     .map((item) =>
       item.id === message.conversationId && message.seq > item.lastSeq
-        ? { ...item, lastSeq: message.seq, lastMessage: message }
+        ? {
+            ...item,
+            lastSeq: message.seq,
+            lastMessage: message,
+            topics: withTopicMessage(item.topics, message, userId),
+          }
         : item,
     )
     .sort((a, b) => activity(b).localeCompare(activity(a)))

@@ -1,8 +1,8 @@
-import { members, type Tx } from '@simple/db'
+import { type Db, members, type Tx } from '@simple/db'
 import { and, eq } from 'drizzle-orm'
 import { notFound } from '../kernel/errors'
 
-export async function isMember(tx: Tx, conversationId: string, userId: string) {
+export async function isMember(tx: Db | Tx, conversationId: string, userId: string) {
   const [row] = await tx
     .select({ userId: members.userId })
     .from(members)

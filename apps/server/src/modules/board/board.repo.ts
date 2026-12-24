@@ -57,6 +57,7 @@ export async function findBoard(tx: Tx, conversationId: string): Promise<BoardIt
       id: message.id,
       seq: message.seq,
       threadId: message.threadId,
+      topicId: message.topicId,
       senderName: message.senderName,
     },
     options: item.options.map((text, index) => ({

@@ -72,6 +72,27 @@ it('trả lời vào chủ đề bằng message_id, kể cả khi đưa số c�
   expect(replies.map(({ threadId }) => threadId)).toEqual([root?.id, root?.id])
 })
 
+it('nhắn vào topic bằng số của topic, trả lời một tin trong đó thì trích dẫn nó', async () => {
+  const { body: other } = await h.call(owner.token, 'POST', '/v1/conversations', {
+    title: 'Thu chi',
+    agentIds: [agentId],
+  })
+  const base = `/v1/conversations/${other.id}`
+  await h.call(owner.token, 'POST', `${base}/topics-enabled`, { enabled: true })
+  const { body: topic } = await h.call(owner.token, 'POST', `${base}/topics`, { title: 'Vào' })
+  const target = { chat_id: other.id, message_thread_id: topic.number }
+  const first = await bot('sendMessage', { ...target, text: '+5tr' })
+  expect(first.body.result.message_thread_id).toBe(topic.number)
+  const { message_id } = first.body.result
+  await bot('sendMessage', { chat_id: other.id, text: 'Khớp', reply_parameters: { message_id } })
+  expect(await messagesOf(owner, other.id)).toMatchObject([
+    { topicId: topic.id, threadId: null, replyTo: null },
+    { topicId: topic.id, threadId: null, replyTo: { seq: message_id } },
+  ])
+  await h.call(owner.token, 'PATCH', `/v1/topics/${topic.id}`, { closed: true })
+  expect((await bot('sendMessage', { ...target, text: 'x' })).status).toBe(403)
+})
+
 it('nhắn riêng cho một người bằng mã hoặc email, bằng form thường hoặc đường dẫn', async () => {
   await bot('sendMessage', { chat_id: mai.user.id, text: 'Lương đã về' })
   const form = await h.app.inject({

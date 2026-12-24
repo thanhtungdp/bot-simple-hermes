@@ -4,6 +4,7 @@ import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import { addAgents, addMembers, agentsOfChannels, countMembers } from './channel.repo'
 import { toMessages } from './chat.repo'
+import { topicsOf } from './topics.repo'
 
 const newestFirst = sql`coalesce(${messages.createdAt}, ${conversations.createdAt}) desc`
 
@@ -58,6 +59,11 @@ export async function findConversations(
   )
   const bots = await agentsOfChannels(tx, channels)
   const counts = await countMembers(tx, channels)
+  const topics = await topicsOf(
+    tx,
+    userId,
+    rows.flatMap(({ conversation }) => (conversation.topicsEnabled ? conversation.id : [])),
+  )
   const peers = await peersOf(
     tx,
     userId,
@@ -78,6 +84,8 @@ export async function findConversations(
     muted,
     pinned,
     ttlHours: MessageTtl.nullable().parse(conversation.ttlHours),
+    topicsEnabled: conversation.topicsEnabled,
+    topics: topics.get(conversation.id) ?? [],
     createdAt: conversation.createdAt.toISOString(),
   }))
 }

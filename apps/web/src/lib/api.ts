@@ -33,6 +33,7 @@ import type {
   SharedLink,
   System,
   SystemSettings,
+  Topic,
 } from '@simple/contracts'
 
 export class ApiError extends Error {
@@ -135,6 +136,8 @@ export type AgentChange = Partial<Omit<Agent, 'id' | 'serverId' | 'profile'>> & 
   userIds?: string[]
 }
 
+export type TopicChange = Partial<Pick<Topic, 'title' | 'icon' | 'pinned' | 'closed'>>
+
 export type GroupInput = Pick<PermissionGroup, 'name' | 'permissions' | 'agentIds'>
 
 export type MemberChange = Partial<
@@ -229,7 +232,14 @@ export const api = {
     request<List<Message>>('GET', `/v1/conversations/${id}/messages?${query(range)}`),
   sendMessage: (
     id: string,
-    body: { text: string; clientId: string; fileIds: string[]; threadId: string | null },
+    body: {
+      text: string
+      clientId: string
+      fileIds: string[]
+      threadId: string | null
+      topicId: string | null
+      replyToId: string | null
+    },
   ) => request<Message>('POST', `/v1/conversations/${id}/messages`, body),
   uploadFile: (
     id: string,
@@ -244,7 +254,17 @@ export const api = {
       onProgress,
     ),
   file: (id: string) => request<FileInfo>('GET', `/v1/files/${id}`),
-  markRead: (id: string, seq: number) => request('POST', `/v1/conversations/${id}/read`, { seq }),
+  markRead: (id: string, seq: number, topicId?: string) =>
+    request('POST', `/v1/conversations/${id}/read`, { seq, topicId }),
+  setTopics: (id: string, enabled: boolean) =>
+    request<Conversation>('POST', `/v1/conversations/${id}/topics-enabled`, { enabled }),
+  createTopic: (id: string, body: { title: string; icon: string }) =>
+    request<Topic>('POST', `/v1/conversations/${id}/topics`, body),
+  updateTopic: (topicId: string, change: TopicChange) =>
+    request('PATCH', `/v1/topics/${topicId}`, change),
+  muteTopic: (topicId: string, muted: boolean) =>
+    request('POST', `/v1/topics/${topicId}/mute`, { muted }),
+  deleteTopic: (topicId: string) => request('DELETE', `/v1/topics/${topicId}`),
 
   translate: (messageId: string, to: Me['locale']) =>
     request<{ text: string }>('POST', `/v1/messages/${messageId}/translate`, { to }),

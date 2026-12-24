@@ -1,25 +1,28 @@
 import type { Message } from '@simple/contracts'
 import { agentRuns, conversations, messages, type Tx } from '@simple/db'
-import { and, eq, or } from 'drizzle-orm'
+import { and, eq, isNull, or } from 'drizzle-orm'
 import { usableAgents } from '../../../platform/agent-access'
 import { agentsOfChannels } from '../../chat'
 
-/** Cả chủ đề chỉ có một người nói chuyện với một bot thì tin tiếp theo không cần @ nữa. */
-async function onlyBotOf(tx: Tx, message: Message, threadId: string): Promise<string[]> {
+/**
+ * Cả chủ đề hoặc cả topic chỉ có một người nói chuyện với một bot thì tin tiếp theo không cần @ nữa.
+ */
+async function onlyBotOf(tx: Tx, message: Message): Promise<string[]> {
+  const { threadId, topicId } = message
+  if (!threadId && !topicId) return []
+  const here = threadId
+    ? or(eq(messages.id, threadId), eq(messages.threadId, threadId))
+    : and(eq(messages.topicId, topicId ?? ''), isNull(messages.threadId))
   const people = await tx
     .selectDistinct({ id: messages.senderId })
     .from(messages)
-    .where(
-      and(
-        or(eq(messages.id, threadId), eq(messages.threadId, threadId)),
-        eq(messages.senderKind, 'user'),
-      ),
-    )
+    .where(and(here, eq(messages.senderKind, 'user')))
   if (people.some(({ id }) => id !== message.sender.id)) return []
   const bots = await tx
     .selectDistinct({ id: agentRuns.agentId })
     .from(agentRuns)
-    .where(eq(agentRuns.threadId, threadId))
+    .innerJoin(messages, eq(messages.id, agentRuns.triggerMessageId))
+    .where(threadId ? eq(agentRuns.threadId, threadId) : and(here, isNull(agentRuns.threadId)))
   return bots.length === 1 ? bots.map(({ id }) => id) : []
 }
 
@@ -35,13 +38,15 @@ export async function findTargets(tx: Tx, message: Message) {
   let threadId: string | null = null
   if (conversation.kind === 'direct') wanted = conversation.agentId ? [conversation.agentId] : []
   else {
-    // Bot trả lời trong chủ đề, để luồng chính của kênh vẫn là chỗ mọi người nói chuyện.
-    threadId = message.threadId ?? message.id
+    // Bot trả lời trong chủ đề, để luồng chính của kênh vẫn là chỗ mọi người nói chuyện. Trong topic
+    // thì trả lời thẳng, vì topic đã là một chỗ riêng cho việc đó.
+    threadId = message.threadId ?? (message.topicId ? null : message.id)
     const called = message.mentions.filter(({ kind }) => kind === 'agent').map(({ id }) => id)
-    wanted =
-      called.length === 0 && message.mentions.length === 0 && message.threadId
-        ? await onlyBotOf(tx, message, message.threadId)
-        : called
+    const quoted = message.replyTo?.sender
+    if (called.length > 0 || message.mentions.length > 0) wanted = called
+    // Trích dẫn tin của bot tức là đang nói với bot đó.
+    else if (quoted) wanted = quoted.kind === 'agent' && quoted.id ? [quoted.id] : []
+    else wanted = await onlyBotOf(tx, message)
     const present = (await agentsOfChannels(tx, [conversation.id])).get(conversation.id) ?? []
     wanted = wanted.filter((id) => present.some((agent) => agent.id === id))
   }

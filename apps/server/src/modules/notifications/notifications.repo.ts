@@ -13,6 +13,7 @@ import {
   users,
 } from '@simple/db'
 import { and, asc, eq, gt, inArray, isNull, lte } from 'drizzle-orm'
+import { statesFor } from '../chat'
 
 export type QueuedPush = typeof pushQueue.$inferSelect
 export type PushTarget = Pick<
@@ -65,13 +66,23 @@ export async function findReader(db: Db, userId: string) {
   return user
 }
 
-/** Số thứ tự đã đọc của người này, hoặc rỗng nếu họ không ở trong cuộc trò chuyện. */
-export async function findReadSeq(db: Db, conversationId: string, userId: string) {
+/**
+ * Số thứ tự đã đọc của người này ở nơi có tin, hoặc rỗng nếu họ không ở trong cuộc trò chuyện.
+ * Kênh có topic thì mỗi topic có chỗ đã đọc riêng.
+ */
+export async function findReadSeq(
+  db: Db,
+  place: { conversationId: string; topicId: string | null },
+  userId: string,
+) {
+  const { conversationId } = place
   const [row] = await db
     .select({ seq: members.lastReadSeq })
     .from(members)
     .where(and(eq(members.conversationId, conversationId), eq(members.userId, userId)))
-  return row?.seq
+  if (!row) return undefined
+  const state = (await statesFor(db, place)).find((item) => item.userId === userId)
+  return Math.max(row.seq, state?.seq ?? 0)
 }
 
 export async function findMessage(db: Db, id: string) {
@@ -85,18 +96,20 @@ export async function findMessage(db: Db, id: string) {
 
 export async function findRunWithAgent(db: Db | Tx, id: string) {
   const [row] = await db
-    .select({ run: agentRuns, agent: agents })
+    .select({ run: agentRuns, agent: agents, topicId: messages.topicId })
     .from(agentRuns)
     .innerJoin(agents, eq(agents.id, agentRuns.agentId))
+    .innerJoin(messages, eq(messages.id, agentRuns.triggerMessageId))
     .where(eq(agentRuns.id, id))
   return row
 }
 
 export async function findApproval(db: Db | Tx, id: string) {
   const [row] = await db
-    .select({ approval: approvals, run: agentRuns, agent: agents })
+    .select({ approval: approvals, run: agentRuns, agent: agents, topicId: messages.topicId })
     .from(approvals)
     .innerJoin(agentRuns, eq(agentRuns.id, approvals.runId))
+    .innerJoin(messages, eq(messages.id, agentRuns.triggerMessageId))
     .innerJoin(agents, eq(agents.id, agentRuns.agentId))
     .where(eq(approvals.id, id))
   return row

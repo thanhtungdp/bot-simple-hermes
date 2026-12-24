@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Id, Timestamp } from './common'
+import { Emoji } from './emoji'
 
 export const BotShape = z.enum(['round', 'square', 'hex'])
 export type BotShape = z.infer<typeof BotShape>
@@ -36,6 +37,8 @@ export const Agent = z.object({
   reviewFiles: z.boolean().describe('File bot làm ra phải được duyệt.'),
   busyMode: AgentBusyMode,
   memory: AgentMemory,
+  startReaction: Emoji.nullable().describe('Cảm xúc bot thả khi nhận việc. Rỗng là không thả.'),
+  doneReaction: Emoji.nullable().describe('Cảm xúc thay vào khi trả lời xong.'),
 })
 export type Agent = z.infer<typeof Agent>
 
@@ -88,6 +91,7 @@ export const Run = z.object({
   triggerMessageId: Id,
   /** Chủ đề trong kênh nhóm mà bot đang làm. Cuộc nhắn riêng thì rỗng. */
   threadId: Id.nullable(),
+  topicId: Id.nullable().default(null),
   requestedBy: Id.nullable(),
   /** Phần đầu của tin đã giao việc. */
   title: z.string(),

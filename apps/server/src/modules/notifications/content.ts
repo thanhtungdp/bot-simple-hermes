@@ -1,4 +1,5 @@
 import { createTranslator, previewOf } from '@simple/i18n'
+import { isMember } from '../../platform/membership'
 import type { Services } from '../../platform/services'
 import { findReview } from '../agents'
 import { filesOfMessages } from '../files'
@@ -21,8 +22,11 @@ export interface PushContent {
   tag: string
 }
 
-const placeOf = (conversationId: string, threadId: string | null) =>
-  threadId ? `/c/${conversationId}/t/${threadId}` : `/c/${conversationId}`
+type Place = { threadId: string | null; topicId: string | null }
+const placeOf = (conversationId: string, { threadId, topicId }: Place) => {
+  if (threadId) return `/c/${conversationId}/t/${threadId}`
+  return `/c/${conversationId}${topicId ? `/topic/${topicId}` : ''}`
+}
 
 /**
  * Viết nội dung theo dữ liệu mới nhất và ngôn ngữ của người nhận. Trả về rỗng khi không cần báo
@@ -43,10 +47,10 @@ export async function contentOf(
     const found = await findMessage(db, refId)
     if (!found) return undefined
     const { message, conversation } = found
-    const seen = await findReadSeq(db, conversation.id, userId)
+    const seen = await findReadSeq(db, message, userId)
     if (seen === undefined || seen >= message.seq) return undefined
     const files = (await filesOfMessages(db, [message.id])).get(message.id) ?? []
-    const url = placeOf(conversation.id, message.threadId)
+    const url = placeOf(conversation.id, message)
     return {
       title:
         conversation.kind === 'channel'
@@ -60,9 +64,10 @@ export async function contentOf(
   if (kind === 'failed') {
     const found = await findRunWithAgent(db, refId)
     if (found?.run.status !== 'failed') return undefined
-    const { run, agent } = found
-    if ((await findReadSeq(db, run.conversationId, userId)) === undefined) return undefined
-    const url = placeOf(run.conversationId, run.threadId)
+    const { run, agent, topicId } = found
+    const { conversationId, threadId } = run
+    if (!(await isMember(db, conversationId, userId))) return undefined
+    const url = placeOf(conversationId, { threadId, topicId })
     return { title: agent.name, body: t('push.failed'), url, tag: url }
   }
   if (kind === 'review') {
@@ -78,14 +83,15 @@ export async function contentOf(
   }
   const found = await findApproval(db, refId)
   if (!found || found.approval.decidedAt) return undefined
-  const { approval, run, agent } = found
-  const inside = (await findReadSeq(db, run.conversationId, userId)) !== undefined
+  const { approval, run, agent, topicId } = found
+  const { conversationId, threadId } = run
+  const inside = await isMember(db, conversationId, userId)
   return {
     title: t(approval.kind === 'question' ? 'push.question' : 'push.approval', {
       name: agent.name,
     }),
     body: previewOf({ text: approval.title, files: [] }, t),
-    url: inside ? placeOf(run.conversationId, run.threadId) : '/approvals',
+    url: inside ? placeOf(conversationId, { threadId, topicId }) : '/approvals',
     tag: approval.id,
   }
 }

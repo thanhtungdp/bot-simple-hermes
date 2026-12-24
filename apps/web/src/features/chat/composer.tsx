@@ -5,28 +5,28 @@ import { type ClipboardEvent, type KeyboardEvent, useEffect, useId, useRef } fro
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMedia } from '../../lib/use-media'
-import { placeKey } from '../../store/chat-store'
+import { type Place, placeKey } from '../../store/chat-store'
 import { DraftStrip } from '../files/draft-strip'
 import { useDraftFiles } from '../files/pick-files'
 import { RecordingBar } from '../voice/recording-bar'
 import { useRecorder } from '../voice/use-recorder'
 import { MentionMenu } from './mention-menu'
 import { useMentions } from './mentions'
+import { QuoteStrip } from './quote'
 
 const FRAME = 'px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom))]'
 
 export function Composer({
   conversation,
-  threadId = null,
+  place,
   placeholder,
 }: {
   conversation: Conversation
-  threadId?: string | null
+  place: Place
   placeholder: string
 }) {
   const { t } = useLocale()
   const engine = useEngine()
-  const place = { conversationId: conversation.id, threadId }
   const key = placeKey(place)
   const text = useChat((state) => state.drafts[key] ?? '')
   const hasKeyboard = useMedia('(hover: hover) and (pointer: fine)')
@@ -35,7 +35,7 @@ export function Composer({
   const draft = useDraftFiles(place)
   const recorder = useRecorder()
   const menuId = useId()
-  const setText = (next: string) => engine.setDraft(key, next)
+  const setText = (next: string) => engine.drafts.setText(key, next)
   const mentions = useMentions(conversation, text, input, setText)
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH
   const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong
@@ -44,10 +44,15 @@ export function Composer({
   useEffect(() => {
     if (hasKeyboard) input.current?.focus()
   }, [key, hasKeyboard])
+  // Vừa chọn tin để trả lời thì gõ được ngay, điện thoại cũng mở bàn phím.
+  const quoteId = useChat((state) => state.quotes[key]?.id)
+  useEffect(() => {
+    if (quoteId) input.current?.focus()
+  }, [quoteId])
 
   const send = () => {
     if (!canSend) return
-    engine.send(place, text.trim(), draft.files)
+    engine.outbox.send(place, text.trim(), draft.files)
     draft.clear()
     setText('')
     input.current?.focus()
@@ -64,7 +69,7 @@ export function Composer({
     if (!voice) return
     const { blob, extension, duration } = voice
     const info = { name: `voice.${extension}`, width: null, height: null, duration }
-    engine.send(place, '', [engine.files.add(blob, info)])
+    engine.outbox.send(place, '', [engine.files.add(blob, info)])
   }
   /** Bộ gõ tiếng Việt dùng Enter để chốt chữ, nên bỏ qua khi đang ghép chữ. */
   const onKeyDown = (event: KeyboardEvent) => {
@@ -106,6 +111,7 @@ export function Composer({
             {t('chat.tooLong', { max: MAX_MESSAGE_LENGTH.toLocaleString() })}
           </p>
         )}
+        <QuoteStrip draftKey={key} />
         <DraftStrip draft={draft} />
         <div className="pane relative flex items-end gap-1 rounded-[26px] border border-field-line p-1 focus-within:border-accent">
           <MentionMenu

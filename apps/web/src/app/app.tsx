@@ -60,6 +60,7 @@ export function App() {
                       <Route path="/" element={<ChatPage />} />
                       <Route path="/c/:id" element={<ChatPage />} />
                       <Route path="/c/:id/t/:threadId" element={<ChatPage />} />
+                      <Route path="/c/:id/topic/:topicId" element={<ChatPage />} />
                       <Route path="/approvals" element={<ApprovalsPage />} />
                       <Route path="/settings/:tab?" element={<SettingsPage />} />
                     </Route>

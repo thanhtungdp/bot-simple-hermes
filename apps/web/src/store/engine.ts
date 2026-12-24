@@ -2,11 +2,14 @@ import type { Conversation, LiveMessage, Message, Run } from '@simple/contracts'
 import { type Api, ApiError } from '../lib/api'
 import type { LocalDb } from '../lib/local-db'
 import { BoardStore } from './board-store'
-import type { ChatStore, LocalFile, PendingMessage, Place } from './chat-store'
+import type { ChatStore } from './chat-store'
+import { Drafts } from './drafts'
 import { concealIn } from './expiry'
 import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
 import { MessageReactions } from './message-reactions'
+import { isTransient, Outbox } from './outbox'
 import { OutgoingFiles } from './outgoing-files'
+import { losingTopics } from './topics'
 import { Translator } from './translator'
 
 const PAGE = 50
@@ -15,10 +18,6 @@ const CATCH_UP_PAGE = 200
 const MAX_GAP = 400
 const MAX_RETRY_MS = 30_000
 const EXPIRY_MS = 30_000
-
-/** Lỗi sẽ tự hết: mất mạng, máy chủ đang khởi động lại, hoặc đang bị giới hạn tốc độ. */
-const isTransient = (error: unknown) =>
-  !(error instanceof ApiError) || error.status >= 500 || error.status === 429
 
 /** Bản sao trên máy có thể do phiên bản cũ của app lưu, chưa có các trường của kênh nhóm. */
 const upgraded = (item: Conversation): Conversation => ({
@@ -30,6 +29,8 @@ const upgraded = (item: Conversation): Conversation => ({
   muted: item.muted ?? false,
   pinned: item.pinned ?? false,
   ttlHours: item.ttlHours ?? null,
+  topicsEnabled: item.topicsEnabled ?? false,
+  topics: item.topics ?? [],
 })
 
 /** Nơi duy nhất thay đổi trạng thái chat: đồng bộ với máy chủ, bản sao trên máy và tin chờ gửi. */
@@ -41,6 +42,8 @@ export class ChatEngine {
   readonly reactions: MessageReactions
   readonly board: BoardStore
   readonly translator: Translator
+  readonly drafts: Drafts
+  readonly outbox: Outbox
   private expiryTimer: ReturnType<typeof setInterval> | undefined
 
   constructor(
@@ -54,6 +57,19 @@ export class ChatEngine {
     this.reactions = new MessageReactions(api, db, store)
     this.board = new BoardStore(api, store)
     this.translator = new Translator(api, store)
+    this.drafts = new Drafts(store)
+    this.outbox = new Outbox(api, db, store, {
+      userId,
+      files: this.files,
+      drafts: this.drafts,
+      receiveMessage: (message) => this.receiveMessage(message),
+      inOrder: (key, task) => this.inOrder(key, task),
+      delivered: () => {
+        this.failures = 0
+      },
+      syncLater: () => this.syncLater(),
+      onSignedOut,
+    })
   }
 
   async hydrate() {
@@ -87,7 +103,7 @@ export class ChatEngine {
     const { pending } = this.store.getState()
     if (pending.length === 0 && !this.retryTimer) this.failures = 0
     const ids = new Set(pending.map((item) => item.conversationId))
-    for (const id of ids) this.flush(id)
+    for (const id of ids) this.outbox.flush(id)
   }
 
   close() {
@@ -120,9 +136,21 @@ export class ChatEngine {
     if (await this.db.forgetIfRestored(history)) {
       this.store.setState({ messages: {}, reachedStart: {}, runs: {} })
     }
+    const before = this.store.getState().conversations
     this.store.setState({ conversations: items, agents: agents.items, ready: true })
+    await Promise.all(losingTopics(before, items).map((id) => this.reload(id)))
     this.keepActiveRuns(active.items)
     await this.db.saveConversations(items)
+  }
+
+  /** Bỏ mọi tin đang giữ trên máy của một cuộc trò chuyện, đang mở thì tải lại. */
+  private async reload(id: string) {
+    const open = Boolean(this.store.getState().messages[id])
+    await this.inOrder(`sync:${id}`, async () => {
+      await this.db.clearMessages(id)
+      if (open) this.patchMessages(id, () => [])
+    })
+    if (open) await this.catchUp(id)
   }
 
   async loadPeople() {
@@ -166,7 +194,8 @@ export class ChatEngine {
       this.catchUp(id),
       this.loadRuns(id),
       this.board.load(id),
-      room?.kind === 'channel' && this.loadMembers(id),
+      // Vừa mở app bằng đường dẫn thẳng thì chưa biết đây là kênh hay không.
+      room?.kind !== 'direct' && this.loadMembers(id),
     ])
   }
 
@@ -186,7 +215,7 @@ export class ChatEngine {
       for (let after = last; ; ) {
         const { items } = await this.api.messages(id, { afterSeq: after, limit: CATCH_UP_PAGE })
         this.patchMessages(id, (current) => mergeMessages(current, items))
-        this.settlePending(items)
+        this.outbox.settle(items)
         await this.db.saveMessages(items)
         after = items.at(-1)?.seq ?? after
         if (items.length < CATCH_UP_PAGE) break
@@ -209,6 +238,9 @@ export class ChatEngine {
   setSearch(search: string) {
     this.store.setState({ search })
   }
+
+  /** Tin của một topic nằm rải rác, nên tải từng trang lớn cho tới khi đủ đầy màn hình. */
+  fill = (id: string) => this.loadOlder(id, CATCH_UP_PAGE)
 
   loadOlder(id: string, limit = PAGE) {
     return this.guard(() =>
@@ -297,7 +329,7 @@ export class ChatEngine {
     if (!conversations.some((item) => item.id === id)) {
       void this.guard(() => this.refreshConversations())
     }
-    this.store.setState({ conversations: withLastMessage(conversations, message) })
+    this.store.setState({ conversations: withLastMessage(conversations, message, this.userId) })
 
     const current = messages[id]
     const expected = (current?.at(-1)?.seq ?? 0) + 1
@@ -306,7 +338,7 @@ export class ChatEngine {
       this.patchMessages(id, (list) => mergeMessages(list, [message]))
       void this.db.saveMessages([message])
     }
-    this.settlePending([message])
+    this.outbox.settle([message])
     if (message.runId) this.dropLive(message.runId)
   }
 
@@ -315,81 +347,6 @@ export class ChatEngine {
       runs: { ...runs, [run.conversationId]: mergeRun(runs[run.conversationId] ?? [], run) },
     }))
     if (run.status === 'queued') this.dropLive(run.id)
-  }
-
-  send({ conversationId, threadId }: Place, text: string, files: LocalFile[] = []) {
-    const item: PendingMessage = {
-      clientId: crypto.randomUUID(),
-      conversationId,
-      threadId,
-      text,
-      files,
-      createdAt: new Date().toISOString(),
-      state: 'waiting',
-      reason: null,
-    }
-    this.store.setState(({ pending }) => ({ pending: [...pending, item] }))
-    void this.files
-      .keep(files)
-      .then(() => this.db.savePending(item))
-      .finally(() => this.flush(conversationId))
-  }
-
-  retry(clientId: string) {
-    const item = this.store.getState().pending.find((p) => p.clientId === clientId)
-    if (!item) return
-    // Máy chủ dọn các file tải lên mà không gửi, nên gửi lại bằng tay thì tải lại từ đầu.
-    const files = item.files.map((file) => ({ ...file, uploadedId: null }))
-    this.patchPending(clientId, { state: 'waiting', files, reason: null })
-    this.flush(item.conversationId)
-  }
-
-  discard(clientId: string) {
-    const item = this.store.getState().pending.find((p) => p.clientId === clientId)
-    if (item) this.files.drop(item.files)
-    this.store.setState(({ pending }) => ({
-      pending: pending.filter((item) => item.clientId !== clientId),
-    }))
-    void this.db.deletePending(clientId)
-  }
-
-  /** Gửi lần lượt để tin không đảo thứ tự. Mất mạng thì dừng lại chờ lần nối sau. */
-  private flush(conversationId: string) {
-    void this.inOrder(`send:${conversationId}`, async () => {
-      for (;;) {
-        const item = this.store
-          .getState()
-          .pending.find((p) => p.conversationId === conversationId && p.state === 'waiting')
-        if (!item) return
-        this.patchPending(item.clientId, { state: 'sending' })
-        try {
-          const { text, clientId, threadId = null } = item
-          const files = [...item.files]
-          for (const [index, file] of files.entries()) {
-            files[index] = await this.files.upload(conversationId, file)
-            this.patchPending(clientId, { files: [...files] })
-          }
-          // Người dùng có thể đã xóa tin trong lúc file đang tải lên.
-          if (!this.store.getState().pending.some((p) => p.clientId === clientId)) continue
-          const fileIds = files.flatMap((file) => file.uploadedId ?? [])
-          this.receiveMessage(
-            await this.api.sendMessage(conversationId, { text, clientId, fileIds, threadId }),
-          )
-          this.failures = 0
-        } catch (error) {
-          const signedOut = error instanceof ApiError && error.status === 401
-          const waits = signedOut || isTransient(error)
-          const reason =
-            error instanceof ApiError ? error.issues[0]?.message || error.message : null
-          this.patchPending(
-            item.clientId,
-            waits ? { state: 'waiting' } : { state: 'failed', reason },
-          )
-          if (signedOut) return this.onSignedOut()
-          if (waits) return this.syncLater()
-        }
-      }
-    })
   }
 
   /** Tắt thông báo, ghim lên đầu, hẹn giờ tự xóa: máy chủ trả về bản mới của cuộc trò chuyện. */
@@ -412,12 +369,20 @@ export class ChatEngine {
     void this.guard(async () => void (await this.api.markRead(id, lastSeq)))
   }
 
-  setDraft(key: string, text: string) {
-    this.store.setState(({ drafts }) => ({ drafts: { ...drafts, [key]: text } }))
-  }
-
-  setDraftFiles(key: string, files: LocalFile[]) {
-    this.store.setState(({ draftFiles }) => ({ draftFiles: { ...draftFiles, [key]: files } }))
+  markTopicRead(id: string, topicId: string) {
+    const topic = this.store
+      .getState()
+      .conversations.find((item) => item.id === id)
+      ?.topics.find((item) => item.id === topicId)
+    if (!topic || topic.unread === 0) return
+    this.store.setState(({ conversations }) => ({
+      conversations: conversations.map((item) =>
+        item.id === id
+          ? { ...item, topics: item.topics.map((t) => (t === topic ? { ...t, unread: 0 } : t)) }
+          : item,
+      ),
+    }))
+    void this.guard(async () => void (await this.api.markRead(id, topic.lastSeq, topicId)))
   }
 
   private messagesOf = (id: string) => this.store.getState().messages[id] ?? []
@@ -430,23 +395,6 @@ export class ChatEngine {
 
   private setReachedStart(id: string, value: boolean) {
     this.store.setState(({ reachedStart }) => ({ reachedStart: { ...reachedStart, [id]: value } }))
-  }
-
-  private patchPending(clientId: string, change: Partial<PendingMessage>) {
-    this.store.setState(({ pending }) => ({
-      pending: pending.map((item) => (item.clientId === clientId ? { ...item, ...change } : item)),
-    }))
-    const item = this.store.getState().pending.find((p) => p.clientId === clientId)
-    if (item) void this.db.savePending(item)
-  }
-
-  /** Tin đã có trên máy chủ thì bỏ bản chờ gửi, kể cả khi câu trả lời của lần gửi bị mất. */
-  private settlePending(messages: Message[]) {
-    const pending = this.store.getState().pending
-    for (const { clientId, sender } of messages) {
-      if (sender.id !== this.userId || !clientId) continue
-      if (pending.some((item) => item.clientId === clientId)) this.discard(clientId)
-    }
   }
 
   private dropLive(runId: string) {

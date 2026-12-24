@@ -9,13 +9,14 @@ import {
   members,
   messages,
   type Tx,
+  topics,
   users,
 } from '@simple/db'
-import { and, asc, eq, isNull, lt, or, sql } from 'drizzle-orm'
+import { type AnyColumn, and, asc, eq, isNull, lt, or, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import { usableAgents } from '../../platform/agent-access'
 import { hashToken, randomToken, type SecretBox, safeEqual } from '../../platform/crypto'
-import { openAgentConversation } from '../chat'
+import { assertQuotable, openAgentConversation } from '../chat'
 
 const TOKEN = /^(\d{10}):([\w-]{43})$/
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i
@@ -152,21 +153,78 @@ async function personChat(tx: Tx, agent: Agent, match: ReturnType<typeof eq>): P
   return { ...person, kind: 'person', conversationId }
 }
 
-/** Nhận số thứ tự hoặc mã của bất kỳ tin nào trong chủ đề, trả về tin mở đầu chủ đề đó. */
-export async function findThreadRoot(tx: Tx, conversationId: string, ref: string) {
-  const match = UUID.test(ref) ? eq(messages.id, ref) : eq(messages.seq, Number(ref))
+const matches = (ref: string, id: AnyColumn, number: AnyColumn) =>
+  UUID.test(ref) ? eq(id, ref) : eq(number, Number(ref))
+
+async function findMessageRef(tx: Tx, conversationId: string, ref: string) {
   const [row] = await tx
-    .select({ id: messages.id, threadId: messages.threadId, seq: messages.seq })
+    .select()
     .from(messages)
-    .where(and(eq(messages.conversationId, conversationId), match))
-  if (!row) throw notFound('chủ đề')
-  if (!row.threadId) return row
-  const [root] = await tx
-    .select({ id: messages.id, seq: messages.seq })
-    .from(messages)
-    .where(eq(messages.id, row.threadId))
-  if (!root) throw notFound('chủ đề')
-  return root
+    .where(
+      and(eq(messages.conversationId, conversationId), matches(ref, messages.id, messages.seq)),
+    )
+  if (!row) throw notFound('tin nhắn')
+  return row
+}
+
+export interface Target {
+  threadId: string | null
+  topicId: string | null
+  replyToId: string | null
+  /** Trả lại cho phần mềm gọi, dưới tên `message_thread_id`. */
+  number: number | null
+}
+
+/**
+ * Chỗ tin sẽ nằm. `message_thread_id` là số của một topic, hoặc của tin mở đầu một chủ đề. Trả lời
+ * một tin thì vào chủ đề của tin đó, còn trong topic và cuộc nhắn riêng thì trích dẫn nó.
+ */
+export async function resolveTarget(
+  tx: Tx,
+  { conversationId, kind }: Chat,
+  { threadRef, replyRef }: { threadRef?: string | undefined; replyRef?: string | undefined },
+): Promise<Target> {
+  const inChannel = kind === 'channel'
+  const topic =
+    threadRef && inChannel ? await findOpenTopic(tx, conversationId, threadRef) : undefined
+  // Bất kỳ tin nào trong chủ đề cũng dẫn về tin mở đầu của chủ đề đó.
+  const inThread = async (message: typeof messages.$inferSelect): Promise<Target> => {
+    const { threadId, topicId } = message
+    const root = threadId ? await findMessageRef(tx, conversationId, threadId) : message
+    return { threadId: root.id, topicId, replyToId: null, number: root.seq }
+  }
+  let target: Target = { threadId: null, topicId: null, replyToId: null, number: null }
+  if (topic) target = { ...target, topicId: topic.placeId, number: topic.number }
+  else if (threadRef && inChannel) {
+    target = await inThread(await findMessageRef(tx, conversationId, threadRef))
+  }
+  if (!replyRef) return target
+  const replied = await findMessageRef(tx, conversationId, replyRef)
+  if (inChannel && !topic && !target.threadId) {
+    if (!replied.topicId || replied.threadId) return inThread(replied)
+    target.topicId = replied.topicId
+  }
+  await assertQuotable(tx, conversationId, replied.id)
+  return { ...target, replyToId: replied.id }
+}
+
+async function findOpenTopic(tx: Tx, conversationId: string, ref: string) {
+  const [row] = await tx
+    .select({ topic: topics, on: conversations.topicsEnabled })
+    .from(topics)
+    .innerJoin(conversations, eq(conversations.id, topics.conversationId))
+    .where(
+      and(
+        eq(topics.conversationId, conversationId),
+        isNull(topics.deletedAt),
+        matches(ref, topics.id, topics.number),
+      ),
+    )
+  if (!row) return undefined
+  const { id, number, general, closed } = row.topic
+  if (closed) throw new AppError('forbidden', 'Topic này đã đóng')
+  // Kênh đã tắt topic thì tin vào luồng chung, để phần mềm đang gọi không phải sửa.
+  return { number, placeId: row.on && !general ? id : null }
 }
 
 /** Những nơi chọn được khi lấy lệnh mẫu. Chỉ gồm các kênh mà người xem cũng đang ở trong. */

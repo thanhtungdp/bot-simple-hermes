@@ -1,9 +1,18 @@
 import type { Conversation } from '@simple/contracts'
-import { cx, IconButton } from '@simple/ui-web'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { cx, IconButton, Spinner } from '@simple/ui-web'
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { VList, type VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { type Place, placeKey } from '../../store/chat-store'
 import { buildChannelTimeline, buildTimeline, inThread, type TimelineItem } from './timeline'
 import { TimelineRow } from './timeline-row'
 import { useJump } from './use-jump'
@@ -40,13 +49,20 @@ function LiveWatcher({ runIds, onGrow }: { runIds: string[]; onGrow: () => void 
 }
 
 /** Đúng phần thuộc về nơi đang xem: cả cuộc nhắn riêng, luồng chính của kênh, hoặc một chủ đề. */
-function useItems({ id, kind }: Conversation, threadId: string | null): TimelineItem[] {
+function useItems(conversation: Conversation, place: Place): TimelineItem[] {
+  const { id, kind, topicsEnabled } = conversation
+  const { threadId, topicId } = place
   const messages = useChat((state) => state.messages[id]) ?? NO_MESSAGES
   const runs = useChat((state) => state.runs[id]) ?? NO_MESSAGES
   const allPending = useChat((state) => state.pending)
   return useMemo(() => {
+    const inTopic = (item: { topicId?: string | null }) =>
+      !topicsEnabled || (item.topicId ?? null) === topicId
     const pending = allPending.filter(
-      (item) => item.conversationId === id && (item.threadId ?? null) === threadId,
+      (item) =>
+        item.conversationId === id &&
+        (item.threadId ?? null) === threadId &&
+        (threadId !== null || inTopic(item)),
     )
     if (threadId) {
       return buildTimeline(
@@ -56,33 +72,42 @@ function useItems({ id, kind }: Conversation, threadId: string | null): Timeline
         new Set([threadId]),
       )
     }
-    if (kind === 'channel') return buildChannelTimeline(messages, runs, pending)
+    if (kind === 'channel') {
+      return buildChannelTimeline(messages.filter(inTopic), runs.filter(inTopic), pending)
+    }
     return buildTimeline(messages, runs, pending)
-  }, [messages, runs, allPending, id, kind, threadId])
+  }, [messages, runs, allPending, id, kind, threadId, topicId, topicsEnabled])
 }
 
 export function MessageList({
   conversation,
-  threadId = null,
+  place,
+  empty,
 }: {
   conversation: Conversation
-  threadId?: string | null
+  place: Place
+  /** Hiện khi đã tải hết mà không có tin nào. */
+  empty?: ReactNode
 }) {
   const { t } = useLocale()
   const engine = useEngine()
-  const { id, kind } = conversation
+  const { id, kind, topicsEnabled } = conversation
+  const { threadId } = place
   const list = useRef<VListHandle>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const items = useItems(conversation, threadId)
+  const items = useItems(conversation, place)
   const jump = useJump(id, items, list)
   const following = useRef(!jump.pending)
   const [away, setAway] = useState(false)
 
   const prepended = usePrepended(items)
-  // Trang tin của kênh có thể gồm toàn trả lời trong chủ đề, nên luồng chính phải tải thêm cho đủ.
+  // Trang tin của kênh có thể gồm toàn tin ở luồng khác hoặc topic khác, nên phải tải thêm cho đủ.
+  const loaded = useChat((state) => state.messages[id]?.length ?? 0)
+  const complete = useChat((state) => state.reachedStart[id] ?? false)
   useEffect(() => {
-    if (!threadId && items.length > 0 && items.length < MIN_ROWS) void engine.loadOlder(id)
-  }, [engine, id, threadId, items.length])
+    if (threadId || loaded === 0 || items.length >= MIN_ROWS) return
+    void (topicsEnabled ? engine.fill(id) : engine.loadOlder(id))
+  }, [engine, id, threadId, topicsEnabled, items.length, loaded])
   const activeIds = items.flatMap((item) => (item.type === 'run' ? [item.run.id] : []))
   const pendingCount = items.filter((item) => item.type === 'pending').length
 
@@ -121,6 +146,13 @@ export function MessageList({
     if (offset < LOAD_OLDER_AT && !threadId) void engine.loadOlder(id)
   }
 
+  if (items.length === 0 && empty) {
+    return (
+      <div className="grid flex-1 place-items-center px-6 text-center text-muted">
+        {complete ? empty : <Spinner size={28} />}
+      </div>
+    )
+  }
   return (
     <div ref={frame} className="relative min-h-0 flex-1">
       <LiveWatcher runIds={activeIds} onGrow={keepBottom} />
@@ -129,12 +161,17 @@ export function MessageList({
           <div
             key={item.key}
             className={cx(
-              'mx-auto w-full max-w-205 px-4',
+              'mx-auto w-full max-w-205 px-4 max-sm:px-2.5',
               item.type === 'message' && !item.first ? 'pt-1' : 'pt-3',
               item.type === 'message' && item.message.seq === jump.flash && 'animate-flash',
             )}
           >
-            <TimelineRow item={item} conversationId={id} showNames={kind === 'channel'} />
+            <TimelineRow
+              item={item}
+              conversationId={id}
+              showNames={kind === 'channel'}
+              draftKey={placeKey(place)}
+            />
           </div>
         ))}
       </VList>

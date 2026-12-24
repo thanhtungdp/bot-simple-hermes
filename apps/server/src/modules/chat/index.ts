@@ -1,5 +1,7 @@
 import { changeMembers } from './operations/change-members'
 import { createConversation } from './operations/create-conversation'
+import { createTopic } from './operations/create-topic'
+import { deleteTopic } from './operations/delete-topic'
 import { listConversations } from './operations/list-conversations'
 import { listLinks } from './operations/list-links'
 import { listMembers } from './operations/list-members'
@@ -7,6 +9,7 @@ import { listMessages } from './operations/list-messages'
 import { listReactions } from './operations/list-reactions'
 import { listSharedFiles } from './operations/list-shared-files'
 import { markRead } from './operations/mark-read'
+import { muteTopic } from './operations/mute-topic'
 import { openPerson } from './operations/open-person'
 import { react } from './operations/react'
 import { renameChannel } from './operations/rename-channel'
@@ -14,12 +17,17 @@ import { search } from './operations/search'
 import { sendMessage } from './operations/send-message'
 import { setMessageTtl } from './operations/set-message-ttl'
 import { setPreferences } from './operations/set-preferences'
+import { setTopics } from './operations/set-topics'
+import { updateTopic } from './operations/update-topic'
 
 export { agentsOfChannels, findMembers, mentionPeople } from './channel.repo'
 export { appendMessage, toMessages } from './chat.repo'
 export { openAgentConversation } from './conversations.repo'
 export { eraseExpired } from './expiry'
-export { reactionsOf } from './reactions.repo'
+export { assertQuotable } from './quotes.repo'
+export { reactionsOf, setAgentReaction } from './reactions.repo'
+export { statesFor } from './topics.repo'
+
 export const chatOperations = [
   createConversation,
   openPerson,
@@ -37,4 +45,9 @@ export const chatOperations = [
   setMessageTtl,
   listSharedFiles,
   listLinks,
+  setTopics,
+  createTopic,
+  updateTopic,
+  muteTopic,
+  deleteTopic,
 ]

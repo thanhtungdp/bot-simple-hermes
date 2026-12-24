@@ -9,7 +9,7 @@ import { appendLive } from './merge'
 
 const ME = '00000000-0000-7000-8000-000000000001'
 const ROOM = '00000000-0000-7000-8000-000000000002'
-const PLACE = { conversationId: ROOM, threadId: null }
+const PLACE = { conversationId: ROOM, threadId: null, topicId: null }
 
 /** Máy chủ giả giữ đúng hai lời hứa của máy chủ thật: số thứ tự liền nhau và chống trùng clientId. */
 function createServer() {
@@ -37,6 +37,8 @@ function createServer() {
       text,
       files,
       threadId: null,
+      topicId: null,
+      replyTo: null,
       mentions: [],
       reactions: [],
       clientId,
@@ -64,6 +66,8 @@ function createServer() {
     muted: false,
     pinned: false,
     ttlHours: null,
+    topicsEnabled: false,
+    topics: [],
     createdAt: new Date(0).toISOString(),
   })
   const reach = () => {
@@ -188,8 +192,8 @@ describe('đồng bộ', () => {
     await engine.sync()
     await engine.open(ROOM)
     server.state.offline = true
-    engine.send(PLACE, 'viết lúc mất mạng')
-    engine.send(PLACE, 'tin thứ hai')
+    engine.outbox.send(PLACE, 'viết lúc mất mạng')
+    engine.outbox.send(PLACE, 'tin thứ hai')
     server.post('người khác gửi')
     await settle()
     expect(engine.store.getState().pending.map((p) => p.state)).toEqual(['waiting', 'waiting'])
@@ -207,7 +211,7 @@ describe('đồng bộ', () => {
     await engine.sync()
     store.setState({ link: 'online' })
     server.state.offline = true
-    engine.send(PLACE, 'chờ chút')
+    engine.outbox.send(PLACE, 'chờ chút')
     await vi.waitFor(() => expect(store.getState().pending[0]?.state).toBe('waiting'))
     server.state.offline = false
     await vi.waitFor(() => expect(server.messages).toHaveLength(1), 3000)
@@ -219,7 +223,7 @@ describe('đồng bộ', () => {
     await engine.sync()
     await engine.open(ROOM)
     server.state.loseReply = true
-    engine.send(PLACE, 'chỉ một lần')
+    engine.outbox.send(PLACE, 'chỉ một lần')
     await settle()
     server.state.loseReply = false
     await engine.sync()
@@ -233,7 +237,7 @@ describe('đồng bộ', () => {
     const first = createEngine()
     await first.sync()
     server.state.offline = true
-    first.send(PLACE, 'đừng làm mất')
+    first.outbox.send(PLACE, 'đừng làm mất')
     await settle()
 
     server.state.offline = false
@@ -253,7 +257,7 @@ describe('đồng bộ', () => {
       width: null,
       height: null,
     })
-    first.send(PLACE, '', [file])
+    first.outbox.send(PLACE, '', [file])
     await settle()
 
     server.state.offline = false
@@ -313,10 +317,10 @@ describe('đồng bộ', () => {
     await engine.sync()
     await engine.open(ROOM)
     server.state.refuse = true
-    engine.send(PLACE, 'bị từ chối')
+    engine.outbox.send(PLACE, 'bị từ chối')
     await settle()
     server.state.refuse = false
-    engine.send(PLACE, 'tin tốt')
+    engine.outbox.send(PLACE, 'tin tốt')
     await settle()
     expect(texts(engine)).toEqual(['tin tốt'])
     expect(engine.store.getState().pending).toMatchObject([{ state: 'failed' }])

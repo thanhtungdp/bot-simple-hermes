@@ -1,4 +1,4 @@
-import { AgentBusyMode, AgentMemory, BotShape } from '@simple/contracts'
+import { AgentBusyMode, AgentMemory, BotShape, Emoji } from '@simple/contracts'
 import { z } from 'zod'
 
 /** Phần tạo bot và sửa bot cùng dùng. */
@@ -10,4 +10,6 @@ export const AgentProfileFields = {
   reviewFiles: z.boolean(),
   busyMode: AgentBusyMode,
   memory: AgentMemory,
+  startReaction: Emoji.nullable(),
+  doneReaction: Emoji.nullable(),
 }

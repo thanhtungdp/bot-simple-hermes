@@ -1,4 +1,5 @@
-import type { Agent, Person } from '@simple/contracts'
+import type { Agent, Emoji, Person } from '@simple/contracts'
+import { REACTIONS } from '@simple/contracts/limits'
 import { Button, Checkbox, Dialog, Select, Spinner, Switch, toast } from '@simple/ui-web'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
@@ -54,6 +55,26 @@ function AllowedPeople({
   )
 }
 
+/** Cảm xúc bot tự thả, hoặc không thả gì. */
+function ReactionSelect(props: {
+  label: string
+  value: Emoji | null
+  onChange: (value: Emoji | null) => void
+}) {
+  const { t } = useLocale()
+  return (
+    <Select
+      label={props.label}
+      options={[
+        { value: 'none', label: t('bots.noReaction') },
+        ...REACTIONS.map((value) => ({ value, label: `${value} ${t(`reaction.${value}`)}` })),
+      ]}
+      value={props.value ?? 'none'}
+      onChange={(value) => props.onChange(REACTIONS.find((emoji) => emoji === value) ?? null)}
+    />
+  )
+}
+
 export function EditBotDialog({
   agent,
   onClose,
@@ -71,6 +92,8 @@ export function EditBotDialog({
   const [reviewFiles, setReviewFiles] = useState(agent.reviewFiles)
   const [busyMode, setBusyMode] = useState(agent.busyMode)
   const [memory, setMemory] = useState(agent.memory)
+  const [startReaction, setStartReaction] = useState(agent.startReaction)
+  const [doneReaction, setDoneReaction] = useState(agent.doneReaction)
   const [userIds, setUserIds] = useState<string[]>()
   const [loadError, setLoadError] = useState<unknown>()
   const { busy, error, run } = useTask()
@@ -90,6 +113,8 @@ export function EditBotDialog({
         reviewFiles,
         busyMode,
         memory,
+        startReaction,
+        doneReaction,
         userIds,
       })
       await onSaved()
@@ -144,6 +169,19 @@ export function EditBotDialog({
           value={memory}
           onChange={setMemory}
         />
+        <div className="grid gap-4 min-[600px]:grid-cols-2">
+          <ReactionSelect
+            label={t('bots.startReaction')}
+            value={startReaction}
+            onChange={setStartReaction}
+          />
+          <ReactionSelect
+            label={t('bots.doneReaction')}
+            value={doneReaction}
+            onChange={setDoneReaction}
+          />
+          <p className="text-[13px] text-muted min-[600px]:col-span-2">{t('bots.reactionHint')}</p>
+        </div>
         <Section title={t('bots.skills')} icon="connect">
           <SkillList agentId={agent.id} />
         </Section>
