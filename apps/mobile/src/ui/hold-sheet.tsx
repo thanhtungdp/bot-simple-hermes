@@ -97,6 +97,8 @@ export function HoldSheet({
   const { bottom } = useSafeAreaInsets()
   const [open, setOpen] = useState(false)
   const closing = useRef(false)
+  /** Đọc lại một giá trị chung ngay sau khi ghi có thể ra số cũ, nên kích thước đo được giữ ở đây. */
+  const size = useRef<{ all?: number; rest?: number; shown?: boolean }>({})
   /** Tấm đang nằm thấp hơn chỗ mở hết bao nhiêu điểm. */
   const y = useSharedValue(0)
   const height = useSharedValue(0)
@@ -108,6 +110,18 @@ export function HoldSheet({
   const main = fits ? actions : actions.slice(0, COLUMNS - 1)
   const rest = fits ? [] : actions.slice(COLUMNS - 1)
 
+  /** Android đo tấm lớn và phần con theo thứ tự nào cũng được, đủ cả hai mới bắt đầu trượt. */
+  const measured = (part: { all?: number; rest?: number }) => {
+    const known = Object.assign(size.current, part)
+    if (known.all === undefined || (rest.length > 0 && known.rest === undefined)) return
+    height.value = known.all
+    extra.value = known.rest ?? 0
+    if (known.shown || closing.current) return
+    known.shown = true
+    y.value = known.all
+    ready.value = true
+    y.value = withTiming(known.rest ?? 0, OPEN)
+  }
   const finish = (then?: () => void) => {
     onClose()
     then?.()
@@ -173,13 +187,7 @@ export function HoldSheet({
         <Animated.View
           accessibilityLabel={label}
           style={[styles.sheet, { paddingBottom: bottom + 8 }, slide]}
-          onLayout={({ nativeEvent: { layout } }) => {
-            height.value = layout.height
-            if (ready.value) return
-            y.value = layout.height
-            ready.value = true
-            y.value = withTiming(extra.value, OPEN)
-          }}
+          onLayout={({ nativeEvent }) => measured({ all: nativeEvent.layout.height })}
         >
           <View style={styles.grip} />
           {top?.(close)}
@@ -196,13 +204,7 @@ export function HoldSheet({
               style={reveal}
               accessibilityElementsHidden={!open}
               importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
-              onLayout={({ nativeEvent: { layout } }) => {
-                extra.value = layout.height
-                // Phần con được đo sau tấm lớn trên một số máy.
-                if (ready.value && !closing.current && !open) {
-                  y.value = withTiming(layout.height, OPEN)
-                }
-              }}
+              onLayout={({ nativeEvent }) => measured({ rest: nativeEvent.layout.height })}
             >
               {rest.map((action) => (
                 <ActionRow key={action.label} {...action} onPress={() => close(action.onPress)} />
