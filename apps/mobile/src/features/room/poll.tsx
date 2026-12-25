@@ -23,7 +23,7 @@ const useStyles = makeStyles((look) => ({
     backgroundColor: look.surface,
   },
   mine: { borderColor: look.accent },
-  part: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: look.selected },
+  part: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: look.secondary },
   words: { flex: 1 },
 }))
 

@@ -7,7 +7,7 @@ import { useAct } from '../../lib/act'
 import { useTask } from '../../lib/use-task'
 import { useChat } from '../../state/chat'
 import { useLocale } from '../../state/locale'
-import { makeStyles, useLook } from '../../state/theme'
+import { makeStyles, OnSelected, useLook } from '../../state/theme'
 import { Button } from '../../ui/button'
 import { BotFace, PersonFace } from '../../ui/faces'
 import { Field } from '../../ui/field'
@@ -42,7 +42,7 @@ export function AddMembers({
 }) {
   const { t } = useLocale()
   const act = useAct()
-  const { accent } = useLook()
+  const { selectedAccent } = useLook()
   const styles = useStyles()
   const { busy, run } = useTask()
   const agents = useChat((state) => state.agents)
@@ -103,11 +103,13 @@ export function AddMembers({
               onPress={() => toggle(id)}
               style={[styles.row, on && styles.on]}
             >
-              {face}
-              <Txt weight={600} numberOfLines={1} style={styles.name}>
-                {name}
-              </Txt>
-              {on && <Icon name="check" size={18} color={accent} />}
+              <OnSelected when={on}>
+                {face}
+                <Txt weight={600} numberOfLines={1} style={styles.name}>
+                  {name}
+                </Txt>
+                {on && <Icon name="check" size={18} color={selectedAccent} />}
+              </OnSelected>
             </Press>
           )
         })}

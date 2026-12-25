@@ -10,8 +10,8 @@ const FACE = 32
 const SHARP = 6
 
 const useStyles = makeStyles((look) => ({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingRight: 36 },
-  mineRow: { alignItems: 'flex-end', paddingLeft: 48 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingRight: 10 },
+  mineRow: { alignItems: 'flex-end', paddingLeft: 32 },
   face: { width: FACE },
   side: { flexShrink: 1, alignItems: 'flex-start' },
   bubble: {

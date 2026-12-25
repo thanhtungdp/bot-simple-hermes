@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useActivity } from '../../lib/use-activity'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
-import { makeStyles, useLook } from '../../state/theme'
+import { makeStyles, OnSelected, useLook } from '../../state/theme'
 import { Dots } from '../../ui/dots'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
@@ -57,11 +57,9 @@ function Item(props: {
   onHold: () => void
 }) {
   const { t } = useLocale()
-  const { muted: faded } = useLook()
   const styles = useStyles()
-  const { conversation, topic, active, onHold } = props
-  const { title, icon, unread, muted, pinned, closed } = topic
-  const activity = useActivity({ conversationId: conversation.id, topicId: topicKey(topic) })
+  const { topic, active, onHold } = props
+  const { title, unread } = topic
   return (
     <Press
       accessibilityLabel={unread > 0 ? t('topic.unread', { name: title, count: unread }) : title}
@@ -74,6 +72,20 @@ function Item(props: {
       delayLongPress={280}
       style={[styles.item, active && styles.current]}
     >
+      <OnSelected when={active}>
+        <Inside {...props} />
+      </OnSelected>
+    </Press>
+  )
+}
+
+function Inside({ conversation, topic, active }: Omit<Parameters<typeof Item>[0], 'onHold'>) {
+  const { muted: faded } = useLook()
+  const styles = useStyles()
+  const { title, icon, unread, muted, pinned, closed } = topic
+  const activity = useActivity({ conversationId: conversation.id, topicId: topicKey(topic) })
+  return (
+    <>
       <View>
         <Txt size={24} allowFontScaling={false}>
           {icon}
@@ -103,7 +115,7 @@ function Item(props: {
           {closed && <Icon name="lock" size={11} color={faded} />}
         </View>
       )}
-    </Press>
+    </>
   )
 }
 

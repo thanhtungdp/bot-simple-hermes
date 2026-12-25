@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { makeStyles } from '../state/theme'
+import { makeStyles, OnSelected } from '../state/theme'
 import { Press } from './press'
 import { Txt } from './text'
 
@@ -43,9 +43,11 @@ export function Choices<T extends string | number>(props: {
           style={[styles.item, { flexBasis: props.basis }, value === props.value && styles.on]}
         >
           {preview}
-          <Txt size={14} weight={600} numberOfLines={1}>
-            {label}
-          </Txt>
+          <OnSelected when={value === props.value}>
+            <Txt size={14} weight={600} numberOfLines={1}>
+              {label}
+            </Txt>
+          </OnSelected>
         </Press>
       ))}
     </View>

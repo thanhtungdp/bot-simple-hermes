@@ -7,7 +7,7 @@ import { View } from 'react-native'
 import { useChat } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
-import { makeStyles } from '../../state/theme'
+import { makeStyles, OnSelected } from '../../state/theme'
 import { Field } from '../../ui/field'
 import { Picker } from '../../ui/picker'
 import { Press } from '../../ui/press'
@@ -147,9 +147,11 @@ function Storage({ conversation, start }: { conversation: Conversation; start: S
             onPress={() => setTab(id)}
             style={[styles.tab, tab === id && styles.on]}
           >
-            <Txt size={14} weight={600} tone={tab === id ? 'accent' : 'muted'}>
-              {t(label)}
-            </Txt>
+            <OnSelected when={tab === id}>
+              <Txt size={14} weight={600} tone={tab === id ? 'accent' : 'muted'}>
+                {t(label)}
+              </Txt>
+            </OnSelected>
           </Press>
         ))}
       </View>

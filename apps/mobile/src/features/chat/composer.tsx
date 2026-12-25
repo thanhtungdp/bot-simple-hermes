@@ -56,7 +56,8 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
   const key = placeKey(place)
   const text = useChat((state) => state.drafts[key] ?? '')
   const input = useRef<ComponentRef<typeof TextInput>>(null)
-  const [first] = useState(text)
+  /** Chữ app đặt vào ô lần gần nhất. Đổi sang chữ khác là điện thoại chép đè lên chữ đang gõ. */
+  const [base, setBase] = useState(text)
   const typed = useRef(text)
   const [forced, setForced] = useState<Forced>()
   const [caret, setCaret] = useState(text.length)
@@ -70,6 +71,7 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
   const put = (next: Forced) => {
     typed.current = next.text
     setForced(next)
+    setBase(next.text)
     setCaret(next.selection?.start ?? next.text.length)
     engine.drafts.setText(key, next.text)
   }
@@ -78,6 +80,7 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
     if (text === typed.current) return
     typed.current = text
     setForced({ text })
+    setBase(text)
     setCaret(text.length)
   }, [text])
   const focus = useChat((state) => state.focus)
@@ -137,7 +140,7 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
         <TextInput
           ref={input}
           multiline
-          defaultValue={first}
+          defaultValue={base}
           {...(forced && { value: forced.text, selection: forced.selection })}
           onChangeText={(next) => {
             typed.current = next

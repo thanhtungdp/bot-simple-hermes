@@ -41,6 +41,29 @@ export function useLook(): Look {
   return value
 }
 
+const onSelected = new WeakMap<Look, Look>()
+
+/**
+ * Phần nằm trên nền của mục đang chọn. Vài theme dùng nền đậm nên chữ và biểu tượng phải đổi màu
+ * theo, giống `row-selected` trên web.
+ */
+export function OnSelected({ when = true, children }: { when?: boolean; children: ReactNode }) {
+  const look = useLook()
+  let value = look
+  if (when) {
+    value = onSelected.get(look) ?? {
+      ...look,
+      ink: look.selectedInk,
+      muted: look.selectedMuted,
+      accent: look.selectedAccent,
+      onAccent: look.selected,
+      secondary: look.selected,
+    }
+    onSelected.set(look, value)
+  }
+  return <Context value={value}>{children}</Context>
+}
+
 type Styles = Record<string, ViewStyle | TextStyle | ImageStyle>
 
 /** Mỗi theme chỉ dựng bộ kiểu một lần, mọi dòng tin dùng chung. */

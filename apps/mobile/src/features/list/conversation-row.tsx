@@ -1,4 +1,5 @@
 import { activeRun, unreadOf } from '@simple/chat-core'
+import type { Conversation } from '@simple/contracts'
 import { previewOf, shortTime } from '@simple/i18n'
 import * as Haptics from 'expo-haptics'
 import { memo } from 'react'
@@ -8,7 +9,7 @@ import { useActivity } from '../../lib/use-activity'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
-import { makeStyles, useLook } from '../../state/theme'
+import { makeStyles, OnSelected, useLook } from '../../state/theme'
 import { Dots } from '../../ui/dots'
 import { ConversationFace } from '../../ui/faces'
 import { Icon } from '../../ui/icon'
@@ -51,27 +52,11 @@ export const ConversationRow = memo(function ConversationRow({
   open: boolean
   onHold: (id: string) => void
 }) {
-  const { t, locale } = useLocale()
-  const me = useMe()
   const engine = useEngine()
   const go = useGo()
-  const look = useLook()
   const styles = useStyles()
   const item = useChat((state) => state.conversations.find((room) => room.id === id))
-  const run = useChat((state) => activeRun(state.runs[id]))
-  const draft = useChat((state) => state.drafts[id])
-  const activity = useActivity({ conversationId: id })
   if (!item) return null
-  const { lastMessage: last, muted, pinned, title } = item
-  const channel = item.kind === 'channel'
-  const mine = last?.sender.id === me.id
-  const sender = mine ? `${t('chat.you')}: ` : channel && last ? `${last.sender.name}: ` : ''
-  const subtitle = channel
-    ? t('channel.size', { people: item.memberCount, bots: item.agents.length })
-    : (item.agent?.role ?? t('person.direct'))
-  const said = last && (last.erased ? t('message.erased') : sender + previewOf(last, t))
-  const unread = unreadOf(item)
-  const bold = unread > 0 && !muted
   return (
     <Press
       // Chạm ngón tay xuống là đọc sẵn tin từ máy, nhấc lên thì khung chat đã có dữ liệu.
@@ -83,6 +68,34 @@ export const ConversationRow = memo(function ConversationRow({
       }}
       style={[styles.row, open && styles.open]}
     >
+      <OnSelected when={open}>
+        <Inside item={item} />
+      </OnSelected>
+    </Press>
+  )
+})
+
+function Inside({ item }: { item: Conversation }) {
+  const { t, locale } = useLocale()
+  const me = useMe()
+  const look = useLook()
+  const styles = useStyles()
+  const { id } = item
+  const run = useChat((state) => activeRun(state.runs[id]))
+  const draft = useChat((state) => state.drafts[id])
+  const activity = useActivity({ conversationId: id })
+  const { lastMessage: last, muted, pinned, title } = item
+  const channel = item.kind === 'channel'
+  const mine = last?.sender.id === me.id
+  const sender = mine ? `${t('chat.you')}: ` : channel && last ? `${last.sender.name}: ` : ''
+  const subtitle = channel
+    ? t('channel.size', { people: item.memberCount, bots: item.agents.length })
+    : (item.agent?.role ?? t('person.direct'))
+  const said = last && (last.erased ? t('message.erased') : sender + previewOf(last, t))
+  const unread = unreadOf(item)
+  const bold = unread > 0 && !muted
+  return (
+    <>
       <ConversationFace conversation={item} run={run} size={50} />
       <View style={styles.body}>
         <View style={styles.line}>
@@ -127,6 +140,6 @@ export const ConversationRow = memo(function ConversationRow({
           )}
         </View>
       </View>
-    </Press>
+    </>
   )
-})
+}
