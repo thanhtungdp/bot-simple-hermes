@@ -27,7 +27,13 @@ export function TheirRow(props: {
       <div className="w-9 shrink-0" aria-hidden="true">
         {props.showFace &&
           (agent ? (
-            <BotFace color={agent.color} shape={agent.shape} mood={mood} size={36} />
+            <BotFace
+              color={agent.color}
+              shape={agent.shape}
+              avatar={agent.avatar}
+              mood={mood}
+              size={36}
+            />
           ) : (
             <PersonFace id={props.senderId ?? null} name={name} size={36} />
           ))}

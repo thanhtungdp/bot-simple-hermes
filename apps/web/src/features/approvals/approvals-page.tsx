@@ -17,7 +17,7 @@ function ApprovalItem({ approval }: { approval: PendingApproval }) {
   return (
     <li className="flex flex-col gap-3 rounded-[28px] bg-card p-5">
       <div className="flex items-center gap-3">
-        <BotFace color={agent.color} shape={agent.shape} mood="ask" />
+        <BotFace color={agent.color} shape={agent.shape} avatar={agent.avatar} mood="ask" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{agent.name}</p>
           <p className="truncate text-sm text-muted">
@@ -42,7 +42,7 @@ function ReviewItem({ review }: { review: PendingReview }) {
   return (
     <li className="flex flex-col gap-3 rounded-[28px] bg-card p-5">
       <div className="flex items-center gap-3">
-        <BotFace color={agent.color} shape={agent.shape} mood="ask" />
+        <BotFace color={agent.color} shape={agent.shape} avatar={agent.avatar} mood="ask" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{agent.name}</p>
           <p className="truncate text-sm text-muted">

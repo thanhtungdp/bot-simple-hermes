@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.20.1"
+    "version": "0.21.0"
   },
   "security": [
     {
@@ -3364,6 +3364,20 @@
                         }
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh của kênh nhóm, thay cho icon.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -3390,6 +3404,20 @@
                                 "square",
                                 "hex"
                               ]
+                            },
+                            "avatar": {
+                              "default": null,
+                              "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -3397,7 +3425,8 @@
                             "name",
                             "role",
                             "color",
-                            "shape"
+                            "shape",
+                            "avatar"
                           ],
                           "additionalProperties": false
                         },
@@ -3460,6 +3489,20 @@
                               "square",
                               "hex"
                             ]
+                          },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -3467,7 +3510,8 @@
                           "name",
                           "role",
                           "color",
-                          "shape"
+                          "shape",
+                          "avatar"
                         ],
                         "additionalProperties": false
                       },
@@ -4170,6 +4214,7 @@
                     "kind",
                     "title",
                     "look",
+                    "avatar",
                     "agent",
                     "peer",
                     "agents",
@@ -4311,6 +4356,20 @@
                               }
                             ]
                           },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh của kênh nhóm, thay cho icon.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "agent": {
                             "anyOf": [
                               {
@@ -4337,6 +4396,20 @@
                                       "square",
                                       "hex"
                                     ]
+                                  },
+                                  "avatar": {
+                                    "default": null,
+                                    "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -4344,7 +4417,8 @@
                                   "name",
                                   "role",
                                   "color",
-                                  "shape"
+                                  "shape",
+                                  "avatar"
                                 ],
                                 "additionalProperties": false
                               },
@@ -4407,6 +4481,20 @@
                                     "square",
                                     "hex"
                                   ]
+                                },
+                                "avatar": {
+                                  "default": null,
+                                  "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -4414,7 +4502,8 @@
                                 "name",
                                 "role",
                                 "color",
-                                "shape"
+                                "shape",
+                                "avatar"
                               ],
                               "additionalProperties": false
                             },
@@ -5117,6 +5206,7 @@
                           "kind",
                           "title",
                           "look",
+                          "avatar",
                           "agent",
                           "peer",
                           "agents",
@@ -5290,6 +5380,20 @@
                         }
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh của kênh nhóm, thay cho icon.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -5316,6 +5420,20 @@
                                 "square",
                                 "hex"
                               ]
+                            },
+                            "avatar": {
+                              "default": null,
+                              "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -5323,7 +5441,8 @@
                             "name",
                             "role",
                             "color",
-                            "shape"
+                            "shape",
+                            "avatar"
                           ],
                           "additionalProperties": false
                         },
@@ -5386,6 +5505,20 @@
                               "square",
                               "hex"
                             ]
+                          },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -5393,7 +5526,8 @@
                           "name",
                           "role",
                           "color",
-                          "shape"
+                          "shape",
+                          "avatar"
                         ],
                         "additionalProperties": false
                       },
@@ -6096,6 +6230,7 @@
                     "kind",
                     "title",
                     "look",
+                    "avatar",
                     "agent",
                     "peer",
                     "agents",
@@ -8744,7 +8879,7 @@
     "/v1/conversations/{id}": {
       "patch": {
         "operationId": "chat.renameChannel",
-        "summary": "Đổi tên, icon và màu của kênh nhóm",
+        "summary": "Đổi tên, ảnh đại diện, icon và màu của kênh nhóm",
         "tags": [
           "chat"
         ],
@@ -8817,6 +8952,22 @@
                           "icon",
                           "color"
                         ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "avatar": {
+                    "description": "Ảnh đại diện, gửi null để bỏ ảnh",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 900000,
+                        "format": "base64",
+                        "contentEncoding": "base64",
+                        "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
                       },
                       {
                         "type": "null"
@@ -8895,6 +9046,20 @@
                         }
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh của kênh nhóm, thay cho icon.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -8921,6 +9086,20 @@
                                 "square",
                                 "hex"
                               ]
+                            },
+                            "avatar": {
+                              "default": null,
+                              "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -8928,7 +9107,8 @@
                             "name",
                             "role",
                             "color",
-                            "shape"
+                            "shape",
+                            "avatar"
                           ],
                           "additionalProperties": false
                         },
@@ -8991,6 +9171,20 @@
                               "square",
                               "hex"
                             ]
+                          },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -8998,7 +9192,8 @@
                           "name",
                           "role",
                           "color",
-                          "shape"
+                          "shape",
+                          "avatar"
                         ],
                         "additionalProperties": false
                       },
@@ -9701,6 +9896,7 @@
                     "kind",
                     "title",
                     "look",
+                    "avatar",
                     "agent",
                     "peer",
                     "agents",
@@ -10139,6 +10335,20 @@
                         }
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh của kênh nhóm, thay cho icon.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -10165,6 +10375,20 @@
                                 "square",
                                 "hex"
                               ]
+                            },
+                            "avatar": {
+                              "default": null,
+                              "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -10172,7 +10396,8 @@
                             "name",
                             "role",
                             "color",
-                            "shape"
+                            "shape",
+                            "avatar"
                           ],
                           "additionalProperties": false
                         },
@@ -10235,6 +10460,20 @@
                               "square",
                               "hex"
                             ]
+                          },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -10242,7 +10481,8 @@
                           "name",
                           "role",
                           "color",
-                          "shape"
+                          "shape",
+                          "avatar"
                         ],
                         "additionalProperties": false
                       },
@@ -10945,6 +11185,7 @@
                     "kind",
                     "title",
                     "look",
+                    "avatar",
                     "agent",
                     "peer",
                     "agents",
@@ -11143,6 +11384,20 @@
                         }
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh của kênh nhóm, thay cho icon.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -11169,6 +11424,20 @@
                                 "square",
                                 "hex"
                               ]
+                            },
+                            "avatar": {
+                              "default": null,
+                              "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -11176,7 +11445,8 @@
                             "name",
                             "role",
                             "color",
-                            "shape"
+                            "shape",
+                            "avatar"
                           ],
                           "additionalProperties": false
                         },
@@ -11239,6 +11509,20 @@
                               "square",
                               "hex"
                             ]
+                          },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -11246,7 +11530,8 @@
                           "name",
                           "role",
                           "color",
-                          "shape"
+                          "shape",
+                          "avatar"
                         ],
                         "additionalProperties": false
                       },
@@ -11949,6 +12234,7 @@
                     "kind",
                     "title",
                     "look",
+                    "avatar",
                     "agent",
                     "peer",
                     "agents",
@@ -13007,6 +13293,20 @@
                         }
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh của kênh nhóm, thay cho icon.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -13033,6 +13333,20 @@
                                 "square",
                                 "hex"
                               ]
+                            },
+                            "avatar": {
+                              "default": null,
+                              "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -13040,7 +13354,8 @@
                             "name",
                             "role",
                             "color",
-                            "shape"
+                            "shape",
+                            "avatar"
                           ],
                           "additionalProperties": false
                         },
@@ -13103,6 +13418,20 @@
                               "square",
                               "hex"
                             ]
+                          },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -13110,7 +13439,8 @@
                           "name",
                           "role",
                           "color",
-                          "shape"
+                          "shape",
+                          "avatar"
                         ],
                         "additionalProperties": false
                       },
@@ -13813,6 +14143,7 @@
                     "kind",
                     "title",
                     "look",
+                    "avatar",
                     "agent",
                     "peer",
                     "agents",
@@ -16166,6 +16497,20 @@
                         "hex"
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "enabled": {
                       "type": "boolean"
                     },
@@ -16249,6 +16594,7 @@
                     "role",
                     "color",
                     "shape",
+                    "avatar",
                     "enabled",
                     "access",
                     "approver",
@@ -16359,6 +16705,20 @@
                               "hex"
                             ]
                           },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "enabled": {
                             "type": "boolean"
                           },
@@ -16442,6 +16802,7 @@
                           "role",
                           "color",
                           "shape",
+                          "avatar",
                           "enabled",
                           "access",
                           "approver",
@@ -17495,7 +17856,7 @@
     "/v1/agents/{id}": {
       "patch": {
         "operationId": "agents.update",
-        "summary": "Sửa bot: tên, hình, bật tắt, cách nhớ, cách xử lý khi bận, ai được dùng và ai duyệt lệnh",
+        "summary": "Sửa bot: tên, hình, ảnh đại diện, bật tắt, cách nhớ, cách xử lý khi bận, ai được dùng và ai duyệt lệnh",
         "tags": [
           "agents"
         ],
@@ -17604,6 +17965,22 @@
                       }
                     ]
                   },
+                  "avatar": {
+                    "description": "Ảnh đại diện, gửi null để về hình khối",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 900000,
+                        "format": "base64",
+                        "contentEncoding": "base64",
+                        "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "enabled": {
                     "type": "boolean"
                   },
@@ -17677,6 +18054,20 @@
                         "round",
                         "square",
                         "hex"
+                      ]
+                    },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
                     },
                     "enabled": {
@@ -17762,6 +18153,7 @@
                     "role",
                     "color",
                     "shape",
+                    "avatar",
                     "enabled",
                     "access",
                     "approver",
@@ -18002,6 +18394,20 @@
                         }
                       ]
                     },
+                    "avatar": {
+                      "default": null,
+                      "description": "Ảnh của kênh nhóm, thay cho icon.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "agent": {
                       "anyOf": [
                         {
@@ -18028,6 +18434,20 @@
                                 "square",
                                 "hex"
                               ]
+                            },
+                            "avatar": {
+                              "default": null,
+                              "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -18035,7 +18455,8 @@
                             "name",
                             "role",
                             "color",
-                            "shape"
+                            "shape",
+                            "avatar"
                           ],
                           "additionalProperties": false
                         },
@@ -18098,6 +18519,20 @@
                               "square",
                               "hex"
                             ]
+                          },
+                          "avatar": {
+                            "default": null,
+                            "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -18105,7 +18540,8 @@
                           "name",
                           "role",
                           "color",
-                          "shape"
+                          "shape",
+                          "avatar"
                         ],
                         "additionalProperties": false
                       },
@@ -18808,6 +19244,7 @@
                     "kind",
                     "title",
                     "look",
+                    "avatar",
                     "agent",
                     "peer",
                     "agents",
@@ -20444,6 +20881,20 @@
                                   "square",
                                   "hex"
                                 ]
+                              },
+                              "avatar": {
+                                "default": null,
+                                "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -20451,7 +20902,8 @@
                               "name",
                               "role",
                               "color",
-                              "shape"
+                              "shape",
+                              "avatar"
                             ],
                             "additionalProperties": false
                           },
@@ -21107,6 +21559,20 @@
                                   "square",
                                   "hex"
                                 ]
+                              },
+                              "avatar": {
+                                "default": null,
+                                "description": "Ảnh thay cho hình khối. Rỗng là không có.",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -21114,7 +21580,8 @@
                               "name",
                               "role",
                               "color",
-                              "shape"
+                              "shape",
+                              "avatar"
                             ],
                             "additionalProperties": false
                           },

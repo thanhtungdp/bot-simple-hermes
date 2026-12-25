@@ -45,7 +45,12 @@ export function AccountBots({
                 onChange={(on) => onChange(agent.id, on)}
                 label={
                   <>
-                    <BotFace color={agent.color} shape={agent.shape} size={34} />
+                    <BotFace
+                      color={agent.color}
+                      shape={agent.shape}
+                      avatar={agent.avatar}
+                      size={34}
+                    />
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{agent.name}</span>
                       {fixed && <span className="block text-[13px] text-muted">{why(reach)}</span>}

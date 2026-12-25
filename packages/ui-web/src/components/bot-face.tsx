@@ -1,16 +1,20 @@
 import {
+  BOT_CORNERS,
   BOT_INK,
   BOT_SCREEN_LIGHT,
   BOT_SHAPES,
   BOT_VIEWBOX,
   type BotMood,
   type BotShapeName,
+  BUSY_MOODS,
 } from '@simple/brand'
 import './bot-face.css'
 
 export interface BotFaceProps {
   color: string
   shape: BotShapeName
+  /** Mã ảnh thay cho hình khối. */
+  avatar?: string | null
   mood?: BotMood
   size?: number
 }
@@ -29,7 +33,28 @@ function Eyes({ mood }: { mood: BotMood }) {
 }
 
 /** Nhìn mặt bot là biết đang làm gì: rảnh, đang nghĩ, đang làm, chờ duyệt, xong, tạm dừng. */
-export function BotFace({ color, shape, mood = 'idle', size = 44 }: BotFaceProps) {
+export function BotFace({ avatar, ...look }: BotFaceProps) {
+  const { shape, mood = 'idle', size = 44 } = look
+  if (!avatar) return <DrawnFace {...look} />
+  return (
+    <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
+      <img
+        src={`/v1/avatars/${avatar}`}
+        alt=""
+        loading="lazy"
+        className="size-full object-cover"
+        style={{ borderRadius: size * BOT_CORNERS[shape] }}
+      />
+      {BUSY_MOODS.includes(mood) && (
+        <span className="absolute -right-1 -bottom-1">
+          <DrawnFace {...look} size={Math.max(18, size * 0.46)} />
+        </span>
+      )}
+    </span>
+  )
+}
+
+function DrawnFace({ color, shape, mood = 'idle', size = 44 }: Omit<BotFaceProps, 'avatar'>) {
   return (
     <svg
       aria-hidden="true"

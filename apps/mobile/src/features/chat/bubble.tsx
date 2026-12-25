@@ -51,7 +51,13 @@ export function TheirRow(
       <View style={styles.face}>
         {props.showFace &&
           (agent ? (
-            <BotFace color={agent.color} shape={agent.shape} mood={mood} size={FACE} />
+            <BotFace
+              color={agent.color}
+              shape={agent.shape}
+              avatar={agent.avatar}
+              mood={mood}
+              size={FACE}
+            />
           ) : (
             <PersonFace id={props.senderId ?? null} name={name} size={FACE} />
           ))}

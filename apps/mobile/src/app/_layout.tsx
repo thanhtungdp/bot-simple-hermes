@@ -1,3 +1,4 @@
+import { setStyle } from 'expo-navigation-bar'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
@@ -6,9 +7,10 @@ import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { useSystemAppearance } from '../state/appearance'
 import { LocaleProvider } from '../state/locale'
 import { SessionProvider, useSession } from '../state/session'
-import { ThemeProvider } from '../state/theme'
+import { ThemeProvider, useLook } from '../state/theme'
 import { Toaster } from '../ui/toast'
 
 void SplashScreen.preventAutoHideAsync()
@@ -34,6 +36,16 @@ function Screens() {
   )
 }
 
+/** Chữ trên thanh trạng thái và thanh điều hướng của máy đổi theo nền. */
+function Bars() {
+  const { dark } = useLook()
+  useSystemAppearance()
+  useEffect(() => {
+    if (process.env.EXPO_OS === 'android') setStyle(dark ? 'light' : 'dark')
+  }, [dark])
+  return <StatusBar style={dark ? 'light' : 'dark'} />
+}
+
 export default function Root() {
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -42,7 +54,7 @@ export default function Root() {
           <LocaleProvider>
             <SessionProvider>
               <ThemeProvider>
-                <StatusBar style="dark" />
+                <Bars />
                 <Screens />
                 <Toaster />
               </ThemeProvider>

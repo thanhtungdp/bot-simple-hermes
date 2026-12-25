@@ -39,7 +39,7 @@ export function MentionMenu(props: {
             )}
           >
             {look ? (
-              <BotFace color={look.color} shape={look.shape} size={30} />
+              <BotFace color={look.color} shape={look.shape} avatar={look.avatar} size={30} />
             ) : (
               <PersonFace id={option.id} name={option.name} size={30} />
             )}

@@ -1,7 +1,7 @@
 import { api, describeError } from '@simple/chat-core'
 import type { Agent, Emoji } from '@simple/contracts'
 import { REACTIONS } from '@simple/contracts/limits'
-import { Button, Dialog, Select, Switch, toast } from '@simple/ui-web'
+import { BotFace, Button, Dialog, Select, Switch, toast } from '@simple/ui-web'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useTask } from '../../lib/use-task'
@@ -11,12 +11,14 @@ import { Section } from '../room/section'
 import { BotUsageView } from '../usage/bot-usage'
 import { BotLookFields, trimmed } from './bot-look-fields'
 import { BotTokenCard } from './bot-token'
+import { ImageField } from './image-field'
 import { InstructionsField } from './instructions-field'
 import { ModelField } from './model-field'
 import { ScreenField } from './screen-field'
 import { SkillList } from './skill-list'
 import { VoiceField } from './voice-field'
 
+const AVATAR_PX = 512
 const BUSY_MODES = ['queue', 'steer', 'interrupt'] as const
 const MEMORIES = ['thread', 'channel'] as const
 
@@ -51,6 +53,7 @@ export function EditBotDialog({
 }) {
   const { t } = useLocale()
   const [look, setLook] = useState(trimmed(agent))
+  const [avatar, setAvatar] = useState(agent.avatar)
   const [enabled, setEnabled] = useState(agent.enabled)
   const [access, setAccess] = useState(agent.access)
   const [approver, setApprover] = useState(agent.approver)
@@ -91,7 +94,19 @@ export function EditBotDialog({
   return (
     <Dialog open onClose={onClose} title={agent.name} closeLabel={t('common.close')}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <BotLookFields value={look} onChange={setLook} />
+        <ImageField
+          label={t('bots.photo')}
+          hint={t('bots.photoHint')}
+          maxPx={AVATAR_PX}
+          hasImage={Boolean(avatar)}
+          onSave={async (image) => {
+            const saved = await api.updateAgent(agent.id, { avatar: image })
+            setAvatar(saved.avatar)
+            await onSaved()
+          }}
+          preview={<BotFace color={look.color} shape={look.shape} avatar={avatar} size={72} />}
+        />
+        <BotLookFields value={look} avatar={avatar} onChange={setLook} />
         <Select
           label={t('bots.access')}
           hint={t('bots.accessHint')}

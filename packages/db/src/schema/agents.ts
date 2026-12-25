@@ -40,6 +40,8 @@ export const agents = pgTable('agents', {
   role: text('role').notNull().default(''),
   color: text('color').notNull(),
   shape: text('shape', { enum: ['round', 'square', 'hex'] }).notNull(),
+  /** Mã ảnh đại diện trong kho file. Trống là dùng hình khối. */
+  avatar: uuid('avatar'),
   enabled: boolean('enabled').notNull().default(true),
   access: text('access', { enum: ['everyone', 'restricted'] })
     .notNull()

@@ -88,6 +88,7 @@ export async function findConversations(
     wallpaper,
     ttlHours: MessageTtl.nullable().parse(conversation.ttlHours),
     look: conversation.look,
+    avatar: conversation.avatar,
     topicsEnabled: conversation.topicsEnabled,
     topics: topics.get(conversation.id) ?? [],
     createdAt: conversation.createdAt.toISOString(),

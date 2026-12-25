@@ -114,7 +114,13 @@ function OpenCall({ call }: { call: CallState }) {
       >
         <Pulse phase={phase}>
           {agent && (
-            <BotFace color={agent.color} shape={agent.shape} mood={MOODS[phase]} size={92} />
+            <BotFace
+              color={agent.color}
+              shape={agent.shape}
+              avatar={agent.avatar}
+              mood={MOODS[phase]}
+              size={92}
+            />
           )}
         </Pulse>
         <div className="flex flex-col items-center">
@@ -183,7 +189,13 @@ function ActiveCall({ call }: { call: CallState }) {
         className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
       >
         {agent && (
-          <BotFace color={agent.color} shape={agent.shape} mood={MOODS[call.phase]} size={34} />
+          <BotFace
+            color={agent.color}
+            shape={agent.shape}
+            avatar={agent.avatar}
+            mood={MOODS[call.phase]}
+            size={34}
+          />
         )}
         <span className="min-w-0 truncate font-bold">{title}</span>
         <Status call={call} />

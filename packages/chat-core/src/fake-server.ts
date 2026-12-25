@@ -52,6 +52,7 @@ export function createServer() {
     id: ROOM,
     kind: 'direct',
     title: 'Bot',
+    avatar: null,
     agent: null,
     peer: null,
     agents: [],

@@ -123,7 +123,7 @@ function AgentRow({ agent }: { agent: Agent }) {
   }
   return (
     <button type="button" onClick={open} className={cx(rowClass, 'hover:bg-hover')}>
-      <BotFace color={agent.color} shape={agent.shape} mood="sleep" />
+      <BotFace color={agent.color} shape={agent.shape} avatar={agent.avatar} mood="sleep" />
       <span className="min-w-0">
         <span className="block truncate font-semibold">{agent.name}</span>
         <span className="block truncate text-sm text-muted">{agent.role}</span>

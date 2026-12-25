@@ -35,7 +35,7 @@ export function Toggle(props: {
         value={value}
         disabled={disabled}
         onValueChange={onChange}
-        trackColor={{ true: look.accent, false: look.line }}
+        trackColor={{ true: look.accent, false: look.dark ? look.fieldLine : look.line }}
         thumbColor={look.surface}
       />
     </View>

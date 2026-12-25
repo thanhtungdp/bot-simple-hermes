@@ -176,6 +176,13 @@
       "when": 1798213869420,
       "tag": "0024_shared_library",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798217784634,
+      "tag": "0025_avatars",
+      "breakpoints": true
     }
   ]
 }

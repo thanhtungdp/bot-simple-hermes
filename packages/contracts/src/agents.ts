@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Id, Timestamp } from './common'
+import { AvatarId, Id, Timestamp } from './common'
 import { Emoji } from './emoji'
 
 export const BotShape = z.enum(['round', 'square', 'hex'])
@@ -31,6 +31,7 @@ export const Agent = z.object({
   role: z.string(),
   color: z.string(),
   shape: BotShape,
+  avatar: AvatarId.default(null).describe('Ảnh thay cho hình khối. Rỗng là không có.'),
   enabled: z.boolean(),
   access: AgentAccess,
   approver: AgentApprover,

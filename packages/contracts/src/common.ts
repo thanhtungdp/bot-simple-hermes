@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 export const Id = z.uuid()
 export const Timestamp = z.iso.datetime()
+/** Mã ảnh đại diện, đổi ảnh là đổi mã. Trống thì dùng hình có sẵn. */
+export const AvatarId = Id.nullable()
 export const Ok = z.object({ ok: z.literal(true) })
 export const OK: z.infer<typeof Ok> = { ok: true }
 

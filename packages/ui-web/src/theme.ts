@@ -17,9 +17,11 @@ export function applyTheme(
   root = document.documentElement,
 ) {
   root.dataset.style = theme.style
+  // Thanh cuộn, ô chọn ngày giờ của trình duyệt cũng đổi theo.
+  root.style.colorScheme = theme.dark ? 'dark' : 'light'
   const variables = {
     ...themeVariables(theme),
-    ...readingVariables(reading),
+    ...readingVariables(reading, theme.dark),
     ...wallpaperVariables(theme, reading, wallpaper),
   }
   for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value)

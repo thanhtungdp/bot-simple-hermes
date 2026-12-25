@@ -52,7 +52,13 @@ export function ThreadLink({ message, thread }: { message: Message; thread: Thre
   return (
     <Press onPress={() => go.thread(message.conversationId, message.id)} style={styles.link}>
       {agent ? (
-        <BotFace color={agent.color} shape={agent.shape} mood={moodOf(run)} size={26} />
+        <BotFace
+          color={agent.color}
+          shape={agent.shape}
+          avatar={agent.avatar}
+          mood={moodOf(run)}
+          size={26}
+        />
       ) : (
         last && <PersonFace id={last.sender.id} name={last.sender.name} size={26} />
       )}

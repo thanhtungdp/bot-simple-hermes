@@ -118,6 +118,7 @@ export function ScreenPanel({ agent, onClose }: { agent: AgentLook; onClose: () 
         <BotFace
           color={agent.color}
           shape={agent.shape}
+          avatar={agent.avatar}
           mood={mine ? 'sleep' : 'working'}
           size={36}
         />

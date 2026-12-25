@@ -6,11 +6,12 @@ import {
   themeById,
   wallpaperById,
 } from '@simple/brand'
-import { api } from '@simple/chat-core'
+import { APPEARANCES, api, appearance, setAppearance } from '@simple/chat-core'
 import type { Me } from '@simple/contracts'
 import { LOCALES } from '@simple/i18n'
 import Constants from 'expo-constants'
 import { Text, View } from 'react-native'
+import { useStore } from 'zustand'
 import { useAct } from '../../lib/act'
 import { useTask } from '../../lib/use-task'
 import { useLocale } from '../../state/locale'
@@ -40,7 +41,8 @@ const paint = (color: string) =>
 
 function ThemeSample({ id }: { id: string }) {
   const styles = useStyles()
-  const look = nativeTheme(themeById(id), DEFAULT_READING, wallpaperById(undefined))
+  const { dark } = useLook()
+  const look = nativeTheme(themeById(id, dark), DEFAULT_READING, wallpaperById(undefined))
   return (
     <View style={[styles.sample, paint(look.backdrop ?? look.wall)]}>
       <View style={[styles.bubble, { backgroundColor: look.bubbleThem }]} />
@@ -63,6 +65,7 @@ export function SettingsScreen() {
   const styles = useStyles()
   const { busy, run } = useTask()
   const { reading } = me
+  const mode = useStore(appearance, (state) => state.mode)
   /** Đổi ngay để thấy kết quả, lưu không được thì trả lại như cũ. */
   const change = <K extends 'theme' | 'reading'>(
     key: K,
@@ -102,6 +105,15 @@ export function SettingsScreen() {
         </View>
       </Card>
       <PushCard />
+      <Card title={t('appearance.title')}>
+        <Choices
+          label={t('appearance.title')}
+          basis={90}
+          value={mode}
+          options={APPEARANCES.map((value) => ({ value, label: t(`appearance.${value}`) }))}
+          onChange={setAppearance}
+        />
+      </Card>
       <Card title={t('settings.theme')}>
         <Choices
           label={t('settings.theme')}

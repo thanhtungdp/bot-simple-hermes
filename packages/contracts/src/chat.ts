@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Agent, Approval } from './agents'
-import { Id, Timestamp } from './common'
+import { AvatarId, Id, Timestamp } from './common'
 import { Emoji } from './emoji'
 import { FileGroup, FileInfo } from './files'
 import { MAX_MESSAGE_LENGTH, MESSAGE_TTLS } from './limits'
@@ -67,7 +67,14 @@ export const Message = z.object({
 })
 export type Message = z.infer<typeof Message>
 
-export const AgentLook = Agent.pick({ id: true, name: true, role: true, color: true, shape: true })
+export const AgentLook = Agent.pick({
+  id: true,
+  name: true,
+  role: true,
+  color: true,
+  shape: true,
+  avatar: true,
+})
 export type AgentLook = z.infer<typeof AgentLook>
 
 /** Lệnh đang chờ quản trị duyệt, kèm đủ thông tin để quyết định mà không cần mở cuộc trò chuyện. */
@@ -138,6 +145,7 @@ export const Conversation = z.object({
   kind: ConversationKind,
   title: z.string(),
   look: ChannelLook.nullable().default(null).describe('Rỗng là hình mặc định.'),
+  avatar: AvatarId.default(null).describe('Ảnh của kênh nhóm, thay cho icon.'),
   agent: AgentLook.nullable().describe('Bot của cuộc nhắn riêng với bot.'),
   peer: Person.nullable()
     .default(null)

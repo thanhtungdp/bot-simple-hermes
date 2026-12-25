@@ -181,6 +181,18 @@ export const chat = {
   'image.choose': 'Choose image',
   'image.change': 'Change image',
   'image.remove': 'Remove image',
+  'appearance.title': 'Light or dark',
+  'appearance.light': 'Light',
+  'appearance.dark': 'Dark',
+  'appearance.auto': 'Match device',
+  'appearance.hint':
+    'Applies to this device only. Each theme below has both a light and a dark version.',
+  'channel.photo': 'Group photo',
+  'channel.photoHint': 'Shown instead of the icon everywhere. Remove it to go back to the icon.',
+  'bots.photo': 'Photo',
+  'bots.photoHint':
+    'Shown instead of the drawn face. A small bot face still appears in the corner while it works.',
+  'bots.photoEdit': 'Change bot photo',
   'image.unreadable': 'This image could not be read. Choose a PNG or JPG.',
 
   'common.next': 'Next',

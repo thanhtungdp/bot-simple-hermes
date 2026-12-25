@@ -8,7 +8,7 @@ import { useAct } from '../../lib/act'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
-import { makeStyles } from '../../state/theme'
+import { makeStyles, useLook } from '../../state/theme'
 import { Choices } from '../../ui/choices'
 import { Picker } from '../../ui/picker'
 import { Txt } from '../../ui/text'
@@ -26,7 +26,12 @@ const useStyles = makeStyles(() => ({
 function Sample({ wallpaper }: { wallpaper: string | null | undefined }) {
   const styles = useStyles()
   const { theme, reading } = useMe()
-  const { backdrop, wall, sheet } = nativeTheme(themeById(theme), reading, wallpaperById(wallpaper))
+  const { dark } = useLook()
+  const { backdrop, wall, sheet } = nativeTheme(
+    themeById(theme, dark),
+    reading,
+    wallpaperById(wallpaper),
+  )
   return (
     <View
       style={[styles.sample, { backgroundColor: wall }, backdrop && { backgroundImage: backdrop }]}

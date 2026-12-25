@@ -31,8 +31,8 @@ export function UsageCard({ agents }: { agents: Agent[] }) {
   const shares = items?.flatMap((item) => {
     const agent = agents.find(({ id }) => id === item.agentId)
     if (!agent) return []
-    const { id: key, name, color, shape } = agent
-    const face = <BotFace color={color} shape={shape} mood="idle" />
+    const { id: key, name, color, shape, avatar } = agent
+    const face = <BotFace color={color} shape={shape} avatar={avatar} mood="idle" />
     return [{ ...item, key, name, face, onOpen: () => setOpen(agent) }]
   })
   return (

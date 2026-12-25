@@ -73,7 +73,12 @@ export function PeoplePicker({
               onChange={() => onChange({ ...value, agents: toggle(value.agents, agent.id) })}
               label={
                 <>
-                  <BotFace color={agent.color} shape={agent.shape} size={32} />
+                  <BotFace
+                    color={agent.color}
+                    shape={agent.shape}
+                    avatar={agent.avatar}
+                    size={32}
+                  />
                   <span className="truncate">{agent.name}</span>
                 </>
               }

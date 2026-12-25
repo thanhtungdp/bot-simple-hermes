@@ -1,5 +1,6 @@
 /** Phần chat không dính tới màn hình: web và app điện thoại cùng dùng một bản. */
 export * from './api'
+export * from './appearance'
 export * from './board-store'
 export * from './bot-status'
 export * from './call'

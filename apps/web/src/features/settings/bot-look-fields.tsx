@@ -22,9 +22,12 @@ const SHAPES = [
 /** Tên, việc phụ trách và ngoại hình. Tạo bot và sửa bot dùng chung. */
 export function BotLookFields({
   value,
+  avatar,
   onChange,
 }: {
   value: BotLook
+  /** Đã có ảnh thì khỏi vẽ hình khối lớn ở trên. */
+  avatar?: string | null
   onChange: (value: BotLook) => void
 }) {
   const { t } = useLocale()
@@ -32,9 +35,11 @@ export function BotLookFields({
   const set = (change: Partial<BotLook>) => onChange({ ...value, ...change })
   return (
     <>
-      <div className="flex justify-center py-1">
-        <BotFace color={color} shape={shape} size={88} />
-      </div>
+      {avatar === undefined && (
+        <div className="flex justify-center py-1">
+          <BotFace color={color} shape={shape} size={88} />
+        </div>
+      )}
       <TextField
         label={t('bots.name')}
         required

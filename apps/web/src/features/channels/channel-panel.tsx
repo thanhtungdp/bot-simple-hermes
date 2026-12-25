@@ -154,7 +154,14 @@ export function ChannelPanel({
             {agents.map((agent) => (
               <Row
                 key={agent.id}
-                face={<BotFace color={agent.color} shape={agent.shape} size={36} />}
+                face={
+                  <BotFace
+                    color={agent.color}
+                    shape={agent.shape}
+                    avatar={agent.avatar}
+                    size={36}
+                  />
+                }
                 name={agent.name}
                 detail={agent.role}
                 onRemove={canManage ? () => void change({ removeAgents: [agent.id] }) : undefined}

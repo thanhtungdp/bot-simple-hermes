@@ -48,7 +48,7 @@ const useStyles = makeStyles((look) => ({
 
 export function Face({ item, size }: { item: Contact; size?: number }) {
   return item.kind === 'agent' ? (
-    <BotFace color={item.who.color} shape={item.who.shape} size={size} />
+    <BotFace color={item.who.color} shape={item.who.shape} avatar={item.who.avatar} size={size} />
   ) : (
     <PersonFace id={item.id} name={item.name} size={size} />
   )

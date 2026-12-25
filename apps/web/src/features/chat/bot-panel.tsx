@@ -33,7 +33,15 @@ export function BotPanel({
       <RoomPanel
         title={t('chat.info')}
         conversation={conversation}
-        face={<BotFace color={agent.color} shape={agent.shape} mood={moodOf(active)} size={52} />}
+        face={
+          <BotFace
+            color={agent.color}
+            shape={agent.shape}
+            avatar={agent.avatar}
+            mood={moodOf(active)}
+            size={52}
+          />
+        }
         name={agent.name}
         detail={agent.role}
         aside={

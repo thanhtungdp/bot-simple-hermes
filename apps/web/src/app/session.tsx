@@ -14,6 +14,7 @@ import {
 } from 'react'
 import { useLocale } from './locale'
 import { asPreviewed, type Preview } from './preview'
+import { useDark } from './use-dark'
 
 const KEY = 'simple.me'
 
@@ -77,10 +78,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [me, preview, setLocale])
 
+  const dark = useDark()
   // Trước khi vẽ, để không thấy theme mặc định nháy qua.
   useLayoutEffect(
-    () => applyTheme(themeById(me?.theme), me?.reading, wallpaperById(me?.wallpaper)),
-    [me?.theme, me?.reading, me?.wallpaper],
+    () => applyTheme(themeById(me?.theme, dark), me?.reading, wallpaperById(me?.wallpaper)),
+    [me?.theme, me?.reading, me?.wallpaper, dark],
   )
 
   // Chỉ hỏi máy chủ một lần khi mở app

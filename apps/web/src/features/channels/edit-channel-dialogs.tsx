@@ -1,12 +1,15 @@
 import { api, describeError } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
-import { Button, Dialog, TextField } from '@simple/ui-web'
+import { Button, ChannelFace, Dialog, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
+import { ImageField } from '../settings/image-field'
 import { ChannelLookFields } from './channel-look-fields'
 import { NOBODY, PeoplePicker } from './people-picker'
+
+const AVATAR_PX = 512
 
 interface Props {
   conversation: Conversation
@@ -51,6 +54,7 @@ export function RenameChannelDialog({ conversation, onClose }: Props) {
   const { t } = useLocale()
   const [title, setTitle] = useState(conversation.title)
   const [look, setLook] = useState(conversation.look)
+  const [avatar, setAvatar] = useState(conversation.avatar)
   const { busy, error, run } = useTask()
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -69,7 +73,18 @@ export function RenameChannelDialog({ conversation, onClose }: Props) {
           value={title}
           onChange={setTitle}
         />
-        <ChannelLookFields name={title} value={look} onChange={setLook} />
+        <ImageField
+          label={t('channel.photo')}
+          hint={t('channel.photoHint')}
+          maxPx={AVATAR_PX}
+          hasImage={Boolean(avatar)}
+          onSave={async (image) => {
+            const saved = await api.updateChannel(conversation.id, { avatar: image })
+            setAvatar(saved.avatar)
+          }}
+          preview={<ChannelFace name={title} look={look} avatar={avatar} size={72} />}
+        />
+        {!avatar && <ChannelLookFields name={title} value={look} onChange={setLook} />}
         <FormError message={error ? describeError(t, error) : undefined} />
         <Button type="submit" loading={busy}>
           {t('common.save')}

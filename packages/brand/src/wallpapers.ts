@@ -1,3 +1,4 @@
+import { blend } from './dark'
 import { type Pattern, patternLayer } from './patterns'
 import type { Theme } from './theme-tokens'
 
@@ -72,12 +73,17 @@ export const wallpaperById = (id: string | null | undefined): Wallpaper =>
 
 const OPACITY = 0.09
 
+/** Hình nền theo sáng tối: ở nền tối, các màu nhạt đổi thành màu đậm cùng tông. */
+export function paperOf(wallpaper: Wallpaper, theme: Theme): Wallpaper {
+  const { ink, colors, ...rest } = wallpaper
+  if (!theme.dark || !ink || !colors) return wallpaper
+  const deep = (amount: number) => blend(ink, '#0D1014', amount)
+  return { ...rest, colors: [deep(0.26), deep(0.16), deep(0.32)] }
+}
+
 /** Giá trị `background` của khung chat. `scale` để vẽ thu nhỏ trong ô xem trước. */
-export function wallpaperBackground(
-  { pattern, colors, ink }: Wallpaper,
-  theme: Theme,
-  scale = 1,
-): string {
+export function wallpaperBackground(wallpaper: Wallpaper, theme: Theme, scale = 1): string {
+  const { pattern, colors, ink } = paperOf(wallpaper, theme)
   const shape = pattern === 'theme' ? theme.pattern : pattern
   // Theme Liquid đã có nền màu phủ cả app, nên khung chat chỉ cần nét vẽ trong suốt.
   const own = theme.style === 'liquid' ? 'none' : theme.tokens.wall

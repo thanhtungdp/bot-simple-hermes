@@ -97,7 +97,7 @@ export function useMembers(conversation: Conversation) {
     if ('shape' in item) {
       return (
         <Row
-          face={<BotFace color={item.color} shape={item.shape} size={38} />}
+          face={<BotFace color={item.color} shape={item.shape} avatar={item.avatar} size={38} />}
           name={item.name}
           detail={item.role}
           onOpen={open(() => engine.openAgent(item.id))}

@@ -180,6 +180,18 @@ export const chat = {
   'image.choose': 'Chọn ảnh',
   'image.change': 'Đổi ảnh',
   'image.remove': 'Bỏ ảnh',
+  'appearance.title': 'Nền sáng hay tối',
+  'appearance.light': 'Sáng',
+  'appearance.dark': 'Tối',
+  'appearance.auto': 'Theo máy',
+  'appearance.hint':
+    'Chỉ áp dụng cho máy này. Theme bên dưới giữ nguyên, mỗi theme có cả bản sáng và bản tối.',
+  'channel.photo': 'Ảnh nhóm',
+  'channel.photoHint': 'Hiện thay cho icon ở mọi nơi. Bỏ ảnh thì về lại icon.',
+  'bots.photo': 'Ảnh đại diện',
+  'bots.photoHint':
+    'Hiện thay cho hình khối. Khi bot đang làm việc, mặt bot nhỏ vẫn hiện ở góc ảnh.',
+  'bots.photoEdit': 'Đổi ảnh đại diện bot',
   'image.unreadable': 'Không đọc được ảnh này. Hãy chọn ảnh PNG hoặc JPG.',
 
   'common.next': 'Tiếp tục',

@@ -13,6 +13,7 @@ import { Field } from '../../ui/field'
 import { Press } from '../../ui/press'
 import { Sheet } from '../../ui/sheet'
 import { Txt } from '../../ui/text'
+import { PhotoField } from './photo-field'
 
 const ICONS = [
   ...['users', 'letters', '💼', '💰', '📦', '🚚', '🛒', '🏭', '🏠', '🧾', '📣', '📊'],
@@ -25,7 +26,6 @@ const COLORS = [
 
 const useStyles = makeStyles((look) => ({
   page: { paddingHorizontal: 22, gap: 14 },
-  face: { alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: {
     width: 50,
@@ -53,6 +53,7 @@ export function EditChannel({
   const { busy, run } = useTask()
   const [title, setTitle] = useState(conversation.title)
   const [look, setLook] = useState(conversation.look)
+  const { avatar } = conversation
   const icon = look?.icon ?? 'users'
   const color = look?.color ?? 'green'
   const names: Record<string, string> = {
@@ -80,9 +81,12 @@ export function EditChannel({
   return (
     <Sheet title={t('channel.rename')} onClose={onClose}>
       <View style={styles.page}>
-        <View style={styles.face}>
-          <ChannelFace name={title} look={look} size={76} />
-        </View>
+        <PhotoField
+          hint={t('channel.photoHint')}
+          preview={<ChannelFace name={title} look={look} avatar={avatar} size={76} />}
+          hasPhoto={Boolean(avatar)}
+          onSave={(image) => api.updateChannel(conversation.id, { avatar: image })}
+        />
         <Field
           label={t('channel.name')}
           autoCapitalize="sentences"
@@ -93,29 +97,32 @@ export function EditChannel({
         <Button loading={busy} disabled={!title.trim()} onPress={save}>
           {t('common.save')}
         </Button>
-        {COLORS.map(([group, colors], index) => (
-          <View key={group}>
+        {!avatar &&
+          COLORS.map(([group, colors], index) => (
+            <View key={group}>
+              <Txt size={14} weight={600}>
+                {t(group)}
+              </Txt>
+              <View style={styles.grid}>
+                {index === 0 && cell(t('channel.colorDefault'), look === null, null)}
+                {colors.map((item, order) =>
+                  cell(`${t(group)} ${order + 1}`, look?.color === item, { icon, color: item }),
+                )}
+              </View>
+            </View>
+          ))}
+        {!avatar && (
+          <View>
             <Txt size={14} weight={600}>
-              {t(group)}
+              {t('channel.icon')}
             </Txt>
             <View style={styles.grid}>
-              {index === 0 && cell(t('channel.colorDefault'), look === null, null)}
-              {colors.map((item, order) =>
-                cell(`${t(group)} ${order + 1}`, look?.color === item, { icon, color: item }),
+              {(ICONS.includes(icon) ? ICONS : [icon, ...ICONS]).map((item) =>
+                cell(names[item] ?? item, icon === item, { icon: item, color }),
               )}
             </View>
           </View>
-        ))}
-        <View>
-          <Txt size={14} weight={600}>
-            {t('channel.icon')}
-          </Txt>
-          <View style={styles.grid}>
-            {(ICONS.includes(icon) ? ICONS : [icon, ...ICONS]).map((item) =>
-              cell(names[item] ?? item, icon === item, { icon: item, color }),
-            )}
-          </View>
-        </View>
+        )}
       </View>
     </Sheet>
   )

@@ -8,6 +8,7 @@ import {
 } from '@simple/brand'
 import { createContext, type ReactNode, useContext, useMemo } from 'react'
 import { type ImageStyle, StyleSheet, type TextStyle, type ViewStyle } from 'react-native'
+import { useDark } from './appearance'
 import { useSession } from './session'
 import { type Typeface, useTypeface } from './typeface'
 
@@ -29,16 +30,17 @@ export function ThemeProvider({
   children: ReactNode
 }) {
   const { me } = useSession()
+  const dark = useDark()
   const paper = wallpaper ?? me?.wallpaper
   const reading = me?.reading ?? DEFAULT_READING
   const face = useTypeface(reading.font)
   const look = useMemo(
     () => ({
-      ...nativeTheme(themeById(me?.theme), reading, wallpaperById(paper)),
+      ...nativeTheme(themeById(me?.theme, dark), reading, wallpaperById(paper)),
       reading,
       face,
     }),
-    [me?.theme, reading, paper, face],
+    [me?.theme, dark, reading, paper, face],
   )
   return <Context value={look}>{children}</Context>
 }

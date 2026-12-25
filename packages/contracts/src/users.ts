@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Id, Timestamp } from './common'
+import { AvatarId, Id, Timestamp } from './common'
 import { Permission, Role } from './permissions'
 
 export const ThemeId = z.string().regex(/^[a-z0-9-]{1,40}$/)
@@ -31,9 +31,6 @@ export const Profile = z.object({
     .or(z.literal('')),
 })
 export type Profile = z.infer<typeof Profile>
-
-/** Mã ảnh đại diện, đổi ảnh là đổi mã. Trống thì hiện chữ cái đầu của tên. */
-const AvatarId = Id.nullable()
 
 export const Me = z.object({
   id: Id,

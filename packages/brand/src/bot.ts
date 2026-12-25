@@ -1,4 +1,9 @@
 /** Nhân vật bot vẽ trong khung 64 × 64. Web và mobile cùng dùng các hình này. */
+/** Ảnh thay cho hình khối vẫn giữ dáng tròn hoặc vuông đã chọn. Tính theo phần của cạnh. */
+export const BOT_CORNERS = { round: 0.5, square: 0.28, hex: 0.38 } as const
+/** Đang làm gì đó thì ảnh có thêm mặt bot nhỏ ở góc. */
+export const BUSY_MOODS: readonly BotMood[] = ['typing', 'working', 'ask']
+
 export const BOT_VIEWBOX = '0 0 64 64'
 export const BOT_INK = '#171B26'
 export const BOT_SCREEN_LIGHT = '#FFFFFF'

@@ -25,7 +25,7 @@ export const DEFAULT_READING = {
   clear: false,
 } as const satisfies ReadingStyle
 
-/** Nền rõ: chữ gần đen, nền sáng trơn và tin có viền, dù đang dùng theme nào. */
+/** Nền rõ: chữ gần đen, nền trơn và tin có viền, dù đang dùng theme nào. */
 const CLEAR = {
   '--s-ink': '#05080F',
   '--s-muted': '#2C3647',
@@ -37,13 +37,24 @@ const CLEAR = {
   '--s-card': '#FFFFFF',
 }
 
-export function readingVariables(style: ReadingStyle): Record<string, string> {
+const CLEAR_DARK: typeof CLEAR = {
+  '--s-ink': '#FFFFFF',
+  '--s-muted': '#CDD3DE',
+  '--s-wall': '#000000',
+  '--s-bubble-them': '#1B1F26',
+  '--s-bubble-edge': '#6B7484',
+  '--s-pane': '#111419',
+  '--s-pane-edge': '#4A5261',
+  '--s-card': '#111419',
+}
+
+export function readingVariables(style: ReadingStyle, dark = false): Record<string, string> {
   const { size, font, bold, clear } = style
   const family = (TEXT_FONTS.find(({ id }) => id === font) ?? TEXT_FONTS[0]).family
   return {
     '--s-text-size': `${size}px`,
     '--s-text-font': family,
     '--s-text-weight': bold ? '600' : '400',
-    ...(clear ? CLEAR : {}),
+    ...(clear ? (dark ? CLEAR_DARK : CLEAR) : {}),
   }
 }

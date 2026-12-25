@@ -110,14 +110,14 @@ export function GroupDialog({
           <fieldset>
             <legend className="mb-1 text-sm font-semibold">{t('groups.bots')}</legend>
             <p className="text-[13px] text-muted">{t('groups.openBots')}</p>
-            {limited.map(({ id, name: label, color, shape }) => (
+            {limited.map(({ id, name: label, color, shape, avatar }) => (
               <Checkbox
                 key={id}
                 checked={agentIds.includes(id)}
                 onChange={(on) => setAgentIds(toggle(agentIds, id, on))}
                 label={
                   <>
-                    <BotFace color={color} shape={shape} size={30} />
+                    <BotFace color={color} shape={shape} avatar={avatar} size={30} />
                     <span className="truncate">{label}</span>
                   </>
                 }

@@ -1,4 +1,4 @@
-import { initialsOf, personColor } from '@simple/brand'
+import { initialsOf, PERSON_INK, personColor } from '@simple/brand'
 
 export function Avatar(props: { name: string; size?: number; image?: string }) {
   const { name, size = 44, image } = props
@@ -18,11 +18,12 @@ export function Avatar(props: { name: string; size?: number; image?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="grid shrink-0 place-items-center rounded-full font-semibold text-ink"
+      className="grid shrink-0 place-items-center rounded-full font-semibold"
       style={{
         width: size,
         height: size,
         fontSize: size * 0.36,
+        color: PERSON_INK,
         backgroundColor: personColor(name),
       }}
     >

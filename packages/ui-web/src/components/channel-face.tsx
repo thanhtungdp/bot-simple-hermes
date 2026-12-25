@@ -1,16 +1,30 @@
 import { CHANNEL_INK, channelBackground, initialsOf } from '@simple/brand'
 import { Icon } from './icon'
 
-/** Hình đại diện của kênh nhóm: một emoji, chữ cái đầu của tên, hoặc hình nhiều người. */
+/** Hình đại diện của kênh nhóm: ảnh, một emoji, chữ cái đầu của tên, hoặc hình nhiều người. */
 export function ChannelFace({
   name,
   look,
+  avatar,
   size = 44,
 }: {
   name: string
   look: { icon: string; color: string } | null
+  /** Mã ảnh thay cho icon. */
+  avatar?: string | null
   size?: number
 }) {
+  if (avatar) {
+    return (
+      <img
+        src={`/v1/avatars/${avatar}`}
+        alt=""
+        loading="lazy"
+        className="shrink-0 rounded-[32%] object-cover"
+        style={{ width: size, height: size }}
+      />
+    )
+  }
   const icon = look?.icon ?? 'users'
   return (
     <span

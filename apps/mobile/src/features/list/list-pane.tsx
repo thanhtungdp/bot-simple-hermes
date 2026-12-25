@@ -68,10 +68,10 @@ function Found({ row }: { row: Exclude<ListRow, { type: 'room' }> }) {
       : undefined,
   )
   if (row.type === 'agent') {
-    const { id, name, role, color, shape } = row.agent
+    const { id, name, role, color, shape, avatar } = row.agent
     return (
       <SimpleRow
-        face={<BotFace color={color} shape={shape} mood="sleep" size={50} />}
+        face={<BotFace color={color} shape={shape} avatar={avatar} mood="sleep" size={50} />}
         title={name}
         detail={role}
         onPress={() => act(async () => go.chat({ conversationId: await engine.openAgent(id) }))}

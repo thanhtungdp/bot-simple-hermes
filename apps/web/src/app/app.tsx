@@ -1,3 +1,4 @@
+import { themeById } from '@simple/brand'
 import { applyTheme, Spinner, ToastProvider } from '@simple/ui-web'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
@@ -14,11 +15,12 @@ import { LocaleProvider, useLocale } from './locale'
 import { OrganizationProvider } from './organization'
 import { SessionProvider, useSession } from './session'
 import { Shell } from './shell'
+import { isDark } from './use-dark'
 
 const WelcomePage = lazy(() => import('../features/setup/welcome-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
 
-applyTheme()
+applyTheme(themeById(undefined, isDark()))
 
 function Waiting() {
   const { t } = useLocale()

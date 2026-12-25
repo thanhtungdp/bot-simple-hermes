@@ -3,7 +3,7 @@ import { users } from '@simple/db'
 import { eq } from 'drizzle-orm'
 import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
-import { deleteAvatar, saveAvatar } from '../avatars'
+import { replaceAvatar } from '../../../platform/avatars'
 import { findActiveUser } from '../users.repo'
 
 export const updateProfile = defineOperation({
@@ -18,12 +18,12 @@ export const updateProfile = defineOperation({
     const { storage } = ctx.services
     const user = await findActiveUser(ctx.tx, ctx.userId)
     if (!user) throw notFound('người dùng')
-    const image = avatar ? await saveAvatar(storage, avatar) : avatar === null ? null : user.image
-    await ctx.tx
-      .update(users)
-      .set({ ...profile, image, updatedAt: new Date() })
-      .where(eq(users.id, user.id))
-    if (user.image && user.image !== image) await deleteAvatar(storage, user.image)
+    await replaceAvatar(storage, { from: user.image, to: avatar }, (image) =>
+      ctx.tx
+        .update(users)
+        .set({ ...profile, image, updatedAt: new Date() })
+        .where(eq(users.id, user.id)),
+    )
     return OK
   },
 })

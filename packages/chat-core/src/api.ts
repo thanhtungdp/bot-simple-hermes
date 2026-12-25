@@ -237,8 +237,10 @@ export const api = {
     request<List<Conversation> & { history: string | null }>('GET', '/v1/conversations'),
   createChannel: (body: { title: string; memberIds: string[]; agentIds: string[] }) =>
     request<Conversation>('POST', '/v1/conversations', body),
-  updateChannel: (id: string, body: { title: string; look: ChannelLook | null }) =>
-    request<Conversation>('PATCH', `/v1/conversations/${id}`, body),
+  updateChannel: (
+    id: string,
+    body: { title?: string; look?: ChannelLook | null; avatar?: string | null },
+  ) => request<Conversation>('PATCH', `/v1/conversations/${id}`, body),
   members: (id: string) => request<List<Person>>('GET', `/v1/conversations/${id}/members`),
   changeMembers: (id: string, change: MemberChange) =>
     request('POST', `/v1/conversations/${id}/members`, change),

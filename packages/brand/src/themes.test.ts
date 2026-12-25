@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CHANNEL_GRADIENTS, CHANNEL_INK, CHANNEL_SOLIDS } from './channel-colors'
 import { FILE_COLORS } from './file-colors'
-import { THEMES, type ThemeTokens } from './themes'
-import { WALLPAPERS, type Wallpaper } from './wallpapers'
+import { DARK_THEMES, THEMES, type ThemeTokens } from './themes'
+import { paperOf, WALLPAPERS, type Wallpaper } from './wallpapers'
 
 const luminance = (hex: string) => {
   const channel = (index: number) => {
@@ -39,7 +39,7 @@ const TEXT_PAIRS: [keyof ThemeTokens, keyof ThemeTokens][] = [
   ['danger', 'surface'],
 ]
 
-describe.each(THEMES)('theme $id', ({ tokens }) => {
+describe.each([...THEMES, ...DARK_THEMES])('theme $id nền tối: $dark', ({ tokens }) => {
   it.each(TEXT_PAIRS)('%s đọc rõ trên nền %s', (text, background) => {
     for (const color of colorsIn(tokens[background])) {
       expect(contrast(tokens[text], color), color).toBeGreaterThanOrEqual(4.5)
@@ -47,16 +47,14 @@ describe.each(THEMES)('theme $id', ({ tokens }) => {
   })
 })
 
-it.each<Wallpaper>(WALLPAPERS)(
-  'hình nền $id: chữ phụ của mọi theme vẫn đọc rõ',
-  ({ colors = [] }) => {
-    for (const { tokens } of THEMES) {
-      for (const color of colors) {
-        expect(contrast(tokens.muted, color), color).toBeGreaterThanOrEqual(4.5)
-      }
+it.each<Wallpaper>(WALLPAPERS)('hình nền $id: chữ phụ của mọi theme vẫn đọc rõ', (wallpaper) => {
+  for (const theme of [...THEMES, ...DARK_THEMES]) {
+    const { tokens } = theme
+    for (const color of paperOf(wallpaper, theme).colors ?? []) {
+      expect(contrast(tokens.muted, color), color).toBeGreaterThanOrEqual(4.5)
     }
-  },
-)
+  }
+})
 
 it.each(Object.entries(FILE_COLORS))('hình file %s: chữ trắng đọc rõ', (_, color) => {
   expect(contrast('#FFFFFF', color)).toBeGreaterThanOrEqual(4.5)

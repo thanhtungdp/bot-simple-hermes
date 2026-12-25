@@ -192,7 +192,13 @@ function OpenCall({ call }: { call: CallState }) {
       >
         <Pulse phase={phase} levels={levels}>
           {agent && (
-            <BotFace color={agent.color} shape={agent.shape} mood={MOODS[phase]} size={96} />
+            <BotFace
+              color={agent.color}
+              shape={agent.shape}
+              avatar={agent.avatar}
+              mood={MOODS[phase]}
+              size={96}
+            />
           )}
         </Pulse>
         <View style={styles.names}>
@@ -246,7 +252,13 @@ function SmallCall({ call }: { call: CallState }) {
         style={styles.who}
       >
         {agent && (
-          <BotFace color={agent.color} shape={agent.shape} mood={MOODS[call.phase]} size={34} />
+          <BotFace
+            color={agent.color}
+            shape={agent.shape}
+            avatar={agent.avatar}
+            mood={MOODS[call.phase]}
+            size={34}
+          />
         )}
         <View style={{ flex: 1 }}>
           <Txt weight={700} numberOfLines={1}>

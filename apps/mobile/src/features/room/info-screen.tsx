@@ -16,6 +16,7 @@ import { ActionRow } from '../../ui/sheet'
 import { Txt } from '../../ui/text'
 import { Toggle } from '../../ui/toggle'
 import { BoardSection } from './board-section'
+import { BotPhoto } from './bot-photo'
 import { EditChannel } from './edit-channel'
 import { Members } from './members'
 import { OptionSections } from './option-sections'
@@ -82,6 +83,9 @@ function Info({ conversation }: { conversation: Conversation }) {
             </Txt>
           </View>
         )}
+        {agent && me.permissions.includes('agents.manage') && (
+          <IconButton icon="image" label={t('bots.photoEdit')} onPress={() => setEditing(true)} />
+        )}
         {channel && canManage && (
           <IconButton icon="pencil" label={t('channel.rename')} onPress={() => setEditing(true)} />
         )}
@@ -109,7 +113,12 @@ function Info({ conversation }: { conversation: Conversation }) {
           </View>
         )}
       </View>
-      {editing && <EditChannel conversation={conversation} onClose={() => setEditing(false)} />}
+      {editing &&
+        (agent ? (
+          <BotPhoto agent={agent} onClose={() => setEditing(false)} />
+        ) : (
+          <EditChannel conversation={conversation} onClose={() => setEditing(false)} />
+        ))}
     </Card>
   )
 }

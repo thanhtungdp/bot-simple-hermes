@@ -2,6 +2,7 @@ import { themeById, WALLPAPERS, wallpaperById } from '@simple/brand'
 import { RadioCards, WallpaperPreview } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
+import { useDark } from '../../app/use-dark'
 
 const INHERIT = 'inherit'
 
@@ -17,7 +18,7 @@ export function WallpaperCards({
 }) {
   const { t, locale } = useLocale()
   const me = useMe()
-  const theme = themeById(me.theme)
+  const theme = themeById(me.theme, useDark())
   const options = WALLPAPERS.map((item) => ({
     value: item.id as string,
     label: item.name[locale],

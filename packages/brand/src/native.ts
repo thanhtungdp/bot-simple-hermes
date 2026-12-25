@@ -1,12 +1,13 @@
 import { patternSheet } from './patterns'
 import { type ReadingStyle, readingVariables } from './reading'
 import type { Theme, ThemeTokens } from './theme-tokens'
-import type { Wallpaper } from './wallpapers'
+import { paperOf, type Wallpaper } from './wallpapers'
 
 /** Theme cho React Native, nơi không có biến CSS và `color-mix`. */
 export interface NativeTheme extends Omit<ThemeTokens, 'bubbleRadius'> {
   id: string
   liquid: boolean
+  dark: boolean
   bubbleRadius: number
   /** Nền chuyển màu cho cả app. Trống khi nền chỉ một màu. */
   backdrop: string | undefined
@@ -27,13 +28,16 @@ const alpha = (hex: string, amount: number) =>
 
 const camel = (name: string) => name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())
 
-export function nativeTheme(theme: Theme, reading: ReadingStyle, wallpaper: Wallpaper) {
-  const { tokens } = theme
+export function nativeTheme(theme: Theme, reading: ReadingStyle, paper: Wallpaper) {
+  const { tokens, dark = false } = theme
+  const wallpaper = paperOf(paper, theme)
+  const glass = (amount: number) =>
+    dark ? `rgba(24, 27, 34, ${amount})` : `rgba(255, 255, 255, ${amount})`
   const shape = wallpaper.pattern === 'theme' ? theme.pattern : wallpaper.pattern
   const liquid = theme.style === 'liquid'
   // Nền rõ ghi đè vài màu của theme, dùng chung một bảng với web.
   const clear = Object.fromEntries(
-    Object.entries(readingVariables(reading))
+    Object.entries(readingVariables(reading, dark))
       .filter(([, value]) => value.startsWith('#'))
       .map(([name, value]) => [camel(name.slice(4)), value]),
   ) as Partial<ThemeTokens>
@@ -43,10 +47,11 @@ export function nativeTheme(theme: Theme, reading: ReadingStyle, wallpaper: Wall
   const native: NativeTheme = {
     ...tokens,
     row: liquid ? tokens.row : alpha(tokens.wall, 0.6),
-    // Kính mờ chồng nhiều lớp làm chậm máy yếu, nên trên điện thoại chỉ là một lớp trắng trong.
-    pane: liquid ? 'rgba(255, 255, 255, 0.72)' : tokens.pane,
+    // Kính mờ chồng nhiều lớp làm chậm máy yếu, nên trên điện thoại chỉ là một lớp trong.
+    pane: liquid ? glass(0.72) : tokens.pane,
     paneShadow: 'none',
-    dock: liquid ? 'rgba(255, 255, 255, 0.92)' : alpha(tokens.surface, 0.96),
+    // Trên nền tối, thanh nổi phải sáng hơn danh sách bên dưới và kín hẳn thì mới tách ra được.
+    dock: dark ? tokens.fileThem : liquid ? glass(0.92) : alpha(tokens.surface, 0.96),
     dockFade: liquid
       ? undefined
       : `linear-gradient(to bottom, ${alpha(pane, 0)}, ${alpha(pane, 0.9)} 70%)`,
@@ -54,6 +59,7 @@ export function nativeTheme(theme: Theme, reading: ReadingStyle, wallpaper: Wall
     ...clear,
     bubbleRadius: Number.parseInt(tokens.bubbleRadius, 10),
     id: theme.id,
+    dark,
     liquid,
     backdrop: reading.clear ? undefined : (chosen ?? own),
     sheet:

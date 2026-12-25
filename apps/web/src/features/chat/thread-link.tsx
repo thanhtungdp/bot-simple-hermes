@@ -22,7 +22,13 @@ export function ThreadLink({ message, thread }: { message: Message; thread: Thre
       className="mt-1 flex min-h-11 max-w-[min(100%,420px)] items-center gap-2 rounded-2xl border border-line bg-surface py-1.5 pr-3 pl-2 text-[13px] hover:bg-hover"
     >
       {agent ? (
-        <BotFace color={agent.color} shape={agent.shape} mood={moodOf(run)} size={26} />
+        <BotFace
+          color={agent.color}
+          shape={agent.shape}
+          avatar={agent.avatar}
+          mood={moodOf(run)}
+          size={26}
+        />
       ) : (
         last && <PersonFace id={last.sender.id} name={last.sender.name} size={26} />
       )}

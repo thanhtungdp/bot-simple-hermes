@@ -50,6 +50,8 @@ export interface Theme {
   /** Phẳng: các mảng sát nhau. Liquid: các mảng kính nổi trên nền màu. */
   style: 'flat' | 'liquid'
   name: { vi: string; en: string }
+  /** Bản nền tối của theme. */
+  dark?: boolean
   tokens: ThemeTokens
   /** Nét vẽ mặc định phía sau tin nhắn. */
   pattern: Pattern
