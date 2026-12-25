@@ -136,6 +136,7 @@ it('khôi phục bản cũ nhất thì bản đó không bị dọn mất, thi�
     await writeFile(join(root, id, 'info.json'), JSON.stringify({ ...info, id, createdAt }))
   }
   await services.db.execute('create table sau_do (id int)')
+  await new Promise((resolve) => setTimeout(resolve, 1_100))
   const restore = async () => {
     const task = { kind: 'restore', backupId: oldest.id, state: 'waiting', error: null } as const
     await writeTask(services.config, task)
@@ -148,6 +149,8 @@ it('khôi phục bản cũ nhất thì bản đó không bị dọn mất, thi�
   await rename(copy, `${copy}-cat-di`)
   expect(await restore()).toEqual(['failed', 'sau_do'])
   await writeFile(copy, 'cũ')
+  // Tên bản sao lưu tính theo giây.
+  await new Promise((resolve) => setTimeout(resolve, 1_100))
   expect(await restore()).toEqual(['done', null])
   expect(await services.storage.get('files/cu-nhat')).toBeDefined()
 }, 60_000)
