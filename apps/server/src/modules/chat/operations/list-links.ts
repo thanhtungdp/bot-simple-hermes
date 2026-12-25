@@ -19,6 +19,6 @@ export const listLinks = defineOperation({
   mcp: { expose: true },
   handler: async ({ tx, userId }, input) => {
     await assertMember(tx, input.conversationId, userId)
-    return { items: await findLinks(tx, input) }
+    return { items: await findLinks(tx, { ...input, userId }) }
   },
 })

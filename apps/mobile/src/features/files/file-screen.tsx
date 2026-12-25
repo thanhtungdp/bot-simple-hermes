@@ -7,6 +7,7 @@ import { ActivityIndicator, FlatList, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { hasPdf } from '../../../modules/pdf'
 import { useAct } from '../../lib/act'
+import { useGo } from '../../lib/go'
 import { useTask } from '../../lib/use-task'
 import { useLocale } from '../../state/locale'
 import { makeStyles, useLook } from '../../state/theme'
@@ -98,16 +99,18 @@ export function FileScreen() {
   const { accent } = useLook()
   const styles = useStyles()
   const { top } = useSafeAreaInsets()
-  const { files, failed } = useSiblings(conversationId, id)
+  const { files, failed, fromLibrary } = useSiblings(conversationId, id)
   const [box, setBox] = useState({ width: 0, height: 0 })
   const [current, setCurrent] = useState(id)
   const [zoomed, setZoomed] = useState(false)
   const { busy, run } = useTask()
   const index = Math.max(
     0,
-    files.findIndex((file) => file.id === current),
+    files.findIndex((item) => item.file.id === current),
   )
-  const file = files[index]
+  const file = files[index]?.file
+  const place = files[index]?.place
+  const go = useGo()
   return (
     <View style={styles.page}>
       <View style={[styles.head, { paddingTop: top + 6 }]}>
@@ -118,11 +121,18 @@ export function FileScreen() {
           </Txt>
           {file && (
             <Txt size={12} tone="muted">
-              {files.length > 1 && `${index + 1}/${files.length} · `}
+              {!fromLibrary && files.length > 1 && `${index + 1}/${files.length} · `}
               {fileSize(file.size, locale)}
             </Txt>
           )}
         </View>
+        {fromLibrary && place && (
+          <IconButton
+            icon="chat"
+            label={t('storage.message')}
+            onPress={() => go.leaveFile(place)}
+          />
+        )}
         <IconButton
           icon="download"
           label={t('files.share')}
@@ -138,7 +148,7 @@ export function FileScreen() {
             horizontal
             pagingEnabled
             data={files}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item.file.id}
             initialScrollIndex={index}
             getItemLayout={(_, at) => ({ length: box.width, offset: box.width * at, index: at })}
             scrollEnabled={!zoomed}
@@ -147,10 +157,15 @@ export function FileScreen() {
             initialNumToRender={1}
             onMomentumScrollEnd={({ nativeEvent }) => {
               const next = files[Math.round(nativeEvent.contentOffset.x / box.width)]
-              if (next) setCurrent(next.id)
+              if (next) setCurrent(next.file.id)
             }}
             renderItem={({ item }) => (
-              <Page file={item} {...box} active={item.id === file.id} onZoom={setZoomed} />
+              <Page
+                file={item.file}
+                {...box}
+                active={item.file.id === file.id}
+                onZoom={setZoomed}
+              />
             )}
           />
         ) : (

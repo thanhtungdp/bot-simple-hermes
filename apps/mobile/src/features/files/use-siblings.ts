@@ -1,19 +1,24 @@
-import { api } from '@simple/chat-core'
+import { api, type GalleryItem, gallery, galleryOf } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { useEffect, useMemo, useState } from 'react'
+import { useStore } from 'zustand'
 import { useChat } from '../../state/chat'
 
 /** Các file cùng tin với file đang mở, để lướt qua lại. Tin đã trôi xa thì hỏi máy chủ. */
 export function useSiblings(conversationId: string, id: string) {
+  const opened = useStore(gallery, ({ items }) => items)
   const messages = useChat((state) => state.messages[conversationId])
   const [fetched, setFetched] = useState<FileInfo>()
   const [failed, setFailed] = useState(false)
   const local = useMemo(
-    () => messages?.find(({ files }) => files.some((file) => file.id === id))?.files,
-    [messages, id],
+    () =>
+      opened.length > 0
+        ? opened
+        : messages?.filter(({ files }) => files.some((file) => file.id === id)).flatMap(galleryOf),
+    [opened, messages, id],
   )
   useEffect(() => {
-    if (local) return
+    if (local?.length) return
     let gone = false
     api.file(id).then(
       (file) => !gone && setFetched(file),
@@ -24,8 +29,13 @@ export function useSiblings(conversationId: string, id: string) {
     }
   }, [id, local])
   const files = useMemo(
-    () => local?.filter(({ duration }) => !duration) ?? (fetched ? [fetched] : []),
+    (): { file: FileInfo; place?: GalleryItem }[] =>
+      local?.length
+        ? local.map((place) => ({ file: place.file, place }))
+        : fetched
+          ? [{ file: fetched }]
+          : [],
     [local, fetched],
   )
-  return { files, failed }
+  return { files, failed, fromLibrary: opened.length > 0 }
 }

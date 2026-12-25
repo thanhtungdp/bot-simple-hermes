@@ -21,6 +21,6 @@ export const listSharedFiles = defineOperation({
   mcp: { expose: true },
   handler: async ({ tx, userId }, input) => {
     await assertMember(tx, input.conversationId, userId)
-    return { items: await findSharedFiles(tx, input) }
+    return { items: await findSharedFiles(tx, { ...input, userId }) }
   },
 })

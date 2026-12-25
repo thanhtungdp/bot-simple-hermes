@@ -19,6 +19,7 @@ export const chat = {
   'error.trace': 'Trace ID: {id}',
 
   'nav.chat': 'Chat',
+  'nav.files': 'Files',
   'nav.settings': 'Settings',
   'nav.main': 'App',
 
@@ -197,8 +198,10 @@ export const chat = {
   'storage.all': 'See all',
   'storage.media': 'Photos and videos',
   'storage.message': 'Go to message',
-  'storage.searchFiles': 'Search by file name',
-  'storage.searchLinks': 'Search links',
+  'storage.searchFiles': 'Search file name or sender',
+  'storage.searchLinks': 'Search link or sender',
+  'storage.oldServer':
+    'This server does not have Files yet. Ask an admin to update Simple to 0.20 or later.',
   'storage.type': 'Type',
   'storage.sender': 'Sender',
   'storage.date': 'Date',

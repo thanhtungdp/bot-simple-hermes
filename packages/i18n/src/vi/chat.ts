@@ -19,6 +19,7 @@ export const chat = {
   'error.trace': 'Mã theo dõi: {id}',
 
   'nav.chat': 'Chat',
+  'nav.files': 'Tệp',
   'nav.settings': 'Cài đặt',
   'nav.main': 'Ứng dụng',
 
@@ -196,8 +197,10 @@ export const chat = {
   'storage.all': 'Xem tất cả',
   'storage.media': 'Ảnh và video',
   'storage.message': 'Tới tin nhắn',
-  'storage.searchFiles': 'Tìm theo tên file',
-  'storage.searchLinks': 'Tìm link',
+  'storage.searchFiles': 'Tìm tên file, người gửi',
+  'storage.searchLinks': 'Tìm link, người gửi',
+  'storage.oldServer':
+    'Máy chủ chưa có mục Tệp. Nhờ quản trị cập nhật Simple lên bản 0.20 trở lên.',
   'storage.type': 'Loại',
   'storage.sender': 'Người gửi',
   'storage.date': 'Ngày gửi',

@@ -7,6 +7,8 @@ import { listConversations } from './operations/list-conversations'
 import { listLinks } from './operations/list-links'
 import { listMembers } from './operations/list-members'
 import { listMessages } from './operations/list-messages'
+import { listMyFiles } from './operations/list-my-files'
+import { listMyLinks } from './operations/list-my-links'
 import { listReactions } from './operations/list-reactions'
 import { listSharedFiles } from './operations/list-shared-files'
 import { markRead } from './operations/mark-read'
@@ -47,6 +49,8 @@ export const chatOperations = [
   setMessageTtl,
   listSharedFiles,
   listLinks,
+  listMyFiles,
+  listMyLinks,
   setTopics,
   createTopic,
   updateTopic,

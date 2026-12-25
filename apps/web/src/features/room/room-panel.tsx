@@ -1,3 +1,4 @@
+import type { LibraryTab } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { IconButton } from '@simple/ui-web'
 import { type ReactNode, useState } from 'react'
@@ -5,7 +6,7 @@ import { useLocale } from '../../app/locale'
 import { BoardSection } from './board-section'
 import { OptionSections } from './option-sections'
 import { QuickActions } from './quick-actions'
-import { SharedSections, type StorageTab } from './shared-sections'
+import { SharedSections } from './shared-sections'
 import { Storage } from './storage'
 
 /** Khung chung của bảng thông tin bot, người và nhóm. Kho lưu trữ mở ngay trong bảng này. */
@@ -26,7 +27,7 @@ export function RoomPanel(props: {
 }) {
   const { t } = useLocale()
   const { conversation, detail } = props
-  const [storage, setStorage] = useState<StorageTab>()
+  const [storage, setStorage] = useState<LibraryTab>()
   return (
     <aside
       aria-label={props.title}
@@ -45,7 +46,7 @@ export function RoomPanel(props: {
         <IconButton icon="close" label={t('common.close')} onClick={props.onClose} />
       </header>
       {storage ? (
-        <Storage conversation={conversation} startTab={storage} />
+        <Storage conversation={conversation} tab={storage} />
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
           <div className="flex items-center gap-3 px-1 pt-1 pb-4">

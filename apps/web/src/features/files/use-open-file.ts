@@ -1,3 +1,4 @@
+import { type GalleryItem, gallery } from '@simple/chat-core'
 import { useCallback, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
@@ -8,7 +9,9 @@ export function useOpenFile() {
   const navigate = useNavigate()
   const latest = useRef(navigate)
   latest.current = navigate
-  return useCallback((id: string) => {
+  /** `among` là danh sách đang xem, để lướt sang file bên cạnh và nhảy về đúng tin. */
+  return useCallback((id: string, among: GalleryItem[] = []) => {
+    gallery.setState({ items: among })
     void latest.current({ search: `?${PARAM}=${id}` }, { state: { fromChat: true } })
   }, [])
 }

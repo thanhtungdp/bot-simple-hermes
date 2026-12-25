@@ -1,11 +1,12 @@
 import { SplashScreen, Stack } from 'expo-router'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CallBar, CallPanel } from '../../features/call/call-panel'
 import { CallProvider, useCall } from '../../features/call/call-provider'
 import { HoldMenu } from '../../features/chat/hold-menu'
-import { ListPane } from '../../features/list/list-pane'
+import { Home } from '../../features/home/home'
+import { showTab } from '../../features/home/use-tab'
 import { NewMenu } from '../../features/list/new-menu'
 import { usePushBridge } from '../../features/notifications/use-push-bridge'
 import { ChatProvider } from '../../state/chat'
@@ -33,7 +34,7 @@ function Panes() {
     <View style={styles.row}>
       {wide && (
         <View style={[styles.list, { width: list, marginRight: gap }]}>
-          <ListPane />
+          <Home />
         </View>
       )}
       <View style={{ flex: 1 }}>
@@ -72,6 +73,8 @@ function UnderCall({ children }: { children: ReactNode }) {
 }
 
 export default function Main() {
+  // Đăng nhập lại thì bắt đầu từ Chat.
+  useEffect(() => () => showTab('chat'), [])
   return (
     <ChatProvider onReady={SplashScreen.hide}>
       <CallProvider>

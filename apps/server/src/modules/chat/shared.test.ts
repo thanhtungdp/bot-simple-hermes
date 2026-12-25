@@ -73,6 +73,40 @@ describe('kho lưu trữ', () => {
   })
 })
 
+describe('tệp của mọi cuộc trò chuyện', () => {
+  const mine = async (who: Someone, path: string) =>
+    (await h.call(who.token, 'GET', path)).body.items
+
+  it('gộp mọi nơi đang tham gia, mới nhất trước, chia trang được, không lộ nơi khác', async () => {
+    await sendFile(owner, 'Một.pdf')
+    const first = room
+    room = (await h.call(owner.token, 'POST', '/v1/conversations', { title: 'Riêng' })).body
+    await sendFile(owner, 'Hai.pdf')
+    await say(owner, { text: 'Chỉ mình tôi https://rieng.test/x' })
+    const all: SharedFile[] = await mine(owner, '/v1/files?kind=file')
+    expect(all.map(({ file, conversationId }) => [file.name, conversationId])).toEqual([
+      ['Hai.pdf', room.id],
+      ['Một.pdf', first.id],
+    ])
+    const next = await mine(owner, `/v1/files?kind=file&limit=1&before=${all[0]?.file.id}`)
+    expect(next.map(({ file }: SharedFile) => file.name)).toEqual(['Một.pdf'])
+    expect(await mine(mai, '/v1/files?kind=file')).toHaveLength(1)
+    expect(await mine(mai, '/v1/links')).toEqual([])
+    expect(await mine(owner, '/v1/links')).toMatchObject([
+      { url: 'https://rieng.test/x', conversationId: room.id },
+    ])
+  })
+
+  it('tìm được theo tên người gửi, và để riêng tin thoại', async () => {
+    const { id } = (await sendFile(mai, 'Công nợ.xlsx')).files[0]
+    const [word] = mai.user.name.split(' ')
+    const search = `/v1/files?kind=file&search=${encodeURIComponent(`${word} no`)}`
+    expect(await mine(owner, search)).toHaveLength(1)
+    await h.services.db.update(files).set({ duration: 4 }).where(eq(files.id, id))
+    expect(await mine(owner, search)).toEqual([])
+  })
+})
+
 describe('hình nền', () => {
   it('chọn chung một kiểu, chọn riêng cho từng nơi, không ảnh hưởng người khác', async () => {
     const wallpaperOf = async ({ token }: Someone) =>

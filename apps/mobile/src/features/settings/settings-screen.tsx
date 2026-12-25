@@ -84,7 +84,7 @@ export function SettingsScreen() {
     change('reading', next, () => api.setReading(next))
   }
   return (
-    <Screen title={t('settings.title')}>
+    <Screen title={t('settings.title')} root>
       <Card>
         <View style={styles.person}>
           <PersonFace id={me.id} name={me.name} size={60} />

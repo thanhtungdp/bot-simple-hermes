@@ -94,7 +94,12 @@ export const MessageTtl = z.union(MESSAGE_TTLS.map((hours) => z.literal(hours)))
 
 /** Lọc kho ảnh, file và link. */
 export const SharedFilter = z.object({
-  search: z.string().trim().max(100).optional().describe('Tìm theo tên file, hoặc trong link'),
+  search: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .describe('Tìm theo tên file, trong tin có link, và theo tên người gửi'),
   type: FileGroup.optional().describe('Loại file, chỉ dùng khi kind là file'),
   senderId: Id.optional().describe('Người hoặc bot đã gửi'),
   since: z.iso.datetime({ offset: true }).optional().describe('Chỉ lấy từ lúc này trở đi'),
@@ -103,6 +108,7 @@ export type SharedFilter = z.infer<typeof SharedFilter>
 
 export const SharedFile = z.object({
   file: FileInfo,
+  conversationId: Id,
   messageId: Id,
   seq: z.number().int(),
   threadId: Id.nullable().default(null),

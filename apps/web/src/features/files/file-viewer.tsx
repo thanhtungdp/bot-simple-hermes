@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog'
-import { api, contentUrl, type FileKind, kindOf, lookOf } from '@simple/chat-core'
+import { api, contentUrl, type FileKind, gallery, kindOf, lookOf } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { fileSize } from '@simple/i18n'
 import { FileIcon, IconButton, Spinner } from '@simple/ui-web'
@@ -13,8 +13,11 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useNavigate } from 'react-router'
+import { useStore } from 'zustand'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { messagePath } from '../../lib/paths'
 import { ImageView } from './image-view'
 import { MediaView, NoView } from './simple-views'
 import { useOpenedFile } from './use-open-file'
@@ -30,8 +33,8 @@ const ZOOMABLE: FileKind[] = ['image', 'pdf']
 const MAX_SHEET = 30 * 1024 * 1024
 
 /** Các file cùng tin với file đang mở, để lướt qua lại. Tin đã trôi xa thì hỏi máy chủ. */
-function useSiblings(conversationId: string, id: string | null): FileInfo[] {
-  const messages = useChat((state) => state.messages[conversationId])
+function useSiblings(conversationId: string | undefined, id: string | null): FileInfo[] {
+  const messages = useChat((state) => state.messages[conversationId ?? ''])
   const [fetched, setFetched] = useState<FileInfo>()
   const local = useMemo(
     () => messages?.find(({ files }) => files.some((file) => file.id === id))?.files,
@@ -51,10 +54,14 @@ function useSiblings(conversationId: string, id: string | null): FileInfo[] {
   return local ?? (fetched && fetched.id === id ? [fetched] : [])
 }
 
-export function FileViewer({ conversationId }: { conversationId: string }) {
+export function FileViewer({ conversationId }: { conversationId?: string }) {
   const { t, locale } = useLocale()
   const { id, show, close } = useOpenedFile()
-  const files = useSiblings(conversationId, id)
+  const opened = useStore(gallery, ({ items }) => items)
+  const place = opened.find((item) => item.file.id === id)
+  const near = useSiblings(conversationId, place ? null : id)
+  const files = place ? opened.map((item) => item.file) : near
+  const navigate = useNavigate()
   const zoomer = useRef<Zoomer>(null)
   const [zoom, setZoom] = useState({ id, scale: 1 })
   const index = files.findIndex((file) => file.id === id)
@@ -88,7 +95,7 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
                 <div className="min-w-0 flex-1 px-1">
                   <Dialog.Title className="truncate font-bold">{file.name}</Dialog.Title>
                   <p className="truncate text-[12px] text-muted">
-                    {files.length > 1 && `${index + 1}/${files.length} · `}
+                    {!place && files.length > 1 && `${index + 1}/${files.length} · `}
                     {fileSize(file.size, locale)}
                   </p>
                 </div>
@@ -114,6 +121,13 @@ export function FileViewer({ conversationId }: { conversationId: string }) {
                       onClick={() => zoomer.current?.by(ZOOM_STEP)}
                     />
                   </>
+                )}
+                {place && (
+                  <IconButton
+                    icon="chat"
+                    label={t('storage.message')}
+                    onClick={() => navigate(messagePath(place), { replace: true })}
+                  />
                 )}
                 <DownloadLink file={file} />
               </header>

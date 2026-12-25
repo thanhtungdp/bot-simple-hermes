@@ -1,4 +1,4 @@
-import type { ChatEngine, Place } from '@simple/chat-core'
+import { type ChatEngine, type GalleryItem, gallery, type Place } from '@simple/chat-core'
 import { router, useGlobalSearchParams, useSegments } from 'expo-router'
 import { useEngine } from '../state/chat'
 import { usePanes } from '../state/panes'
@@ -52,7 +52,15 @@ export function useGo() {
       spot.threadId
         ? router.push(threadHref(spot.conversationId, spot.threadId, seq))
         : chat(spot, seq),
-    file: (id: string, conversationId: string) =>
-      router.push({ pathname: '/file/[id]', params: { id, conversationId } }),
+    /** `among` là danh sách đang xem, để lướt sang file bên cạnh và nhảy về đúng tin. */
+    file: (id: string, conversationId: string, among: GalleryItem[] = []) => {
+      gallery.setState({ items: among })
+      router.push({ pathname: '/file/[id]', params: { id, conversationId } })
+    },
+    /** Đóng khung xem file rồi mở đúng tin đã gửi nó. */
+    leaveFile: ({ seq, ...spot }: GalleryItem) =>
+      router.dismissTo(
+        spot.threadId ? threadHref(spot.conversationId, spot.threadId, seq) : chatHref(spot, seq),
+      ),
   }
 }

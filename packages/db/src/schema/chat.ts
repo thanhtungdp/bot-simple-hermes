@@ -18,9 +18,6 @@ import { at, createdAt, id } from './columns'
 import { topics } from './topics'
 import { users } from './users'
 
-/** Bỏ dấu và chữ hoa bằng hàm khai báo trong bản nâng cấp 0008, để gõ "bao gia" vẫn ra "Báo giá". */
-const searchable = (column: AnyPgColumn) => sql`simple_search_key(${column}) gin_trgm_ops`
-
 export const conversations = pgTable(
   'conversations',
   {
@@ -133,6 +130,7 @@ export const messages = pgTable(
     index('messages_expiry_idx')
       .on(t.expiresAt)
       .where(sql`${t.expiresAt} is not null and ${t.erasedAt} is null`),
+    index('messages_links_idx').on(t.conversationId, t.id).where(sql`${t.text} ~ 'https?://'`),
     index('messages_review_idx').on(t.id).where(sql`${t.reviewStatus} = 'waiting'`),
     // `search_key` là chữ đã bỏ dấu, PostgreSQL tự tính (bản nâng cấp 0016). Không khai báo thành cột
     // ở đây để các câu đọc tin không phải tải nó về.
@@ -184,7 +182,9 @@ export const files = pgTable(
   },
   (t) => [
     index('files_message_idx').on(t.messageId),
-    index('files_search_idx').using('gin', searchable(t.name)),
+    index('files_sent_idx').on(t.conversationId, t.id).where(sql`${t.messageId} is not null`),
+    // `search_key` là tên đã bỏ dấu, PostgreSQL tự tính (bản nâng cấp 0024), giống bảng tin.
+    index('files_search_idx').using('gin', sql`search_key gin_trgm_ops`),
     index('files_unsent_idx').on(t.createdAt).where(sql`${t.messageId} is null`),
   ],
 )

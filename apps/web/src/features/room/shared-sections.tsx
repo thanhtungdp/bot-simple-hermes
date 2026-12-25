@@ -1,45 +1,50 @@
+import { describeError, isFile, LIBRARY_TABS, type LibraryTab } from '@simple/chat-core'
+import { Button, Spinner } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
+import { FileRow, ImageCell, LinkRow } from '../library/library-items'
+import { useLibrary } from '../library/use-library'
 import { Section } from './section'
-import { FileList, ImageGrid, LinkList } from './shared-items'
-import { Pages, useSharedFiles, useSharedLinks } from './shared-pages'
 
-export type StorageTab = 'image' | 'file' | 'link'
-
-const FEW_IMAGES = 6
-const FEW = 3
+const FEW = { image: 6, file: 3, link: 3 }
 
 interface Props {
   conversationId: string
-  onShowAll: (tab: StorageTab) => void
+  onShowAll: (tab: LibraryTab) => void
 }
 
-function Images({ conversationId, onShowAll }: Props) {
+function Few({ tab, conversationId, onShowAll }: Props & { tab: LibraryTab }) {
   const { t } = useLocale()
-  const source = useSharedFiles(conversationId, 'image', FEW_IMAGES)
+  const { items, error } = useLibrary({ tab, conversationId, limit: FEW[tab] })
+  if (!items) return error ? <p className="text-danger">{describeError(t, error)}</p> : <Spinner />
+  if (items.length === 0) {
+    const { empty } = LIBRARY_TABS.find(({ id }) => id === tab) ?? LIBRARY_TABS[0]
+    return <p className="text-sm text-muted">{t(empty)}</p>
+  }
+  const shown = items.slice(0, FEW[tab])
+  const files = shown.filter(isFile)
   return (
-    <Pages source={source} empty={t('room.noImages')} onShowAll={() => onShowAll('image')}>
-      {(items) => <ImageGrid items={items} />}
-    </Pages>
-  )
-}
-
-function Files({ conversationId, onShowAll }: Props) {
-  const { t } = useLocale()
-  const source = useSharedFiles(conversationId, 'file', FEW)
-  return (
-    <Pages source={source} empty={t('room.noFiles')} onShowAll={() => onShowAll('file')}>
-      {(items) => <FileList items={items} conversationId={conversationId} />}
-    </Pages>
-  )
-}
-
-function Links({ conversationId, onShowAll }: Props) {
-  const { t } = useLocale()
-  const source = useSharedLinks(conversationId, FEW)
-  return (
-    <Pages source={source} empty={t('room.noLinks')} onShowAll={() => onShowAll('link')}>
-      {(items) => <LinkList items={items.slice(0, FEW)} conversationId={conversationId} />}
-    </Pages>
+    <>
+      {tab === 'image' ? (
+        <div className="grid grid-cols-3 gap-1.5">
+          {files.map((item) => (
+            <ImageCell key={item.file.id} item={item} among={files} />
+          ))}
+        </div>
+      ) : (
+        <div className="-mx-2">
+          {shown.map((item) =>
+            isFile(item) ? (
+              <FileRow key={item.file.id} item={item} among={files} />
+            ) : (
+              <LinkRow key={`${item.messageId}${item.url}`} item={item} />
+            ),
+          )}
+        </div>
+      )}
+      <Button variant="secondary" className="mt-2 w-full" onClick={() => onShowAll(tab)}>
+        {t('storage.all')}
+      </Button>
+    </>
   )
 }
 
@@ -49,13 +54,13 @@ export function SharedSections(props: Props) {
   return (
     <>
       <Section title={t('room.images')} icon="image" startOpen>
-        <Images {...props} />
+        <Few tab="image" {...props} />
       </Section>
       <Section title={t('room.files')} icon="file" startOpen>
-        <Files {...props} />
+        <Few tab="file" {...props} />
       </Section>
       <Section title={t('room.links')} icon="link">
-        <Links {...props} />
+        <Few tab="link" {...props} />
       </Section>
     </>
   )

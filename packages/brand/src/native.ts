@@ -10,6 +10,10 @@ export interface NativeTheme extends Omit<ThemeTokens, 'bubbleRadius'> {
   bubbleRadius: number
   /** Nền chuyển màu cho cả app. Trống khi nền chỉ một màu. */
   backdrop: string | undefined
+  /** Nền của thanh tab nổi. */
+  dock: string
+  /** Danh sách mờ dần khi trôi xuống sau thanh tab. Trống khi nền là kính. */
+  dockFade: string | undefined
   /** Nét vẽ phía sau tin nhắn, dạng SVG. */
   sheet: string | undefined
 }
@@ -35,12 +39,17 @@ export function nativeTheme(theme: Theme, reading: ReadingStyle, wallpaper: Wall
   ) as Partial<ThemeTokens>
   const own = liquid ? tokens.wall : undefined
   const chosen = wallpaper.colors && `linear-gradient(160deg, ${wallpaper.colors.join(', ')})`
+  const pane = clear.pane ?? tokens.pane
   const native: NativeTheme = {
     ...tokens,
     row: liquid ? tokens.row : alpha(tokens.wall, 0.6),
     // Kính mờ chồng nhiều lớp làm chậm máy yếu, nên trên điện thoại chỉ là một lớp trắng trong.
     pane: liquid ? 'rgba(255, 255, 255, 0.72)' : tokens.pane,
     paneShadow: 'none',
+    dock: liquid ? 'rgba(255, 255, 255, 0.92)' : alpha(tokens.surface, 0.96),
+    dockFade: liquid
+      ? undefined
+      : `linear-gradient(to bottom, ${alpha(pane, 0)}, ${alpha(pane, 0.9)} 70%)`,
     wall: liquid ? tokens.secondary : tokens.wall,
     ...clear,
     bubbleRadius: Number.parseInt(tokens.bubbleRadius, 10),

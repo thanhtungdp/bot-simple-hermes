@@ -23,6 +23,7 @@ function useNavItems(): NavItem[] {
   const count = useChat((state) => state.approvals.length + state.reviews.length)
   return [
     { to: '/', icon: 'chat', label: 'nav.chat' },
+    { to: '/files', icon: 'folder', label: 'nav.files' },
     ...(decides
       ? [{ to: '/approvals', icon: 'shield' as const, label: 'nav.approvals' as const, count }]
       : []),

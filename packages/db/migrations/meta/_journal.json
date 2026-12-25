@@ -169,6 +169,13 @@
       "when": 1798202594818,
       "tag": "0023_push_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798213869420,
+      "tag": "0024_shared_library",
+      "breakpoints": true
     }
   ]
 }

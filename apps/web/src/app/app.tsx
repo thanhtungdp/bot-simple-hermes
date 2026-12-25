@@ -8,6 +8,7 @@ import { LoginPage } from '../features/auth/login-page'
 import { ResetPage } from '../features/auth/reset-page'
 import { CallProvider } from '../features/call/call-provider'
 import { ChatPage } from '../features/chat/chat-page'
+import { FilesPage } from '../features/library/files-page'
 import { ChatProvider } from './chat-provider'
 import { LocaleProvider, useLocale } from './locale'
 import { OrganizationProvider } from './organization'
@@ -64,6 +65,7 @@ export function App() {
                       <Route path="/c/:id" element={<ChatPage />} />
                       <Route path="/c/:id/t/:threadId" element={<ChatPage />} />
                       <Route path="/c/:id/topic/:topicId" element={<ChatPage />} />
+                      <Route path="/files" element={<FilesPage />} />
                       <Route path="/approvals" element={<ApprovalsPage />} />
                       <Route path="/settings/:tab?" element={<SettingsPage />} />
                     </Route>

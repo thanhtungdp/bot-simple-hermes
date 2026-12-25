@@ -11,6 +11,8 @@ import { Txt } from './text'
 const useStyles = makeStyles((look) => ({
   page: { flex: 1, backgroundColor: look.wall },
   head: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6 },
+  title: { flex: 1 },
+  root: { paddingHorizontal: 10 },
   body: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 14, gap: 14 },
   bar: { paddingHorizontal: 14, paddingTop: 10, backgroundColor: look.wall },
   card: { borderRadius: 22, padding: 18, gap: 12, backgroundColor: look.surface },
@@ -22,6 +24,8 @@ export function Screen(props: {
   aside?: ReactNode
   fill?: boolean
   onBack?: () => void
+  /** Trang gốc của một tab, không có gì để quay lại. */
+  root?: boolean
   children: ReactNode
 }) {
   const { t } = useLocale()
@@ -30,12 +34,19 @@ export function Screen(props: {
   return (
     <View style={[styles.page, { paddingTop: top }]}>
       <View style={styles.head}>
-        <IconButton
-          icon="back"
-          label={t('common.back')}
-          onPress={props.onBack ?? (() => router.back())}
-        />
-        <Txt size={20} weight={700} style={{ flex: 1 }} accessibilityRole="header">
+        {!props.root && (
+          <IconButton
+            icon="back"
+            label={t('common.back')}
+            onPress={props.onBack ?? (() => router.back())}
+          />
+        )}
+        <Txt
+          size={props.root ? 26 : 20}
+          weight={700}
+          style={[styles.title, props.root && styles.root]}
+          accessibilityRole="header"
+        >
           {props.title}
         </Txt>
         {props.aside}

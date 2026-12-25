@@ -72,6 +72,7 @@ export interface PageRange {
   threadId?: string
   limit: number
 }
+const roomPath = (id: string | undefined) => (id ? `/v1/conversations/${id}` : '/v1')
 type SharedRange = SharedFilter & { before?: string; limit: number }
 
 /** Khi xem thử như người khác thì chỉ được đọc. Lời nhắn này hiện khi bấm vào việc sẽ thay đổi dữ liệu. */
@@ -253,10 +254,11 @@ export const api = {
   removeFromBoard: (itemId: string) => request('DELETE', `/v1/board/${itemId}`),
   vote: (itemId: string, option: number | null) =>
     request('POST', `/v1/board/${itemId}/vote`, { option }),
-  sharedFiles: (id: string, range: SharedRange & { kind: 'image' | 'file' }) =>
-    request<List<SharedFile>>('GET', `/v1/conversations/${id}/files?${query(range)}`),
-  sharedLinks: (id: string, range: SharedRange) =>
-    request<List<SharedLink>>('GET', `/v1/conversations/${id}/links?${query(range)}`),
+  /** Không có mã cuộc trò chuyện là lấy ở mọi nơi mình đang tham gia. */
+  sharedFiles: (id: string | undefined, range: SharedRange & { kind: 'image' | 'file' }) =>
+    request<List<SharedFile>>('GET', `${roomPath(id)}/files?${query(range)}`),
+  sharedLinks: (id: string | undefined, range: SharedRange) =>
+    request<List<SharedLink>>('GET', `${roomPath(id)}/links?${query(range)}`),
   typing: ({
     conversationId,
     ...place

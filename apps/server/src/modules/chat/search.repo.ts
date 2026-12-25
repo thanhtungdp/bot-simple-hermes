@@ -1,18 +1,6 @@
 import type { Message } from '@simple/contracts'
-import { files, members, messages, type Tx } from '@simple/db'
-import {
-  type AnyColumn,
-  and,
-  desc,
-  eq,
-  gt,
-  inArray,
-  isNull,
-  lt,
-  or,
-  type SQLWrapper,
-  sql,
-} from 'drizzle-orm'
+import { agents, files, members, messages, type Tx, users } from '@simple/db'
+import { and, desc, eq, gt, inArray, isNull, lt, or, type SQLWrapper, sql } from 'drizzle-orm'
 import { toMessages } from './chat.repo'
 
 const escapeLike = (word: string) => word.replace(/[\\%_]/g, '\\$&')
@@ -25,7 +13,7 @@ const INDEXED_LENGTH = 3
 const WORD_STARTS = ['', '% ', '%\n']
 
 /**
- * Giống `containsAll` cho nội dung tin. Từ một hai chữ cái thì phải nằm ở đầu từ: "an" ra "an ninh"
+ * Mọi từ đều phải có mặt trong nội dung tin. Từ một hai chữ cái thì phải nằm ở đầu từ: "an" ra "an ninh"
  * chứ không ra "bàn". Nhờ vậy vẫn dùng được chỉ mục, thay vì đọc lại hàng triệu tin.
  */
 const hasWords = (searchKey: SQLWrapper, words: string[]) =>
@@ -42,16 +30,31 @@ const hasWords = (searchKey: SQLWrapper, words: string[]) =>
   )
 
 /** Lọc bảng tin theo nội dung. */
-export const mentionsAll = (words: string[]) => hasWords(SEARCH_KEY, words)
+const mentionsAll = (words: string[]) => hasWords(SEARCH_KEY, words)
 
-/** Mọi từ đều phải có mặt, không cần đúng thứ tự, không phân biệt dấu và chữ hoa. */
-export const containsAll = (column: AnyColumn, words: string[]) =>
-  and(
-    ...words.map(
-      (word) =>
-        sql`simple_search_key(${column}) like '%' || simple_search_key(${escapeLike(word)}) || '%'`,
-    ),
-  )
+/** Tên file đã bỏ dấu và chữ hoa, cũng tính sẵn lúc lưu. */
+const FILE_KEY = sql`${files}.search_key`
+
+const holds = (key: SQLWrapper, word: string) =>
+  sql`${key} like '%' || simple_search_key(${escapeLike(word)}) || '%'`
+
+/** Mọi từ đều phải có mặt trong tên file, không cần đúng thứ tự, không phân biệt dấu và chữ hoa. */
+const named = (words: string[]) => and(...words.map((word) => holds(FILE_KEY, word)))
+
+/** Người và bot có tên chứa từ này. Bảng rất nhỏ nên chỉ tính một lần cho cả câu tìm. */
+const sentBy = (word: string) => sql`${messages.senderId} in (
+  select ${users.id} from ${users} where ${holds(sql`simple_search_key(${users.name})`, word)}
+  union all
+  select ${agents.id} from ${agents} where ${holds(sql`simple_search_key(${agents.name})`, word)}
+)`
+
+/** Từng từ nằm trong tên file hoặc tên người gửi, như "hợp đồng mai". */
+export const fileOrSender = (words: string[]) =>
+  and(...words.map((word) => or(holds(FILE_KEY, word), sentBy(word))))
+
+/** Từng từ nằm trong nội dung tin hoặc tên người gửi. */
+export const textOrSender = (words: string[]) =>
+  and(...words.map((word) => or(mentionsAll([word]), sentBy(word))))
 
 interface SearchInput {
   userId: string
@@ -171,7 +174,7 @@ export async function searchMessages(tx: Tx, input: SearchInput): Promise<Messag
         inArray(messages.conversationId, roomsOf(tx, input)),
         notExpired(),
         input.before ? lt(messages.id, input.before) : undefined,
-        containsAll(files.name, input.words),
+        named(input.words),
       ),
     )
     .orderBy(desc(messages.id))

@@ -1,7 +1,6 @@
 import { LegendList } from '@legendapp/list/react-native'
 import { api } from '@simple/chat-core'
 import { previewOf } from '@simple/i18n'
-import { router } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -17,6 +16,7 @@ import { SearchBox } from '../../ui/search-box'
 import { ActionRow, Sheet } from '../../ui/sheet'
 import { Txt } from '../../ui/text'
 import { UpdateBar } from '../../ui/update-bar'
+import { showTab } from '../home/use-tab'
 import { ConversationRow, ROW_HEIGHT } from './conversation-row'
 import { NewButton } from './new-menu'
 import { SimpleRow } from './simple-row'
@@ -127,11 +127,7 @@ export function ListPane() {
   return (
     <View style={[styles.pane, { paddingTop: top + 6, paddingLeft: left }]}>
       <View style={styles.head}>
-        <Press
-          round
-          accessibilityLabel={t('settings.title')}
-          onPress={() => router.push('/settings')}
-        >
+        <Press round accessibilityLabel={t('settings.title')} onPress={() => showTab('settings')}>
           <PersonFace id={me.id} name={me.name} size={36} />
         </Press>
         <Txt size={26} weight={700} style={{ flex: 1 }} accessibilityRole="header">

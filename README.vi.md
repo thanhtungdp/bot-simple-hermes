@@ -109,7 +109,7 @@ Bản 0.17 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 | **Bôi đen để hỏi thêm**    | Chọn một đoạn trong tin để lưu ghi chú, hoặc hỏi thêm trong luồng riêng                                     |
 | **Tin thoại**              | Thu tới 10 phút, nghe lại nhanh 1,5x hoặc 2x. Bot đọc được khi Hermes có nhận giọng nói                     |
 | **Bảng tin của nhóm**      | Ghim tin, nhắc hẹn, ghi chú, bình chọn, và mọi ảnh, file, link gom về một chỗ                               |
-| **Kho lưu trữ**            | Tìm lại ảnh, file, link theo tên, loại, người gửi và ngày gửi                                               |
+| **Tệp**                    | Mọi ảnh, video, file và link của mọi cuộc trò chuyện ở một chỗ. Tìm, xem, rồi nhảy về đúng tin              |
 | **Cảm xúc và tìm kiếm**    | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin                                   |
 | **Tin tự xóa**             | Tự dọn sau 1, 7 hoặc 90 ngày. Tắt báo hay ghim cuộc trò chuyện cho riêng mình                               |
 

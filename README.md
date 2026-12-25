@@ -109,7 +109,7 @@ Version 0.17 works end to end, from install to finished file.
 | **Select to ask**           | Highlight part of a message to save it as a note or ask about it in a thread                                           |
 | **Voice messages**          | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text                     |
 | **Group board**             | Pinned messages, reminders, notes, polls, and every image, file and link in one place                                  |
-| **Storage**                 | Find any photo, file or link by name, type, sender or date                                                             |
+| **Files**                   | Every photo, video, file and link from all your chats in one place. Search, open, and jump back to the message         |
 | **Reactions and search**    | React with an emoji, find any message with or without accents, jump straight to it                                     |
 | **Self-deleting messages**  | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                                                 |
 
