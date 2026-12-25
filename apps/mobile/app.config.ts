@@ -7,6 +7,8 @@ import { version } from './package.json'
 /** Bản dùng thử trên máy lập trình cần nối tới máy chủ không có HTTPS. Bản phát hành thì không. */
 const plainHttp = process.env.SIMPLE_PLAIN_HTTP === '1'
 const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number)
+/** Cửa hàng cần một số nguyên tăng dần cho mỗi bản cài. */
+const build = major * 10_000 + minor * 100 + patch
 
 /** Dự án trên Expo, nơi giữ các bản cập nhật qua mạng. Chưa có mã dự án thì app không hỏi cập nhật. */
 const EXPO = { owner: 'hidavidtungs-team', projectId: 'e46085fc-4632-4db0-8f16-72a5b42bce76' }
@@ -28,12 +30,13 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: 'chat.simple.app',
+    buildNumber: `${build}`,
     supportsTablet: true,
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
     package: 'chat.simple.app',
-    versionCode: major * 10_000 + minor * 100 + patch,
+    versionCode: build,
     adaptiveIcon: {
       foregroundImage: './assets/icon-front.png',
       monochromeImage: './assets/icon-front.png',

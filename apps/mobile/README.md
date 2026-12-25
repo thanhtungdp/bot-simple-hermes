@@ -14,8 +14,15 @@ npx expo prebuild -p android
 cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-File cài nằm ở `android/app/build/outputs/apk/release`. Đóng xong thì chạy `pnpm ota --installed` rồi
+File cài nằm ở `android/app/build/outputs/apk/release`. Đóng xong thì chạy `pnpm ota --installed android` rồi
 commit `installed.json`.
+
+Bản iPhone đóng trên Expo rồi lên TestFlight:
+
+```bash
+eas build --platform ios --profile testflight --auto-submit
+pnpm ota --installed ios
+```
 
 Muốn nối tới máy chủ không có HTTPS khi lập trình thì đặt `SIMPLE_PLAIN_HTTP=1` trước khi prebuild.
 

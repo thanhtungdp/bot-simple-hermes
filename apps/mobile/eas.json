@@ -6,6 +6,14 @@
       "channel": "simulator",
       "environment": "preview",
       "ios": { "simulator": true }
+    },
+    "testflight": {
+      "distribution": "store",
+      "channel": "preview",
+      "environment": "preview"
     }
+  },
+  "submit": {
+    "testflight": {}
   }
 }
