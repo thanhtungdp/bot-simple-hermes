@@ -26,7 +26,8 @@ const Labelled = ({ title, hint }: { title: string; hint: string }) => (
   </span>
 )
 
-export function TextTab() {
+/** Kiểu chữ của cả app, cùng cỡ và độ rõ của tin nhắn. */
+export function TextCard() {
   const { t } = useLocale()
   // Hồ sơ lưu sẵn trên máy từ bản cũ chưa có mục này.
   const { reading = DEFAULT_READING } = useMe()
@@ -43,7 +44,7 @@ export function TextTab() {
     }
   }
   return (
-    <Card lead title={t('text.title')}>
+    <Card title={t('text.title')}>
       <p className="mb-4 text-sm text-muted">{t('text.hint')}</p>
       <Sample />
       <div className="flex flex-col gap-6">
@@ -76,7 +77,7 @@ export function TextTab() {
           columns={2}
           options={TEXT_FONTS.map(({ id, name, family }) => ({
             value: id,
-            label: name,
+            label: name ?? t('text.fontSystem'),
             preview: (
               <span
                 aria-hidden="true"

@@ -160,7 +160,7 @@ export function ChatPage() {
         </div>
       )}
       {(!phone || id) && (
-        <div className="frame-gap relative flex h-full min-w-0 flex-1">
+        <div className="relative flex h-full min-w-0 flex-1">
           {conversation ? (
             <div className="flex min-w-0 flex-1" inert={showSide && columns !== 3}>
               <ThreadView

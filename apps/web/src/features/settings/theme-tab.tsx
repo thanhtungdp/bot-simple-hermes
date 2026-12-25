@@ -5,6 +5,7 @@ import { RadioCards, Select, ThemePreview, toast } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { useMe, useSession } from '../../app/session'
 import { Card } from './card'
+import { TextCard } from './text-card'
 import { WallpaperCards } from './wallpaper-cards'
 
 const OPTIONS = LOCALES.map(({ id, name }) => ({ value: id, label: name }))
@@ -72,6 +73,7 @@ export function ThemeTab() {
           ))}
         </div>
       </Card>
+      <TextCard />
       <Card title={t('wallpaper.title')}>
         <p className="mb-4 text-sm text-muted">{t('wallpaper.hint')}</p>
         <WallpaperCards value={wallpaper} onChange={(next) => next && void changeWallpaper(next)} />

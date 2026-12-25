@@ -8,9 +8,9 @@ export const ThemeId = z.string().regex(/^[a-z0-9-]{1,40}$/)
 export const WallpaperId = ThemeId
 
 export const TEXT_SIZES = [15, 17, 20, 24] as const
-export const TEXT_FONTS = ['be', 'lexend', 'roboto', 'serif'] as const
+export const TEXT_FONTS = ['system', 'be', 'lexend', 'roboto', 'serif'] as const
 
-/** Cách hiện chữ trong khung chat. */
+/** Cách hiện chữ. Kiểu chữ áp dụng cho cả app, phần còn lại cho khung chat. */
 export const Reading = z.object({
   size: z.literal(TEXT_SIZES),
   font: z.enum(TEXT_FONTS),

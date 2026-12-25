@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.17.0"
+    "version": "0.17.1"
   },
   "security": [
     {
@@ -359,6 +359,7 @@
                         "font": {
                           "type": "string",
                           "enum": [
+                            "system",
                             "be",
                             "lexend",
                             "roboto",
@@ -948,6 +949,7 @@
                   "font": {
                     "type": "string",
                     "enum": [
+                      "system",
                       "be",
                       "lexend",
                       "roboto",

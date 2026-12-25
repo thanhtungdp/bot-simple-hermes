@@ -28,12 +28,12 @@ export const users = pgTable(
     reading: jsonb('reading')
       .$type<{
         size: 15 | 17 | 20 | 24
-        font: 'be' | 'lexend' | 'roboto' | 'serif'
+        font: 'system' | 'be' | 'lexend' | 'roboto' | 'serif'
         bold: boolean
         clear: boolean
       }>()
       .notNull()
-      .default({ size: 17, font: 'be', bold: false, clear: false }),
+      .default({ size: 17, font: 'system', bold: false, clear: false }),
     disabledAt: at('disabled_at'),
     /** Lần gần nhất dùng app, ghi cách nhau vài phút. */
     lastSeenAt: at('last_seen_at'),

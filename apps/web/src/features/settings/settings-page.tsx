@@ -12,14 +12,12 @@ import { OrganizationCard } from './organization-card'
 import { ProfileTab } from './profile-tab'
 import { SettingsList } from './settings-list'
 import { SystemTab } from './system-tab'
-import { TextTab } from './text-tab'
 import { ThemeTab } from './theme-tab'
 import { type Section, useSections } from './use-sections'
 
 const PAGES: Record<string, ReactNode> = {
   profile: <ProfileTab />,
   theme: <ThemeTab />,
-  text: <TextTab />,
   notifications: <PushCard />,
   people: <PeopleTab />,
   agents: <AgentsTab />,
@@ -50,7 +48,7 @@ function PhoneSection({ section }: { section: Section }) {
   // Mở từ danh sách thì lùi lại, để nút quay lại của điện thoại không phải bấm hai lần.
   const back = () => (state?.fromList ? navigate(-1) : navigate('/settings', { replace: true }))
   return (
-    <div className="frame-gap flex h-full min-w-0 flex-1 flex-col">
+    <div className="flex h-full min-w-0 flex-1 flex-col">
       <header className="pane flex h-16 shrink-0 items-center gap-2 border-line border-b px-2">
         <IconButton icon="back" label={t('common.back')} onClick={back} />
         <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{section.label}</h1>
@@ -67,7 +65,7 @@ function WideSettings({ sections, current }: { sections: Section[][]; current: s
   // Hồ sơ mở từ ảnh của mình ở góc trái dưới.
   const listed = sections.flat().filter(({ id }) => id !== 'profile')
   return (
-    <div className="frame-gap flex h-full min-w-0 flex-1">
+    <div className="flex h-full min-w-0 flex-1">
       <nav
         aria-label={t('settings.title')}
         className="pane list-column shrink-0 overflow-y-auto border-line border-r p-3"

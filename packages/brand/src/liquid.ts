@@ -12,26 +12,27 @@ function tint(hex: string, amount: number): string {
 }
 
 interface WallColors {
-  /** Hình tròn góc trên, hình tròn đáy, quầng sáng góc trái, rồi ba màu chuyển của nền. */
+  /** Quầng góc trên, quầng đáy, quầng sáng góc trái, rồi ba màu chuyển của nền. */
   sun: string
   hill: string
   glow: string
   sky: readonly [string, string, string]
 }
 
+/** Quầng màu mờ dần. Viền sắc nét sẽ lộ ra dưới danh sách và tranh chỗ với tin nhắn. */
 const disc = (color: string, at: string, radius: number) =>
-  `radial-gradient(circle at ${at}, ${color} ${radius}px, transparent ${radius + 1}px)`
+  `radial-gradient(circle at ${at}, ${color}, transparent ${radius}px)`
 
 const wall = ({ sun, hill, glow, sky }: WallColors) =>
   [
-    disc(sun, '88% 12%', 150),
-    disc(hill, '30% 104%', 230),
+    disc(sun, '88% 12%', 380),
+    disc(hill, '30% 104%', 520),
     `radial-gradient(circle at 6% 8%, ${glow}, transparent 420px)`,
     `linear-gradient(150deg, ${sky[0]}, ${sky[1]} 48%, ${sky[2]})`,
   ].join(', ')
 
 const previewWall = ({ sun, hill, glow, sky }: WallColors) =>
-  [disc(sun, '88% 10%', 18), `linear-gradient(150deg, ${glow}, ${sky[1]} 55%, ${hill})`].join(', ')
+  [disc(sun, '88% 10%', 40), `linear-gradient(150deg, ${glow}, ${sky[1]} 55%, ${hill})`].join(', ')
 
 function liquid(input: {
   id: string
@@ -53,7 +54,7 @@ function liquid(input: {
     wall: wall(input.wall),
     rail: '#FFFFFF',
     railInk: '#121826',
-    railActive: '#FFFFFF',
+    railActive: tint(accent, 0.13),
     railActiveInk: accent,
     logo: accent,
     logoFace: '#FFFFFF',

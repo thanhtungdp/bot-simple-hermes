@@ -69,7 +69,7 @@ function Strip({ quote, onCancel }: { quote: Quote; onCancel: () => void }) {
   const me = useMe()
   const { sender } = quote
   return (
-    <div className="pane mb-2 flex animate-pop items-center gap-3 rounded-2xl border border-line py-1 pr-1 pl-4">
+    <div className="pane glass mb-2 flex animate-pop items-center gap-3 rounded-2xl border border-line py-1 pr-1 pl-4">
       <span className="text-accent">
         <Icon name="reply" size={20} />
       </span>

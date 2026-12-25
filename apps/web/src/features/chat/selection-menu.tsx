@@ -140,7 +140,7 @@ function Bar({ picked, message }: { picked: Picked; message: Message }) {
         left: `clamp(190px, ${x}px, calc(100vw - 190px))`,
         translate: below ? '-50% 0' : '-50% -100%',
       }}
-      className="fixed z-40 flex rounded-full border border-line bg-surface p-1 shadow-pop select-none"
+      className="fixed z-40 flex glass rounded-full border border-line bg-surface p-1 shadow-pop select-none"
     >
       {actions.map(([icon, label, onClick]) => (
         <button

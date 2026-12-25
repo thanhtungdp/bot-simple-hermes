@@ -15,6 +15,6 @@ interface PdfModule {
 
 const native = requireOptionalNativeModule<PdfModule>('SimplePdf')
 
-/** Bản iPhone chưa có phần này, khi đó PDF mở bằng app khác. */
+/** Bản web không có phần này, khi đó PDF mở bằng app khác. */
 export const hasPdf = native !== null
 export const pdf = native as PdfModule

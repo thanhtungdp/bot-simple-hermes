@@ -112,8 +112,9 @@ export const admin = {
   'theme.flat': 'Minimal: flat, no shadows, easy to read',
   'theme.liquid': 'Liquid: frosted glass with depth',
 
-  'text.title': 'Message text',
-  'text.hint': 'Applies to chats and follows your account on every device',
+  'text.title': 'Text',
+  'text.hint': 'The font applies to the whole app. Size, bold and high contrast apply to messages',
+  'text.fontSystem': 'System font',
   'text.sampleThem': 'Materials for today’s production order are ready.',
   'text.sampleMe': 'Great, start shift 1',
   'text.size': 'Text size',

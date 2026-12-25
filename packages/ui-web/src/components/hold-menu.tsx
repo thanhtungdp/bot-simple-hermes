@@ -137,7 +137,7 @@ function TouchMenu(props: HoldMenuProps) {
           {top && !expanded && (
             <div
               style={place}
-              className="fixed z-50 flex max-w-[calc(100vw-16px)] animate-pop rounded-full border border-line bg-surface p-1.5 shadow-pop"
+              className="fixed z-50 flex max-w-[calc(100vw-16px)] animate-pop glass rounded-full border border-line bg-surface p-1.5 shadow-pop"
             >
               {top}
             </div>

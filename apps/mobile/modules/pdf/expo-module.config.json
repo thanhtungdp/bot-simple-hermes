@@ -1,4 +1,5 @@
 {
-  "platforms": ["android"],
+  "platforms": ["android", "ios"],
+  "ios": { "modules": ["PdfModule"] },
   "android": { "modules": ["chat.simple.pdf.PdfModule"] }
 }

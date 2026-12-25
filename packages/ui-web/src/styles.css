@@ -3,7 +3,7 @@
 @source "./**/*.tsx";
 
 @theme inline {
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-sans: var(--s-text-font);
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -177,19 +177,11 @@
 @utility pane {
   background: var(--s-pane);
 }
-/** Vạch ngăn hai mảng sát nhau. Theme Liquid ngăn bằng khoảng trống. */
+/** Vạch ngăn hai mảng sát nhau. */
 @utility divider-l {
   border-left: 1px solid var(--s-line);
 }
-/** Khung ngoài cùng của app. Theme Liquid chừa khoảng trống quanh các mảng. */
-@utility frame {
-  --frame: 0px;
-}
-/** Khoảng cách giữa hai mảng nằm cạnh nhau. */
-@utility frame-gap {
-  gap: var(--frame);
-}
-/** Cột cuộn trên điện thoại. Nội dung mờ dần ở mép thay vì bị cắt ngang cạnh các mảng nổi. */
+/** Cột cuộn trên điện thoại. */
 @utility phone-scroll {
   display: flex;
   min-height: 0;
@@ -207,43 +199,31 @@
 }
 
 [data-style="liquid"] {
+  /* Màu của theme trải sau cả app, các mảng lớn chỉ để lộ một chút. */
   .frame {
-    --frame: 12px;
-    gap: var(--frame);
-    padding: var(--frame);
-    padding-left: calc(var(--frame) + env(safe-area-inset-left));
     background: var(--s-wall);
   }
   .frame .wall {
     background: none;
   }
-  .chat-wall {
-    border-radius: 26px;
-  }
   .pane {
-    border: 1px solid var(--s-pane-edge);
-    border-radius: 26px;
+    background: color-mix(in srgb, var(--s-surface) 90%, transparent);
+  }
+  .pane.rail {
+    background: color-mix(in srgb, var(--s-surface) 64%, transparent);
+  }
+  /* Kính chỉ dành cho mảng nhỏ nổi trên nội dung: ô nhập, thanh thao tác, nút cuộn xuống. */
+  .glass {
     background: var(--s-pane);
     box-shadow: var(--s-pane-shadow);
     backdrop-filter: blur(26px) saturate(1.8);
   }
-  .phone-scroll {
-    padding-inline: 0;
-    mask-image: linear-gradient(transparent, black 12px calc(100% - 12px), transparent);
-  }
-  .divider-l {
-    border-left: 0;
-  }
-  .cover {
-    border-radius: 26px;
-  }
-  @media (max-width: 599px) {
-    .frame {
-      --frame: 8px;
-    }
+  .glass:not(:focus-within) {
+    border-color: var(--s-pane-edge);
   }
   @media (prefers-reduced-transparency: reduce) {
-    .pane {
+    .pane,
+    .glass {
       background: var(--s-surface);
       backdrop-filter: none;
     }

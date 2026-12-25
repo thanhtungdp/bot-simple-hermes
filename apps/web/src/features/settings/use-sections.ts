@@ -18,7 +18,7 @@ export interface Section {
 export function useSections(): Section[][] {
   const { t, locale } = useLocale()
   const { permissions, theme, reading } = useMe()
-  const font = TEXT_FONTS.find(({ id }) => id === reading?.font)?.name
+  const font = TEXT_FONTS.find(({ id }) => id === reading?.font)
   const groups: Section[][] = [
     [{ id: 'profile', icon: 'user', label: t('settings.profile') }],
     [
@@ -26,15 +26,13 @@ export function useSections(): Section[][] {
         id: 'theme',
         icon: 'palette',
         label: t('settings.look'),
-        detail: [themeById(theme).name[locale], LOCALES.find(({ id }) => id === locale)?.name].join(
-          ', ',
-        ),
-      },
-      {
-        id: 'text',
-        icon: 'text',
-        label: t('text.title'),
-        detail: reading && [t(`text.size${reading.size}`), font].join(', '),
+        detail: [
+          themeById(theme).name[locale],
+          font ? (font.name ?? t('text.fontSystem')) : undefined,
+          LOCALES.find(({ id }) => id === locale)?.name,
+        ]
+          .filter(Boolean)
+          .join(', '),
       },
       {
         id: 'notifications',

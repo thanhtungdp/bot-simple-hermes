@@ -149,7 +149,7 @@ export function Composer({
         )}
         <QuoteStrip draftKey={key} />
         <DraftStrip draft={draft} />
-        <div className="pane relative flex items-end gap-1 rounded-[26px] border border-field-line p-1 focus-within:border-accent">
+        <div className="pane glass relative flex items-end gap-1 rounded-[26px] border border-field-line p-1 focus-within:border-accent">
           {managesBots && (
             <BotCommandHint
               text={text}

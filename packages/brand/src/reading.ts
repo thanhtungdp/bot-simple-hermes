@@ -1,11 +1,16 @@
+/** Chữ của hệ điều hành: San Francisco trên máy Apple, Segoe UI trên Windows, Roboto trên Android. */
+const SYSTEM = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif"
+
+/** `name` để trống thì tên lấy theo ngôn ngữ đang dùng. */
 export const TEXT_FONTS = [
+  { id: 'system', name: undefined, family: SYSTEM },
   { id: 'be', name: 'Be Vietnam Pro', family: "'Be Vietnam Pro', system-ui, sans-serif" },
   { id: 'lexend', name: 'Lexend', family: "'Lexend Variable', system-ui, sans-serif" },
   { id: 'roboto', name: 'Roboto', family: "'Roboto Variable', system-ui, sans-serif" },
   { id: 'serif', name: 'Noto Serif', family: "'Noto Serif Variable', Georgia, serif" },
 ] as const
 
-/** Cách hiện chữ trong khung chat. */
+/** Cách hiện chữ. Kiểu chữ áp dụng cho cả app, phần còn lại cho khung chat. */
 export interface ReadingStyle {
   size: number
   font: (typeof TEXT_FONTS)[number]['id']
@@ -15,7 +20,7 @@ export interface ReadingStyle {
 
 export const DEFAULT_READING = {
   size: 17,
-  font: 'be',
+  font: 'system',
   bold: false,
   clear: false,
 } as const satisfies ReadingStyle

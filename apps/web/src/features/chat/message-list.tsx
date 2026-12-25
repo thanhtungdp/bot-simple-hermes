@@ -206,7 +206,7 @@ export function MessageList({
             icon="chevronDown"
             label={unseen > 0 ? t('chat.unseen', { count: unseen }) : t('chat.newMessages')}
             onClick={toLatest}
-            className="border border-line bg-surface shadow-pop"
+            className="glass border border-line bg-surface shadow-pop"
           />
           {unseen > 0 && (
             <span className="pointer-events-none absolute -top-2 left-1/2 min-w-5 -translate-x-1/2 rounded-full bg-accent px-1.5 text-center text-[11px] leading-5 font-bold text-on-accent">

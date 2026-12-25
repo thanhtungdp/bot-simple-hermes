@@ -111,8 +111,9 @@ export const admin = {
   'theme.flat': 'Tối giản: phẳng, không bóng, dễ đọc',
   'theme.liquid': 'Liquid: kính mờ, có chiều sâu',
 
-  'text.title': 'Chữ tin nhắn',
-  'text.hint': 'Áp dụng cho khung chat, đổi theo tài khoản trên mọi thiết bị',
+  'text.title': 'Chữ',
+  'text.hint': 'Kiểu chữ đổi cả app. Cỡ chữ, chữ đậm và nền rõ áp dụng cho tin nhắn',
+  'text.fontSystem': 'Theo hệ điều hành',
   'text.sampleThem': 'Lệnh sản xuất hôm nay đã đủ nguyên liệu.',
   'text.sampleMe': 'Tốt, cho chạy ca 1 nhé',
   'text.size': 'Cỡ chữ',

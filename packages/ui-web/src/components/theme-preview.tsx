@@ -6,8 +6,7 @@ import { cx } from '../cx'
 export function ThemePreview({ theme }: { theme: Theme }) {
   const bubble = 'h-3.5 rounded-[calc(var(--s-bubble-radius)/2.5)]'
   const liquid = theme.style === 'liquid'
-  // Ô nhỏ không cần kính mờ thật, chỉ cần mảng sáng trong suốt.
-  const pane = 'rounded-md border border-(--s-pane-edge) [background:var(--s-pane)]'
+  const pane = 'bg-(--s-surface)/88'
   const variables: Record<string, string> = {
     ...themeVariables(theme),
     '--s-wall': theme.previewWall ?? theme.tokens.wall,
@@ -19,7 +18,7 @@ export function ThemePreview({ theme }: { theme: Theme }) {
       style={variables as CSSProperties}
       className={cx(
         'flex h-20 w-32 overflow-hidden rounded-xl border border-line',
-        liquid && 'wall-sample gap-1 p-1',
+        liquid && 'wall-sample',
       )}
     >
       <span className={cx('flex w-5 flex-col items-center gap-1.5 pt-2', liquid ? pane : 'rail')}>

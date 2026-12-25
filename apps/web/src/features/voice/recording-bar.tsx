@@ -13,7 +13,7 @@ export function RecordingBar(props: {
   const { t } = useLocale()
   const { seconds, full } = props
   return (
-    <div className="pane flex items-center gap-2 rounded-[26px] border border-accent p-1">
+    <div className="pane glass flex items-center gap-2 rounded-[26px] border border-accent p-1">
       <IconButton icon="close" label={t('voice.cancel')} onClick={props.onCancel} />
       <span
         aria-hidden="true"
