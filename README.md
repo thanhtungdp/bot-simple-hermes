@@ -208,11 +208,32 @@ The installer creates the keys, sets up HTTPS, starts everything, and prints a o
 
 - **Updating:** press **Update** in Settings, System, or run the same command again. Coming from 0.3 or earlier, run the command once more after it finishes to get the button.
 - **Backups:** made every night in `/opt/simple/data/backups`. Copy that folder and `/opt/simple/.env` to another machine, because the keys in `.env` are needed to restore. You can restore from Settings, System.
+- **Moving to another machine, or recovering a dead one:** install Simple on the new machine, then run `sudo /opt/simple/docker/restore.sh <copied backups folder> <old .env file>`.
 - **Email:** optional. Enter your SMTP server in Settings to send invites, sign-in codes and password resets.
 - **Google and Microsoft sign-in:** see [below](#google-and-microsoft-sign-in).
 - **Forgot your password before email is set up?** Run `docker compose exec api node dist/cli.js reset-link <email>` in `/opt/simple` to get a reset link.
-- **Already running Nginx or Caddy?** Add `--behind-proxy`.
+- **Already running Nginx or Caddy?** Add `--behind-proxy`, then [point your domain at port 8080](#already-running-nginx-or-caddy).
 - **All options:** `install.sh --help`
+
+### Already running Nginx or Caddy
+
+Caddy only needs `reverse_proxy 127.0.0.1:8080` in your domain block. For Nginx, put this in the `server` block that already has HTTPS:
+
+```nginx
+client_max_body_size 100m;
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_buffering off;
+    proxy_read_timeout 1h;
+}
+```
+
+Keep the `X-Forwarded-For` line. Without it Simple sees one address for everyone, so a few wrong passwords from one person lock out the whole company for a while.
 
 ### Google and Microsoft sign-in
 

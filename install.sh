@@ -155,4 +155,5 @@ if link=$(docker compose exec -T api node dist/cli.js setup-link 2>/dev/null); t
 else
   say "Xong. Simple đang chạy ở $URL"
 fi
-printf '\nBản sao lưu mỗi đêm nằm ở %s/data/backups. Hãy chép thư mục đó và file %s/.env sang máy khác.\n' "$DIR" "$DIR"
+printf '\nBản sao lưu mỗi đêm nằm ở %s/data/backups. Hãy chép thư mục đó và file %s/.env sang máy khác.
+Khi cần dùng lại chúng trên máy mới: %s/docker/restore.sh\n' "$DIR" "$DIR" "$DIR"

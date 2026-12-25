@@ -208,11 +208,32 @@ Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dù
 
 - **Cập nhật:** bấm **Cập nhật** trong Cài đặt, Hệ thống, hoặc chạy lại đúng lệnh đó. Từ bản 0.3 trở về trước, chạy xong thì chạy lại thêm một lần để có nút này.
 - **Sao lưu:** tự chạy mỗi đêm vào `/opt/simple/data/backups`. Hãy chép thư mục đó và file `/opt/simple/.env` sang máy khác, vì cần khóa trong `.env` mới khôi phục được. Khôi phục trong Cài đặt, Hệ thống.
+- **Chuyển sang máy khác, hoặc máy cũ bị hỏng:** cài Simple lên máy mới, rồi chạy `sudo /opt/simple/docker/restore.sh <thư mục backups đã chép> <file .env cũ>`.
 - **Email:** không bắt buộc. Nhập máy chủ SMTP trong Cài đặt để gửi lời mời, mã đăng nhập và link lấy lại mật khẩu.
 - **Đăng nhập bằng Google, Microsoft:** xem [phần dưới](#đăng-nhập-bằng-google-và-microsoft).
 - **Quên mật khẩu mà chưa có email:** chạy `docker compose exec api node dist/cli.js reset-link <email>` trong `/opt/simple` để lấy link đặt lại.
-- **Máy đã có Nginx hoặc Caddy:** thêm `--behind-proxy`.
+- **Máy đã có Nginx hoặc Caddy:** thêm `--behind-proxy`, rồi [trỏ tên miền vào cổng 8080](#máy-đã-có-nginx-hoặc-caddy).
 - **Xem mọi lựa chọn:** `install.sh --help`
+
+### Máy đã có Nginx hoặc Caddy
+
+Caddy chỉ cần `reverse_proxy 127.0.0.1:8080` trong khối tên miền. Với Nginx, đặt đoạn này vào khối `server` đã có HTTPS:
+
+```nginx
+client_max_body_size 100m;
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_buffering off;
+    proxy_read_timeout 1h;
+}
+```
+
+Đừng bỏ dòng `X-Forwarded-For`. Thiếu nó, Simple thấy mọi người cùng một địa chỉ, nên một người gõ sai mật khẩu nhiều lần là cả công ty tạm thời không đăng nhập được.
 
 ### Đăng nhập bằng Google và Microsoft
 

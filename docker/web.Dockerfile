@@ -14,4 +14,6 @@ RUN pnpm --filter @simple/web build
 
 FROM caddy:2-alpine
 COPY docker/Caddyfile /etc/caddy/Caddyfile
+COPY docker/web-start.sh /web-start.sh
 COPY --from=build /repo/apps/web/dist /srv
+CMD ["sh", "/web-start.sh"]

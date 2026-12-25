@@ -40,6 +40,15 @@ export async function copyToPool(storage: Storage, pool: string) {
   return { keys: kept.map(({ key }) => key), bytes: kept.reduce((sum, { size }) => sum + size, 0) }
 }
 
+/** Kiểm tra trước khi thay dữ liệu, để bản sao lưu chép thiếu file không ghi đè nửa chừng. */
+export async function assertInPool(pool: string, keys: string[]) {
+  await each(keys, async (key) => {
+    if (SAFE_KEY.test(key) && (await sizeOf(join(pool, key))) === undefined) {
+      throw new Error('Bản sao lưu thiếu file')
+    }
+  })
+}
+
 /** Đưa lại vào kho những file đang thiếu. */
 export async function returnFromPool(storage: Storage, pool: string, keys: string[]) {
   const present = new Set<string>()

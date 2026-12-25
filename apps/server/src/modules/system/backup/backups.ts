@@ -7,7 +7,7 @@ import type { Config } from '../../../platform/config'
 import type { Services } from '../../../platform/services'
 import { writeSetting } from '../../../platform/settings'
 import { VERSION } from '../../../version'
-import { copyToPool, prunePool, returnFromPool } from './file-pool'
+import { assertInPool, copyToPool, prunePool, returnFromPool } from './file-pool'
 import { dumpDatabase, replaceDatabase } from './postgres-tools'
 
 const KEEP = 14
@@ -43,18 +43,21 @@ export async function listBackups(config: Config): Promise<Backup[]> {
 const keysOf = async (config: Config, id: string) =>
   (await readFile(join(folder(config), id, KEYS), 'utf8')).split('\n').filter(Boolean)
 
-async function prune(config: Config) {
+/** `needed` là bản sắp được khôi phục, không xóa dù đã cũ nhất. */
+async function prune(config: Config, needed?: string) {
   const backups = await listBackups(config)
-  for (const { id } of backups.slice(KEEP)) {
+  const isKept = ({ id }: Backup, index: number) => index < KEEP || id === needed
+  for (const { id } of backups.filter((backup, index) => !isKept(backup, index))) {
     await rm(join(folder(config), id), { recursive: true, force: true })
   }
-  const kept = await Promise.all(backups.slice(0, KEEP).map(({ id }) => keysOf(config, id)))
+  const kept = await Promise.all(backups.filter(isKept).map(({ id }) => keysOf(config, id)))
   await prunePool(poolOf(config), new Set(kept.flat()))
 }
 
 export async function createBackup(
   { config, storage }: Services,
   reason: BackupReason,
+  needed?: string,
 ): Promise<Backup> {
   const id = newId()
   const draft = join(folder(config), `${id}${DRAFT}`)
@@ -73,7 +76,7 @@ export async function createBackup(
     await writeFile(join(draft, KEYS), keys.join('\n'))
     await writeFile(join(draft, INFO), JSON.stringify(backup))
     await rename(draft, join(folder(config), id))
-    await prune(config)
+    await prune(config, needed)
     return backup
   } catch (error) {
     await rm(draft, { recursive: true, force: true })
@@ -90,6 +93,7 @@ const dropOtherConnections = ({ db }: Services) =>
 export async function restoreBackup(services: Services, id: string) {
   const { config, storage } = services
   const keys = await keysOf(config, id)
+  await assertInPool(poolOf(config), keys)
   await dropOtherConnections(services)
   await replaceDatabase(config, join(folder(config), id, DUMP))
   // Bản sao lưu có thể thuộc phiên bản cũ hơn bản đang chạy.

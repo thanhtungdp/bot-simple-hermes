@@ -1,15 +1,15 @@
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { mkdir, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ROLE_PERMISSIONS, type System } from '@simple/contracts'
 import { runMigrations, users } from '@simple/db'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, expect, inject, it, vi } from 'vitest'
 import { createHarness, type Harness } from '../../../test/harness'
-import { listBackups } from './backup/backups'
+import { createBackup, listBackups } from './backup/backups'
 import { backupNight, createMaintenance } from './maintenance'
-import { writeTask } from './state-files'
+import { readTask, writeTask } from './state-files'
 
 /** Phiên bản pg_dump trên máy phải bằng PostgreSQL. Không khớp thì mượn công cụ trong Docker. */
 const DOCKER_TOOLS =
@@ -118,6 +118,38 @@ it('bản sao lưu hỏng thì dữ liệu hiện tại còn nguyên', async () 
   expect(await h.services.db.select().from(users)).toEqual(before)
   const names = await readdir(join(h.services.config.DATA_DIR, 'backups'))
   expect(names.filter((item) => item.endsWith('.tmp'))).toEqual([])
+}, 60_000)
+
+it('khôi phục bản cũ nhất thì bản đó không bị dọn mất, thiếu file thì chưa động vào dữ liệu', async () => {
+  const { services } = h
+  const root = join(services.config.DATA_DIR, 'backups')
+  await services.storage.put('files/cu-nhat', Buffer.from('cũ'), 3, 'text/plain')
+  const oldest = await createBackup(services, 'manual')
+  const info = JSON.parse(await readFile(join(root, oldest.id, 'info.json'), 'utf8'))
+  await services.storage.delete('files/cu-nhat')
+  // Mười bốn bản mới hơn, chỉ cần có mặt để đếm.
+  for (let day = 10; day < 24; day += 1) {
+    const id = `2099-01-${day}T00-00-00Z`
+    await mkdir(join(root, id))
+    await writeFile(join(root, id, 'files.txt'), '')
+    const createdAt = `2099-01-${day}T00:00:00.000Z`
+    await writeFile(join(root, id, 'info.json'), JSON.stringify({ ...info, id, createdAt }))
+  }
+  await services.db.execute('create table sau_do (id int)')
+  const restore = async () => {
+    const task = { kind: 'restore', backupId: oldest.id, state: 'waiting', error: null } as const
+    await writeTask(services.config, task)
+    await maintain().tick()
+    const found = await services.db.execute(`select to_regclass('sau_do') as found`)
+    return [(await readTask(services.config))?.state, found.rows[0]?.found]
+  }
+
+  const copy = join(root, 'files', 'files', 'cu-nhat')
+  await rename(copy, `${copy}-cat-di`)
+  expect(await restore()).toEqual(['failed', 'sau_do'])
+  await writeFile(copy, 'cũ')
+  expect(await restore()).toEqual(['done', null])
+  expect(await services.storage.get('files/cu-nhat')).toBeDefined()
 }, 60_000)
 
 it('Worker bị tắt giữa chừng thì báo là chưa xong, không tự làm lại', async () => {

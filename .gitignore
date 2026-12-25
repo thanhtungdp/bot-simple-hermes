@@ -2,6 +2,7 @@ node_modules
 dist
 .turbo
 .env
+.env.before-restore
 .env.local
 logs
 *.tsbuildinfo

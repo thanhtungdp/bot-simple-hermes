@@ -10,6 +10,7 @@ export { createBackup } from './backup/backups'
 export { createMaintenance } from './maintenance'
 export { registerMaintenanceGate } from './maintenance-gate'
 export { beat } from './state-files'
+export { restoreAndWait } from './tasks'
 export const systemOperations = [
   getSystem,
   saveSystemSettings,

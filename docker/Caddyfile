@@ -1,3 +1,11 @@
+{
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+		# Đọc từ phải sang trái, để địa chỉ do trình duyệt tự khai không được tính.
+		trusted_proxies_strict
+	}
+}
+
 # SITE_ADDRESS là tên miền thì Caddy tự xin và gia hạn chứng chỉ HTTPS.
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
@@ -6,6 +14,7 @@
 	handle @api {
 		reverse_proxy api:3000 {
 			flush_interval -1
+			header_up X-Forwarded-For {client_ip}
 		}
 	}
 

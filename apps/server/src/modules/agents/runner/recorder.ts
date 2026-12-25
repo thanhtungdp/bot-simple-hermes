@@ -80,9 +80,20 @@ async function quotedTrigger(tx: Tx, { run, message }: LoadedRun): Promise<strin
   return topic && topic.lastSeq > message.seq ? message.id : null
 }
 
+const CUT_OFF =
+  'Bot bị ngắt giữa chừng, thường là do máy chủ của bot vừa khởi động lại. Hãy thử lại'
+
+/** Không ai bấm dừng mà lượt vẫn bị ngắt thì đó là lỗi, người giao việc cần được báo. */
+async function explainStop(tx: Tx, runId: string, outcome: FinalOutcome): Promise<FinalOutcome> {
+  if (outcome.status !== 'stopped') return outcome
+  const [run] = await tx.select().from(agentRuns).where(eq(agentRuns.id, runId)).for('update')
+  return run?.stopRequestedAt ? outcome : { status: 'failed', error: CUT_OFF }
+}
+
 /** Kết quả chỉ được ghi một lần, dù hai Worker cùng báo xong. */
-export function recordOutcome(db: Db, loaded: LoadedRun, outcome: FinalOutcome) {
+export function recordOutcome(db: Db, loaded: LoadedRun, reported: FinalOutcome) {
   return db.transaction(async (tx) => {
+    const outcome = await explainStop(tx, loaded.run.id, reported)
     const error = outcome.status === 'failed' ? outcome.error.slice(0, MAX_ERROR) : null
     const [finished] = await tx
       .update(agentRuns)

@@ -179,6 +179,12 @@ describe('giao việc cho bot', () => {
     await untilStatus('completed')
   })
 
+  it('không ai bấm dừng mà bot bị ngắt thì báo lỗi', async () => {
+    await ask('Đang làm')
+    hermes.finish(await hermes.waitForRun(0), 'cancelled')
+    expect((await untilStatus('failed')).error).toMatch(/bị ngắt giữa chừng/)
+  })
+
   it('Worker tắt giữa chừng thì Worker khác nhận tiếp đúng lượt đó', async () => {
     await ask('Việc quan trọng')
     const run = await hermes.waitForRun(0)

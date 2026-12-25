@@ -59,7 +59,7 @@ export function createMaintenance(
   const restore = async (id: string) => {
     await attempt('restore', id, async () => {
       await hooks.pause()
-      await createBackup(services, 'before-restore')
+      await createBackup(services, 'before-restore', id)
       await restoreBackup(services, id)
       return id
     })

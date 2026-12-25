@@ -5,7 +5,7 @@ import { buildOpenApi } from './http/openapi'
 import { createRegistry } from './kernel/registry'
 import { operations } from './modules'
 import { createResetLink, createSetupLink } from './modules/auth'
-import { createBackup } from './modules/system'
+import { createBackup, restoreAndWait } from './modules/system'
 import { findUserByEmail } from './modules/users'
 import { migrate, startRuntime } from './platform/bootstrap'
 import { loadConfig } from './platform/config'
@@ -58,6 +58,12 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
     } finally {
       await database.close()
     }
+  },
+
+  /** `docker/restore.sh` gọi khi chuyển sang máy khác. */
+  restore: async ([id = '']) => {
+    await restoreAndWait(loadConfig(), id)
+    console.log(`Đã khôi phục: ${id}`)
   },
 
   openapi: async ([file = 'openapi.json']) => {
