@@ -12,7 +12,7 @@ import { useGo } from '../../lib/go'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
-import { makeStyles } from '../../state/theme'
+import { makeStyles, useLook } from '../../state/theme'
 import { Press } from '../../ui/press'
 import { type Action, ActionRow, Sheet } from '../../ui/sheet'
 import { font, Txt } from '../../ui/text'
@@ -80,6 +80,7 @@ const useStyles = makeStyles((look) => ({
 function EmojiPill({ held, onPick }: { held: Held; onPick: () => void }) {
   const { t } = useLocale()
   const me = useMe()
+  const look = useLook()
   const styles = useStyles()
   const toggle = useToggleReaction()
   const { width } = useWindowDimensions()
@@ -107,7 +108,7 @@ function EmojiPill({ held, onPick }: { held: Held; onPick: () => void }) {
             }}
             style={[styles.cell, hasReacted(message.reactions ?? [], emoji, me.id) && styles.on]}
           >
-            <Text allowFontScaling={false} style={font(26, 400, 1.3)}>
+            <Text allowFontScaling={false} style={font(look, 26, 400, 1.3)}>
               {emoji}
             </Text>
           </Press>

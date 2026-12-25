@@ -4,17 +4,18 @@ import { memo, useMemo } from 'react'
 import { Linking, Text } from 'react-native'
 import { EnrichedMarkdownText, type MarkdownStyle } from 'react-native-enriched-markdown'
 import { makeStyles, useLook } from '../../state/theme'
-import { familyOf, font, MAX_SCALE } from '../../ui/text'
+import type { Weight } from '../../state/typeface'
+import { font, MAX_SCALE } from '../../ui/text'
 import { reachLinks } from './links'
 
 /** Cỡ và kiểu chữ người dùng chọn trong Cài đặt, dùng cho mọi tin. */
 const useStyles = makeStyles((look) => ({
-  text: font(look.reading.size, look.reading.bold ? 600 : 400, 1.42),
+  text: font(look, look.reading.size, look.reading.bold ? 600 : 400, 1.42),
   mine: { color: look.bubbleMeInk },
   theirs: { color: look.ink },
   link: { color: look.accent, textDecorationLine: 'underline' },
   mineLink: { textDecorationLine: 'underline' },
-  mention: { fontFamily: familyOf(600), fontWeight: 600 },
+  mention: look.face[600],
 }))
 export const useReading = () => useStyles()
 
@@ -100,9 +101,13 @@ function useMarkdownStyle(): MarkdownStyle {
   const look = useLook()
   return useMemo(() => {
     const { size, bold } = look.reading
+    const face = (weight: Weight) => {
+      const { fontFamily, fontWeight } = look.face[weight]
+      return { ...(fontFamily && { fontFamily }), fontWeight: `${fontWeight}` }
+    }
+    const strong = face(700)
     const text = {
-      fontFamily: familyOf(bold ? 600 : 400),
-      fontWeight: bold ? '600' : '400',
+      ...face(bold ? 600 : 400),
       fontSize: size,
       lineHeight: Math.round(size * 1.42),
       color: look.ink,
@@ -111,8 +116,7 @@ function useMarkdownStyle(): MarkdownStyle {
     }
     const heading = (scale: number) => ({
       ...text,
-      fontFamily: familyOf(700),
-      fontWeight: '700',
+      ...face(700),
       fontSize: size * scale,
       lineHeight: Math.round(size * scale * 1.35),
       marginTop: 6,
@@ -126,7 +130,10 @@ function useMarkdownStyle(): MarkdownStyle {
       h4: heading(1),
       h5: heading(1),
       h6: heading(1),
-      strong: { fontFamily: familyOf(700), fontWeight: 'bold' },
+      strong: {
+        ...strong,
+        fontWeight: strong.fontWeight === 'normal' ? 'normal' : 'bold',
+      },
       list: { ...text, bulletColor: look.ink, markerColor: look.ink, itemSpacing: 4 },
       blockquote: {
         ...text,

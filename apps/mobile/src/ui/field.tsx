@@ -49,7 +49,7 @@ export function Field({
           secureTextEntry={secret && !shown}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          style={[font(16, 400, 1.3), styles.input]}
+          style={[font(look, 16, 400, 1.3), styles.input]}
         />
         {secret && (
           <IconButton

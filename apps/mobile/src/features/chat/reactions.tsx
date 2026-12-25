@@ -25,7 +25,7 @@ const useStyles = makeStyles((look) => ({
     backgroundColor: look.surface,
   },
   mine: { borderColor: look.accent },
-  text: { ...font(14, 600, 1.3), color: look.muted },
+  text: { ...font(look, 14, 600, 1.3), color: look.muted },
   mineText: { color: look.accent },
 }))
 

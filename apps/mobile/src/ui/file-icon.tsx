@@ -3,7 +3,6 @@ import { lookOf } from '@simple/chat-core'
 import { memo } from 'react'
 import Svg, { Path, Text } from 'react-native-svg'
 import { useLook } from '../state/theme'
-import { familyOf } from './text'
 
 /** Hình trang giấy gập góc, màu theo loại file, giống trên web. */
 export const FileIcon = memo(function FileIcon({
@@ -15,7 +14,7 @@ export const FileIcon = memo(function FileIcon({
   mime: string
   size?: number
 }) {
-  const { surface } = useLook()
+  const { surface, face } = useLook()
   const { group, extension } = lookOf({ name, mime })
   const glyph = FILE_GLYPHS[group]
   const label = fileLabel(group, extension)
@@ -39,8 +38,7 @@ export const FileIcon = memo(function FileIcon({
           y={letter ? 33 : 31}
           textAnchor="middle"
           fill={surface}
-          fontFamily={familyOf(700)}
-          fontWeight="700"
+          {...face[700]}
           fontSize={letter ? 18 : label.length > 3 ? 10 : 12}
         >
           {label}

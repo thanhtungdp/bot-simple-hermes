@@ -1,19 +1,27 @@
-import { DEFAULT_READING, nativeTheme, THEMES, themeById, wallpaperById } from '@simple/brand'
+import {
+  DEFAULT_READING,
+  nativeTheme,
+  TEXT_FONTS,
+  THEMES,
+  themeById,
+  wallpaperById,
+} from '@simple/brand'
 import { api } from '@simple/chat-core'
 import type { Me } from '@simple/contracts'
 import { LOCALES } from '@simple/i18n'
 import Constants from 'expo-constants'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useAct } from '../../lib/act'
 import { useTask } from '../../lib/use-task'
 import { useLocale } from '../../state/locale'
 import { useMe, useSession } from '../../state/session'
-import { makeStyles } from '../../state/theme'
+import { makeStyles, useLook } from '../../state/theme'
+import { useTypeface } from '../../state/typeface'
 import { Button } from '../../ui/button'
 import { Choices } from '../../ui/choices'
 import { PersonFace } from '../../ui/faces'
 import { Card, Screen } from '../../ui/screen'
-import { Txt } from '../../ui/text'
+import { font, Txt } from '../../ui/text'
 import { Toggle } from '../../ui/toggle'
 import { PushCard } from '../notifications/push-card'
 
@@ -39,6 +47,12 @@ function ThemeSample({ id }: { id: string }) {
       <View style={[styles.bubble, styles.mine, paint(look.bubbleMe)]} />
     </View>
   )
+}
+
+function FontSample({ id }: { id: Me['reading']['font'] }) {
+  const look = useLook()
+  const face = useTypeface(id)
+  return <Text style={[font({ ...look, face }, 20, 600), { color: look.ink }]}>Aă</Text>
 }
 
 export function SettingsScreen() {
@@ -102,6 +116,20 @@ export function SettingsScreen() {
         />
       </Card>
       <Card title={t('text.title')}>
+        <Txt size={14} tone="muted">
+          {t('text.hint')}
+        </Txt>
+        <Choices
+          label={t('text.font')}
+          basis={130}
+          value={reading.font}
+          options={TEXT_FONTS.map(({ id, name }) => ({
+            value: id,
+            label: name ?? t('text.fontSystem'),
+            preview: <FontSample id={id} />,
+          }))}
+          onChange={(next) => changeReading({ font: next })}
+        />
         <Choices
           label={t('text.size')}
           basis={64}

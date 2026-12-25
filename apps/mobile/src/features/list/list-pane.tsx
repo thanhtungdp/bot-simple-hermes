@@ -164,7 +164,7 @@ export function ListPane() {
           maxFontSizeMultiplier={MAX_SCALE}
           returnKeyType="search"
           autoCorrect={false}
-          style={[font(16, 400, 1.3), styles.input]}
+          style={[font(look, 16, 400, 1.3), styles.input]}
         />
         {search !== '' && (
           <Press round accessibilityLabel={t('common.close')} onPress={() => engine.setSearch('')}>

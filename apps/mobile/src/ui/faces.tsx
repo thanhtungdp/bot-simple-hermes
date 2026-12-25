@@ -74,7 +74,7 @@ export function PersonFace({
   size?: number
 }) {
   const avatar = useChat((state) => (id ? state.people[id]?.avatar : null))
-  const { ink } = useLook()
+  const theme = useLook()
   const box = { width: size, height: size, borderRadius: size / 2 }
   if (avatar && id) {
     return (
@@ -88,7 +88,7 @@ export function PersonFace({
   }
   return (
     <View style={[styles.center, box, { backgroundColor: personColor(name) }]}>
-      <Text allowFontScaling={false} style={[font(size * 0.36, 600), { color: ink }]}>
+      <Text allowFontScaling={false} style={[font(theme, size * 0.36, 600), { color: theme.ink }]}>
         {initialsOf(name)}
       </Text>
     </View>
@@ -104,10 +104,10 @@ export function ChannelFace({
   look: Conversation['look']
   size?: number
 }) {
-  const { secondary, accent } = useLook()
+  const theme = useLook()
   const icon = look?.icon ?? 'users'
-  const color = look ? CHANNEL_INK : accent
-  const background = look ? channelBackground(look.color) : secondary
+  const color = look ? CHANNEL_INK : theme.accent
+  const background = look ? channelBackground(look.color) : theme.secondary
   const box = { width: size, height: size, borderRadius: size * 0.32 }
   const paint = background.startsWith('linear')
     ? { backgroundImage: background }
@@ -119,7 +119,7 @@ export function ChannelFace({
       ) : (
         <Text
           allowFontScaling={false}
-          style={[font(size * (icon === 'letters' ? 0.38 : 0.5), 700, 1.2), { color }]}
+          style={[font(theme, size * (icon === 'letters' ? 0.38 : 0.5), 700, 1.2), { color }]}
         >
           {icon === 'letters' ? initialsOf(name) : icon}
         </Text>

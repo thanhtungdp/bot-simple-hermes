@@ -155,7 +155,7 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
           selectionColor={look.accent}
           maxFontSizeMultiplier={MAX_SCALE}
           textAlignVertical="center"
-          style={[font(Math.max(16, look.reading.size), 400, 1.35), styles.input]}
+          style={[font(look, Math.max(16, look.reading.size), 400, 1.35), styles.input]}
         />
         {canSend || text !== '' ? (
           <IconButton
