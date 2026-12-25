@@ -48,6 +48,7 @@ import type {
   VoiceCheck,
   VoiceStatus,
 } from '@simple/contracts'
+import { type FileSource, NetworkError, transport } from './transport'
 
 export class ApiError extends Error {
   constructor(
@@ -60,11 +61,6 @@ export class ApiError extends Error {
     super(message)
     this.name = 'ApiError'
   }
-}
-
-/** Không tới được máy chủ. Khác với việc máy chủ từ chối, lỗi này được phép tự thử lại. */
-export class NetworkError extends Error {
-  override name = 'NetworkError'
 }
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
@@ -93,9 +89,10 @@ export async function request<T>(
   if (readOnly && method !== 'GET') throw new ApiError(403, 'forbidden', readOnly)
   let response: Response
   try {
-    response = await fetch(path, {
+    const json = body === undefined ? undefined : { 'content-type': 'application/json' }
+    response = await fetch(transport.origin + path, {
       method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      headers: { ...transport.headers(), ...json },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     })
@@ -118,29 +115,16 @@ function readReply(status: number, data: unknown): unknown {
   )
 }
 
-/** Dùng XMLHttpRequest vì `fetch` chưa báo được đã tải lên bao nhiêu. */
-function upload(
+/** Tải một file lên, báo tiến độ từ 0 tới 1. */
+async function upload(
   path: string,
-  body: Blob,
+  file: FileSource,
   mime: string,
   onProgress: (part: number) => void,
 ): Promise<FileInfo> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', path)
-    xhr.setRequestHeader('content-type', mime || 'application/octet-stream')
-    xhr.responseType = 'json'
-    xhr.upload.onprogress = ({ loaded, total }) => onProgress(total ? loaded / total : 0)
-    xhr.onerror = () => reject(new NetworkError('network'))
-    xhr.onload = () => {
-      try {
-        resolve(readReply(xhr.status, xhr.response) as FileInfo)
-      } catch (error) {
-        reject(error)
-      }
-    }
-    xhr.send(body)
-  })
+  const headers = { ...transport.headers(), 'content-type': mime || 'application/octet-stream' }
+  const reply = await transport.upload(transport.origin + path, file, headers, onProgress)
+  return readReply(reply.status, reply.body) as FileInfo
 }
 
 const query = (params: Record<string, string | number | undefined>) => {
@@ -299,7 +283,7 @@ export const api = {
   uploadFile: (
     id: string,
     file: { name: string; mime: string; duration?: number },
-    body: Blob,
+    body: FileSource,
     onProgress: (part: number) => void,
   ) =>
     upload(

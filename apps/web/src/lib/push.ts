@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api } from '@simple/chat-core'
 
 export type PushState =
   /** Chưa cài app vào Màn hình chính trên iPhone hoặc iPad. */

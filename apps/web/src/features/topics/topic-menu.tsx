@@ -1,12 +1,10 @@
+import { api, canManageChannel, describeError } from '@simple/chat-core'
 import type { Conversation, Topic } from '@simple/contracts'
 import { type HoldAction, HoldMenu, toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
-import { canManageChannel } from '../../lib/can-manage'
 import { copyText } from '../../lib/copy'
-import { describeError } from '../../lib/describe-error'
 import { ConfirmDialog } from '../settings/confirm-dialog'
 import { TopicDialog } from './topic-dialog'
 

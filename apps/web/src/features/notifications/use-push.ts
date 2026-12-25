@@ -1,9 +1,8 @@
+import { ApiError, describeError, NetworkError } from '@simple/chat-core'
 import { toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { ApiError, NetworkError } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { disablePush, enablePush, pushState } from '../../lib/push'
 import { useTask } from '../../lib/use-task'
 

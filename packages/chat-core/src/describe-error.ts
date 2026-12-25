@@ -1,5 +1,6 @@
 import type { Translate } from '@simple/i18n'
-import { ApiError, NetworkError } from './api'
+import { ApiError } from './api'
+import { NetworkError } from './transport'
 
 /** Câu báo lỗi cho người dùng. Lỗi máy chủ kèm mã theo dõi để tra trong log. */
 export function describeError(t: Translate, error: unknown): string {

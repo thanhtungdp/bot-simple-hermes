@@ -1,10 +1,10 @@
+import { api } from '@simple/chat-core'
 import type { ScreenStatus, VoiceCheck } from '@simple/contracts'
 import type { MessageKey } from '@simple/i18n'
 import { Icon, type IconName } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
 import { ScreenSetupDialog, VoiceSetupDialog } from './setup-dialogs'
 import { voiceIssues } from './voice-issues'
 

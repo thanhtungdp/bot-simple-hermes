@@ -1,7 +1,7 @@
+import { moodOf } from '@simple/chat-core'
 import type { Conversation, Run } from '@simple/contracts'
 import { BotFace, ChannelFace } from '@simple/ui-web'
 import { PersonFace } from '../people/person-face'
-import { moodOf } from './bot-status'
 
 /** Cuộc nhắn riêng hiện mặt bot hoặc ảnh của người kia, kênh nhóm hiện icon của nhóm. */
 export function ConversationFace({

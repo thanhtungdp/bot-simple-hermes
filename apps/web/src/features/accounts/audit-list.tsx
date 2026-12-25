@@ -1,9 +1,9 @@
+import { api } from '@simple/chat-core'
 import type { AuditEntry } from '@simple/contracts'
 import { type MessageKey, momentLabel } from '@simple/i18n'
 import { Select } from '@simple/ui-web'
 import { useCallback, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
 import { HistoryList, HistoryRow } from './history-list'
 
 /** Nhật ký thao tác của một người, hoặc của cả công ty khi không chọn ai. */

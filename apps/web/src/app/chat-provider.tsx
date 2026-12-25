@@ -1,15 +1,12 @@
+import { api, ChatEngine, type ChatState, connect, createChatStore } from '@simple/chat-core'
+import { openLocalDb } from '@simple/chat-core/idb'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
 import { useStore } from 'zustand'
-import { api } from '../lib/api'
-import { openLocalDb } from '../lib/local-db'
-import { type ChatState, createChatStore } from '../store/chat-store'
-import { connect } from '../store/connection'
-import { ChatEngine } from '../store/engine'
 import { useMe, useSession } from './session'
 
 const Context = createContext<ChatEngine | null>(null)
 
-const socketUrl = () => `${location.origin.replace(/^http/, 'ws')}/ws`
+const openSocket = () => new WebSocket(`${location.origin.replace(/^http/, 'ws')}/ws`)
 
 /** Sống suốt phiên đăng nhập: một kết nối thời gian thực và một kho dữ liệu cho mọi màn hình. */
 export function ChatProvider({ children }: { children: ReactNode }) {
@@ -28,7 +25,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       const next = new ChatEngine(api, db, store, userId, expire)
       await next.hydrate()
       if (disposed) return db.close()
-      const connection = connect(socketUrl(), {
+      const connection = connect(openSocket, {
         onOpen: () => {
           store.setState({ link: 'online' })
           void next.sync()
@@ -37,7 +34,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         onDown: () => store.setState({ link: 'offline' }),
         onRejected: (ended) => (ended ? expire() : void refresh()),
       })
+      const wake = () => {
+        if (document.visibilityState === 'visible') connection.wake()
+      }
+      window.addEventListener('online', wake)
+      document.addEventListener('visibilitychange', wake)
       dispose = () => {
+        window.removeEventListener('online', wake)
+        document.removeEventListener('visibilitychange', wake)
         connection.close()
         next.close()
         db.close()

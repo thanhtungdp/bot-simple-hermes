@@ -1,7 +1,6 @@
+import type { Api, ChatEngine } from '@simple/chat-core'
 import type { Conversation, VoiceStatus } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
-import type { Api } from '../../lib/api'
-import type { ChatEngine } from '../../store/engine'
 import type { CallLine, CallPhase, CallSetup } from './call-line'
 import { openMic } from './ear'
 import { openLiveLine } from './live-line'

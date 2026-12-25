@@ -1,8 +1,8 @@
 import type RFB from '@novnc/novnc'
+import { api } from '@simple/chat-core'
 import type { ScreenNotice, ScreenStatus } from '@simple/contracts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
 import { ScreenChannel } from './screen-channel'
 import { KEYS, type KeyName, keysOf } from './screen-keys'
 

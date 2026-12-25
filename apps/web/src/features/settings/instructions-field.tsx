@@ -1,8 +1,7 @@
+import { api, describeError } from '@simple/chat-core'
 import { Button, Spinner, TextArea, toast } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 

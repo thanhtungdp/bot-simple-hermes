@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { type LocalDb, openLocalDb } from '../lib/local-db'
 import { createChatStore } from './chat-store'
 import { ChatEngine } from './engine'
 import { createServer, ME, PLACE, ROOM } from './fake-server'
+import { openLocalDb } from './idb'
+import type { LocalDb } from './local-db'
 import { appendLive } from './merge'
 
 let server: ReturnType<typeof createServer>

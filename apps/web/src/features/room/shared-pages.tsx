@@ -1,10 +1,9 @@
+import { api, describeError } from '@simple/chat-core'
 import type { SharedFile, SharedFilter, SharedLink } from '@simple/contracts'
 import { Button, Spinner } from '@simple/ui-web'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 
 interface Source<T> {
   items: T[] | undefined

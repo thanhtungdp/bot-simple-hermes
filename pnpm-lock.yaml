@@ -186,6 +186,9 @@ importers:
       '@simple/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@simple/chat-core':
+        specifier: workspace:*
+        version: link:../../packages/chat-core
       '@simple/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -207,12 +210,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.4.0
         version: 6.4.0(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      fake-indexeddb:
-        specifier: ^6.0.0
-        version: 6.2.9
-      idb:
-        specifier: ^8.0.4
-        version: 8.0.4
       pdfjs-dist:
         specifier: ^6.5.438
         version: 6.5.438
@@ -308,6 +305,34 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@24.19.5)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/chat-core:
+    dependencies:
+      '@simple/brand':
+        specifier: workspace:*
+        version: link:../brand
+      '@simple/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@simple/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      idb:
+        specifier: ^8.0.4
+        version: 8.0.4
+      zustand:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+    devDependencies:
+      fake-indexeddb:
+        specifier: ^6.0.0
+        version: 6.2.9
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

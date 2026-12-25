@@ -1,12 +1,10 @@
+import { api, canManageChannel, describeError } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { MESSAGE_TTLS } from '@simple/contracts/limits'
 import { Select, Switch, toast } from '@simple/ui-web'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
-import { canManageChannel } from '../../lib/can-manage'
-import { describeError } from '../../lib/describe-error'
 import { WallpaperCards } from '../settings/wallpaper-cards'
 import { Section } from './section'
 

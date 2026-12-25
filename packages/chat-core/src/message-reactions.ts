@@ -1,8 +1,8 @@
 import type { Emoji, LiveMessage, Message, Person, Reaction } from '@simple/contracts'
-import type { Api } from '../lib/api'
-import type { LocalDb } from '../lib/local-db'
+import type { Api } from './api'
 import type { ChatStore } from './chat-store'
 import { saveLastEmoji } from './last-emoji'
+import type { LocalDb } from './local-db'
 import { within } from './span'
 
 /** Bấm vào cảm xúc mình đã thả thì gỡ, chưa thả thì thêm. */

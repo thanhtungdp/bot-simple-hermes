@@ -1,3 +1,10 @@
+import {
+  api,
+  describeError,
+  moodOf,
+  type PendingMessage,
+  type TimelineItem,
+} from '@simple/chat-core'
 import type { AgentLook, Run } from '@simple/contracts'
 import { clockTime, dayLabel } from '@simple/i18n'
 import { Button, Icon, toast } from '@simple/ui-web'
@@ -5,13 +12,9 @@ import { memo, type ReactNode } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
-import type { PendingMessage } from '../../store/chat-store'
 import { MessageFiles, PendingFiles } from '../files/message-files'
 import { Dots } from './activity-line'
 import { ApprovalCard } from './approval-card'
-import { moodOf } from './bot-status'
 import { BotText } from './bot-text'
 import { MyRow, TheirRow } from './bubble'
 import { MentionText } from './mention-text'
@@ -21,7 +24,6 @@ import { PendingQuote, QuoteBlock } from './quote'
 import { ReviewBar } from './review-bar'
 import { RunSteps } from './run-steps'
 import { ActivityRow, ThreadLink } from './thread-link'
-import type { TimelineItem } from './timeline'
 import { Translation } from './translation'
 import { useAgentLook } from './use-agent-look'
 

@@ -1,9 +1,8 @@
+import { api, describeError } from '@simple/chat-core'
 import type { ScreenStatus } from '@simple/contracts'
 import { Spinner, Switch, toast } from '@simple/ui-web'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { ScreenSetup } from '../setup/screen-setup'
 
 /** Cho bot tự bật màn hình. Đổi ngay trên Hermes, không chờ nút Lưu. */

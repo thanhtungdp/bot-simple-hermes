@@ -1,3 +1,4 @@
+import { moodOf, type ThreadSummary } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { previewOf, shortTime } from '@simple/i18n'
 import { BotFace, cx, Icon } from '@simple/ui-web'
@@ -6,8 +7,6 @@ import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { placePath } from '../../lib/paths'
 import { PersonFace } from '../people/person-face'
-import { moodOf } from './bot-status'
-import type { ThreadSummary } from './timeline'
 import { useAgentLook } from './use-agent-look'
 
 /** Dưới tin đã có trả lời: mở luồng trả lời, kèm tình hình bot đang làm tới đâu. */

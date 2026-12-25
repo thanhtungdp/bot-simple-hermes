@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
-import { type LocalDb, openLocalDb } from '../lib/local-db'
 import { createChatStore, type Place } from './chat-store'
 import { ChatEngine } from './engine'
 import { createServer, ME, PLACE, ROOM } from './fake-server'
+import { openLocalDb } from './idb'
+import type { LocalDb } from './local-db'
 import { spanOf, within } from './span'
 
 const TOPIC = '00000000-0000-7000-8000-000000000003'

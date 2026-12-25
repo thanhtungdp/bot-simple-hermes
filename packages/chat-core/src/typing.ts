@@ -1,5 +1,5 @@
 import type { Message, TypingNotice } from '@simple/contracts'
-import type { Api } from '../lib/api'
+import type { Api } from './api'
 import type { ChatStore, Place } from './chat-store'
 import { placeKey } from './chat-store'
 

@@ -1,9 +1,8 @@
+import { api, describeError } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { cx, Icon, type IconName, toast } from '@simple/ui-web'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 
 function Quick(props: { icon: IconName; label: string; on?: boolean; onClick: () => void }) {
   return (

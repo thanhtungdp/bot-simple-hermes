@@ -1,10 +1,10 @@
 import { BOT_COLORS } from '@simple/brand'
+import { api } from '@simple/chat-core'
 import type { BotDraft } from '@simple/contracts'
 import { toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
 import type { BotLook } from '../settings/bot-look-fields'
 
 export interface NewBot extends BotLook {

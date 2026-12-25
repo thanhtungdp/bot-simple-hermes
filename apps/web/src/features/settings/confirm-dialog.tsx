@@ -1,6 +1,6 @@
+import { describeError } from '@simple/chat-core'
 import { Button, Dialog } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
-import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 

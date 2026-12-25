@@ -1,5 +1,5 @@
 import type { Message } from '@simple/contracts'
-import type { Api, PageRange } from '../lib/api'
+import type { Api, PageRange } from './api'
 import { type ChatStore, type Place, placeKey } from './chat-store'
 import { mergeMessages } from './merge'
 import { covers, type Span, spanOf } from './span'

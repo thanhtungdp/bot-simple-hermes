@@ -1,7 +1,7 @@
+import { setReadOnly } from '@simple/chat-core'
 import type { Access, Me } from '@simple/contracts'
 import { Button, Icon } from '@simple/ui-web'
 import { useNavigate } from 'react-router'
-import { setReadOnly } from '../lib/api'
 import { useLocale } from './locale'
 import { useSession } from './session'
 

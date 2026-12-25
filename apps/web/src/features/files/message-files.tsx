@@ -1,6 +1,6 @@
+import type { LocalFile } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { useChat, useEngine } from '../../app/chat-provider'
-import type { LocalFile } from '../../store/chat-store'
 import { VoicePlayer } from '../voice/voice-player'
 import { contentUrl } from './file-kind'
 import { FileTiles } from './file-tiles'

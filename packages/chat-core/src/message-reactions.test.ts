@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto'
 import type { Message, Reaction } from '@simple/contracts'
 import { expect, it } from 'vitest'
-import type { Api } from '../lib/api'
-import { openLocalDb } from '../lib/local-db'
+import type { Api } from './api'
 import { createChatStore } from './chat-store'
+import { openLocalDb } from './idb'
 import { MessageReactions } from './message-reactions'
 
 const me = { id: 'me', name: 'Tôi' }

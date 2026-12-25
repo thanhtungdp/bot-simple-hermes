@@ -1,7 +1,7 @@
+import { api } from '@simple/chat-core'
 import { momentLabel } from '@simple/i18n'
 import { useCallback } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
 import { deviceName } from './device'
 import { HistoryList, HistoryRow } from './history-list'
 

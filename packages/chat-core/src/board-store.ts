@@ -1,4 +1,4 @@
-import type { Api } from '../lib/api'
+import type { Api } from './api'
 import type { ChatStore } from './chat-store'
 
 /** Bảng tin của các cuộc trò chuyện đã mở: ghim, ghi chú, bình chọn, nhắc hẹn. */

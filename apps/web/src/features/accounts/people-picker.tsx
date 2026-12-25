@@ -1,10 +1,9 @@
+import { api, describeError } from '@simple/chat-core'
 import type { Person } from '@simple/contracts'
 import { searchKey } from '@simple/i18n'
 import { Checkbox, Spinner, TextField, toast } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { PersonFace } from '../people/person-face'
 
 /** Tích chọn nhiều người trong danh bạ. Người đã chọn lúc mở đứng trên cùng. */

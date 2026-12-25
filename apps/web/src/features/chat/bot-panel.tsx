@@ -1,3 +1,4 @@
+import { activeRun, moodOf } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { BotFace } from '@simple/ui-web'
 import { lazy, Suspense, useState } from 'react'
@@ -7,8 +8,6 @@ import { useMe } from '../../app/session'
 import { RoomPanel } from '../room/room-panel'
 import { BotSetup } from '../setup/bot-setup'
 import { TopicSwitch } from '../topics/topic-section'
-import { moodOf } from './bot-status'
-import { activeRun } from './timeline'
 
 const EditBotDialog = lazy(async () => ({
   default: (await import('../settings/edit-bot-dialog')).EditBotDialog,

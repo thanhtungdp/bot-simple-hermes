@@ -1,7 +1,7 @@
+import { describeError } from '@simple/chat-core'
 import { cx, HoldMenu, toast } from '@simple/ui-web'
 import { useRef, useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
-import { describeError } from '../lib/describe-error'
 import { useLocale } from './locale'
 import { MyFace } from './my-face'
 import { useMe, useSession } from './session'

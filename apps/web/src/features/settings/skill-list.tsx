@@ -1,10 +1,9 @@
+import { api, describeError } from '@simple/chat-core'
 import type { AgentSkill } from '@simple/contracts'
 import { searchKey } from '@simple/i18n'
 import { Spinner, Switch, TextField, toast } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 
 const MANY = 8
 

@@ -1,10 +1,9 @@
 import { DEFAULT_READING, TEXT_FONTS } from '@simple/brand'
+import { api, describeError } from '@simple/chat-core'
 import type { Reading } from '@simple/contracts'
 import { RadioCards, Switch, toast } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { useMe, useSession } from '../../app/session'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { Card } from './card'
 
 const SIZES = [15, 17, 20, 24] as const

@@ -1,3 +1,4 @@
+import { api, describeError } from '@simple/chat-core'
 import type { Approval, Run } from '@simple/contracts'
 import type { MessageKey } from '@simple/i18n'
 import { Button, TextField, toast } from '@simple/ui-web'
@@ -5,8 +6,6 @@ import { type FormEvent, useState } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 
 const CHOICES: Record<string, MessageKey> = {

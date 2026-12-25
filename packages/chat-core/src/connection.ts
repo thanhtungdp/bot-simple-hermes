@@ -13,7 +13,7 @@ export interface ConnectionHandlers {
 }
 
 /** Giữ một WebSocket luôn mở: tự nối lại giãn dần, và ngắt kết nối đã chết mà trình duyệt chưa biết. */
-export function connect(url: string, handlers: ConnectionHandlers) {
+export function connect(dial: () => WebSocket, handlers: ConnectionHandlers) {
   let socket: WebSocket | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
   let silence: ReturnType<typeof setTimeout> | undefined
@@ -29,7 +29,7 @@ export function connect(url: string, handlers: ConnectionHandlers) {
     clearTimeout(retry)
     retry = undefined
     let opened = false
-    const current = new WebSocket(url)
+    const current = dial()
     socket = current
     current.onopen = () => {
       opened = true
@@ -53,21 +53,17 @@ export function connect(url: string, handlers: ConnectionHandlers) {
     }
   }
 
-  /** Có mạng lại hoặc người dùng quay lại app thì nối ngay, không chờ hết nhịp. */
-  const wake = () => {
-    if (!closed && retry && document.visibilityState === 'visible') open()
-  }
-  window.addEventListener('online', wake)
-  document.addEventListener('visibilitychange', wake)
   open()
 
   return {
+    /** Có mạng lại hoặc người dùng quay lại app thì nối ngay, không chờ hết nhịp. */
+    wake: () => {
+      if (!closed && retry) open()
+    },
     close: () => {
       closed = true
       clearTimeout(retry)
       clearTimeout(silence)
-      window.removeEventListener('online', wake)
-      document.removeEventListener('visibilitychange', wake)
       socket?.close()
     },
   }

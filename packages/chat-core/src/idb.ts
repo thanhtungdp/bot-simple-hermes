@@ -1,13 +1,15 @@
 import type { Conversation, Message } from '@simple/contracts'
 import { type DBSchema, deleteDB, openDB } from 'idb'
-import type { PendingMessage } from '../store/chat-store'
-import { conceal } from '../store/expiry'
+import type { PendingMessage } from './chat-store'
+import { conceal } from './expiry'
+import type { LocalDb } from './local-db'
+import type { FileSource } from './transport'
 
 interface Schema extends DBSchema {
   conversations: { key: string; value: Conversation }
   messages: { key: [string, number]; value: Message; indexes: { expiresAt: string } }
   pending: { key: string; value: PendingMessage }
-  blobs: { key: string; value: Blob }
+  blobs: { key: string; value: FileSource }
   meta: { key: string; value: string | null }
 }
 
@@ -17,8 +19,8 @@ const rangeOf = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_
 const isNext = (later: Message | undefined, message: Message) =>
   !later || later.seq === message.seq + 1
 
-/** Bản sao trên máy: mở lại kênh thấy ngay, và tin chưa gửi không mất khi đóng app. */
-export async function openLocalDb(userId: string) {
+/** Bản sao trên máy của trình duyệt, nằm trong IndexedDB. */
+export async function openLocalDb(userId: string): Promise<LocalDb> {
   const db = await openDB<Schema>(nameFor(userId), 4, {
     upgrade(next, from, _to, tx) {
       if (from === 3) {
@@ -97,12 +99,10 @@ export async function openLocalDb(userId: string) {
     savePending: (item: PendingMessage) => db.put('pending', item),
     deletePending: (clientId: string) => db.delete('pending', clientId),
     blob: (key: string) => db.get('blobs', key),
-    saveBlob: (key: string, blob: Blob) => db.put('blobs', blob, key),
+    saveBlob: (key: string, blob: FileSource) => db.put('blobs', blob, key),
     deleteBlob: (key: string) => db.delete('blobs', key),
     close: () => db.close(),
   }
 }
-
-export type LocalDb = Awaited<ReturnType<typeof openLocalDb>>
 
 export const wipeLocalDb = (userId: string) => deleteDB(nameFor(userId))

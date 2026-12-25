@@ -1,3 +1,4 @@
+import { api, describeError, NetworkError } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { findMatches, previewOf, shortTime, snippetOf } from '@simple/i18n'
 import { Button, Spinner } from '@simple/ui-web'
@@ -5,8 +6,6 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { api, NetworkError } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { messagePath } from '../../lib/paths'
 import { ConversationFace } from './conversation-face'
 

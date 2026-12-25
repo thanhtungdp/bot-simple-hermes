@@ -1,11 +1,10 @@
+import { api, describeError } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { Button, Icon, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 

@@ -1,9 +1,8 @@
+import type { Place, TimelineItem } from '@simple/chat-core'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import type { VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
-import type { Place } from '../../store/chat-store'
-import type { TimelineItem } from './timeline'
 
 const FLASH_MS = 2_400
 const CENTER_EVERY_MS = 100

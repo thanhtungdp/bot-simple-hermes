@@ -1,3 +1,4 @@
+import { api, describeError } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { Icon, type IconName, toast } from '@simple/ui-web'
 import { type RefObject, useEffect, useState } from 'react'
@@ -6,9 +7,7 @@ import { useNavigate } from 'react-router'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
 import { copyText } from '../../lib/copy'
-import { describeError } from '../../lib/describe-error'
 import { placePath } from '../../lib/paths'
 
 const MAX_NOTE = 1000

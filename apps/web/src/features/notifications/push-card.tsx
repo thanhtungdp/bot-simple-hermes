@@ -1,6 +1,6 @@
+import { api } from '@simple/chat-core'
 import { Button, Switch, toast } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
 import { Card } from '../settings/card'
 import { usePush } from './use-push'
 

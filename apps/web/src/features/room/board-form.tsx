@@ -1,9 +1,8 @@
+import { api, describeError } from '@simple/chat-core'
 import type { BoardKind } from '@simple/contracts'
 import { Button, Dialog, IconButton, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 

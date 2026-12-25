@@ -1,10 +1,11 @@
-import type { Api } from '../lib/api'
-import type { LocalDb } from '../lib/local-db'
+import type { Api } from './api'
 import type { ChatStore, LocalFile } from './chat-store'
+import type { LocalDb } from './local-db'
+import type { FileSource } from './transport'
 
 /** Nội dung các file chờ gửi: giữ trong bộ nhớ và trên máy để không mất khi đóng app. */
 export class OutgoingFiles {
-  private readonly blobs = new Map<string, Blob>()
+  private readonly blobs = new Map<string, FileSource>()
 
   constructor(
     private readonly api: Api,
@@ -12,13 +13,16 @@ export class OutgoingFiles {
     private readonly store: ChatStore,
   ) {}
 
-  add(blob: Blob, info: Pick<LocalFile, 'name' | 'width' | 'height' | 'duration'>): LocalFile {
+  add(
+    blob: FileSource,
+    info: Pick<LocalFile, 'name' | 'width' | 'height' | 'duration'>,
+  ): LocalFile {
     const key = crypto.randomUUID()
     this.blobs.set(key, blob)
     return { ...info, key, mime: blob.type, size: blob.size, uploadedId: null }
   }
 
-  async read(key: string): Promise<Blob | undefined> {
+  async read(key: string): Promise<FileSource | undefined> {
     return this.blobs.get(key) ?? (await this.db.blob(key))
   }
 

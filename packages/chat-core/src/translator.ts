@@ -1,5 +1,5 @@
 import type { Me, Message } from '@simple/contracts'
-import type { Api } from '../lib/api'
+import type { Api } from './api'
 import type { ChatStore } from './chat-store'
 
 type Language = Me['locale']

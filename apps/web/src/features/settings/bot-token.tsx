@@ -1,11 +1,10 @@
+import { api, describeError } from '@simple/chat-core'
 import type { BotChat, BotToken } from '@simple/contracts'
 import { momentLabel } from '@simple/i18n'
 import { Button, Select, Spinner, TextField, toast } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
 import { copyText } from '../../lib/copy'
-import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 

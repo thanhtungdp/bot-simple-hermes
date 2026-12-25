@@ -1,4 +1,3 @@
-import type { CacheSnapshot } from 'virtua'
 import type { Place } from './chat-store'
 
 /** Chỗ đang đọc trong một danh sách tin. */
@@ -15,7 +14,7 @@ export interface Spot {
 
 /** Chiều cao từng tin đã đo, để mở lại là đứng đúng chỗ ngay từ khung hình đầu. */
 export interface Measured {
-  cache: CacheSnapshot
+  cache: unknown
   firstKey: string
   width: number
 }
@@ -43,7 +42,7 @@ function read(storage: Storage | undefined, key: string): Saved {
 
 /**
  * Nhớ việc đang làm dở ở từng cuộc trò chuyện: topic, luồng đang mở và chỗ đang đọc. Chỉ giữ mã và
- * vị trí, không giữ nội dung tin. Nằm trong `sessionStorage` nên tải lại trang vẫn còn.
+ * vị trí, không giữ nội dung tin. Trên web nằm trong `sessionStorage` nên tải lại trang vẫn còn.
  */
 export class Trail {
   private readonly saved: Saved
@@ -52,7 +51,8 @@ export class Trail {
 
   constructor(
     userId: string,
-    private readonly storage: Storage | undefined = globalThis.sessionStorage,
+    private readonly storage: Storage | undefined = globalThis.sessionStorage ??
+      globalThis.localStorage,
   ) {
     this.key = `simple.trail.${userId}`
     this.saved = read(storage, this.key)
@@ -103,7 +103,7 @@ export class Trail {
     globalThis.removeEventListener?.('pagehide', this.save)
   }
 
-  private save = () => {
+  save = () => {
     try {
       this.storage?.setItem(this.key, JSON.stringify(this.saved))
     } catch {

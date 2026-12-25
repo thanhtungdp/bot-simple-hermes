@@ -1,7 +1,7 @@
+import { describeError } from '@simple/chat-core'
 import { Button, toast } from '@simple/ui-web'
 import { type ReactNode, useRef, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { describeError } from '../../lib/describe-error'
 import { shrinkImage } from '../../lib/shrink-image'
 
 /** Ô chọn ảnh: xem trước, đổi và bỏ. Lưu ngay khi chọn xong. */

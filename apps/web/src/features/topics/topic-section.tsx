@@ -1,11 +1,9 @@
+import { api, canManageChannel, describeError } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { Switch, toast } from '@simple/ui-web'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
-import { canManageChannel } from '../../lib/can-manage'
-import { describeError } from '../../lib/describe-error'
 
 /** Công tắc chia topic, trong bảng thông tin kênh và bot. */
 export function TopicSwitch({ conversation }: { conversation: Conversation }) {

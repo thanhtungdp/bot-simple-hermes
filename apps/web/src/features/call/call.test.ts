@@ -1,6 +1,6 @@
+import { createChatStore } from '@simple/chat-core'
 import type { Message, Run } from '@simple/contracts'
 import { expect, it } from 'vitest'
-import { createChatStore } from '../../store/chat-store'
 import { finalText, followReply } from './follow-reply'
 import { pieces, readLive, sayLive } from './live-wire'
 import { cutSentences, speakable } from './sentences'

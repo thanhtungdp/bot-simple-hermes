@@ -1,5 +1,5 @@
+import { request } from '@simple/chat-core'
 import type { BotModels, BotUsage, UsageDetail } from '@simple/contracts'
-import { request } from '../../lib/api'
 
 /** Hermes có thể phải hỏi lại từng nhà cung cấp. */
 const SLOW_MS = 70_000

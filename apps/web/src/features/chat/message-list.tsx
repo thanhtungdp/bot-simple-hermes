@@ -1,3 +1,14 @@
+import {
+  activeRun,
+  buildChannelTimeline,
+  buildTimeline,
+  inThread,
+  type Place,
+  placeKey,
+  spanOf,
+  type TimelineItem,
+  within,
+} from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { cx, IconButton, Spinner } from '@simple/ui-web'
 import {
@@ -9,20 +20,11 @@ import {
   useRef,
   useState,
 } from 'react'
-import { VList, type VListHandle } from 'virtua'
+import { type CacheSnapshot, VList, type VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { type Place, placeKey } from '../../store/chat-store'
-import { spanOf, within } from '../../store/span'
 import { SelectionMenu } from './selection-menu'
-import {
-  activeRun,
-  buildChannelTimeline,
-  buildTimeline,
-  inThread,
-  type TimelineItem,
-} from './timeline'
 import { TimelineRow } from './timeline-row'
 import { useJump } from './use-jump'
 import { useResume } from './use-resume'
@@ -202,7 +204,7 @@ export function MessageList({
       <VList
         data-messages
         ref={list}
-        cache={resume.cache}
+        cache={resume.cache as CacheSnapshot | undefined}
         shift={prepended}
         onScroll={onScroll}
         className="h-full"

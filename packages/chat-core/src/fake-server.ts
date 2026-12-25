@@ -1,5 +1,6 @@
 import type { Conversation, Message } from '@simple/contracts'
-import { type Api, ApiError, NetworkError, type PageRange } from '../lib/api'
+import { type Api, ApiError, type PageRange } from './api'
+import { NetworkError } from './transport'
 
 export const ME = '00000000-0000-7000-8000-000000000001'
 export const ROOM = '00000000-0000-7000-8000-000000000002'

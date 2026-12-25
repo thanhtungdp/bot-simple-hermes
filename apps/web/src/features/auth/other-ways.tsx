@@ -1,10 +1,9 @@
 import { PROVIDER_LOGOS } from '@simple/brand'
+import { api, describeError } from '@simple/chat-core'
 import type { SignInProvider } from '@simple/contracts'
 import { Button, ProviderLogo } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { useOrganization } from '../../app/organization'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from './form-error'
 

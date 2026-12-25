@@ -1,6 +1,5 @@
+import type { Api, ChatEngine } from '@simple/chat-core'
 import type { Conversation, Run } from '@simple/contracts'
-import type { Api } from '../../lib/api'
-import type { ChatEngine } from '../../store/engine'
 import { followReply, type ReplyEvents } from './follow-reply'
 
 export type CallPhase =

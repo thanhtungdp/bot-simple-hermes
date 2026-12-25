@@ -1,6 +1,5 @@
 import type { Message } from '@simple/contracts'
-import { type Api, ApiError } from '../lib/api'
-import type { LocalDb } from '../lib/local-db'
+import { type Api, ApiError } from './api'
 import {
   type ChatStore,
   type LocalFile,
@@ -9,6 +8,7 @@ import {
   placeKey,
 } from './chat-store'
 import type { Drafts } from './drafts'
+import type { LocalDb } from './local-db'
 import type { OutgoingFiles } from './outgoing-files'
 
 /** Lỗi sẽ tự hết: mất mạng, máy chủ đang khởi động lại, hoặc đang bị giới hạn tốc độ. */

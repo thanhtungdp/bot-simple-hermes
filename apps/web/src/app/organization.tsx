@@ -1,4 +1,5 @@
 import { BRAND_NAME } from '@simple/brand'
+import { api } from '@simple/chat-core'
 import type { Organization } from '@simple/contracts'
 import { Logo } from '@simple/ui-web'
 import {
@@ -10,7 +11,6 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { api } from '../lib/api'
 
 const KEY = 'simple.organization'
 const NONE: Organization = { name: '', logo: null, mail: false, providers: [] }

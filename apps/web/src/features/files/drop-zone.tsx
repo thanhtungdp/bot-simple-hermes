@@ -1,6 +1,6 @@
+import type { Place } from '@simple/chat-core'
 import { type DragEvent, type ReactNode, useRef, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import type { Place } from '../../store/chat-store'
 import { useRoomWallpaper } from '../room/use-room-wallpaper'
 import { useDraftFiles } from './pick-files'
 

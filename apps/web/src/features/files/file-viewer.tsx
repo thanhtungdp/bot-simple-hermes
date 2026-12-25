@@ -1,4 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog'
+import { api } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { fileSize } from '@simple/i18n'
 import { FileIcon, IconButton, Spinner } from '@simple/ui-web'
@@ -14,7 +15,6 @@ import {
 } from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
 import { contentUrl, type FileKind, kindOf, lookOf } from './file-kind'
 import { ImageView } from './image-view'
 import { MediaView, NoView } from './simple-views'

@@ -1,4 +1,6 @@
 import { themeById, wallpaperById } from '@simple/brand'
+import { ApiError, api } from '@simple/chat-core'
+import { wipeLocalDb } from '@simple/chat-core/idb'
 import type { Me } from '@simple/contracts'
 import { applyTheme } from '@simple/ui-web'
 import {
@@ -10,8 +12,6 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { ApiError, api } from '../lib/api'
-import { wipeLocalDb } from '../lib/local-db'
 import { useLocale } from './locale'
 import { asPreviewed, type Preview } from './preview'
 

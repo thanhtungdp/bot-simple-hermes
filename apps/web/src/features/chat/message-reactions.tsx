@@ -1,11 +1,10 @@
+import { describeError, hasReacted } from '@simple/chat-core'
 import type { Emoji, Message } from '@simple/contracts'
 import { cx, toast } from '@simple/ui-web'
 import type { ReactNode } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { describeError } from '../../lib/describe-error'
-import { hasReacted } from '../../store/message-reactions'
 
 export function useToggleReaction(message: Message) {
   const { t } = useLocale()

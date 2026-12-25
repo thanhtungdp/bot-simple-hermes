@@ -1,9 +1,8 @@
+import { api, describeError } from '@simple/chat-core'
 import type { VoiceCheck } from '@simple/contracts'
 import { Button, Spinner, toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { voiceIssues } from './voice-issues'
 
 export const voiceBusy = ({ install }: VoiceCheck) => install.state === 'running'

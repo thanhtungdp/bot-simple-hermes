@@ -1,10 +1,10 @@
+import { describeError } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { toast } from '@simple/ui-web'
 import { useEffect } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { describeError } from '../../lib/describe-error'
 
 /** Bản dịch nằm ngay dưới lời gốc. Khi cuộc trò chuyện bật dịch thì tự dịch tin đang hiện. */
 export function Translation({ message }: { message: Message }) {

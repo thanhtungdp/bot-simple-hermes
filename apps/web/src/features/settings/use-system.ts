@@ -1,6 +1,6 @@
+import { api, NetworkError } from '@simple/chat-core'
 import type { Backup, System } from '@simple/contracts'
 import { useCallback, useEffect, useState } from 'react'
-import { api, NetworkError } from '../../lib/api'
 
 const BUSY_MS = 2_000
 

@@ -1,6 +1,6 @@
+import { describeError } from '@simple/chat-core'
 import { Spinner } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
-import { describeError } from '../../lib/describe-error'
 import { FormError } from '../auth/form-error'
 import { BackupCard } from './backup-card'
 import { HealthCard } from './health-card'

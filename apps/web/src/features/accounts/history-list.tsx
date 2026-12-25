@@ -1,7 +1,7 @@
+import { describeError } from '@simple/chat-core'
 import { Button, Spinner } from '@simple/ui-web'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { describeError } from '../../lib/describe-error'
 
 const PAGE = 30
 

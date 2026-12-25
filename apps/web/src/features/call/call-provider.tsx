@@ -1,3 +1,4 @@
+import { api, describeError } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { toast } from '@simple/ui-web'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
@@ -5,8 +6,6 @@ import { useStore } from 'zustand'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { VoiceSetupDialog } from '../setup/setup-dialogs'
 import { type CallState, Calls, MicBlocked, NoVoice } from './call-store'
 

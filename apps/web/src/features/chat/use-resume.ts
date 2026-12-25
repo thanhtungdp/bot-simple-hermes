@@ -1,9 +1,7 @@
+import { covers, type Place, placeKey, spanOf, type TimelineItem } from '@simple/chat-core'
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
-import { type Place, placeKey } from '../../store/chat-store'
-import { covers, spanOf } from '../../store/span'
-import type { TimelineItem } from './timeline'
 import { holdSteady } from './use-jump'
 
 const seqAt = (item: TimelineItem | undefined) =>

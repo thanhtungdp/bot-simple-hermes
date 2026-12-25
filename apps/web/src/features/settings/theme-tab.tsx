@@ -1,10 +1,9 @@
 import { THEMES, themeById } from '@simple/brand'
+import { api, describeError } from '@simple/chat-core'
 import { LOCALES } from '@simple/i18n'
 import { RadioCards, Select, ThemePreview, toast } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { useMe, useSession } from '../../app/session'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { Card } from './card'
 import { WallpaperCards } from './wallpaper-cards'
 

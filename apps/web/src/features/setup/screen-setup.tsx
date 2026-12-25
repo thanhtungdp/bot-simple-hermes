@@ -1,9 +1,8 @@
+import { api, describeError } from '@simple/chat-core'
 import type { ScreenInstall, ScreenStatus } from '@simple/contracts'
 import { Button, Spinner, toast } from '@simple/ui-web'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { api } from '../../lib/api'
-import { describeError } from '../../lib/describe-error'
 import { CommandLine } from './command-line'
 import { usePoll } from './use-poll'
 

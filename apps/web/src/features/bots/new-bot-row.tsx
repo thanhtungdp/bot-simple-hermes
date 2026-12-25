@@ -1,7 +1,7 @@
+import { describeError } from '@simple/chat-core'
 import { BotFace, Icon, IconButton, Spinner, TextArea, TextField } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { describeError } from '../../lib/describe-error'
 import type { NewBot } from './use-make-bots'
 
 const MOODS = { ready: 'idle', making: 'working', done: 'done', failed: 'ask' } as const
