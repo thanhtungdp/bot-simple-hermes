@@ -10,13 +10,15 @@ import { Txt } from './text'
 export function Picker<T extends string>(props: {
   label: string
   value: T
-  options: { value: T; label: string }[]
+  /** `short` là chữ trên nút khi lựa chọn đó đang dùng. */
+  options: { value: T; label: string; short?: string }[]
   disabled?: boolean
   onChange: (value: T) => void
 }) {
   const { accent } = useLook()
   const [open, setOpen] = useState(false)
   const { label, value, options, disabled = false, onChange } = props
+  const current = options.find((option) => option.value === value)
   return (
     <>
       <Button
@@ -26,7 +28,7 @@ export function Picker<T extends string>(props: {
         disabled={disabled}
         onPress={() => setOpen(true)}
       >
-        {options.find((option) => option.value === value)?.label ?? label}
+        {current?.short ?? current?.label ?? label}
       </Button>
       {open && (
         <Sheet title={label} onClose={() => setOpen(false)}>

@@ -1,4 +1,4 @@
-import type { BoardItem } from '@simple/contracts'
+import { boardHighlight } from '@simple/chat-core'
 import { cx, Icon } from '@simple/ui-web'
 import { Link } from 'react-router'
 import { useChat } from '../../app/chat-provider'
@@ -8,13 +8,6 @@ import { BOARD_ICONS, pinPath, textOfPin } from './board-section'
 
 const ROW =
   'pane flex min-h-11 w-full shrink-0 items-center gap-2 border-b border-line px-4 text-left text-sm hover:text-accent'
-
-/** Bình chọn mà mình chưa bỏ phiếu được ưu tiên, rồi tới tin ghim mới nhất. */
-const pickOne = (items: BoardItem[], userId: string) =>
-  items.find(
-    ({ kind, options }) =>
-      kind === 'poll' && !options.some(({ voters }) => voters.some(({ id }) => id === userId)),
-  ) ?? items.find(({ kind }) => kind === 'pin')
 
 export function PinnedBar({
   conversationId,
@@ -26,7 +19,7 @@ export function PinnedBar({
 }) {
   const { t } = useLocale()
   const me = useMe()
-  const item = useChat((state) => pickOne(state.board[conversationId] ?? [], me.id))
+  const item = useChat((state) => boardHighlight(state.board[conversationId] ?? [], me.id))
   if (!item) return null
   const path = pinPath(item)
   const body = (

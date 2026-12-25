@@ -1,14 +1,16 @@
-import { topicKey } from '@simple/chat-core'
+import { flipTopicSide, topicKey, topicSide } from '@simple/chat-core'
 import type { Conversation, Topic } from '@simple/contracts'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
-import { useState } from 'react'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { type ComponentRef, useEffect, useRef, useState } from 'react'
+import { type LayoutRectangle, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useStore } from 'zustand'
 import { useActivity } from '../../lib/use-activity'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles, OnSelected, useLook } from '../../state/theme'
+import { IconButton } from '../../ui/button'
 import { Dots } from '../../ui/dots'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
@@ -19,12 +21,34 @@ import { TopicMenu } from './topic-menu'
 const useStyles = makeStyles((look) => ({
   rail: {
     width: 76,
-    flexGrow: 0,
+    alignItems: 'center',
+    paddingTop: 4,
     backgroundColor: look.pane,
     borderRightWidth: StyleSheet.hairlineWidth,
     borderColor: look.line,
   },
-  list: { padding: 6, gap: 4 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 4,
+    backgroundColor: look.pane,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: look.line,
+  },
+  scroll: { flex: 1, alignSelf: 'stretch' },
+  list: { paddingHorizontal: 6, paddingTop: 2, gap: 4 },
+  line: { paddingHorizontal: 4, paddingVertical: 6, gap: 4 },
+  flat: {
+    height: 40,
+    maxWidth: 210,
+    borderRadius: 20,
+    paddingHorizontal: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  flatName: { flexShrink: 1 },
+  near: { top: -7, left: 10 },
   item: {
     minHeight: 64,
     borderRadius: 16,
@@ -54,11 +78,14 @@ function Item(props: {
   conversation: Conversation
   topic: Topic
   active: boolean
+  /** Nằm ngang: hình và tên cùng một hàng. */
+  top: boolean
   onHold: () => void
+  onPlace: (box: LayoutRectangle) => void
 }) {
   const { t } = useLocale()
   const styles = useStyles()
-  const { topic, active, onHold } = props
+  const { topic, active, top, onHold, onPlace } = props
   const { title, unread } = topic
   return (
     <Press
@@ -70,7 +97,8 @@ function Item(props: {
         onHold()
       }}
       delayLongPress={280}
-      style={[styles.item, active && styles.current]}
+      onLayout={({ nativeEvent }) => onPlace(nativeEvent.layout)}
+      style={[top ? styles.flat : styles.item, active && styles.current]}
     >
       <OnSelected when={active}>
         <Inside {...props} />
@@ -79,7 +107,7 @@ function Item(props: {
   )
 }
 
-function Inside({ conversation, topic, active }: Omit<Parameters<typeof Item>[0], 'onHold'>) {
+function Inside({ conversation, topic, active, top }: Parameters<typeof Item>[0]) {
   const { muted: faded } = useLook()
   const styles = useStyles()
   const { title, icon, unread, muted, pinned, closed } = topic
@@ -87,11 +115,11 @@ function Inside({ conversation, topic, active }: Omit<Parameters<typeof Item>[0]
   return (
     <>
       <View>
-        <Txt size={24} allowFontScaling={false}>
+        <Txt size={top ? 18 : 24} allowFontScaling={false}>
           {icon}
         </Txt>
         {unread > 0 && !active && (
-          <View style={[styles.badge, muted && styles.quiet]}>
+          <View style={[styles.badge, top && styles.near, muted && styles.quiet]}>
             <Txt size={11} weight={700} tone={muted ? 'muted' : 'onAccent'}>
               {unread > 99 ? '99+' : unread}
             </Txt>
@@ -99,11 +127,11 @@ function Inside({ conversation, topic, active }: Omit<Parameters<typeof Item>[0]
         )}
       </View>
       <Txt
-        size={11}
+        size={top ? 14 : 11}
         weight={600}
-        numberOfLines={2}
+        numberOfLines={top ? 1 : 2}
         tone={active ? 'accent' : 'muted'}
-        style={styles.name}
+        style={top ? styles.flatName : styles.name}
       >
         {title}
       </Txt>
@@ -119,7 +147,7 @@ function Inside({ conversation, topic, active }: Omit<Parameters<typeof Item>[0]
   )
 }
 
-/** Cột topic bên trái khung chat, như trên web. Giữ vào một topic để đổi tên, ghim, tắt báo. */
+/** Thanh topic, như trên web: cột bên trái hoặc hàng ngang dưới đầu khung chat. Giữ vào một topic để đổi tên, ghim, tắt báo. */
 export function TopicRail({
   conversation,
   current,
@@ -134,35 +162,59 @@ export function TopicRail({
   const canWrite = useMe().permissions.includes('chat.write')
   const [adding, setAdding] = useState(false)
   const [held, setHeld] = useState<string>()
+  const top = useStore(topicSide, (state) => state.top)
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
+  const boxes = useRef<Record<string, LayoutRectangle>>({})
+  /** Topic đang mở luôn nằm trong tầm nhìn, chừa một chút để thấy topic đứng trước nó. */
+  const show = (box: LayoutRectangle | undefined) =>
+    box && scroll.current?.scrollTo(top ? { x: box.x - 60 } : { y: box.y - 60 })
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ cuộn khi đổi topic
+  useEffect(() => void show(boxes.current[current.id]), [current.id])
   const { id, topics } = conversation
   const topic = topics.find((item) => item.id === held)
   return (
     <>
-      <ScrollView
-        accessibilityLabel={t('topic.list')}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        style={styles.rail}
-        contentContainerStyle={[styles.list, { paddingBottom: bottom + 6 }]}
-      >
-        {topics.map((item) => (
-          <Item
-            key={item.id}
-            conversation={conversation}
-            topic={item}
-            active={item.id === current.id}
-            onHold={() => setHeld(item.id)}
-          />
-        ))}
-        {canWrite && (
-          <Press onPress={() => setAdding(true)} style={styles.item}>
-            <Icon name="plus" color={muted} />
-            <Txt size={11} weight={600} tone="muted" style={styles.name}>
-              {t('topic.new')}
-            </Txt>
-          </Press>
-        )}
-      </ScrollView>
+      <View style={top ? styles.bar : styles.rail}>
+        <IconButton
+          icon={top ? 'barLeft' : 'barTop'}
+          label={t(top ? 'topic.toLeft' : 'topic.toTop')}
+          onPress={flipTopicSide}
+        />
+        <ScrollView
+          key={String(top)}
+          ref={scroll}
+          horizontal={top}
+          accessibilityLabel={t('topic.list')}
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={styles.scroll}
+          contentContainerStyle={top ? styles.line : [styles.list, { paddingBottom: bottom + 6 }]}
+        >
+          {topics.map((item) => (
+            <Item
+              key={item.id}
+              conversation={conversation}
+              topic={item}
+              active={item.id === current.id}
+              top={top}
+              onPlace={(box) => {
+                boxes.current[item.id] = box
+                if (item.id === current.id) show(box)
+              }}
+              onHold={() => setHeld(item.id)}
+            />
+          ))}
+          {canWrite && (
+            <Press onPress={() => setAdding(true)} style={top ? styles.flat : styles.item}>
+              <Icon name="plus" size={top ? 18 : 22} color={muted} />
+              <Txt size={top ? 14 : 11} weight={600} tone="muted" style={styles.name}>
+                {t('topic.new')}
+              </Txt>
+            </Press>
+          )}
+        </ScrollView>
+      </View>
       {adding && (
         <TopicForm
           conversationId={id}

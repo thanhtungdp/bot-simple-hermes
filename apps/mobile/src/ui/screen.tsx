@@ -10,15 +10,19 @@ import { Txt } from './text'
 
 const useStyles = makeStyles((look) => ({
   page: { flex: 1, backgroundColor: look.wall },
+  plain: { backgroundColor: look.surface },
   head: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6 },
   title: { flex: 1 },
   root: { paddingHorizontal: 10 },
   body: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 14, gap: 14 },
-  bar: { paddingHorizontal: 14, paddingTop: 10, backgroundColor: look.wall },
+  bar: { paddingHorizontal: 14, paddingTop: 10, backgroundColor: look.surface },
   card: { borderRadius: 22, padding: 18, gap: 12, backgroundColor: look.surface },
 }))
 
-/** Trang phụ có nút quay lại. `fill` là khi bên trong đã có danh sách tự cuộn. */
+/**
+ * Trang phụ có nút quay lại. `fill` là khi bên trong đã có danh sách tự cuộn: cả trang nền trắng.
+ * Trang còn lại xếp nội dung vào các hộp trắng (`Card`) trên nền màu của theme.
+ */
 export function Screen(props: {
   title: string
   aside?: ReactNode
@@ -32,7 +36,7 @@ export function Screen(props: {
   const styles = useStyles()
   const { top, bottom } = useSafeAreaInsets()
   return (
-    <View style={[styles.page, { paddingTop: top }]}>
+    <View style={[styles.page, props.fill && styles.plain, { paddingTop: top }]}>
       <View style={styles.head}>
         {!props.root && (
           <IconButton

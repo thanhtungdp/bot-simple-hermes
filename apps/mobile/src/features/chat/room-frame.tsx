@@ -1,16 +1,18 @@
 import { useKeyboardChatComposerInset } from '@legendapp/list/keyboard'
 import type { LegendListRef } from '@legendapp/list/react-native'
-import { type Place, placeKey, quoteOf } from '@simple/chat-core'
+import { type Place, placeKey, quoteOf, topicSide } from '@simple/chat-core'
 import type { Conversation, Message } from '@simple/contracts'
 import { type ComponentRef, type ReactNode, useMemo, useRef, useState } from 'react'
 import { type LayoutChangeEvent, View } from 'react-native'
 import { KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { makeStyles, ThemeProvider } from '../../state/theme'
 import { Txt } from '../../ui/text'
 import { ChatWall } from '../../ui/wall'
+import { PinnedBar } from '../room/pinned-bar'
 import { Composer } from './composer'
 import { GesturesProvider } from './hold-menu'
 import { type Jump, MessageList } from './message-list'
@@ -20,6 +22,7 @@ const COMPOSER_HEIGHT = 64
 const useStyles = makeStyles((look) => ({
   fill: { flex: 1 },
   body: { flex: 1, flexDirection: 'row' },
+  under: { flexDirection: 'column' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   link: { paddingVertical: 6, alignItems: 'center', backgroundColor: look.secondary },
   locked: { padding: 16, textAlign: 'center' },
@@ -30,7 +33,7 @@ export function RoomFrame(props: {
   conversation: Conversation
   place: Place
   header: ReactNode
-  /** Cột topic bên trái khung chat. */
+  /** Thanh topic, nằm bên trái hoặc phía trên danh sách tin. */
   rail?: ReactNode
   jump: Jump | undefined
   empty?: ReactNode
@@ -51,6 +54,7 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
   const styles = useStyles()
   const { bottom } = useSafeAreaInsets()
   const link = useChat((state) => state.link)
+  const top = useStore(topicSide, (state) => state.top)
   const list = useRef<LegendListRef>(null)
   const composer = useRef<ComponentRef<typeof View>>(null)
   const [height, setHeight] = useState(COMPOSER_HEIGHT + bottom)
@@ -82,9 +86,10 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
             <Txt size={13}>{t('network.offline')}</Txt>
           </View>
         )}
-        <View style={styles.body}>
+        <View style={[styles.body, top && styles.under]}>
           {props.rail}
           <View style={styles.fill}>
+            {!place.threadId && <PinnedBar conversationId={conversation.id} />}
             <MessageList
               key={key}
               conversation={conversation}

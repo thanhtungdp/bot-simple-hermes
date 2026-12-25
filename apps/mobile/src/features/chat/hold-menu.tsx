@@ -1,9 +1,10 @@
 import { api, hasReacted } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { REACTIONS } from '@simple/contracts/limits'
+import { plainText } from '@simple/i18n'
 import * as Clipboard from 'expo-clipboard'
 import * as Haptics from 'expo-haptics'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext } from 'react'
 import { Text, View } from 'react-native'
 import { create } from 'zustand'
 import { useAct } from '../../lib/act'
@@ -14,8 +15,9 @@ import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
 import { type HoldAction, HoldSheet } from '../../ui/hold-sheet'
 import { Press } from '../../ui/press'
+import { SelectableText } from '../../ui/selectable-text'
 import { Sheet } from '../../ui/sheet'
-import { font, Txt } from '../../ui/text'
+import { font } from '../../ui/text'
 import { toast } from '../../ui/toast'
 import { useToggleReaction } from './reactions'
 
@@ -27,8 +29,12 @@ interface Held {
 }
 
 /** Tin đang được giữ. Bảng của nó nằm ngoài khung chat, nên mở bảng không vẽ lại danh sách tin. */
-export const useHeld = create<{ held: Held | undefined }>(() => ({ held: undefined }))
+export const useHeld = create<{ held?: Held | undefined; selecting?: string | undefined }>(
+  () => ({}),
+)
 const release = () => useHeld.setState({ held: undefined })
+/** Bảng giữ tin biến mất trước khi làm việc, nên chữ đang chọn phải nằm ngoài bảng đó. */
+const select = (selecting?: string) => useHeld.setState({ selecting })
 
 const Context = createContext<{ reply: Held['reply'] } | null>(null)
 export const GesturesProvider = Context.Provider
@@ -89,7 +95,7 @@ function EmojiRow({ message, close }: { message: Message; close: (then: () => vo
   )
 }
 
-function useActions({ message, canThread, reply }: Held, select: () => void): HoldAction[] {
+function useActions({ message, canThread, reply }: Held): HoldAction[] {
   const { t, locale } = useLocale()
   const me = useMe()
   const engine = useEngine()
@@ -117,15 +123,19 @@ function useActions({ message, canThread, reply }: Held, select: () => void): Ho
         toast(t('message.copied'))
       }),
     },
-    text !== '' && { icon: 'text', label: t('message.select'), onPress: select },
+    text !== '' && {
+      icon: 'text',
+      label: t('message.select'),
+      onPress: () => select(plainText(text)),
+    },
     canWrite && {
       icon: 'pin',
       label: t(pin ? 'board.unpin' : 'board.pin'),
-      onPress: run(() =>
-        pin
-          ? api.removeFromBoard(pin.id)
-          : api.addToBoard(conversationId, { kind: 'pin', messageId: id }),
-      ),
+      onPress: run(async () => {
+        if (pin) await api.removeFromBoard(pin.id)
+        else await api.addToBoard(conversationId, { kind: 'pin', messageId: id })
+        toast(t(pin ? 'board.unpinned' : 'board.pinned'))
+      }),
     },
     text !== '' && {
       icon: 'translate',
@@ -143,17 +153,7 @@ function useActions({ message, canThread, reply }: Held, select: () => void): Ho
 function Menu({ held }: { held: Held }) {
   const { t } = useLocale()
   const canWrite = useMe().permissions.includes('chat.write')
-  const [selecting, setSelecting] = useState(false)
-  const actions = useActions(held, () => setSelecting(true))
-  if (selecting) {
-    return (
-      <Sheet onClose={release}>
-        <Txt selectable style={{ paddingHorizontal: 22, paddingVertical: 12 }}>
-          {held.message.text}
-        </Txt>
-      </Sheet>
-    )
-  }
+  const actions = useActions(held)
   return (
     <HoldSheet
       label={t('message.actions')}
@@ -166,8 +166,18 @@ function Menu({ held }: { held: Held }) {
 
 /** Giữ vào một tin: cảm xúc và các việc hay làm nằm cùng một bảng dưới đáy, vừa tầm ngón cái. */
 export function HoldMenu() {
-  const held = useHeld((state) => state.held)
-  return held ? <Menu key={held.message.id} held={held} /> : null
+  const { t } = useLocale()
+  const { held, selecting } = useHeld()
+  return (
+    <>
+      {held && <Menu key={held.message.id} held={held} />}
+      {selecting && (
+        <Sheet title={t('message.select')} onClose={() => select()}>
+          <SelectableText text={selecting} />
+        </Sheet>
+      )}
+    </>
+  )
 }
 
 export const buzz = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)

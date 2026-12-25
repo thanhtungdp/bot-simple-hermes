@@ -137,6 +137,8 @@ export const chat = {
   'quote.open': 'Go to the original message from {name}',
   'topic.general': 'General',
   'topic.list': 'Topics',
+  'topic.toTop': 'Move topics to the top',
+  'topic.toLeft': 'Move topics to the left',
   'topic.section': 'Topics',
   'topic.enable': 'Split this channel into topics',
   'topic.enableHint':

@@ -12,6 +12,7 @@ import { usePushBridge } from '../../features/notifications/use-push-bridge'
 import { ChatProvider } from '../../state/chat'
 import { usePanes } from '../../state/panes'
 import { makeStyles } from '../../state/theme'
+import { SheetHost } from '../../ui/sheet-host'
 import { Backdrop } from '../../ui/wall'
 
 export const unstable_settings = { initialRouteName: 'index' }
@@ -85,6 +86,7 @@ export default function Main() {
           </UnderCall>
           <NewMenu />
           <HoldMenu />
+          <SheetHost />
           <CallPanel />
         </Backdrop>
       </CallProvider>

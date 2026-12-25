@@ -16,6 +16,17 @@ const plain = (text: string): string =>
     .trim()
     .slice(0, MAX)
 
+/** Chữ để người dùng kéo chọn: bỏ ký hiệu Markdown, giữ nguyên xuống dòng, gạch đầu dòng và link. */
+export const plainText = (text: string): string =>
+  text
+    .replace(/!?\[([^\]]*)\]\(([^)\s]*)[^)]*\)/g, (_, label: string, url: string) =>
+      label && label !== url ? `${label} (${url})` : url,
+    )
+    .replace(/^\s*(#{1,6}\s+|```\w*$)/gm, '')
+    .replace(/\*\*|`/g, '')
+    .replace(/\\([\\`*~<[\]|_+#>=.)-])/g, '$1')
+    .trim()
+
 /** Tin chỉ có file thì hiện tên file, tin thoại thì nói rõ là tin thoại. */
 export function previewOf(
   { text, files }: { text: string; files: readonly { name: string; duration?: number | null }[] },

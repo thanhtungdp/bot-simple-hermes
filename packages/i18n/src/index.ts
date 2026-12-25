@@ -2,7 +2,7 @@ import { en } from './en'
 import { type MessageKey, vi } from './vi'
 
 export { findMatches, snippetOf } from './highlight'
-export { previewOf } from './preview'
+export { plainText, previewOf } from './preview'
 export type { MessageKey } from './vi'
 export type Locale = 'vi' | 'en'
 export const LOCALES: { id: Locale; name: string }[] = [

@@ -136,6 +136,8 @@ export const chat = {
   'quote.open': 'Xem tin gốc của {name}',
   'topic.general': 'Chung',
   'topic.list': 'Các topic',
+  'topic.toTop': 'Đưa thanh topic lên trên',
+  'topic.toLeft': 'Đưa thanh topic sang trái',
   'topic.section': 'Topic',
   'topic.enable': 'Chia kênh thành các topic',
   'topic.enableHint':

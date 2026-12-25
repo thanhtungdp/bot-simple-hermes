@@ -9,6 +9,7 @@ import { useLocale } from '../../state/locale'
 import { usePanes } from '../../state/panes'
 import { useMe } from '../../state/session'
 import { makeStyles } from '../../state/theme'
+import { IconButton } from '../../ui/button'
 import { ConversationFace } from '../../ui/faces'
 import { Txt } from '../../ui/text'
 import { CallButton } from '../call/call-provider'
@@ -100,6 +101,7 @@ function Room({ conversation }: { conversation: Conversation }) {
   }, [engine, id])
   useFocusEffect(useCallback(() => engine.trail.visit(place), [engine, place]))
 
+  const showInfo = () => router.push({ pathname: '/info/[id]', params: { id } })
   const size = t('channel.size', { people: memberCount, bots: agents.length })
   const status = agent
     ? t(run ? `run.${run.status}` : 'run.idle')
@@ -121,9 +123,20 @@ function Room({ conversation }: { conversation: Conversation }) {
           detail={status}
           activity={activity}
           showBack={!wide}
-          onPress={() => router.push({ pathname: '/info/[id]', params: { id } })}
+          onPress={showInfo}
           face={<ConversationFace conversation={conversation} run={run} size={40} />}
-          actions={<CallButton conversation={conversation} topicId={topicId} />}
+          actions={
+            <>
+              <CallButton conversation={conversation} topicId={topicId} />
+              <IconButton
+                icon="info"
+                label={t(
+                  agent ? 'chat.openPanel' : peer ? 'person.openPanel' : 'channel.openPanel',
+                )}
+                onPress={showInfo}
+              />
+            </>
+          }
         />
       }
       rail={topic && <TopicRail conversation={conversation} current={topic} />}

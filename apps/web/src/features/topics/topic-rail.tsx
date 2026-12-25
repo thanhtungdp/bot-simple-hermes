@@ -1,8 +1,9 @@
-import { topicKey } from '@simple/chat-core'
+import { flipTopicSide, topicKey, topicSide } from '@simple/chat-core'
 import type { Conversation, Topic } from '@simple/contracts'
-import { cx, Icon, useHold } from '@simple/ui-web'
+import { cx, Icon, IconButton, useHold } from '@simple/ui-web'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { placePath } from '../../lib/paths'
@@ -11,17 +12,21 @@ import { useActivity } from '../chat/use-activity'
 import { TopicDialog } from './topic-dialog'
 import { TopicMenu } from './topic-menu'
 
-const ITEM =
-  'relative flex min-h-16 w-full shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-center text-[11px] leading-tight font-semibold'
+const ITEM = 'relative flex shrink-0 items-center justify-center font-semibold'
+const TALL =
+  'min-h-16 w-full flex-col gap-1 rounded-2xl px-1 py-1.5 text-center text-[11px] leading-tight'
+const FLAT = 'h-10 max-w-52 gap-2 rounded-full px-3.5 text-sm whitespace-nowrap'
 
 function RailItem({
   conversation,
   topic,
   active,
+  top,
 }: {
   conversation: Conversation
   topic: Topic
   active: boolean
+  top: boolean
 }) {
   const { t } = useLocale()
   const navigate = useNavigate()
@@ -31,7 +36,7 @@ function RailItem({
   const { title, icon, unread, muted, pinned, closed } = topic
   const activity = useActivity({ conversationId: conversation.id, topicId: topicKey(topic) })
   useEffect(() => {
-    if (active) button.current?.scrollIntoView({ block: 'nearest' })
+    if (active) button.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [active])
   return (
     <li>
@@ -45,17 +50,19 @@ function RailItem({
         }
         className={cx(
           ITEM,
+          top ? FLAT : TALL,
           'holdable',
           active ? 'bg-selected text-accent' : 'text-muted hover:bg-hover',
         )}
         {...gestures}
       >
-        <span className="relative text-[24px] leading-none">
+        <span className={cx('relative leading-none', top ? 'text-[18px]' : 'text-[24px]')}>
           {icon}
           {unread > 0 && (
             <span
               className={cx(
-                'absolute -top-1.5 left-4 min-w-4.5 rounded-full px-1 text-[11px] leading-4.5 font-bold',
+                top ? 'absolute -top-2 left-2.5' : 'absolute -top-1.5 left-4',
+                'min-w-4.5 rounded-full px-1 text-[11px] leading-4.5 font-bold',
                 muted ? 'bg-secondary text-muted' : 'bg-accent text-on-accent',
               )}
             >
@@ -63,7 +70,7 @@ function RailItem({
             </span>
           )}
         </span>
-        <span className="line-clamp-2 w-full wrap-anywhere">{title}</span>
+        <span className={top ? 'truncate' : 'line-clamp-2 w-full wrap-anywhere'}>{title}</span>
         {activity && (
           <span role="status" aria-label={activity} title={activity} className="-ml-1.5 flex">
             <Dots />
@@ -89,7 +96,7 @@ function RailItem({
   )
 }
 
-/** Cột topic nằm bên trái khung chat. Giữ vào một topic để ghim, sửa, tắt báo. */
+/** Thanh topic: cột bên trái khung chat, hoặc hàng ngang dưới đầu khung chat. Giữ vào một topic để ghim, sửa, tắt báo. */
 export function TopicRail({
   conversation,
   current,
@@ -101,19 +108,37 @@ export function TopicRail({
   const navigate = useNavigate()
   const canWrite = useMe().permissions.includes('chat.write')
   const [adding, setAdding] = useState(false)
+  const top = useStore(topicSide, (state) => state.top)
   const { id, topics } = conversation
   return (
     <nav
       aria-label={t('topic.list')}
-      className="pane w-19 shrink-0 overflow-y-auto overscroll-contain border-r border-line p-1.5 pb-[calc(6px+env(safe-area-inset-bottom))]"
+      className={cx(
+        'pane flex shrink-0 border-line p-1.5',
+        top ? 'items-center gap-1 border-b sm:px-3' : 'w-19 flex-col gap-1 border-r pb-0',
+      )}
     >
-      <ul className="flex flex-col gap-1">
+      <IconButton
+        icon={top ? 'barLeft' : 'barTop'}
+        label={t(top ? 'topic.toLeft' : 'topic.toTop')}
+        onClick={flipTopicSide}
+        className="mx-auto shrink-0"
+      />
+      <ul
+        className={cx(
+          'flex min-h-0 min-w-0 flex-1 gap-1 overscroll-contain',
+          top
+            ? 'overflow-x-auto [scrollbar-width:none]'
+            : 'flex-col overflow-y-auto pb-[calc(6px+env(safe-area-inset-bottom))]',
+        )}
+      >
         {topics.map((topic) => (
           <RailItem
             key={topic.id}
             conversation={conversation}
             topic={topic}
             active={topic.id === current.id}
+            top={top}
           />
         ))}
         {canWrite && (
@@ -121,9 +146,9 @@ export function TopicRail({
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className={cx(ITEM, 'text-muted hover:bg-hover')}
+              className={cx(ITEM, top ? FLAT : TALL, 'text-muted hover:bg-hover')}
             >
-              <Icon name="plus" size={22} />
+              <Icon name="plus" size={top ? 18 : 22} />
               {t('topic.new')}
             </button>
           </li>

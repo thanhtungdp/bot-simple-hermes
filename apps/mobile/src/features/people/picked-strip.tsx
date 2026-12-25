@@ -23,7 +23,7 @@ const useStyles = makeStyles((look) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: look.wall,
+    borderColor: look.surface,
     backgroundColor: look.muted,
   },
 }))

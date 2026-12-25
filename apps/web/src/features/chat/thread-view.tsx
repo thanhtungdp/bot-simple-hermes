@@ -1,8 +1,9 @@
-import { activeRun, canManageChannel, placeKey, topicKey } from '@simple/chat-core'
+import { activeRun, canManageChannel, placeKey, topicKey, topicSide } from '@simple/chat-core'
 import type { Conversation, Topic } from '@simple/contracts'
-import { IconButton, Spinner } from '@simple/ui-web'
+import { cx, IconButton, Spinner } from '@simple/ui-web'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
+import { useStore } from 'zustand'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
@@ -94,6 +95,7 @@ export function ThreadView(props: {
   const { t } = useLocale()
   const navigate = useNavigate()
   const me = useMe()
+  const top = useStore(topicSide, (state) => state.top)
   const link = useChat((state) => state.link)
   const hasItems = useChat(
     (state) =>
@@ -121,7 +123,7 @@ export function ThreadView(props: {
         )}
         <CallButton conversation={conversation} topicId={topicId} />
         <IconButton
-          icon="panel"
+          icon="info"
           label={t(agent ? 'chat.openPanel' : peer ? 'person.openPanel' : 'channel.openPanel')}
           aria-pressed={panelOpen}
           onClick={onTogglePanel}
@@ -132,9 +134,9 @@ export function ThreadView(props: {
           {t(link === 'offline' ? 'network.offline' : 'network.connecting')}
         </p>
       )}
-      <div className="flex min-h-0 flex-1">
+      <div className={cx('flex min-h-0 flex-1', top && 'flex-col')}>
         {topic && <TopicRail conversation={conversation} current={topic} />}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <PinnedBar conversationId={id} onOpen={panelOpen ? undefined : onTogglePanel} />
           {hasItems || topic ? (
             <MessageList

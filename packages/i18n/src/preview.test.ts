@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createTranslator } from './index'
-import { previewOf } from './preview'
+import { plainText, previewOf } from './preview'
 
 const t = createTranslator('vi')
 const textOf = (text: string) => previewOf({ text, files: [] }, t)
@@ -25,4 +25,10 @@ it('tin thoại thì nói là tin thoại', () => {
 it('bảng thì bỏ đường kẻ, giữ các ô', () => {
   expect(textOf('Giá:\n\n| Mẫu | SL |\n|---|---:|\n| A50 | 2 |')).toBe('Giá: Mẫu · SL A50 · 2')
   expect(textOf('lọc a | b')).toBe('lọc a | b')
+})
+
+it('chữ để chọn giữ xuống dòng và link', () => {
+  expect(plainText('## Giá\n- **5 triệu**\n- xem [bảng giá](https://a.vn/gia)')).toBe(
+    'Giá\n- 5 triệu\n- xem bảng giá (https://a.vn/gia)',
+  )
 })

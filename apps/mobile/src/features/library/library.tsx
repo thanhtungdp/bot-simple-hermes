@@ -82,7 +82,7 @@ export function Library(props: {
           value={type}
           onChange={(next) => change({ type: next })}
           options={[
-            { value: ANY, label: t('storage.type') },
+            { value: ANY, label: t('storage.typeAny'), short: t('storage.type') },
             ...LIBRARY_TYPES.map((group) => ({ value: group, label: t(`fileGroup.${group}`) })),
           ]}
         />
@@ -92,7 +92,10 @@ export function Library(props: {
           label={t('storage.sender')}
           value={senderId}
           onChange={(next) => change({ senderId: next })}
-          options={[{ value: ANY, label: t('storage.sender') }, ...senders]}
+          options={[
+            { value: ANY, label: t('storage.senderAny'), short: t('storage.sender') },
+            ...senders,
+          ]}
         />
       )}
       <Picker
@@ -100,7 +103,7 @@ export function Library(props: {
         value={days}
         onChange={(next) => change({ days: next })}
         options={[
-          { value: ANY, label: t('storage.date') },
+          { value: ANY, label: t('storage.dateAny'), short: t('storage.date') },
           ...LIBRARY_PERIODS.map((count) => ({
             value: String(count),
             label: count === 1 ? t('storage.today') : t('storage.days', { count }),
