@@ -1,3 +1,4 @@
+import { contentUrl } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { GlobalWorkerOptions, getDocument, type PDFDocumentProxy } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -12,7 +13,6 @@ import {
   useState,
 } from 'react'
 import { useLocale } from '../../app/locale'
-import { contentUrl } from './file-kind'
 import { Loading } from './file-viewer'
 import { createThrow, glide } from './motion'
 import { useLoaded } from './use-loaded'

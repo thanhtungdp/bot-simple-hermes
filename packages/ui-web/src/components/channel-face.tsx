@@ -1,5 +1,4 @@
-import { CHANNEL_INK, channelBackground } from '@simple/brand'
-import { initialsOf } from './avatar'
+import { CHANNEL_INK, channelBackground, initialsOf } from '@simple/brand'
 import { Icon } from './icon'
 
 /** Hình đại diện của kênh nhóm: một emoji, chữ cái đầu của tên, hoặc hình nhiều người. */

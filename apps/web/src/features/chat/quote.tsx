@@ -1,5 +1,4 @@
 import type { Message, Quote } from '@simple/contracts'
-import { QUOTE_LENGTH } from '@simple/contracts/limits'
 import { previewOf } from '@simple/i18n'
 import { Icon, IconButton } from '@simple/ui-web'
 import { Link } from 'react-router'
@@ -7,16 +6,6 @@ import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { messagePath } from '../../lib/paths'
-
-export const quoteOf = ({ id, seq, sender, text, files, expiresAt, erased }: Message): Quote => ({
-  id,
-  seq,
-  sender,
-  text: text.slice(0, QUOTE_LENGTH),
-  files: files.slice(0, 1),
-  expiresAt,
-  erased,
-})
 
 function useQuoteText({ text, files, erased, expiresAt }: Quote): string {
   const { t } = useLocale()

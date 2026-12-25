@@ -21,24 +21,35 @@ export function createTranslator(locale: Locale): Translate {
     dictionary[key].replace(/\{(\w+)\}/g, (whole, name: string) => String(params?.[name] ?? whole))
 }
 
+/** Dựng bộ định dạng ngày rất tốn trên điện thoại, nên mỗi kiểu chỉ dựng một lần. */
+const formatters = new Map<string, Intl.DateTimeFormat>()
+function dates(locale: Locale, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = locale + JSON.stringify(options)
+  const known = formatters.get(key)
+  if (known) return known
+  const made = new Intl.DateTimeFormat(locale, options)
+  formatters.set(key, made)
+  return made
+}
+
 /** Hôm nay thì hiện giờ, khác ngày thì hiện ngày. */
 export function shortTime(iso: string, locale: Locale, now = new Date()): string {
   const date = new Date(iso)
   const sameDay = date.toDateString() === now.toDateString()
-  return new Intl.DateTimeFormat(
+  return dates(
     locale,
     sameDay ? { hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit' },
   ).format(date)
 }
 
 export const clockTime = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+  dates(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 
 export const momentLabel = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+  dates(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
 export const dayLabel = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale, {
+  dates(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

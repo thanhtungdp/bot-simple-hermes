@@ -1,4 +1,4 @@
-import { api } from '@simple/chat-core'
+import { api, describeReturn, describeSignInError, type SignInWay } from '@simple/chat-core'
 import { Button, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
@@ -10,7 +10,6 @@ import { CodeLogin } from './code-login'
 import { FormError } from './form-error'
 import { OtherWays } from './other-ways'
 import { PasswordField } from './password-field'
-import { describeReturn, describeSignInError, type SignInWay } from './sign-in-error'
 
 export function LoginPage() {
   const { t } = useLocale()

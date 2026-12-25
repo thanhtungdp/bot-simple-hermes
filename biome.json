@@ -28,6 +28,16 @@
   },
   "overrides": [
     {
+      "includes": ["apps/mobile/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": { "level": "error", "options": { "skip": ["Button", "Txt"] } }
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/ui-web/src/styles.css"],
       "linter": {
         "rules": {

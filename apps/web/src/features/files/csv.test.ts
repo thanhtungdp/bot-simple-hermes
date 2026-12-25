@@ -1,6 +1,6 @@
+import { extensionOf, kindOf } from '@simple/chat-core'
 import { expect, it } from 'vitest'
 import { parseCsv } from './csv'
-import { extensionOf, kindOf } from './file-kind'
 
 it('đọc CSV có dấu nháy, xuống dòng trong ô và dấu chấm phẩy', () => {
   const text = '\uFEFFMẫu;Ghi chú\r\n"Cửa ""lớn""";"dòng 1\ndòng 2; hết"\r\nB2;'

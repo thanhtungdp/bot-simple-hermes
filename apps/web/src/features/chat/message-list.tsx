@@ -1,14 +1,4 @@
-import {
-  activeRun,
-  buildChannelTimeline,
-  buildTimeline,
-  inThread,
-  type Place,
-  placeKey,
-  spanOf,
-  type TimelineItem,
-  within,
-} from '@simple/chat-core'
+import { itemsAt, type Place, placeKey, spanOf, type TimelineItem } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { cx, IconButton, Spinner } from '@simple/ui-web'
 import {
@@ -63,35 +53,14 @@ function LiveWatcher({ runIds, onGrow }: { runIds: string[]; onGrow: () => void 
 /** Đúng phần thuộc về nơi đang xem: luồng chính, một topic, hoặc một luồng trả lời. */
 function useItems(conversation: Conversation, place: Place): TimelineItem[] {
   const { id, topicsEnabled } = conversation
-  const { threadId, topicId } = place
   const all = useChat((state) => state.messages[id]) ?? NO_MESSAGES
   const span = useChat((state) => spanOf(state, place))
   const allRuns = useChat((state) => state.runs[id]) ?? NO_MESSAGES
   const allPending = useChat((state) => state.pending)
-  return useMemo(() => {
-    const messages = within(all, span)
-    // Việc đang chạy và tin chờ gửi thuộc về cuối cuộc trò chuyện, không phải đoạn cũ đang xem.
-    const partial = Boolean(span?.to)
-    const runs = partial ? allRuns.filter((run) => activeRun([run]) === undefined) : allRuns
-    const inTopic = (item: { topicId?: string | null }) =>
-      !topicsEnabled || (item.topicId ?? null) === topicId
-    const pending = allPending.filter(
-      (item) =>
-        !partial &&
-        item.conversationId === id &&
-        (item.threadId ?? null) === threadId &&
-        (threadId !== null || inTopic(item)),
-    )
-    if (threadId) {
-      return buildTimeline(
-        inThread(messages, threadId),
-        runs.filter((run) => run.threadId === threadId),
-        pending,
-        new Set([threadId]),
-      )
-    }
-    return buildChannelTimeline(messages.filter(inTopic), runs.filter(inTopic), pending, partial)
-  }, [all, span, allRuns, allPending, id, threadId, topicId, topicsEnabled])
+  return useMemo(
+    () => itemsAt({ all, span, allRuns, allPending, place, topicsEnabled }),
+    [all, span, allRuns, allPending, place, topicsEnabled],
+  )
 }
 
 export function MessageList({

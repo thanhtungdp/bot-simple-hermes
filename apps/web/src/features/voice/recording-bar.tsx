@@ -1,7 +1,7 @@
+import { clock } from '@simple/chat-core'
 import { MAX_VOICE_SECONDS } from '@simple/contracts/limits'
 import { cx, IconButton } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
-import { clock } from './time'
 
 /** Thay cho ô nhập trong lúc đang thu. */
 export function RecordingBar(props: {

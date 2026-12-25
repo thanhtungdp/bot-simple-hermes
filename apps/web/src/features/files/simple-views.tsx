@@ -1,8 +1,8 @@
+import { contentUrl, lookOf } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { Button, FileIcon } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { contentUrl, lookOf } from './file-kind'
 
 export function MediaView({ file, kind }: { file: FileInfo; kind: 'audio' | 'video' }) {
   const [failed, setFailed] = useState(false)

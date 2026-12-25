@@ -1,0 +1,57 @@
+import type { ChatEngine, Place } from '@simple/chat-core'
+import { router, useGlobalSearchParams, useSegments } from 'expo-router'
+import { useEngine } from '../state/chat'
+import { usePanes } from '../state/panes'
+
+type Spot = Pick<Place, 'conversationId'> & Partial<Place>
+
+const chatHref = ({ conversationId, topicId }: Spot, at?: number) => ({
+  pathname: '/c/[id]' as const,
+  params: {
+    id: conversationId,
+    topic: topicId ?? '',
+    at: at ? `${at}` : '',
+    key: at ? stamp() : '',
+  },
+})
+const threadHref = (conversationId: string, threadId: string, at?: number) => ({
+  pathname: '/t/[id]/[threadId]' as const,
+  params: { id: conversationId, threadId, at: at ? `${at}` : '', key: at ? stamp() : '' },
+})
+/** Bấm lại đúng kết quả cũ vẫn phải nhảy, nên mỗi lần có một mã riêng. */
+const stamp = () => Date.now().toString(36)
+
+/** Cuộc trò chuyện đang mở, để tô đậm trong danh sách khi có hai cột. */
+export const useOpenRoom = () => {
+  const { id } = useGlobalSearchParams<{ id?: string }>()
+  const [, screen] = useSegments() as string[]
+  return screen === 'c' || screen === 't' ? id : undefined
+}
+
+export function useGo() {
+  const engine: ChatEngine = useEngine()
+  const { wide } = usePanes()
+  const room = useOpenRoom()
+  /** Hai cột thì thay khung bên phải, một cột thì đẩy thêm một màn hình. */
+  const chat = (spot: Spot, at?: number) => {
+    const href = chatHref(spot, at)
+    if (room === undefined) return router.push(href)
+    if (wide || at) return router.dismissTo(href)
+    router.push(href)
+  }
+  return {
+    chat,
+    /** Mở lại đúng topic đang xem dở lần trước. */
+    room: (conversationId: string) => {
+      if (room !== conversationId) chat(engine.trail.placeOf(conversationId))
+    },
+    thread: (conversationId: string, threadId: string, at?: number) =>
+      router.push(threadHref(conversationId, threadId, at)),
+    message: (spot: Spot, seq: number) =>
+      spot.threadId
+        ? router.push(threadHref(spot.conversationId, spot.threadId, seq))
+        : chat(spot, seq),
+    file: (id: string, conversationId: string) =>
+      router.push({ pathname: '/file/[id]', params: { id, conversationId } }),
+  }
+}

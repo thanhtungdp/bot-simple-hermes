@@ -1,0 +1,21 @@
+/** Chỉ dùng trong app điện thoại. */
+export const mobile = {
+  'server.title': 'Nối tới nơi làm việc',
+  'server.hint': 'Nhập địa chỉ bạn vẫn dùng để mở Simple trên máy tính.',
+  'server.label': 'Địa chỉ máy chủ',
+  'server.placeholder': 'chat.congty.vn',
+  'server.next': 'Tiếp tục',
+  'server.notSimple': 'Địa chỉ này không phải máy chủ Simple. Kiểm tra lại giúp nhé.',
+  'server.unreachable': 'Không nối được tới địa chỉ này. Kiểm tra mạng và chính tả.',
+  'server.change': 'Đổi máy chủ',
+  'message.select': 'Chọn chữ',
+  'files.photos': 'Ảnh và video',
+  'files.camera': 'Chụp ảnh',
+  'files.document': 'File',
+  'files.share': 'Chia sẻ hoặc mở bằng app khác',
+  'composer.hint': 'Tin nhắn',
+  'composer.groupHint': 'Tin nhắn, @ để gọi bot',
+  'voice.allow': 'Simple cần quyền dùng micro. Bật trong Cài đặt của điện thoại nhé.',
+  'files.allowCamera': 'Simple cần quyền dùng máy ảnh. Bật trong Cài đặt của điện thoại nhé.',
+  'app.version': 'Phiên bản {version}',
+} as const

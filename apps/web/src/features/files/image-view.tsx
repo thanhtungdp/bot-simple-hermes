@@ -1,6 +1,6 @@
+import { contentUrl } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { type PointerEvent, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { contentUrl } from './file-kind'
 import { createThrow, glide } from './motion'
 import { NoView } from './simple-views'
 import { usePinch } from './use-pinch'

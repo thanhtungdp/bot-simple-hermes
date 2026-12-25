@@ -1,0 +1,10 @@
+/android
+/ios
+.expo
+dist
+expo-env.d.ts
+*.apk
+*.aab
+google-services.json
+GoogleService-Info.plist
+/modules/*/android/build

@@ -17,6 +17,8 @@ export interface Transport {
   /** Rỗng khi app nằm cùng địa chỉ với máy chủ. */
   origin: string
   headers: () => Record<string, string>
+  /** App điện thoại tự giữ cookie đăng nhập, nên cần xem từng câu trả lời. */
+  send: (url: string, init: RequestInit) => Promise<Response>
   upload: (
     url: string,
     file: FileSource,
@@ -38,7 +40,12 @@ const uploadBlob: Transport['upload'] = (url, file, headers, onProgress) =>
     xhr.send(file as Blob)
   })
 
-export const transport: Transport = { origin: '', headers: () => ({}), upload: uploadBlob }
+export const transport: Transport = {
+  origin: '',
+  headers: () => ({}),
+  send: (url, init) => fetch(url, init),
+  upload: uploadBlob,
+}
 
 /** App điện thoại khai báo máy chủ và cách gửi của riêng nó. */
 export const configureTransport = (change: Partial<Transport>) => {

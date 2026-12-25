@@ -1,9 +1,8 @@
+import { clock, extensionOf, kindOf, lookOf } from '@simple/chat-core'
 import { fileSize } from '@simple/i18n'
 import { cx, FileIcon } from '@simple/ui-web'
 import type { ReactNode } from 'react'
 import { useLocale } from '../../app/locale'
-import { clock } from '../voice/time'
-import { extensionOf, kindOf, lookOf } from './file-kind'
 
 const MAX_WIDTH = 320
 const MAX_HEIGHT = 360

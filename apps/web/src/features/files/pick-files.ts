@@ -1,9 +1,8 @@
-import { type LocalFile, type Place, placeKey } from '@simple/chat-core'
+import { kindOf, type LocalFile, type Place, placeKey } from '@simple/chat-core'
 import { MAX_FILES_PER_MESSAGE } from '@simple/contracts/limits'
 import { toast } from '@simple/ui-web'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { kindOf } from './file-kind'
 
 const NO_FILES: LocalFile[] = []
 

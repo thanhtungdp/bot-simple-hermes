@@ -1,5 +1,6 @@
-import { ApiError, describeError } from '@simple/chat-core'
 import type { Translate } from '@simple/i18n'
+import { ApiError } from './api'
+import { describeError } from './describe-error'
 
 export type SignInWay = 'password' | 'code'
 

@@ -20,7 +20,7 @@ interface WallColors {
 }
 
 const disc = (color: string, at: string, radius: number) =>
-  `radial-gradient(circle at ${at}, ${color} 0 ${radius}px, transparent ${radius + 1}px)`
+  `radial-gradient(circle at ${at}, ${color} ${radius}px, transparent ${radius + 1}px)`
 
 const wall = ({ sun, hill, glow, sky }: WallColors) =>
   [

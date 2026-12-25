@@ -1,7 +1,7 @@
+import { contentUrl } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { useLocale } from '../../app/locale'
 import BotMarkdown from '../chat/markdown'
-import { contentUrl } from './file-kind'
 import { Loading } from './file-viewer'
 import { useLoaded } from './use-loaded'
 

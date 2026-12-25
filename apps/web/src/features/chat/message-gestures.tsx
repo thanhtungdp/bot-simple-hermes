@@ -1,3 +1,4 @@
+import { quoteOf } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { cx, Icon, IconButton, useHold } from '@simple/ui-web'
 import { type ReactNode, useRef, useState } from 'react'
@@ -5,7 +6,6 @@ import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { MessageMenu } from './message-menu'
-import { quoteOf } from './quote'
 
 const ACTION = 'size-8! bg-surface/80 text-muted hover:text-accent [&>svg]:size-4.5'
 

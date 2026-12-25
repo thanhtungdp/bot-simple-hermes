@@ -90,7 +90,7 @@ export async function request<T>(
   let response: Response
   try {
     const json = body === undefined ? undefined : { 'content-type': 'application/json' }
-    response = await fetch(transport.origin + path, {
+    response = await transport.send(transport.origin + path, {
       method,
       headers: { ...transport.headers(), ...json },
       body: body === undefined ? undefined : JSON.stringify(body),

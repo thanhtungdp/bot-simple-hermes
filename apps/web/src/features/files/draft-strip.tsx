@@ -1,6 +1,6 @@
+import { kindOf } from '@simple/chat-core'
 import { IconButton } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
-import { kindOf } from './file-kind'
 import { FileSummary } from './file-tiles'
 import { LocalImage } from './message-files'
 import type { DraftFiles } from './pick-files'

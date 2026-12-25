@@ -1,0 +1,56 @@
+import { patternSheet } from './patterns'
+import { type ReadingStyle, readingVariables } from './reading'
+import type { Theme, ThemeTokens } from './theme-tokens'
+import type { Wallpaper } from './wallpapers'
+
+/** Theme cho React Native, nơi không có biến CSS và `color-mix`. */
+export interface NativeTheme extends Omit<ThemeTokens, 'bubbleRadius'> {
+  id: string
+  liquid: boolean
+  bubbleRadius: number
+  /** Nền chuyển màu cho cả app. Trống khi nền chỉ một màu. */
+  backdrop: string | undefined
+  /** Nét vẽ phía sau tin nhắn, dạng SVG. */
+  sheet: string | undefined
+}
+
+const SHEET_OPACITY = 0.09
+
+const alpha = (hex: string, amount: number) =>
+  `${hex}${Math.round(amount * 255)
+    .toString(16)
+    .padStart(2, '0')}`
+
+const camel = (name: string) => name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())
+
+export function nativeTheme(theme: Theme, reading: ReadingStyle, wallpaper: Wallpaper) {
+  const { tokens } = theme
+  const shape = wallpaper.pattern === 'theme' ? theme.pattern : wallpaper.pattern
+  const liquid = theme.style === 'liquid'
+  // Nền rõ ghi đè vài màu của theme, dùng chung một bảng với web.
+  const clear = Object.fromEntries(
+    Object.entries(readingVariables(reading))
+      .filter(([, value]) => value.startsWith('#'))
+      .map(([name, value]) => [camel(name.slice(4)), value]),
+  ) as Partial<ThemeTokens>
+  const own = liquid ? tokens.wall : undefined
+  const chosen = wallpaper.colors && `linear-gradient(160deg, ${wallpaper.colors.join(', ')})`
+  const native: NativeTheme = {
+    ...tokens,
+    row: liquid ? tokens.row : alpha(tokens.wall, 0.6),
+    // Kính mờ chồng nhiều lớp làm chậm máy yếu, nên trên điện thoại chỉ là một lớp trắng trong.
+    pane: liquid ? 'rgba(255, 255, 255, 0.72)' : tokens.pane,
+    paneShadow: 'none',
+    wall: liquid ? tokens.secondary : tokens.wall,
+    ...clear,
+    bubbleRadius: Number.parseInt(tokens.bubbleRadius, 10),
+    id: theme.id,
+    liquid,
+    backdrop: reading.clear ? undefined : (chosen ?? own),
+    sheet:
+      shape && !reading.clear
+        ? patternSheet(shape, wallpaper.ink ?? tokens.accent, SHEET_OPACITY)
+        : undefined,
+  }
+  return native
+}

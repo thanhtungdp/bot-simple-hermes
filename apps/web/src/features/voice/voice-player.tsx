@@ -1,9 +1,8 @@
+import { clock, contentUrl } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { cx, IconButton } from '@simple/ui-web'
 import { useRef, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { contentUrl } from '../files/file-kind'
-import { clock } from './time'
 
 const SPEEDS = [1, 1.5, 2]
 /** Chỉ nghe một bản thu mỗi lúc. */

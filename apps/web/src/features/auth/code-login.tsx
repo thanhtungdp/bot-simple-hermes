@@ -1,11 +1,10 @@
-import { api, describeError } from '@simple/chat-core'
+import { api, describeError, describeSignInError } from '@simple/chat-core'
 import { Button, TextField } from '@simple/ui-web'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useSession } from '../../app/session'
 import { useTask } from '../../lib/use-task'
 import { FormError } from './form-error'
-import { describeSignInError } from './sign-in-error'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 30

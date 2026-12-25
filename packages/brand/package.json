@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./fonts.css": "./src/fonts.css"
+    "./fonts.css": "./src/fonts.css",
+    "./logo": "./src/logo.ts"
   },
   "scripts": {
     "icons": "node scripts/make-icons.mjs",

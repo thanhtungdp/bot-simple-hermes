@@ -1,0 +1,158 @@
+import { DEFAULT_READING, nativeTheme, THEMES, themeById, wallpaperById } from '@simple/brand'
+import { api } from '@simple/chat-core'
+import type { Me } from '@simple/contracts'
+import { LOCALES } from '@simple/i18n'
+import Constants from 'expo-constants'
+import { View } from 'react-native'
+import { useAct } from '../../lib/act'
+import { useTask } from '../../lib/use-task'
+import { useLocale } from '../../state/locale'
+import { useMe, useSession } from '../../state/session'
+import { makeStyles } from '../../state/theme'
+import { Button } from '../../ui/button'
+import { Choices } from '../../ui/choices'
+import { PersonFace } from '../../ui/faces'
+import { Card, Screen } from '../../ui/screen'
+import { Txt } from '../../ui/text'
+import { Toggle } from '../../ui/toggle'
+
+const SIZES = [15, 17, 20, 24] as const
+
+const useStyles = makeStyles(() => ({
+  person: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  sample: { width: '100%', height: 52, borderRadius: 10, padding: 8, gap: 5 },
+  bubble: { height: 14, width: '60%', borderRadius: 7 },
+  mine: { alignSelf: 'flex-end' },
+  version: { textAlign: 'center' },
+}))
+
+const paint = (color: string) =>
+  color.includes('gradient(') ? { backgroundImage: color } : { backgroundColor: color }
+
+function ThemeSample({ id }: { id: string }) {
+  const styles = useStyles()
+  const look = nativeTheme(themeById(id), DEFAULT_READING, wallpaperById(undefined))
+  return (
+    <View style={[styles.sample, paint(look.backdrop ?? look.wall)]}>
+      <View style={[styles.bubble, { backgroundColor: look.bubbleThem }]} />
+      <View style={[styles.bubble, styles.mine, paint(look.bubbleMe)]} />
+    </View>
+  )
+}
+
+export function SettingsScreen() {
+  const { t, locale, setLocale } = useLocale()
+  const me = useMe()
+  const { patch, signOut, origin } = useSession()
+  const act = useAct()
+  const styles = useStyles()
+  const { busy, run } = useTask()
+  const { reading } = me
+  /** Đổi ngay để thấy kết quả, lưu không được thì trả lại như cũ. */
+  const change = <K extends 'theme' | 'reading'>(
+    key: K,
+    value: Me[K],
+    save: () => Promise<unknown>,
+  ) =>
+    void act(async () => {
+      const before = { [key]: me[key] }
+      patch({ [key]: value })
+      try {
+        await save()
+      } catch (error) {
+        patch(before)
+        throw error
+      }
+    })
+  const changeReading = (part: Partial<Me['reading']>) => {
+    const next = { ...reading, ...part }
+    change('reading', next, () => api.setReading(next))
+  }
+  return (
+    <Screen title={t('settings.title')}>
+      <Card>
+        <View style={styles.person}>
+          <PersonFace id={me.id} name={me.name} size={60} />
+          <View style={{ flex: 1 }}>
+            <Txt size={18} weight={700}>
+              {me.name}
+            </Txt>
+            <Txt size={14} tone="muted">
+              {me.email}
+            </Txt>
+            <Txt size={13} tone="muted">
+              {origin.replace(/^https?:\/\//, '')}
+            </Txt>
+          </View>
+        </View>
+      </Card>
+      <Card title={t('settings.theme')}>
+        <Choices
+          label={t('settings.theme')}
+          basis={130}
+          value={themeById(me.theme).id}
+          options={THEMES.map(({ id, name }) => ({
+            value: id as string,
+            label: name[locale],
+            preview: <ThemeSample id={id} />,
+          }))}
+          onChange={(theme) => change('theme', theme, () => api.setTheme(theme))}
+        />
+      </Card>
+      <Card title={t('text.title')}>
+        <Choices
+          label={t('text.size')}
+          basis={64}
+          value={reading.size}
+          options={SIZES.map((size) => ({
+            value: size,
+            label: t(`text.size${size}`),
+            preview: (
+              <Txt size={size} weight={700} allowFontScaling={false}>
+                Aa
+              </Txt>
+            ),
+          }))}
+          onChange={(size) => changeReading({ size })}
+        />
+        <Toggle
+          label={t('text.bold')}
+          hint={t('text.boldHint')}
+          value={reading.bold}
+          onChange={(bold) => changeReading({ bold })}
+        />
+        <Toggle
+          label={t('text.clear')}
+          hint={t('text.clearHint')}
+          value={reading.clear}
+          onChange={(clear) => changeReading({ clear })}
+        />
+      </Card>
+      <Card title={t('common.language')}>
+        <Choices
+          label={t('common.language')}
+          basis={120}
+          value={locale}
+          options={LOCALES.map(({ id, name }) => ({ value: id, label: name }))}
+          onChange={(next) =>
+            void act(async () => {
+              await api.setLocale(next)
+              setLocale(next)
+            })
+          }
+        />
+      </Card>
+      <Button
+        variant="secondary"
+        icon="signOut"
+        loading={busy}
+        onPress={() => run(() => act(signOut))}
+      >
+        {t('settings.signOut')}
+      </Button>
+      <Txt size={13} tone="muted" style={styles.version}>
+        {t('app.version', { version: Constants.expoConfig?.version ?? '' })}
+      </Txt>
+    </Screen>
+  )
+}

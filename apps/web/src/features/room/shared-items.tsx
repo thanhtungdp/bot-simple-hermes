@@ -1,10 +1,10 @@
+import { contentUrl, kindOf } from '@simple/chat-core'
 import type { SharedFile, SharedLink } from '@simple/contracts'
 import { shortTime } from '@simple/i18n'
 import { Icon } from '@simple/ui-web'
 import { Link } from 'react-router'
 import { useLocale } from '../../app/locale'
 import { messagePath } from '../../lib/paths'
-import { contentUrl, kindOf } from '../files/file-kind'
 import { FileSummary } from '../files/file-tiles'
 import { useOpenFile } from '../files/use-open-file'
 
