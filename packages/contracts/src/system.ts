@@ -56,6 +56,8 @@ export const SystemSettings = z.object({
     }
   }, 'Múi giờ không đúng'),
   checkUpdates: z.boolean(),
+  /** Thông báo trên điện thoại hiện cả nội dung tin. Tắt thì chỉ có tên người gửi. */
+  pushText: z.boolean(),
 })
 export type SystemSettings = z.infer<typeof SystemSettings>
 

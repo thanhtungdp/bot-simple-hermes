@@ -23,7 +23,12 @@ interface Settings {
 const DEFAULTS: Settings = {
   organization: { name: '', logo: null },
   mail: null,
-  system: { nightlyBackup: true, timeZone: 'Asia/Ho_Chi_Minh', checkUpdates: true },
+  system: {
+    nightlyBackup: true,
+    timeZone: 'Asia/Ho_Chi_Minh',
+    checkUpdates: true,
+    pushText: false,
+  },
   history: null,
   latestVersion: null,
 }
@@ -33,7 +38,12 @@ export async function readSetting<K extends keyof Settings>(
   key: K,
 ): Promise<Settings[K]> {
   const [row] = await db.select().from(settings).where(eq(settings.key, key))
-  return row ? (row.value as Settings[K]) : DEFAULTS[key]
+  if (!row) return DEFAULTS[key]
+  // Bản cũ chưa có mục mới thêm thì lấy giá trị mặc định của mục đó.
+  const known = DEFAULTS[key]
+  const value =
+    known && typeof known === 'object' ? { ...known, ...(row.value as object) } : row.value
+  return value as Settings[K]
 }
 
 export async function writeSetting<K extends keyof Settings>(

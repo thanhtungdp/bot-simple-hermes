@@ -57,6 +57,7 @@ export const log = {
   'log.inboundHooks.revoke': 'Revoked an inbound link',
   'log.mail.save': 'Saved email settings',
   'log.mail.turnOff': 'Turned off email',
+  'log.notifications.registerDevice': 'Turn on phone notifications',
   'log.notifications.subscribe': 'Turned on notifications',
   'log.notifications.test': 'Tested notifications',
   'log.notifications.unsubscribe': 'Turned off notifications',

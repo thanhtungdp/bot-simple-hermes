@@ -297,6 +297,18 @@ export const chat = {
   'push.unsupported': 'This browser does not support notifications.',
   'push.error': 'The browser could not register for notifications. Try again later.',
   'push.failed': 'This task did not finish. Tap to see why and try again.',
+  'push.channel': 'Messages and approvals',
+  'push.blocked':
+    'Your phone is blocking notifications from Simple. Allow them in your phone settings.',
+  'push.phoneSettings': 'Open phone settings',
+  'push.notReady':
+    'This version of the app cannot receive notifications yet. Update the app or the server, then try again.',
+  'push.phoneTitle': 'Phone notifications',
+  'push.phoneText': 'Show message text',
+  'push.phoneTextHint':
+    'Notifications to the phone app pass through Expo, Google and Apple. When this is off, they only include the sender and group names.',
+  'push.newMessage': 'New message',
+  'push.look': 'Open the app to see it',
   'push.approval': '{name} needs approval',
   'push.question': '{name} needs your answer',
   'push.testTitle': 'Notifications are working',

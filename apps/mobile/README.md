@@ -27,3 +27,20 @@ EXPO_TOKEN=… pnpm ota "Sửa lỗi bàn phím"
 
 Máy đã cài app tự tải bản mới ngầm rồi mời khởi động lại. Cách này chỉ gửi được phần JavaScript. Đổi
 thư viện native, quyền, biểu tượng hay `modules/` thì lệnh trên dừng lại, và phải gửi bản cài mới.
+
+## Thông báo đẩy
+
+Máy chủ Simple gửi thông báo qua Expo, Expo chuyển tiếp cho Google (Android) và Apple (iPhone). Máy
+chủ cần ra được `https://exp.host`. Mặc định thông báo chỉ có tên người gửi và tên nhóm, muốn hiện
+cả nội dung thì bật ở Cài đặt, Hệ thống, Thông báo trên điện thoại.
+
+Để bản Android nhận được thông báo:
+
+1. Tạo dự án Firebase, thêm app Android có tên gói `chat.simple.app`, tải `google-services.json`.
+2. Đặt file đó vào `apps/mobile`, khai báo `android.googleServicesFile` trong `app.config.ts`, rồi
+   đóng APK mới.
+3. Tạo khóa tài khoản dịch vụ trong Firebase và tải lên mục Credentials của dự án trên expo.dev.
+   Khóa này là bí mật, không đưa vào kho mã.
+
+Chưa làm các bước trên thì app vẫn chạy bình thường, mục Thông báo trong Cài đặt sẽ ghi là chưa nhận
+được.

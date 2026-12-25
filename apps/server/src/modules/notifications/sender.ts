@@ -2,9 +2,12 @@ import { generateRequestDetails } from 'web-push'
 import type { Logger } from '../../platform/logger'
 import { createLoop } from '../../platform/loop'
 import type { Services } from '../../platform/services'
+import { readSetting } from '../../platform/settings'
 import { contentOf, type PushContent } from './content'
+import { createExpoPush, type PhoneNotice } from './expo-push'
 import {
   claimPushes,
+  findDevices,
   findTargets,
   type PushTarget,
   type QueuedPush,
@@ -43,9 +46,18 @@ async function deliver(target: PushTarget, content: PushContent, vapid: VapidDet
 /** Gửi mọi thông báo đã đến giờ. Gửi hỏng thì bỏ qua, vì tin vẫn nằm sẵn trong app. */
 export function createPushSender(services: Services, log: Logger) {
   const vapid = vapidDetails(services.config)
+  const phones = createExpoPush(services.db, log)
 
-  const send = async (item: QueuedPush) => {
-    if (item.sendAfter.getTime() < Date.now() - STALE_MS) return
+  /** Điện thoại được gom lại gửi chung, nên ở đây chỉ soạn sẵn. */
+  const forPhones = async (item: QueuedPush): Promise<PhoneNotice[]> => {
+    const devices = await findDevices(services.db, item.userId)
+    if (devices.length === 0) return []
+    const { pushText } = await readSetting(services.db, 'system')
+    const content = await contentOf(services, item, !pushText)
+    return content ? devices.map((device) => ({ device, content })) : []
+  }
+
+  const toBrowsers = async (item: QueuedPush) => {
     const targets = await findTargets(services.db, item.userId)
     if (targets.length === 0) return
     const content = await contentOf(services, item)
@@ -66,10 +78,13 @@ export function createPushSender(services: Services, log: Logger) {
   }
 
   return createLoop(async () => {
+    await phones.checkReceipts()
     for (;;) {
       const due = await claimPushes(services.db)
       if (due.length === 0) return
-      await Promise.all(due.map(send))
+      const fresh = due.filter(({ sendAfter }) => sendAfter.getTime() > Date.now() - STALE_MS)
+      const notices = await Promise.all(fresh.map(forPhones))
+      await Promise.all([phones.send(notices.flat()), ...fresh.map(toBrowsers)])
     }
   })
 }

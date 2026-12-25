@@ -1,6 +1,7 @@
 import { SplashScreen, Stack } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import { ListPane } from '../../features/list/list-pane'
+import { usePushBridge } from '../../features/notifications/use-push-bridge'
 import { ChatProvider } from '../../state/chat'
 import { usePanes } from '../../state/panes'
 import { makeStyles } from '../../state/theme'
@@ -20,6 +21,7 @@ const useStyles = makeStyles((look) => ({
  */
 function Panes() {
   const { wide, list, gap } = usePanes()
+  usePushBridge()
   const styles = useStyles()
   return (
     <View style={styles.row}>

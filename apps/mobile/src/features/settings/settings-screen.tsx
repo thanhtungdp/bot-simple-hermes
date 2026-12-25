@@ -15,6 +15,7 @@ import { PersonFace } from '../../ui/faces'
 import { Card, Screen } from '../../ui/screen'
 import { Txt } from '../../ui/text'
 import { Toggle } from '../../ui/toggle'
+import { PushCard } from '../notifications/push-card'
 
 const SIZES = [15, 17, 20, 24] as const
 
@@ -86,6 +87,7 @@ export function SettingsScreen() {
           </View>
         </View>
       </Card>
+      <PushCard />
       <Card title={t('settings.theme')}>
         <Choices
           label={t('settings.theme')}

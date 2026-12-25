@@ -4,7 +4,8 @@ import { readSetting, writeSetting } from '../../../platform/settings'
 
 export const saveSystemSettings = defineOperation({
   name: 'system.saveSettings',
-  summary: 'Bật tắt sao lưu mỗi đêm và tự kiểm tra bản mới',
+  summary:
+    'Bật tắt sao lưu mỗi đêm, tự kiểm tra bản mới, và nội dung tin trên thông báo điện thoại',
   kind: 'mutation',
   input: SystemSettings.partial(),
   output: Ok,

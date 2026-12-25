@@ -16,6 +16,28 @@ export const pushSubscriptions = pgTable('push_subscriptions', {
   createdAt: createdAt(),
 })
 
+/** Điện thoại đã cài app. Cũng gắn với phiên đăng nhập như trình duyệt. */
+export const pushDevices = pgTable('push_devices', {
+  sessionId: uuid('session_id')
+    .primaryKey()
+    .references(() => sessions.id, { onDelete: 'cascade' }),
+  /** Mã Expo cấp cho máy này. */
+  token: text('token').notNull().unique(),
+  platform: text('platform', { enum: ['android', 'ios'] }).notNull(),
+  createdAt: createdAt(),
+})
+
+/** Biên nhận của Expo. Phải hỏi lại sau một lúc mới biết Google hay Apple có nhận không. */
+export const pushReceipts = pgTable(
+  'push_receipts',
+  {
+    ticketId: text('ticket_id').primaryKey(),
+    token: text('token').notNull(),
+    checkAfter: at('check_after').notNull(),
+  },
+  (t) => [index('push_receipts_due_idx').on(t.checkAfter)],
+)
+
 /** Thông báo đang chờ gửi. Chỉ giữ mã tham chiếu, nội dung đọc lại lúc gửi. */
 export const pushQueue = pgTable(
   'push_queue',

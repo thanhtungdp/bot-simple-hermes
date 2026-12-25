@@ -294,6 +294,17 @@ export const chat = {
   'push.unsupported': 'Trình duyệt này chưa hỗ trợ thông báo.',
   'push.error': 'Trình duyệt không đăng ký được thông báo. Thử lại sau nhé.',
   'push.failed': 'Chưa làm xong việc này. Bấm để xem lý do và thử lại.',
+  'push.channel': 'Tin nhắn và việc cần duyệt',
+  'push.blocked': 'Điện thoại đang chặn thông báo của Simple. Mở cài đặt điện thoại để cho phép.',
+  'push.phoneSettings': 'Mở cài đặt điện thoại',
+  'push.notReady':
+    'Bản app này chưa nhận được thông báo. Cập nhật app hoặc máy chủ lên bản mới rồi thử lại.',
+  'push.phoneTitle': 'Thông báo trên điện thoại',
+  'push.phoneText': 'Hiện nội dung tin nhắn',
+  'push.phoneTextHint':
+    'Thông báo tới app trên điện thoại đi qua Expo, Google và Apple. Khi tắt, thông báo chỉ có tên người gửi và tên nhóm.',
+  'push.newMessage': 'Tin nhắn mới',
+  'push.look': 'Mở app để xem',
   'push.approval': '{name} cần duyệt',
   'push.question': '{name} cần bạn trả lời',
   'push.testTitle': 'Thông báo đã hoạt động',

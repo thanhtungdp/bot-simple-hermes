@@ -6,7 +6,9 @@ import {
   type Db,
   members,
   messages,
+  pushDevices,
   pushQueue,
+  pushReceipts,
   pushSubscriptions,
   sessions,
   type Tx,
@@ -33,6 +35,44 @@ export async function saveSubscription(tx: Tx, target: PushTarget) {
 
 export const removeSubscription = (db: Db | Tx, sessionId: string) =>
   db.delete(pushSubscriptions).where(eq(pushSubscriptions.sessionId, sessionId))
+
+export type PushDevice = Pick<typeof pushDevices.$inferSelect, 'token' | 'platform'>
+
+export async function saveDevice(tx: Tx, device: PushDevice & { sessionId: string }) {
+  const { sessionId, ...values } = device
+  await tx.delete(pushDevices).where(eq(pushDevices.token, values.token))
+  await tx
+    .insert(pushDevices)
+    .values(device)
+    .onConflictDoUpdate({ target: pushDevices.sessionId, set: values })
+}
+
+export const removeDeviceOf = (tx: Tx, sessionId: string) =>
+  tx.delete(pushDevices).where(eq(pushDevices.sessionId, sessionId))
+
+export const removeDevices = (db: Db, tokens: string[]) =>
+  db.delete(pushDevices).where(inArray(pushDevices.token, tokens))
+
+export const findDevices = (db: Db, userId: string): Promise<PushDevice[]> =>
+  db
+    .select({ token: pushDevices.token, platform: pushDevices.platform })
+    .from(pushDevices)
+    .innerJoin(sessions, eq(sessions.id, pushDevices.sessionId))
+    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, new Date())))
+
+export const saveReceipts = (db: Db, receipts: (typeof pushReceipts.$inferInsert)[]) =>
+  db.insert(pushReceipts).values(receipts).onConflictDoNothing()
+
+/** Mỗi biên nhận chỉ hỏi một lần. */
+export function claimReceipts(db: Db, limit: number) {
+  const due = db
+    .select({ id: pushReceipts.ticketId })
+    .from(pushReceipts)
+    .where(lte(pushReceipts.checkAfter, new Date()))
+    .limit(limit)
+    .for('update', { skipLocked: true })
+  return db.delete(pushReceipts).where(inArray(pushReceipts.ticketId, due)).returning()
+}
 
 export const findTargets = (db: Db, userId: string): Promise<PushTarget[]> =>
   db

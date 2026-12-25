@@ -58,6 +58,7 @@ export const log = {
   'log.inboundHooks.revoke': 'Thu hồi link nhận tin',
   'log.mail.save': 'Lưu cài đặt gửi email',
   'log.mail.turnOff': 'Tắt gửi email',
+  'log.notifications.registerDevice': 'Bật thông báo trên điện thoại',
   'log.notifications.subscribe': 'Bật thông báo đẩy',
   'log.notifications.test': 'Thử thông báo đẩy',
   'log.notifications.unsubscribe': 'Tắt thông báo đẩy',

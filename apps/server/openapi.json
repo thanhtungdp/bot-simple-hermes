@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.17.2"
+    "version": "0.18.0"
   },
   "security": [
     {
@@ -25307,7 +25307,7 @@
     "/v1/push/unsubscribe": {
       "post": {
         "operationId": "notifications.unsubscribe",
-        "summary": "Tắt thông báo đẩy cho trình duyệt đang đăng nhập",
+        "summary": "Tắt thông báo đẩy cho trình duyệt hoặc điện thoại đang đăng nhập",
         "tags": [
           "notifications"
         ],
@@ -25324,6 +25324,119 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/devices": {
+      "post": {
+        "operationId": "notifications.registerDevice",
+        "summary": "Bật thông báo đẩy cho app trên điện thoại đang đăng nhập",
+        "tags": [
+          "notifications"
+        ],
+        "x-permission": null,
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "pattern": "^Expo(nent)?PushToken\\[[\\w-]+\\]$"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "android",
+                      "ios"
+                    ]
+                  }
+                },
+                "required": [
+                  "token",
+                  "platform"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Thành công",
@@ -26825,12 +26938,16 @@
                         },
                         "checkUpdates": {
                           "type": "boolean"
+                        },
+                        "pushText": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "nightlyBackup",
                         "timeZone",
-                        "checkUpdates"
+                        "checkUpdates",
+                        "pushText"
                       ],
                       "additionalProperties": false
                     }
@@ -26895,7 +27012,7 @@
       },
       "patch": {
         "operationId": "system.saveSettings",
-        "summary": "Bật tắt sao lưu mỗi đêm và tự kiểm tra bản mới",
+        "summary": "Bật tắt sao lưu mỗi đêm, tự kiểm tra bản mới, và nội dung tin trên thông báo điện thoại",
         "tags": [
           "system"
         ],
@@ -26926,6 +27043,9 @@
                     "type": "string"
                   },
                   "checkUpdates": {
+                    "type": "boolean"
+                  },
+                  "pushText": {
                     "type": "boolean"
                   }
                 },

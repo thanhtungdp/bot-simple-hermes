@@ -365,6 +365,8 @@ export const api = {
   pushKey: () => request<{ publicKey: string }>('GET', '/v1/push/key'),
   subscribePush: (body: { endpoint: string; p256dh: string; auth: string }) =>
     request('POST', '/v1/push/subscribe', body),
+  registerDevice: (body: { token: string; platform: 'android' | 'ios' }) =>
+    request('POST', '/v1/push/devices', body),
   unsubscribePush: () => request('POST', '/v1/push/unsubscribe', {}),
   testPush: () => request('POST', '/v1/push/test', {}),
 

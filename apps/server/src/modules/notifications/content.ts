@@ -30,11 +30,12 @@ const placeOf = (conversationId: string, { threadId, topicId }: Place) => {
 
 /**
  * Viết nội dung theo dữ liệu mới nhất và ngôn ngữ của người nhận. Trả về rỗng khi không cần báo
- * nữa: đã đọc, đã có người duyệt, hoặc đã rời kênh.
+ * nữa: đã đọc, đã có người duyệt, hoặc đã rời kênh. `discreet` thì chỉ nêu tên, không kèm nội dung.
  */
 export async function contentOf(
   { db }: Services,
   { userId, kind, refId }: QueuedPush,
+  discreet = false,
 ): Promise<PushContent | undefined> {
   const reader = await findReader(db, userId)
   if (!reader) return undefined
@@ -56,7 +57,7 @@ export async function contentOf(
         conversation.kind === 'channel'
           ? `${message.senderName} · ${conversation.title}`
           : message.senderName,
-      body: previewOf({ text: message.text, files }, t),
+      body: discreet ? t('push.newMessage') : previewOf({ text: message.text, files }, t),
       url,
       tag: url,
     }
@@ -76,7 +77,7 @@ export async function contentOf(
     const files = (await filesOfMessages(db, [refId])).get(refId) ?? []
     return {
       title: t('push.approval', { name: found.agent.name }),
-      body: previewOf({ text: '', files }, t),
+      body: discreet ? t('push.look') : previewOf({ text: '', files }, t),
       url: '/approvals',
       tag: refId,
     }
@@ -90,7 +91,7 @@ export async function contentOf(
     title: t(approval.kind === 'question' ? 'push.question' : 'push.approval', {
       name: agent.name,
     }),
-    body: previewOf({ text: approval.title, files: [] }, t),
+    body: discreet ? t('push.look') : previewOf({ text: approval.title, files: [] }, t),
     url: inside ? placeOf(conversationId, { threadId, topicId }) : '/approvals',
     tag: approval.id,
   }
