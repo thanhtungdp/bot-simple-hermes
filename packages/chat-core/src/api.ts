@@ -315,7 +315,12 @@ export const api = {
         90_000,
       ),
     speak: (id: string, text: string) =>
-      request<{ audio: string }>('POST', `/v1/conversations/${id}/voice/speak`, { text }, 60_000),
+      request<{ mime: string; audio: string }>(
+        'POST',
+        `/v1/conversations/${id}/voice/speak`,
+        { text },
+        60_000,
+      ),
     open: (id: string, topicId: string | null, sdp: string) =>
       request<LiveCall>('POST', `/v1/conversations/${id}/voice/open`, { topicId, sdp }, 50_000),
     close: (id: string, releaseId: string) =>

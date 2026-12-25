@@ -1,6 +1,5 @@
 import type { Message } from '@simple/contracts'
-import { type ComponentRef, type ReactNode, type Ref, useRef } from 'react'
-import type { View } from 'react-native'
+import type { ReactNode } from 'react'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   interpolate,
@@ -12,7 +11,8 @@ import { scheduleOnRN } from 'react-native-worklets'
 import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
 import { Icon } from '../../ui/icon'
-import { buzz, useGestures } from './hold-menu'
+import { buzz, useGestures, useHeld } from './hold-menu'
+import { useToggleReaction } from './reactions'
 
 const HOLD_MS = 300
 const SWIPE_AT = 54
@@ -40,41 +40,46 @@ const useStyles = makeStyles((look) => ({
 const scrollsSideways = (text: string) => text.includes('```') || /\n\s*\|/.test(`\n${text}`)
 
 /**
- * Vuốt ngang để trả lời, giữ để mở bảng. Chuyển động chạy trọn trên luồng giao diện, nên vẫn dính
+ * Vuốt ngang để trả lời, giữ để mở bảng, nhấn đúp để thả tim. Chuyển động chạy trọn trên luồng giao diện, nên vẫn dính
  * ngón tay kể cả khi app đang bận nhận tin.
  */
 export function MessageGestures({
   message,
-  mine,
   canThread,
   children,
 }: {
   message: Message
-  mine: boolean
   canThread: boolean
-  children: (frame: Ref<ComponentRef<typeof View>>) => ReactNode
+  children: ReactNode
 }) {
-  const { hold, reply } = useGestures()
+  const { reply } = useGestures()
+  const toggle = useToggleReaction()
   const canReply = useMe().permissions.includes('chat.write')
   const look = useLook()
   const styles = useStyles()
-  const frame = useRef<ComponentRef<typeof View>>(null)
   const shift = useSharedValue(0)
   const passed = useSharedValue(false)
 
   const open = () => {
     buzz()
-    frame.current?.measureInWindow((x, y, width, height) =>
-      hold({ message, mine, canThread, frame: { x, y, width, height } }),
-    )
+    useHeld.setState({ held: { message, canThread, reply } })
   }
   const answer = () => reply(message)
+  const love = () => toggle(message, '❤️')
 
   const press = Gesture.LongPress()
     .minDuration(HOLD_MS)
     .maxDistance(12)
     .onStart(() => {
       scheduleOnRN(open)
+    })
+  const twice = Gesture.Tap()
+    .enabled(canReply)
+    .numberOfTaps(2)
+    .maxDelay(260)
+    .maxDistance(12)
+    .onEnd((_, done) => {
+      if (done) scheduleOnRN(love)
     })
   const swipe = Gesture.Pan()
     .enabled(canReply && !scrollsSideways(message.text))
@@ -100,9 +105,9 @@ export function MessageGestures({
     return { opacity: part, transform: [{ scale: interpolate(part, [0, 1], [0.6, 1]) }] }
   })
   return (
-    <GestureDetector gesture={Gesture.Race(swipe, press)}>
+    <GestureDetector gesture={Gesture.Race(swipe, press, twice)}>
       <Animated.View style={slide}>
-        {children(frame)}
+        {children}
         <Animated.View style={[styles.hint, hint]}>
           <Icon name="reply" size={18} color={look.accent} />
         </Animated.View>

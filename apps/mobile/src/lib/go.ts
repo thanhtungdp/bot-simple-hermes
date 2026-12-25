@@ -21,7 +21,7 @@ const threadHref = (conversationId: string, threadId: string, at?: number) => ({
 /** Bấm lại đúng kết quả cũ vẫn phải nhảy, nên mỗi lần có một mã riêng. */
 const stamp = () => Date.now().toString(36)
 
-const ROOMS = ['c', 't', 'info', 'storage']
+const ROOMS = ['c', 't', 'info', 'storage', 'add', 'members']
 /** Cuộc trò chuyện đang mở, để tô đậm trong danh sách khi có hai cột. */
 export const useOpenRoom = () => {
   const { id } = useGlobalSearchParams<{ id?: string }>()

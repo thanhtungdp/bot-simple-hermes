@@ -180,6 +180,7 @@ export const chat = {
   'image.remove': 'Remove image',
   'image.unreadable': 'This image could not be read. Choose a PNG or JPG.',
 
+  'common.next': 'Next',
   'common.more': 'Show more',
   'message.actions': 'Reactions and options',
   'message.react': 'React with {name}',
@@ -222,6 +223,11 @@ export const chat = {
   'wallpaper.inherit': 'Same as my default',
   'chat.unseen': 'New messages: {count}. Go to the latest',
   'message.erased': 'This message was deleted automatically',
+  'channel.everyone': 'All',
+  'channel.pick': 'Choose members',
+  'channel.picked': '{count} chosen',
+  'channel.unpick': 'Remove {name}',
+  'channel.allMembers': 'See all {count} members',
   'channel.members': 'Members',
   'room.mute': 'Mute',
   'room.unmute': 'Unmute',
@@ -380,6 +386,10 @@ export const chat = {
   'call.shrink': 'Minimize call',
   'call.grow': 'Expand call',
   'call.hint': 'Just talk. The bot answers when you pause. Speak over it to interrupt.',
+  'call.hintTap': 'Just talk. The bot answers when you pause.',
+  'call.tapToStop': 'Tap to interrupt',
+  'call.setUpOnWeb':
+    'This bot has no voice yet. Open Simple in a browser and tap the call button to set it up.',
   'call.approvalHint':
     'The bot needs approval before it can go on. Minimize the call to see the request in the chat.',
   'call.spoken': 'Said on a call',

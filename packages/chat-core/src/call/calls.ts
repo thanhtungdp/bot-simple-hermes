@@ -1,10 +1,8 @@
-import type { Api, ChatEngine } from '@simple/chat-core'
-import type { Conversation, VoiceStatus } from '@simple/contracts'
+import type { Conversation } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
-import type { CallLine, CallPhase, CallSetup } from './call-line'
-import { openMic } from './ear'
-import { openLiveLine } from './live-line'
-import { openTurnsLine } from './turns-line'
+import type { Api } from '../api'
+import type { ChatEngine } from '../engine'
+import type { CallLine, CallPhase, CallSetup } from './line'
 
 export interface CallState {
   conversation: Conversation
@@ -21,30 +19,19 @@ export interface CallState {
   small: boolean
 }
 
-/** Trình duyệt chưa cho dùng micro. */
-export class MicBlocked extends Error {}
-/** Máy chủ bot này không có giọng nói. */
-export class NoVoice extends Error {
-  constructor(readonly missing: VoiceStatus['missing']) {
-    super('Bot chưa có giọng nói')
-  }
-}
-
-export const canCall = () =>
-  typeof RTCPeerConnection !== 'undefined' &&
-  typeof MediaRecorder !== 'undefined' &&
-  Boolean(navigator.mediaDevices?.getUserMedia)
+/** Nối máy theo cách của từng thiết bị. Tín hiệu báo khi người dùng gác máy, kể cả lúc chưa nối xong. */
+export type Dial = (setup: CallSetup, hungUp: AbortSignal) => Promise<CallLine>
 
 /** Mỗi lúc chỉ có một cuộc gọi. Chuyển sang nhóm khác thì cuộc gọi vẫn tiếp tục. */
 export class Calls {
   readonly store = createStore<{ call: CallState | null }>(() => ({ call: null }))
   private line: CallLine | undefined
-  private free: (() => void) | undefined
-  private attempt = 0
+  private current: AbortController | undefined
 
   constructor(
     private readonly api: Api,
     private readonly engine: ChatEngine,
+    private readonly dial: Dial,
   ) {}
 
   level = () => this.line?.level() ?? 0
@@ -55,10 +42,8 @@ export class Calls {
     language: string,
   ) {
     if (this.store.getState().call) return
-    const attempt = ++this.attempt
-    const audio = new AudioContext()
-    void audio.resume()
-    this.free = () => void audio.close()
+    const current = new AbortController()
+    this.current = current
     this.store.setState({
       call: {
         conversation,
@@ -73,28 +58,13 @@ export class Calls {
       },
     })
     try {
-      const mic = await openMic().catch(() => {
-        throw new MicBlocked()
-      })
-      const release = () => {
-        for (const track of mic.getTracks()) track.stop()
-        void audio.close()
-      }
-      if (attempt !== this.attempt) return release()
-      this.free = release
-      const line = await this.open({
-        conversation,
-        topicId,
-        language,
-        mic,
-        audio,
-        ...this.shared(attempt),
-      })
-      if (attempt !== this.attempt) return line.close()
+      const setup = { conversation, topicId, language, ...this.shared(current.signal) }
+      const line = await this.dial(setup, current.signal)
+      if (current.signal.aborted) return line.close()
       this.line = line
       this.patch({ since: Date.now() })
     } catch (error) {
-      if (attempt !== this.attempt) return
+      if (current.signal.aborted) return
       this.end()
       throw error
     }
@@ -105,33 +75,21 @@ export class Calls {
     this.patch({ muted })
   }
 
+  interrupt = () => this.line?.interrupt?.()
+
   resize = (small: boolean) => this.patch({ small })
 
   end = () => {
-    this.attempt += 1
     this.line?.close()
-    this.free?.()
     this.line = undefined
-    this.free = undefined
+    this.current?.abort()
+    this.current = undefined
     this.store.setState({ call: null })
   }
 
-  private async open(setup: CallSetup) {
-    const { mode, voice, missing } = await this.api.voice.status(setup.conversation.id)
-    if (mode === 'none') throw new NoVoice(missing)
-    if (mode === 'live') {
-      try {
-        return await openLiveLine(setup)
-      } catch {
-        // Tài khoản hết hạn mức hoặc mạng chặn WebRTC thì vẫn gọi được theo lượt.
-      }
-    }
-    return openTurnsLine(setup, voice)
-  }
-
-  private shared(attempt: number) {
+  private shared(hungUp: AbortSignal) {
     const patch = (change: Partial<CallState>) => {
-      if (attempt === this.attempt) this.patch(change)
+      if (!hungUp.aborted) this.patch(change)
     }
     return {
       api: this.api,
@@ -142,7 +100,7 @@ export class Calls {
         onSaid: (said: string) => patch({ said }),
         onProblem: (problem: unknown) => patch({ problem }),
         onDropped: () => {
-          if (attempt === this.attempt) this.end()
+          if (!hungUp.aborted) this.end()
         },
       },
     }

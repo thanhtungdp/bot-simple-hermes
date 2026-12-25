@@ -1,5 +1,5 @@
+import { SpeechGate, TICK_MS } from '@simple/chat-core'
 import { AUDIO_TYPES } from '../voice/audio-types'
-import { SpeechGate, TICK_MS } from './speech-gate'
 
 /** Bản ghi phải bắt đầu trước khi người dùng nói, nên lúc im lặng cứ thu rồi bỏ sau từng này nhịp. */
 const RESTART_TICKS = 80

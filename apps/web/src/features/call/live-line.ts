@@ -1,5 +1,6 @@
+import { BotProblem, type CallLine, Questions } from '@simple/chat-core'
 import type { LiveCall } from '@simple/contracts'
-import { BotProblem, type CallLine, type CallSetup, Questions } from './call-line'
+import type { WebSetup } from './dial'
 import { muteLive, readLive, sayLive } from './live-wire'
 
 const GATHER_MS = 400
@@ -23,7 +24,7 @@ const opened = (channel: RTCDataChannel) =>
   })
 
 /** Gọi liền mạch: âm thanh đi thẳng tới dịch vụ giọng nói, chỉ phần việc mới tới bot. */
-export async function openLiveLine(setup: CallSetup): Promise<CallLine> {
+export async function openLiveLine(setup: WebSetup): Promise<CallLine> {
   const { api, conversation, mic, audio, events } = setup
   const { id } = conversation
   const peer = new RTCPeerConnection()

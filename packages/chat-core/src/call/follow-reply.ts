@@ -1,5 +1,5 @@
-import type { ChatStore } from '@simple/chat-core'
 import type { Run } from '@simple/contracts'
+import type { ChatStore } from '../chat-store'
 import { cutSentences } from './sentences'
 
 /** Chờ tin cuối của bot tới sau khi lượt chạy báo xong. */

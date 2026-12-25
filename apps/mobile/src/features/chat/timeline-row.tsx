@@ -1,6 +1,6 @@
 import type { PendingMessage, TimelineItem } from '@simple/chat-core'
 import { clockTime, dayLabel } from '@simple/i18n'
-import { type ComponentRef, memo, type Ref } from 'react'
+import { memo } from 'react'
 import { View } from 'react-native'
 import { useAgentLook } from '../../lib/use-activity'
 import { useChat, useEngine } from '../../state/chat'
@@ -92,28 +92,24 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
       </Txt>
     </>
   )
-  const row = (frame?: Ref<ComponentRef<typeof View>>) =>
-    mine ? (
-      <MyRow footer={footer} frame={frame}>
-        {body}
-      </MyRow>
-    ) : (
-      <TheirRow
-        agent={agent}
-        name={sender.name}
-        senderId={sender.kind === 'user' ? sender.id : null}
-        showFace={first}
-        showName={showNames}
-        full={bot && /```|\n\s*\|/.test(text)}
-        footer={footer}
-        frame={frame}
-      >
-        {body}
-      </TheirRow>
-    )
-  if (erased) return row()
+  const row = mine ? (
+    <MyRow footer={footer}>{body}</MyRow>
+  ) : (
+    <TheirRow
+      agent={agent}
+      name={sender.name}
+      senderId={sender.kind === 'user' ? sender.id : null}
+      showFace={first}
+      showName={showNames}
+      full={bot && /```|\n\s*\|/.test(text)}
+      footer={footer}
+    >
+      {body}
+    </TheirRow>
+  )
+  if (erased) return row
   return (
-    <MessageGestures message={message} mine={mine} canThread={Boolean(thread)}>
+    <MessageGestures message={message} canThread={Boolean(thread)}>
       {row}
     </MessageGestures>
   )

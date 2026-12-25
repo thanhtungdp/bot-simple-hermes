@@ -2,6 +2,7 @@
 export * from './api'
 export * from './board-store'
 export * from './bot-status'
+export * from './call'
 export * from './can-manage'
 export * from './chat-store'
 export * from './connection'

@@ -1,6 +1,6 @@
+import type { IconName } from '@simple/brand'
 import type { RunStep } from '@simple/contracts'
 import type { MessageKey } from '@simple/i18n'
-import type { IconName } from '@simple/ui-web'
 
 interface StepWords {
   key: MessageKey

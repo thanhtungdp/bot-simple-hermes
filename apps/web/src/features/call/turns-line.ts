@@ -1,5 +1,6 @@
+import { BotProblem, type CallLine, Questions } from '@simple/chat-core'
 import type { Run } from '@simple/contracts'
-import { BotProblem, type CallLine, type CallSetup, Questions } from './call-line'
+import type { WebSetup } from './dial'
 import { Ear } from './ear'
 import { deviceVoice, Mouth } from './mouth'
 
@@ -12,7 +13,7 @@ const toBase64 = (blob: Blob) =>
   })
 
 /** Gọi theo lượt: nghe ra chữ, gửi cho bot, rồi đọc từng câu bot viết. Nói chen vào thì bot ngừng đọc. */
-export function openTurnsLine(setup: CallSetup, voice: string | null): CallLine {
+export function openTurnsLine(setup: WebSetup, voice: string | null): CallLine {
   const { api, conversation, mic, audio, language, events } = setup
   const { id } = conversation
   const questions = new Questions(setup)

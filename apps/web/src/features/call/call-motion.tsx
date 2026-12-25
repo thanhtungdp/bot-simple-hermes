@@ -1,6 +1,6 @@
+import type { CallPhase } from '@simple/chat-core'
 import { cx } from '@simple/ui-web'
 import { type ReactNode, useEffect, useRef } from 'react'
-import type { CallPhase } from './call-line'
 import { useCalls } from './call-provider'
 
 const BARS = 25

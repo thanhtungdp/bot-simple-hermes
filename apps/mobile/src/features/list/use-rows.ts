@@ -21,17 +21,19 @@ export function useRows(search: string): ListRow[] {
   const messages = useMessageSearch(query)
   return useMemo(() => {
     const key = searchKey(query)
+    // Tên chỉ cần bỏ dấu khi đang tìm. Bình thường danh sách chạy lại sau mỗi tin mới.
+    const matches = (name: string) => !key || searchKey(name).includes(key)
     const opened = new Set(conversations.map((item) => item.agent?.id ?? item.peer?.id))
     const rooms = conversations
-      .filter((item) => searchKey(item.title).includes(key))
+      .filter((item) => matches(item.title))
       // Người khác mới mở mà chưa nhắn gì thì chưa cần thấy.
       .filter((item) => !item.peer || item.lastSeq > 0 || item.createdBy === me.id)
       .toSorted((a, b) => Number(b.pinned) - Number(a.pinned))
     const others = agents.filter(
-      ({ id, name, enabled }) => enabled && !opened.has(id) && searchKey(name).includes(key),
+      ({ id, name, enabled }) => enabled && !opened.has(id) && matches(name),
     )
     const found = Object.values(people).filter(
-      ({ id, name }) => key && id !== me.id && !opened.has(id) && searchKey(name).includes(key),
+      ({ id, name }) => key && id !== me.id && !opened.has(id) && matches(name),
     )
     return [
       ...rooms.map(({ id }): ListRow => ({ type: 'room', key: id })),

@@ -2,7 +2,7 @@ import type { Conversation } from '@simple/contracts'
 import { IconButton } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { useCall, useStartCall } from './call-provider'
-import { canCall } from './call-store'
+import { canCall } from './dial'
 
 export function CallButton({
   conversation,

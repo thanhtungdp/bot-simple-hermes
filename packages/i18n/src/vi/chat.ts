@@ -179,6 +179,7 @@ export const chat = {
   'image.remove': 'Bỏ ảnh',
   'image.unreadable': 'Không đọc được ảnh này. Hãy chọn ảnh PNG hoặc JPG.',
 
+  'common.next': 'Tiếp tục',
   'common.more': 'Xem thêm',
   'message.actions': 'Cảm xúc và tùy chọn',
   'message.react': 'Thả {name}',
@@ -221,6 +222,11 @@ export const chat = {
   'wallpaper.inherit': 'Theo lựa chọn chung',
   'chat.unseen': '{count} tin mới, về cuối',
   'message.erased': 'Tin đã tự xóa',
+  'channel.everyone': 'Tất cả',
+  'channel.pick': 'Chọn thành viên',
+  'channel.picked': 'Đã chọn {count}',
+  'channel.unpick': 'Bỏ chọn {name}',
+  'channel.allMembers': 'Xem tất cả {count} thành viên',
   'channel.members': 'Thành viên',
   'room.mute': 'Tắt thông báo',
   'room.unmute': 'Bật thông báo',
@@ -376,6 +382,10 @@ export const chat = {
   'call.shrink': 'Thu nhỏ cuộc gọi',
   'call.grow': 'Mở lớn cuộc gọi',
   'call.hint': 'Bạn cứ nói, ngừng một chút là bot trả lời. Muốn ngắt lời bot thì nói chen vào.',
+  'call.hintTap': 'Bạn cứ nói, ngừng một chút là bot trả lời.',
+  'call.tapToStop': 'Chạm để ngắt lời bot',
+  'call.setUpOnWeb':
+    'Bot này chưa có giọng nói. Mở Simple trên trình duyệt rồi bấm nút gọi để cài.',
   'call.approvalHint':
     'Bot cần được duyệt trước khi làm tiếp. Thu nhỏ cuộc gọi để xem trong cuộc trò chuyện.',
   'call.spoken': 'Nói trong cuộc gọi',

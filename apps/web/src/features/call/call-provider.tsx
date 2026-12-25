@@ -1,4 +1,4 @@
-import { api, describeError } from '@simple/chat-core'
+import { api, type CallState, Calls, describeError, MicBlocked, NoVoice } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { toast } from '@simple/ui-web'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
@@ -7,7 +7,7 @@ import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { VoiceSetupDialog } from '../setup/setup-dialogs'
-import { type CallState, Calls, MicBlocked, NoVoice } from './call-store'
+import { dial } from './dial'
 
 interface Setup {
   agentId: string
@@ -19,7 +19,7 @@ const AskSetup = createContext<(setup: Setup) => void>(() => {})
 
 export function CallProvider({ children }: { children: ReactNode }) {
   const engine = useEngine()
-  const [calls] = useState(() => new Calls(api, engine))
+  const [calls] = useState(() => new Calls(api, engine, dial))
   useEffect(() => () => calls.end(), [calls])
   const [setup, setSetup] = useState<Setup>()
   return (

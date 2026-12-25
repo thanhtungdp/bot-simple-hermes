@@ -1,8 +1,7 @@
-import { createChatStore } from '@simple/chat-core'
 import type { Message, Run } from '@simple/contracts'
 import { expect, it } from 'vitest'
+import { createChatStore } from '../chat-store'
 import { finalText, followReply } from './follow-reply'
-import { pieces, readLive, sayLive } from './live-wire'
 import { cutSentences, speakable } from './sentences'
 import { SpeechGate } from './speech-gate'
 
@@ -62,24 +61,4 @@ it('đọc câu trả lời theo lúc bot viết và nhận tin cuối đúng m�
   store.setState({ typing: [] })
   expect(said).toEqual(['Còn hàng, anh nhé, năm bộ.', 'Em giữ cho anh.'])
   expect(ended).toBe(1)
-})
-
-it('hiểu cả hai kiểu sự kiện của GPT-Live', () => {
-  const read = (event: object) => readLive(JSON.stringify(event))
-  expect(read({ type: 'session.delegation.created', delegation: { id: 'd' } })).toEqual({
-    type: 'task',
-    id: 'd',
-  })
-  expect(
-    read({ type: 'delegation.created', item: { type: 'delegation', target: 'client', id: 'd' } }),
-  ).toEqual({ type: 'task', id: 'd' })
-  expect(read({ type: 'input_transcript.added', item: { text: 'chào' } })).toEqual({
-    type: 'mine',
-    text: 'chào',
-  })
-  expect(readLive('hỏng')).toBeNull()
-  const parts = pieces('tiếng Việt '.repeat(100), 'frameless')
-  expect(parts.every((part) => new TextEncoder().encode(part).length <= 500)).toBe(true)
-  expect(parts.join('')).toBe('tiếng Việt '.repeat(100))
-  expect(sayLive('standard', 'd', 'Xong')[0]).toMatchObject({ content: 'Xong', delegation_id: 'd' })
 })

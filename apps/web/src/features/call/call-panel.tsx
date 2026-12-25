@@ -1,14 +1,12 @@
 import type { BotMood } from '@simple/brand'
-import { describeError } from '@simple/chat-core'
+import { BotProblem, type CallPhase, type CallState, describeError } from '@simple/chat-core'
 import { BotFace, cx, IconButton } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
-import { BotProblem, type CallPhase } from './call-line'
 import { Pulse, Waves } from './call-motion'
 import { useCall, useCalls } from './call-provider'
 import { CallSteps } from './call-steps'
-import type { CallState } from './call-store'
 
 const MOODS: Record<CallPhase, BotMood> = {
   connecting: 'sleep',

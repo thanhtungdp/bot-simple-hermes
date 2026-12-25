@@ -1,5 +1,6 @@
-import type { Api, ChatEngine } from '@simple/chat-core'
-import type { Conversation, Run } from '@simple/contracts'
+import type { Conversation, Run, VoiceStatus } from '@simple/contracts'
+import type { Api } from '../api'
+import type { ChatEngine } from '../engine'
 import { followReply, type ReplyEvents } from './follow-reply'
 
 export type CallPhase =
@@ -29,6 +30,8 @@ export interface CallLine {
   /** Độ lớn tiếng nói của người dùng, từ 0 tới 1. */
   level: () => number
   mute: (muted: boolean) => void
+  /** Cắt lời bot. Thiết bị không nghe được lúc bot đang nói thì mới cần. */
+  interrupt?: () => void
   close: () => void
 }
 
@@ -37,11 +40,17 @@ export interface CallSetup {
   engine: ChatEngine
   conversation: Conversation
   topicId: string | null
-  mic: MediaStream
-  /** Âm thanh phát ra. Phải tạo ngay trong cú bấm gọi, nếu không iPhone sẽ chặn. */
-  audio: AudioContext
   language: string
   events: CallEvents
+}
+
+/** Chưa được phép dùng micro. */
+export class MicBlocked extends Error {}
+/** Máy chủ bot này không có giọng nói. */
+export class NoVoice extends Error {
+  constructor(readonly missing: VoiceStatus['missing']) {
+    super('Bot chưa có giọng nói')
+  }
 }
 
 /** Mỗi câu hỏi trong cuộc gọi là một tin nhắn thường, nên quyền, duyệt lệnh và lịch sử vẫn như cũ. */

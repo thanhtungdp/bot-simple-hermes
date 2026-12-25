@@ -1,7 +1,7 @@
 import { useKeyboardChatComposerInset } from '@legendapp/list/keyboard'
 import type { LegendListRef } from '@legendapp/list/react-native'
 import { type Place, placeKey, quoteOf } from '@simple/chat-core'
-import type { Conversation } from '@simple/contracts'
+import type { Conversation, Message } from '@simple/contracts'
 import { type ComponentRef, type ReactNode, useMemo, useRef, useState } from 'react'
 import { type LayoutChangeEvent, View } from 'react-native'
 import { KeyboardStickyView } from 'react-native-keyboard-controller'
@@ -12,7 +12,7 @@ import { makeStyles, ThemeProvider } from '../../state/theme'
 import { Txt } from '../../ui/text'
 import { ChatWall } from '../../ui/wall'
 import { Composer } from './composer'
-import { type Gestures, GesturesProvider, type Held, HoldMenu } from './hold-menu'
+import { GesturesProvider } from './hold-menu'
 import { type Jump, MessageList } from './message-list'
 
 const COMPOSER_HEIGHT = 64
@@ -59,12 +59,10 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
     composer,
     COMPOSER_HEIGHT + bottom,
   )
-  const [held, setHeld] = useState<Held>()
   const key = placeKey(place)
-  const gestures = useMemo<Gestures>(
+  const gestures = useMemo(
     () => ({
-      hold: setHeld,
-      reply: (message) => {
+      reply: (message: Message) => {
         engine.drafts.setQuote(key, quoteOf(message))
         engine.store.setState({ focus: { key } })
       },
@@ -112,7 +110,6 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
           </View>
         </View>
       </ChatWall>
-      {held && <HoldMenu held={held} onClose={() => setHeld(undefined)} />}
     </GesturesProvider>
   )
 }

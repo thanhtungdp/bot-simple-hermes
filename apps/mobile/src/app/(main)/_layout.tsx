@@ -1,5 +1,10 @@
 import { SplashScreen, Stack } from 'expo-router'
+import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { CallBar, CallPanel } from '../../features/call/call-panel'
+import { CallProvider, useCall } from '../../features/call/call-provider'
+import { HoldMenu } from '../../features/chat/hold-menu'
 import { ListPane } from '../../features/list/list-pane'
 import { usePushBridge } from '../../features/notifications/use-push-bridge'
 import { ChatProvider } from '../../state/chat'
@@ -42,6 +47,8 @@ function Panes() {
           <Stack.Screen name="index" />
           <Stack.Screen name="c/[id]" />
           <Stack.Screen name="t/[id]/[threadId]" options={{ animation: 'default' }} />
+          <Stack.Screen name="add/[id]" options={{ animation: 'default' }} />
+          <Stack.Screen name="members/[id]" options={{ animation: 'default' }} />
           <Stack.Screen
             name="file/[id]"
             options={{ presentation: 'fullScreenModal', animation: 'fade' }}
@@ -52,12 +59,30 @@ function Panes() {
   )
 }
 
+/** Thanh cuộc gọi thu nhỏ đã chừa chỗ cho mép trên của máy, nên các trang bên dưới không chừa nữa. */
+function UnderCall({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets()
+  const small = useCall((call) => call?.small ?? false)
+  return (
+    <SafeAreaInsetsContext value={small ? { ...insets, top: 0 } : insets}>
+      {children}
+    </SafeAreaInsetsContext>
+  )
+}
+
 export default function Main() {
   return (
     <ChatProvider onReady={SplashScreen.hide}>
-      <Backdrop>
-        <Panes />
-      </Backdrop>
+      <CallProvider>
+        <Backdrop>
+          <CallBar />
+          <UnderCall>
+            <Panes />
+          </UnderCall>
+          <HoldMenu />
+          <CallPanel />
+        </Backdrop>
+      </CallProvider>
     </ChatProvider>
   )
 }

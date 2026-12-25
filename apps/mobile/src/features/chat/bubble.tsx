@@ -1,6 +1,6 @@
 import type { BotMood } from '@simple/brand'
 import type { AgentLook } from '@simple/contracts'
-import type { ComponentRef, ReactNode, Ref } from 'react'
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { makeStyles, useLook } from '../../state/theme'
 import { BotFace, PersonFace } from '../../ui/faces'
@@ -29,8 +29,6 @@ const useStyles = makeStyles((look) => ({
 
 export interface BubbleProps {
   footer?: ReactNode
-  /** Để biết bong bóng nằm đâu khi giữ vào nó. */
-  frame?: Ref<ComponentRef<typeof View>> | undefined
   children: ReactNode
 }
 
@@ -59,10 +57,7 @@ export function TheirRow(
           ))}
       </View>
       <View style={[styles.side, props.full && { flex: 1 }]}>
-        <View
-          ref={props.frame}
-          style={[styles.bubble, styles.theirs, props.full && { width: '100%' }]}
-        >
+        <View style={[styles.bubble, styles.theirs, props.full && { width: '100%' }]}>
           {props.showName && props.showFace && (
             <Txt size={13} weight={600} tone="accent" numberOfLines={1}>
               {name}
@@ -76,7 +71,7 @@ export function TheirRow(
   )
 }
 
-export function MyRow({ footer, frame, faded, children }: BubbleProps & { faded?: boolean }) {
+export function MyRow({ footer, faded, children }: BubbleProps & { faded?: boolean }) {
   const { bubbleMe } = useLook()
   const styles = useStyles()
   const paint = bubbleMe.startsWith('linear')
@@ -84,9 +79,7 @@ export function MyRow({ footer, frame, faded, children }: BubbleProps & { faded?
     : { backgroundColor: bubbleMe }
   return (
     <View style={styles.mineRow}>
-      <View ref={frame} style={[styles.bubble, styles.mine, paint, faded && styles.faded]}>
-        {children}
-      </View>
+      <View style={[styles.bubble, styles.mine, paint, faded && styles.faded]}>{children}</View>
       {footer}
     </View>
   )

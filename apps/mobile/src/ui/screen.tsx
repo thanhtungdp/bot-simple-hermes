@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
+import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocale } from '../state/locale'
 import { makeStyles } from '../state/theme'
@@ -12,6 +12,7 @@ const useStyles = makeStyles((look) => ({
   page: { flex: 1, backgroundColor: look.wall },
   head: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6 },
   body: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 14, gap: 14 },
+  bar: { paddingHorizontal: 14, paddingTop: 10, backgroundColor: look.wall },
   card: { borderRadius: 22, padding: 18, gap: 12, backgroundColor: look.surface },
 }))
 
@@ -20,6 +21,7 @@ export function Screen(props: {
   title: string
   aside?: ReactNode
   fill?: boolean
+  onBack?: () => void
   children: ReactNode
 }) {
   const { t } = useLocale()
@@ -28,7 +30,11 @@ export function Screen(props: {
   return (
     <View style={[styles.page, { paddingTop: top }]}>
       <View style={styles.head}>
-        <IconButton icon="back" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton
+          icon="back"
+          label={t('common.back')}
+          onPress={props.onBack ?? (() => router.back())}
+        />
         <Txt size={20} weight={700} style={{ flex: 1 }} accessibilityRole="header">
           {props.title}
         </Txt>
@@ -46,6 +52,17 @@ export function Screen(props: {
         </KeyboardAwareScrollView>
       )}
     </View>
+  )
+}
+
+/** Nút chính nằm dưới đáy, trong tầm ngón cái, và trồi lên theo bàn phím. */
+export function BottomBar({ children }: { children: ReactNode }) {
+  const styles = useStyles()
+  const { bottom } = useSafeAreaInsets()
+  return (
+    <KeyboardStickyView offset={{ closed: 0, opened: bottom }}>
+      <View style={[styles.bar, { paddingBottom: bottom + 10 }]}>{children}</View>
+    </KeyboardStickyView>
   )
 }
 

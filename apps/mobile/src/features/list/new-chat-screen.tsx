@@ -1,78 +1,134 @@
-import { LegendList } from '@legendapp/list/react-native'
 import { api } from '@simple/chat-core'
-import type { Agent, Colleague } from '@simple/contracts'
-import { searchKey } from '@simple/i18n'
 import { router } from 'expo-router'
-import { useState } from 'react'
-import { View } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+import { useEffect, useState } from 'react'
+import { BackHandler, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAct } from '../../lib/act'
 import { useGo } from '../../lib/go'
 import { useTask } from '../../lib/use-task'
-import { useChat, useEngine } from '../../state/chat'
+import { useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
 import { Button } from '../../ui/button'
-import { BotFace, PersonFace } from '../../ui/faces'
 import { Field } from '../../ui/field'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
-import { Screen } from '../../ui/screen'
+import { BottomBar, Screen } from '../../ui/screen'
 import { Txt } from '../../ui/text'
+import { ContactList, Face } from '../people/contact-list'
+import { PickedStrip } from '../people/picked-strip'
+import { toggled } from '../people/toggled'
+import { type Contact, idsOf, useContacts } from '../people/use-contacts'
 
-type Someone = { kind: 'agent'; who: Agent } | { kind: 'person'; who: Colleague }
+type Step = 'one' | 'pick' | 'name'
 
 const useStyles = makeStyles((look) => ({
-  head: { paddingHorizontal: 14, paddingBottom: 10, gap: 12 },
-  row: {
-    minHeight: 64,
+  group: {
+    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 14,
   },
-  words: { flex: 1 },
-  box: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: look.fieldLine,
+  disc: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: look.accent,
   },
-  on: { backgroundColor: look.accent, borderColor: look.accent },
-  foot: { paddingHorizontal: 14, paddingTop: 10 },
+  naming: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    paddingHorizontal: 14,
+    paddingBottom: 16,
+    gap: 14,
+  },
+  faces: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  member: { width: 70, alignItems: 'center', gap: 4 },
 }))
 
-/** Chọn một bot hay một người để nhắn riêng, hoặc chọn nhiều để lập kênh nhóm. */
+/** Một nhóm lớn chỉ cần thấy vài khuôn mặt, phần còn lại là con số. */
+const FACES = 24
+
+/** Bước cuối: đặt tên. Bàn phím mở sẵn, nút tạo nằm ngay trên bàn phím. */
+function Naming(props: {
+  picked: readonly Contact[]
+  title: string
+  onTitle: (title: string) => void
+  onSubmit: () => void
+}) {
+  const { t } = useLocale()
+  const styles = useStyles()
+  const { picked, title } = props
+  const more = picked.length - FACES
+  return (
+    <ScrollView
+      style={{ flex: 1 }}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.naming}
+    >
+      <Field
+        autoFocus
+        label={t('channel.name')}
+        placeholder={t('channel.nameExample')}
+        autoCapitalize="sentences"
+        maxLength={120}
+        returnKeyType="done"
+        value={title}
+        onChangeText={props.onTitle}
+        onSubmitEditing={props.onSubmit}
+      />
+      <Txt size={14} weight={700} tone="muted">
+        {t('channel.picked', { count: picked.length })}
+      </Txt>
+      <View style={styles.faces}>
+        {picked.slice(0, FACES).map((item) => (
+          <View key={item.id} style={styles.member}>
+            <Face item={item} size={46} />
+            <Txt size={12} numberOfLines={1}>
+              {item.name}
+            </Txt>
+          </View>
+        ))}
+      </View>
+      {more > 0 && <Txt tone="muted">{`+${more}`}</Txt>}
+    </ScrollView>
+  )
+}
+
+/** Bấm một bot hay một người là vào nhắn riêng ngay. Kênh nhóm thì chọn người trước, đặt tên sau. */
 export function NewChatScreen() {
   const { t } = useLocale()
-  const me = useMe()
   const engine = useEngine()
   const act = useAct()
   const go = useGo()
   const look = useLook()
   const styles = useStyles()
   const { bottom } = useSafeAreaInsets()
-  const agents = useChat((state) => state.agents)
-  const people = useChat((state) => state.people)
-  const [search, setSearch] = useState('')
+  const contacts = useContacts()
+  const mayGroup = useMe().permissions.includes('channels.create')
+  const [step, setStep] = useState<Step>('one')
+  const [picked, setPicked] = useState<readonly Contact[]>([])
   const [title, setTitle] = useState('')
-  const [picked, setPicked] = useState<ReadonlySet<string>>()
   const { busy, run } = useTask()
-  const mayGroup = me.permissions.includes('channels.create')
+  const name = title.trim()
 
-  const key = searchKey(search.trim())
-  const everyone: Someone[] = [
-    ...agents.filter(({ enabled }) => enabled).map((who) => ({ kind: 'agent' as const, who })),
-    ...Object.values(people)
-      .filter(({ id }) => id !== me.id)
-      .map((who) => ({ kind: 'person' as const, who })),
-  ]
-  const shown = everyone.filter(({ who }) => searchKey(who.name).includes(key))
+  const back = () => {
+    if (step === 'one') router.back()
+    else setStep(step === 'name' ? 'pick' : 'one')
+  }
+  useEffect(() => {
+    if (step === 'one') return
+    const handler = BackHandler.addEventListener('hardwareBackPress', () => {
+      setStep(step === 'name' ? 'pick' : 'one')
+      return true
+    })
+    return () => handler.remove()
+  }, [step])
 
   const open = (find: () => Promise<string>) =>
     run(() =>
@@ -82,104 +138,68 @@ export function NewChatScreen() {
         go.chat({ conversationId })
       }),
     )
-  const choose = ({ kind, who: { id } }: Someone) => {
-    if (!picked)
-      return open(() => (kind === 'agent' ? engine.openAgent(id) : engine.openPerson(id)))
-    const next = new Set(picked)
-    if (!next.delete(id)) next.add(id)
-    setPicked(next)
+  const choose = (item: Contact) => {
+    if (step === 'pick') return setPicked(toggled(item))
+    const { id, kind } = item
+    void open(() => (kind === 'agent' ? engine.openAgent(id) : engine.openPerson(id)))
   }
-  const create = () =>
-    open(async () => {
-      const chosen = (kind: Someone['kind']) =>
-        everyone.flatMap((item) =>
-          item.kind === kind && picked?.has(item.who.id) ? item.who.id : [],
-        )
+  const create = () => {
+    if (!name || busy) return
+    void open(async () => {
       const { id } = await api.createChannel({
-        title: title.trim(),
-        memberIds: chosen('person'),
-        agentIds: chosen('agent'),
+        title: name,
+        memberIds: idsOf(picked, 'person'),
+        agentIds: idsOf(picked, 'agent'),
       })
       await engine.refreshConversations()
       return id
     })
+  }
+
+  if (step === 'name') {
+    return (
+      <Screen fill title={t('channel.create')} onBack={back}>
+        <Naming picked={picked} title={title} onTitle={setTitle} onSubmit={create} />
+        <BottomBar>
+          <Button loading={busy} disabled={!name} onPress={create}>
+            {t('channel.create')}
+          </Button>
+        </BottomBar>
+      </Screen>
+    )
+  }
+  const picking = step === 'pick'
   return (
-    <Screen fill title={t(picked ? 'channel.create' : 'chat.new')}>
-      <KeyboardAvoidingView behavior="padding" style={styles.words}>
-        <View style={styles.head}>
-          {picked && (
-            <Field
-              label={t('channel.name')}
-              placeholder={t('channel.nameExample')}
-              autoCapitalize="sentences"
-              maxLength={120}
-              value={title}
-              onChangeText={setTitle}
-            />
-          )}
-          <Field label={t('channel.find')} value={search} onChangeText={setSearch} />
-          {!picked && mayGroup && (
-            <Button variant="secondary" icon="users" onPress={() => setPicked(new Set())}>
-              {t('channel.create')}
-            </Button>
-          )}
-        </View>
-        <LegendList
-          data={shown}
-          extraData={picked}
-          keyExtractor={({ who }) => who.id}
-          estimatedItemSize={64}
-          recycleItems
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: picked ? 0 : bottom + 12 }}
-          ListEmptyComponent={
-            <Txt tone="muted" style={{ padding: 24, textAlign: 'center' }}>
-              {t('chat.noResult')}
-            </Txt>
-          }
-          renderItem={({ item }) => {
-            const on = picked?.has(item.who.id) ?? false
-            const { id, name } = item.who
-            const detail = item.kind === 'agent' ? item.who.role : item.who.title
-            return (
-              <Press
-                disabled={busy}
-                accessibilityState={picked && { checked: on }}
-                onPress={() => choose(item)}
-                style={styles.row}
-              >
-                {item.kind === 'agent' ? (
-                  <BotFace color={item.who.color} shape={item.who.shape} />
-                ) : (
-                  <PersonFace id={id} name={name} />
-                )}
-                <View style={styles.words}>
-                  <Txt weight={600} numberOfLines={1}>
-                    {name}
-                  </Txt>
-                  {Boolean(detail) && (
-                    <Txt size={14} tone="muted" numberOfLines={1}>
-                      {detail}
-                    </Txt>
-                  )}
-                </View>
-                {picked && (
-                  <View style={[styles.box, on && styles.on]}>
-                    {on && <Icon name="check" size={14} color={look.onAccent} />}
-                  </View>
-                )}
-              </Press>
-            )
-          }}
-        />
-        {picked && (
-          <View style={[styles.foot, { paddingBottom: bottom + 12 }]}>
-            <Button loading={busy} disabled={!title.trim()} onPress={create}>
-              {t('channel.create')}
-            </Button>
-          </View>
-        )}
-      </KeyboardAvoidingView>
+    <Screen fill title={t(picking ? 'channel.pick' : 'chat.new')} onBack={back}>
+      <ContactList
+        {...contacts}
+        {...(picking && { picked })}
+        busy={busy}
+        onPress={choose}
+        empty={t('chat.noResult')}
+        bottom={picking ? 12 : bottom + 12}
+        lead={
+          !picking &&
+          mayGroup && (
+            <Press onPress={() => setStep('pick')} style={styles.group}>
+              <View style={styles.disc}>
+                <Icon name="users" color={look.onAccent} />
+              </View>
+              <Txt weight={700} tone="accent">
+                {t('channel.create')}
+              </Txt>
+            </Press>
+          )
+        }
+      />
+      {picking && (
+        <BottomBar>
+          <PickedStrip picked={picked} onRemove={choose} />
+          <Button onPress={() => setStep('name')}>
+            {picked.length > 0 ? `${t('common.next')} (${picked.length})` : t('common.next')}
+          </Button>
+        </BottomBar>
+      )}
     </Screen>
   )
 }

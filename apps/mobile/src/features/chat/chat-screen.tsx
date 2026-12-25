@@ -11,6 +11,7 @@ import { useMe } from '../../state/session'
 import { makeStyles } from '../../state/theme'
 import { ConversationFace } from '../../ui/faces'
 import { Txt } from '../../ui/text'
+import { CallButton } from '../call/call-provider'
 import { TopicRail } from '../topics/topic-rail'
 import { Header } from './header'
 import { RoomFrame } from './room-frame'
@@ -122,6 +123,7 @@ function Room({ conversation }: { conversation: Conversation }) {
           showBack={!wide}
           onPress={() => router.push({ pathname: '/info/[id]', params: { id } })}
           face={<ConversationFace conversation={conversation} run={run} size={40} />}
+          actions={<CallButton conversation={conversation} topicId={topicId} />}
         />
       }
       rail={topic && <TopicRail conversation={conversation} current={topic} />}

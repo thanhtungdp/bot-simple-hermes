@@ -1,8 +1,7 @@
-import { activeRun } from '@simple/chat-core'
+import { activeRun, recentSteps } from '@simple/chat-core'
 import { cx, Icon, Spinner } from '@simple/ui-web'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
-import { recentSteps } from './step-words'
 
 /** Bot đang làm gì, tóm gọn vài dòng. Việc xong thì mờ đi, việc đang làm nằm dưới cùng. */
 export function CallSteps({

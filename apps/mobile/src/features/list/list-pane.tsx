@@ -3,20 +3,20 @@ import { api } from '@simple/chat-core'
 import { previewOf } from '@simple/i18n'
 import { router } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { TextInput, View } from 'react-native'
+import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAct } from '../../lib/act'
 import { useGo, useOpenRoom } from '../../lib/go'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
-import { makeStyles, useLook } from '../../state/theme'
+import { makeStyles } from '../../state/theme'
 import { IconButton } from '../../ui/button'
 import { BotFace, PersonFace } from '../../ui/faces'
-import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
+import { SearchBox } from '../../ui/search-box'
 import { ActionRow, Sheet } from '../../ui/sheet'
-import { font, MAX_SCALE, Txt } from '../../ui/text'
+import { Txt } from '../../ui/text'
 import { UpdateBar } from '../../ui/update-bar'
 import { ConversationRow, ROW_HEIGHT } from './conversation-row'
 import { SimpleRow } from './simple-row'
@@ -25,19 +25,6 @@ import { type ListRow, useRows } from './use-rows'
 const useStyles = makeStyles((look) => ({
   pane: { flex: 1, backgroundColor: look.pane },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingRight: 6 },
-  search: {
-    height: 44,
-    borderRadius: 22,
-    marginHorizontal: 12,
-    marginTop: 6,
-    marginBottom: 8,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: look.secondary,
-  },
-  input: { flex: 1, minWidth: 0, paddingVertical: 0, color: look.ink },
   link: { backgroundColor: look.secondary, paddingVertical: 6, alignItems: 'center' },
   empty: { textAlign: 'center', padding: 32 },
 }))
@@ -120,7 +107,6 @@ export function ListPane() {
   const { t } = useLocale()
   const me = useMe()
   const engine = useEngine()
-  const look = useLook()
   const styles = useStyles()
   const { top, bottom, left } = useSafeAreaInsets()
   const search = useChat((state) => state.search)
@@ -153,25 +139,11 @@ export function ListPane() {
         </Txt>
         <IconButton icon="plus" label={t('chat.new')} onPress={() => router.push('/new')} />
       </View>
-      <View style={styles.search}>
-        <Icon name="search" size={18} color={look.muted} />
-        <TextInput
-          value={search}
-          onChangeText={(text) => engine.setSearch(text)}
-          placeholder={t('chat.search')}
-          accessibilityLabel={t('chat.search')}
-          placeholderTextColor={look.muted}
-          maxFontSizeMultiplier={MAX_SCALE}
-          returnKeyType="search"
-          autoCorrect={false}
-          style={[font(look, 16, 400, 1.3), styles.input]}
-        />
-        {search !== '' && (
-          <Press round accessibilityLabel={t('common.close')} onPress={() => engine.setSearch('')}>
-            <Icon name="close" size={18} color={look.muted} />
-          </Press>
-        )}
-      </View>
+      <SearchBox
+        label={t('chat.search')}
+        value={search}
+        onChange={(text) => engine.setSearch(text)}
+      />
       {link === 'offline' && (
         <View style={styles.link} accessibilityLiveRegion="polite">
           <Txt size={13}>{t('network.offline')}</Txt>
