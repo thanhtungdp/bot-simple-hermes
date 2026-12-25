@@ -17,3 +17,19 @@ if (!AbortSignal.timeout) {
     return controller.signal
   }
 }
+
+/** Máy chạy JavaScript của app chưa có hai hàm chép mảng này, dù trình duyệt đã có từ lâu. */
+const missing = {
+  toSorted<T>(this: T[], compare?: (a: T, b: T) => number) {
+    return [...this].sort(compare)
+  },
+  with<T>(this: T[], index: number, value: T) {
+    const copy = [...this]
+    copy[index < 0 ? copy.length + index : index] = value
+    return copy
+  },
+}
+for (const [name, value] of Object.entries(missing)) {
+  if (name in Array.prototype) continue
+  Object.defineProperty(Array.prototype, name, { value, configurable: true, writable: true })
+}
