@@ -37,8 +37,8 @@ cả nội dung thì bật ở Cài đặt, Hệ thống, Thông báo trên đi�
 Để bản Android nhận được thông báo:
 
 1. Tạo dự án Firebase, thêm app Android có tên gói `chat.simple.app`, tải `google-services.json`.
-2. Đặt file đó vào `apps/mobile`, khai báo `android.googleServicesFile` trong `app.config.ts`, rồi
-   đóng APK mới.
+2. Đặt file đó vào `apps/mobile` rồi đóng APK mới. File không nằm trong kho mã, và phải có mặt cả khi
+   gửi bản cập nhật qua mạng.
 3. Tạo khóa tài khoản dịch vụ trong Firebase và tải lên mục Credentials của dự án trên expo.dev.
    Khóa này là bí mật, không đưa vào kho mã.
 

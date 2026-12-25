@@ -4,5 +4,5 @@
  */
 module.exports = {
   sourceSkips: ['ExpoConfigVersions', 'PackageJsonScriptsAll', 'GitIgnore'],
-  ignorePaths: ['android/**/*', 'ios/**/*'],
+  ignorePaths: ['android/**/*', 'ios/**/*', 'eas.json'],
 }

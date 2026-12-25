@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { LOGO_COLORS } from '@simple/brand/logo'
 import type { ExpoConfig } from 'expo/config'
 import { version } from './package.json'
@@ -9,6 +11,10 @@ const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number)
 /** Dự án trên Expo, nơi giữ các bản cập nhật qua mạng. Chưa có mã dự án thì app không hỏi cập nhật. */
 const EXPO = { owner: 'hidavidtungs-team', projectId: 'e46085fc-4632-4db0-8f16-72a5b42bce76' }
 const CHANNEL = 'preview'
+
+/** Lấy từ Firebase, thiếu file này thì app vẫn chạy nhưng không nhận được thông báo. */
+const GOOGLE_SERVICES = 'google-services.json'
+const hasGoogleServices = existsSync(join(__dirname, GOOGLE_SERVICES))
 
 const MICROPHONE = 'Simple dùng micro để ghi tin thoại.'
 
@@ -34,6 +40,7 @@ const config: ExpoConfig = {
       backgroundColor: LOGO_COLORS.ink,
     },
     allowBackup: false,
+    ...(hasGoogleServices && { googleServicesFile: `./${GOOGLE_SERVICES}` }),
     // Chỉ công cụ gỡ lỗi mới cần vẽ đè lên app khác.
     blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
     softwareKeyboardLayoutMode: 'resize',
@@ -83,7 +90,12 @@ const config: ExpoConfig = {
         microphonePermission: MICROPHONE,
       },
     ],
-    ['expo-notifications', { color: LOGO_COLORS.ink }],
+    [
+      'expo-notifications',
+      { icon: './assets/icon-notice.png', color: LOGO_COLORS.ink, defaultChannel: 'messages' },
+    ],
+    // Thanh ba nút trong suốt hẳn, không phủ một lớp xám lên khung chat.
+    ['expo-navigation-bar', { enforceContrast: false, style: 'dark' }],
   ],
   // Mã này tính từ mọi phần viết riêng cho Android và iPhone, nên bản cập nhật chỉ tới máy chạy được nó.
   runtimeVersion: { policy: 'fingerprint' },
