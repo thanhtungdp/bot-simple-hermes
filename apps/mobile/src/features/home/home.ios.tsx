@@ -19,10 +19,6 @@ const SYMBOLS = {
   settings: ['gearshape', 'gearshape.fill'],
 } as const
 
-/** Khai rõ cỡ chữ để nhãn nằm đúng chỗ ngay từ đầu, không đợi tới lúc được chọn. */
-const LABEL = { tabBarItemTitleFontSize: 10, tabBarItemTitleFontWeight: '600' } as const
-const APPEARANCE = { stacked: { normal: LABEL, selected: LABEL } }
-
 /** Thanh tab chiếm thêm chỗ ở đáy. Mép trên thì theo trang ngoài, vì thanh cuộc gọi có thể đang mở. */
 function Inside({ top, children }: { top: number; children: ReactNode }) {
   const insets = useSafeAreaInsets()
@@ -53,8 +49,6 @@ function NativeTabs() {
           title={t(label)}
           badgeValue={id === 'chat' ? unread : undefined}
           ios={{
-            standardAppearance: APPEARANCE,
-            scrollEdgeAppearance: APPEARANCE,
             icon: { type: 'sfSymbol', name: SYMBOLS[id][0] },
             selectedIcon: { type: 'sfSymbol', name: SYMBOLS[id][1] },
             overrideScrollViewContentInsetAdjustmentBehavior: false,
