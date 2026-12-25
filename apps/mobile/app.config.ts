@@ -6,6 +6,8 @@ import { version } from './package.json'
 const plainHttp = process.env.SIMPLE_PLAIN_HTTP === '1'
 const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number)
 
+const MICROPHONE = 'Simple dùng micro để ghi tin thoại.'
+
 const config: ExpoConfig = {
   name: 'Simple',
   slug: 'simple',
@@ -28,6 +30,8 @@ const config: ExpoConfig = {
       backgroundColor: LOGO_COLORS.ink,
     },
     allowBackup: false,
+    // Chỉ công cụ gỡ lỗi mới cần vẽ đè lên app khác.
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
     softwareKeyboardLayoutMode: 'resize',
   },
   plugins: [
@@ -65,13 +69,14 @@ const config: ExpoConfig = {
     ],
     'expo-secure-store',
     'expo-localization',
-    ['expo-audio', { microphonePermission: 'Simple dùng micro để ghi tin thoại.' }],
+    ['expo-audio', { microphonePermission: MICROPHONE }],
     [
       'expo-image-picker',
       {
         photosPermission: 'Simple mở thư viện ảnh để bạn chọn ảnh gửi đi.',
         cameraPermission: 'Simple mở máy ảnh để bạn chụp và gửi.',
-        microphonePermission: false,
+        // Để `false` thì plugin này gỡ luôn quyền micro mà tin thoại cần.
+        microphonePermission: MICROPHONE,
       },
     ],
     ['expo-notifications', { color: LOGO_COLORS.ink }],

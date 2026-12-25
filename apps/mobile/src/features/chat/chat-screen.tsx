@@ -1,6 +1,6 @@
 import { activeRun, canManageChannel, placeKey, topicAt, topicKey } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AppState, View } from 'react-native'
 import { useActivity } from '../../lib/use-activity'
@@ -23,22 +23,25 @@ const useStyles = makeStyles(() => ({
   center: { textAlign: 'center' },
 }))
 
-/** Đang mở và đang nhìn thì mới tính là đã đọc. */
+/**
+ * Đang mở và đang nhìn thì mới tính là đã đọc. Dùng `useEffect` chứ không gói `useCallback`:
+ * trình biên dịch React tự bỏ bớt điều kiện chạy lại của `useCallback`, nên tin mới tới sẽ bị sót.
+ */
 function useMarkRead({ id, lastSeq }: Conversation, topicId: string | undefined, unread: number) {
   const engine = useEngine()
-  useFocusEffect(
-    // biome-ignore lint/correctness/useExhaustiveDependencies: chạy lại khi có tin mới
-    useCallback(() => {
-      const mark = () => {
-        if (AppState.currentState !== 'active') return
-        if (topicId) engine.markTopicRead(id, topicId)
-        else engine.markRead(id)
-      }
-      mark()
-      const watch = AppState.addEventListener('change', mark)
-      return () => watch.remove()
-    }, [engine, id, lastSeq, topicId, unread]),
-  )
+  const focused = useIsFocused()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chạy lại khi có tin mới
+  useEffect(() => {
+    if (!focused) return
+    const mark = () => {
+      if (AppState.currentState !== 'active') return
+      if (topicId) engine.markTopicRead(id, topicId)
+      else engine.markRead(id)
+    }
+    mark()
+    const watch = AppState.addEventListener('change', mark)
+    return () => watch.remove()
+  }, [engine, id, lastSeq, topicId, unread, focused])
 }
 
 function Empty({ conversation }: { conversation: Conversation }) {
