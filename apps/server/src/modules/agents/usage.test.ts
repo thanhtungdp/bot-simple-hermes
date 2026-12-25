@@ -91,7 +91,10 @@ it('mỗi lượt xong thì cộng vào thống kê của bot', async () => {
     estimated_cost_usd: 0.25,
   }
   hermes.emit('message.complete', { text: 'Xong', outcome: 'completed' })
-  await expect.poll(async () => (await usage()).total.counted).toBe(1)
+  // Số token được ghi trước, giờ kết thúc của lượt được ghi ngay sau đó.
+  await expect
+    .poll(async () => (await usage()).total)
+    .toMatchObject({ counted: 1, averageSeconds: expect.any(Number) })
 
   const { total, days, people, models } = await usage('?days=7&timeZone=Asia/Tokyo')
   const sum = { runs: 1, failed: 0, inputTokens: 100, cachedTokens: 60, outputTokens: 7 }
