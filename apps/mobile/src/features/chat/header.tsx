@@ -30,8 +30,6 @@ export function Header(props: {
   showBack: boolean
   onPress?: (() => void) | undefined
   actions?: ReactNode
-  /** Nằm dưới hàng tên, ví dụ các topic. */
-  children?: ReactNode
 }) {
   const { t } = useLocale()
   const styles = useStyles()
@@ -65,7 +63,6 @@ export function Header(props: {
         </Press>
         {props.actions}
       </View>
-      {props.children}
     </View>
   )
 }

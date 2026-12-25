@@ -8,6 +8,8 @@ const useStyles = makeStyles((look) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   item: {
     flexGrow: 1,
+    // Thẻ lẻ ở hàng cuối không giãn ra hết hàng.
+    maxWidth: '49%',
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',

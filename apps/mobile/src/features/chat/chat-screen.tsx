@@ -1,7 +1,7 @@
-import { activeRun, canManageChannel, placeKey, topicAt, topicKey } from '@simple/chat-core'
+import { activeRun, canManageChannel, topicAt, topicKey } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { AppState, View } from 'react-native'
 import { useActivity } from '../../lib/use-activity'
 import { useChat, useEngine } from '../../state/chat'
@@ -11,10 +11,9 @@ import { useMe } from '../../state/session'
 import { makeStyles } from '../../state/theme'
 import { ConversationFace } from '../../ui/faces'
 import { Txt } from '../../ui/text'
-import { RoomInfo } from '../room/room-info'
+import { TopicRail } from '../topics/topic-rail'
 import { Header } from './header'
 import { RoomFrame } from './room-frame'
-import { TopicStrip } from './topic-strip'
 
 type Params = { id: string; topic?: string; at?: string; key?: string }
 
@@ -87,7 +86,6 @@ function Room({ conversation }: { conversation: Conversation }) {
   const me = useMe()
   const engine = useEngine()
   const { wide } = usePanes()
-  const [info, setInfo] = useState(false)
   const { id, title, agent, peer, agents, memberCount } = conversation
   const topic = topicAt(conversation, topicParam || null)
   const topicId = topicKey(topic)
@@ -108,32 +106,25 @@ function Room({ conversation }: { conversation: Conversation }) {
       ? t('person.direct')
       : size
   return (
-    <>
-      <RoomFrame
-        key={placeKey(place)}
-        conversation={conversation}
-        place={place}
-        jump={jump}
-        locked={
-          topic?.closed && !canManageChannel(me, conversation) ? t('topic.closed') : undefined
-        }
-        empty={
-          topic ? <Txt tone="muted">{t('topic.empty')}</Txt> : <Empty conversation={conversation} />
-        }
-        header={
-          <Header
-            title={title}
-            detail={status}
-            activity={activity}
-            showBack={!wide}
-            onPress={() => setInfo(true)}
-            face={<ConversationFace conversation={conversation} run={run} size={40} />}
-          >
-            {topic && <TopicStrip conversation={conversation} current={topic} />}
-          </Header>
-        }
-      />
-      {info && <RoomInfo conversation={conversation} onClose={() => setInfo(false)} />}
-    </>
+    <RoomFrame
+      conversation={conversation}
+      place={place}
+      jump={jump}
+      locked={topic?.closed && !canManageChannel(me, conversation) ? t('topic.closed') : undefined}
+      empty={
+        topic ? <Txt tone="muted">{t('topic.empty')}</Txt> : <Empty conversation={conversation} />
+      }
+      header={
+        <Header
+          title={title}
+          detail={status}
+          activity={activity}
+          showBack={!wide}
+          onPress={() => router.push({ pathname: '/info/[id]', params: { id } })}
+          face={<ConversationFace conversation={conversation} run={run} size={40} />}
+        />
+      }
+      rail={topic && <TopicRail conversation={conversation} current={topic} />}
+    />
   )
 }

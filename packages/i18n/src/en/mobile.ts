@@ -16,5 +16,6 @@ export const mobile = {
   'composer.groupHint': 'Message, @ to call a bot',
   'voice.allow': 'Simple needs the microphone. Turn it on in your phone settings.',
   'files.allowCamera': 'Simple needs the camera. Turn it on in your phone settings.',
+  'app.updateReady': 'A new version is ready. Tap to restart.',
   'app.version': 'Version {version}',
 } as const

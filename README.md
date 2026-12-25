@@ -78,7 +78,7 @@ Want your brand colours? A theme is a short list of values. Start with [`package
 
 ## Every feature
 
-Version 0.16 works end to end, from install to finished file.
+Version 0.17 works end to end, from install to finished file.
 
 <details open>
 <summary><b>Working with bots</b></summary>
@@ -291,7 +291,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Runs, tokens and cost for each bot
 - [x] Hermes setup guide with a prompt your own agent can follow
 - [ ] Mini apps and accountability chart
-- [ ] iOS and Android apps with React Native
+- [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes
 
 ## Architecture

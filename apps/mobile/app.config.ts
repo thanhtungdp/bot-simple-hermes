@@ -6,6 +6,10 @@ import { version } from './package.json'
 const plainHttp = process.env.SIMPLE_PLAIN_HTTP === '1'
 const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number)
 
+/** Dự án trên Expo, nơi giữ các bản cập nhật qua mạng. Chưa có mã dự án thì app không hỏi cập nhật. */
+const EXPO = { owner: 'hidavidtungs-team', projectId: 'e46085fc-4632-4db0-8f16-72a5b42bce76' }
+const CHANNEL = 'preview'
+
 const MICROPHONE = 'Simple dùng micro để ghi tin thoại.'
 
 const config: ExpoConfig = {
@@ -81,6 +85,18 @@ const config: ExpoConfig = {
     ],
     ['expo-notifications', { color: LOGO_COLORS.ink }],
   ],
+  // Mã này tính từ mọi phần viết riêng cho Android và iPhone, nên bản cập nhật chỉ tới máy chạy được nó.
+  runtimeVersion: { policy: 'fingerprint' },
+  updates: EXPO.projectId
+    ? {
+        url: `https://u.expo.dev/${EXPO.projectId}`,
+        requestHeaders: { 'expo-channel-name': CHANNEL },
+        // Mở app là dùng ngay bản đang có, bản mới tải ngầm.
+        fallbackToCacheTimeout: 0,
+      }
+    : { enabled: false },
+  owner: EXPO.owner,
+  ...(EXPO.projectId && { extra: { eas: { projectId: EXPO.projectId } } }),
   experiments: { typedRoutes: false, reactCompiler: true },
 }
 

@@ -17,5 +17,6 @@ export const mobile = {
   'composer.groupHint': 'Tin nhắn, @ để gọi bot',
   'voice.allow': 'Simple cần quyền dùng micro. Bật trong Cài đặt của điện thoại nhé.',
   'files.allowCamera': 'Simple cần quyền dùng máy ảnh. Bật trong Cài đặt của điện thoại nhé.',
+  'app.updateReady': 'Có bản mới. Bấm để khởi động lại app.',
   'app.version': 'Phiên bản {version}',
 } as const

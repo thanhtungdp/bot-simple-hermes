@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, FlatList, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { hasPdf } from '../../../modules/pdf'
 import { useAct } from '../../lib/act'
 import { useTask } from '../../lib/use-task'
 import { useLocale } from '../../state/locale'
@@ -12,9 +13,11 @@ import { makeStyles, useLook } from '../../state/theme'
 import { Button, IconButton } from '../../ui/button'
 import { FileIcon } from '../../ui/file-icon'
 import { Txt } from '../../ui/text'
+import { PdfFile } from './pdf-file'
 import { shareFile } from './share-file'
 import { TextFile } from './text-file'
 import { useSiblings } from './use-siblings'
+import { VideoFile } from './video-file'
 import { ZoomImage } from './zoom-image'
 
 const useStyles = makeStyles((look) => ({
@@ -57,16 +60,30 @@ function Page(props: {
   file: FileInfo
   width: number
   height: number
+  /** Đang nằm trước mắt, không phải trang chờ sẵn ở bên cạnh. */
+  active: boolean
   onZoom: (on: boolean) => void
 }) {
-  const { file, width, height, onZoom } = props
+  const { file, width, height, active, onZoom } = props
   const kind = kindOf(file)
+  // PDF có mật khẩu hoặc hỏng thì để app khác mở.
+  const [broken, setBroken] = useState(false)
   return (
     <View style={{ width, height }}>
       {kind === 'image' ? (
         <ZoomImage {...file} width={width} height={height} onZoom={onZoom} />
       ) : kind === 'text' || kind === 'markdown' ? (
         <TextFile file={file} markdown={kind === 'markdown'} />
+      ) : kind === 'pdf' && hasPdf && !broken ? (
+        <PdfFile
+          file={file}
+          width={width}
+          height={height}
+          onZoom={onZoom}
+          onBroken={() => setBroken(true)}
+        />
+      ) : kind === 'video' && active ? (
+        <VideoFile file={file} />
       ) : (
         <OtherFile file={file} />
       )}
@@ -132,7 +149,9 @@ export function FileScreen() {
               const next = files[Math.round(nativeEvent.contentOffset.x / box.width)]
               if (next) setCurrent(next.id)
             }}
-            renderItem={({ item }) => <Page file={item} {...box} onZoom={setZoomed} />}
+            renderItem={({ item }) => (
+              <Page file={item} {...box} active={item.id === file.id} onZoom={setZoomed} />
+            )}
           />
         ) : (
           <View style={styles.card}>

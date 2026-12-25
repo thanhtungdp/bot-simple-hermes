@@ -15,6 +15,7 @@ import {
   useState,
 } from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
@@ -118,9 +119,11 @@ export function MessageList(props: Props) {
     return <Rows {...props} items={items} partial={span.to !== null} start={target} first={jump} />
   }
   return (
-    <View style={[styles.center, { paddingBottom: bottom + 80 }]}>
-      {(span?.start || !online) && empty ? empty : <ActivityIndicator color={accent} />}
-    </View>
+    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+      <View style={[styles.center, { paddingBottom: bottom + 80 }]}>
+        {(span?.start || !online) && empty ? empty : <ActivityIndicator color={accent} />}
+      </View>
+    </KeyboardAvoidingView>
   )
 }
 

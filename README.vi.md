@@ -78,7 +78,7 @@ Muốn màu thương hiệu của công ty? Một theme chỉ là một danh sá
 
 ## Tất cả tính năng
 
-Bản 0.16 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.17 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 <details open>
 <summary><b>Làm việc cùng bot</b></summary>
@@ -291,7 +291,7 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Thống kê lượt làm việc, token và chi phí của từng bot
 - [x] Hướng dẫn cài Hermes kèm lời nhờ để agent tự cài
 - [ ] Mini app và sơ đồ trách nhiệm
-- [ ] Ứng dụng iOS và Android bằng React Native
+- [ ] Ứng dụng Android và iOS bằng React Native (Android đang chạy thử)
 - [ ] Nối thêm agent khác ngoài Hermes
 
 ## Kiến trúc

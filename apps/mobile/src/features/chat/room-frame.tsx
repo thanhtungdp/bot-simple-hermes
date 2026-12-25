@@ -19,6 +19,7 @@ const COMPOSER_HEIGHT = 64
 
 const useStyles = makeStyles((look) => ({
   fill: { flex: 1 },
+  body: { flex: 1, flexDirection: 'row' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   link: { paddingVertical: 6, alignItems: 'center', backgroundColor: look.secondary },
   locked: { padding: 16, textAlign: 'center' },
@@ -29,6 +30,8 @@ export function RoomFrame(props: {
   conversation: Conversation
   place: Place
   header: ReactNode
+  /** Cột topic bên trái khung chat. */
+  rail?: ReactNode
   jump: Jump | undefined
   empty?: ReactNode
   /** Không cho nhắn, kèm lý do. */
@@ -81,29 +84,32 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
             <Txt size={13}>{t('network.offline')}</Txt>
           </View>
         )}
-        <View style={styles.fill}>
-          <MessageList
-            key={key}
-            conversation={conversation}
-            place={place}
-            jump={props.jump}
-            empty={props.empty}
-            list={list}
-            inset={contentInsetEndAdjustment}
-            composer={height}
-            bottom={bottom}
-          />
-          <KeyboardStickyView offset={{ closed: 0, opened: bottom }} style={styles.bottom}>
-            <View ref={composer} onLayout={onLayout} style={{ paddingBottom: bottom }}>
-              {locked ? (
-                <Txt tone="muted" style={styles.locked}>
-                  {locked}
-                </Txt>
-              ) : (
-                <Composer key={key} conversation={conversation} place={place} />
-              )}
-            </View>
-          </KeyboardStickyView>
+        <View style={styles.body}>
+          {props.rail}
+          <View style={styles.fill}>
+            <MessageList
+              key={key}
+              conversation={conversation}
+              place={place}
+              jump={props.jump}
+              empty={props.empty}
+              list={list}
+              inset={contentInsetEndAdjustment}
+              composer={height}
+              bottom={bottom}
+            />
+            <KeyboardStickyView offset={{ closed: 0, opened: bottom }} style={styles.bottom}>
+              <View ref={composer} onLayout={onLayout} style={{ paddingBottom: bottom }}>
+                {locked ? (
+                  <Txt tone="muted" style={styles.locked}>
+                    {locked}
+                  </Txt>
+                ) : (
+                  <Composer key={key} conversation={conversation} place={place} />
+                )}
+              </View>
+            </KeyboardStickyView>
+          </View>
         </View>
       </ChatWall>
       {held && <HoldMenu held={held} onClose={() => setHeld(undefined)} />}

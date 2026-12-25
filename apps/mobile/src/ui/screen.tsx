@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
 import type { ReactNode } from 'react'
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocale } from '../state/locale'
 import { makeStyles } from '../state/theme'
@@ -36,12 +37,13 @@ export function Screen(props: {
       {props.fill ? (
         props.children
       ) : (
-        <ScrollView
+        <KeyboardAwareScrollView
+          bottomOffset={90}
           contentContainerStyle={[styles.body, { paddingBottom: bottom + 24 }]}
           keyboardShouldPersistTaps="handled"
         >
           {props.children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       )}
     </View>
   )

@@ -26,6 +26,7 @@ const useStyles = makeStyles((look) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  disc: { position: 'absolute', inset: 0, borderRadius: 22, backgroundColor: look.accent },
 }))
 
 export function Button(props: {
@@ -78,8 +79,10 @@ export function IconButton(props: {
         accessibilityLabel={label}
         disabled={disabled}
         onPress={onPress}
-        style={[styles.icon, filled && styles.primary]}
+        style={styles.icon}
       >
+        {/* Nền nằm ở lớp riêng: trên Android, gợn sóng của nút tròn che mất màu nền của chính nó. */}
+        {filled && <View style={styles.disc} />}
         <Icon name={icon} color={filled ? look.onAccent : look.ink} />
       </Press>
       {badge}

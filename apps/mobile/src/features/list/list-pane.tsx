@@ -17,6 +17,7 @@ import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { ActionRow, Sheet } from '../../ui/sheet'
 import { font, MAX_SCALE, Txt } from '../../ui/text'
+import { UpdateBar } from '../../ui/update-bar'
 import { ConversationRow, ROW_HEIGHT } from './conversation-row'
 import { SimpleRow } from './simple-row'
 import { type ListRow, useRows } from './use-rows'
@@ -176,6 +177,7 @@ export function ListPane() {
           <Txt size={13}>{t('network.offline')}</Txt>
         </View>
       )}
+      <UpdateBar />
       <LegendList
         data={rows}
         keyExtractor={(row) => row.key}

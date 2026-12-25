@@ -1,8 +1,8 @@
 import { BRAND_NAME } from '@simple/brand'
 import { NetworkError } from '@simple/chat-core'
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+import { View } from 'react-native'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTask } from '../../lib/use-task'
 import { useLocale } from '../../state/locale'
@@ -61,6 +61,9 @@ function ServerForm({ onDone }: { onDone: () => void }) {
   )
 }
 
+/** Khoảng trống dưới ô đang gõ, đủ để dòng gợi ý và nút bấm luôn nằm trên bàn phím. */
+const ROOM_FOR_BUTTON = 132
+
 /** Chọn máy chủ một lần, sau đó chỉ còn email và mật khẩu. */
 export function LoginScreen() {
   const { t } = useLocale()
@@ -76,38 +79,35 @@ export function LoginScreen() {
     code: 'login.codeTitle',
   } as const
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.page}>
-      <ScrollView
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingTop: top + 24, paddingBottom: bottom + 24 },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.form}>
-          <View style={styles.head}>
-            <Logo size={72} />
-            <Txt size={26} weight={700} style={styles.center}>
-              {name}
-            </Txt>
-            <Txt tone="muted" style={styles.center}>
-              {t(title[step])}
-            </Txt>
-          </View>
-          {step === 'server' && <ServerForm onDone={() => setStep('password')} />}
-          {step === 'password' && (
-            <PasswordForm email={email} onEmail={setEmail} onCode={() => setStep('code')} />
-          )}
-          {step === 'code' && (
-            <CodeForm email={email} onEmail={setEmail} onBack={() => setStep('password')} />
-          )}
-          {step !== 'server' && (
-            <Button variant="quiet" small onPress={() => setStep('server')}>
-              {`${origin.replace(/^https?:\/\//, '')} · ${t('server.change')}`}
-            </Button>
-          )}
+    <KeyboardAwareScrollView
+      bottomOffset={ROOM_FOR_BUTTON}
+      style={styles.page}
+      contentContainerStyle={[styles.scroll, { paddingTop: top + 24, paddingBottom: bottom + 24 }]}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={styles.form}>
+        <View style={styles.head}>
+          <Logo size={72} />
+          <Txt size={26} weight={700} style={styles.center}>
+            {name}
+          </Txt>
+          <Txt tone="muted" style={styles.center}>
+            {t(title[step])}
+          </Txt>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        {step === 'server' && <ServerForm onDone={() => setStep('password')} />}
+        {step === 'password' && (
+          <PasswordForm email={email} onEmail={setEmail} onCode={() => setStep('code')} />
+        )}
+        {step === 'code' && (
+          <CodeForm email={email} onEmail={setEmail} onBack={() => setStep('password')} />
+        )}
+        {step !== 'server' && (
+          <Button variant="quiet" small onPress={() => setStep('server')}>
+            {`${origin.replace(/^https?:\/\//, '')} · ${t('server.change')}`}
+          </Button>
+        )}
+      </View>
+    </KeyboardAwareScrollView>
   )
 }
