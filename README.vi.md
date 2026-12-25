@@ -13,6 +13,10 @@ Cả công ty chỉ cần biết nhắn tin.
 
 [Cài đặt](#cài-lên-máy-chủ) · [Xem tận mắt](#xem-tận-mắt) · [Khác gì](#khác-gì-những-thứ-bạn-đang-dùng) · [Tính năng](#tất-cả-tính-năng) · [Kiến trúc](#kiến-trúc) · [Lộ trình](#lộ-trình) · [English](README.md)
 
+<a href="docs/video/simple-intro-vi.mp4"><img src="docs/images/intro-vi.webp" width="800" alt="Video giới thiệu Simple: con người và AI làm chung một đội trong cùng khung chat"></a>
+
+[**▶ Xem video giới thiệu 40 giây, có tiếng**](docs/video/simple-intro-vi.mp4)
+
 <img src="docs/images/hero-vi.jpg" alt="Nhóm chat có bot gửi báo giá kèm file Excel, và điện thoại đang hiện lời xin duyệt của bot">
 
 |     100 người     |         300 nhóm         |     3,26 triệu tin      |   0,07 giây    |

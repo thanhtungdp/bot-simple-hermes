@@ -13,6 +13,10 @@ If your team can text, your team can run AI agents.
 
 [Install](#install-on-your-server) · [See it](#see-it) · [What is different](#what-is-different) · [Features](#every-feature) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Tiếng Việt](README.vi.md)
 
+<a href="docs/video/simple-intro-en.mp4"><img src="docs/images/intro-en.webp" width="800" alt="Simple intro video: people and AI working as one team in the same chat"></a>
+
+[**▶ Watch the 40-second intro with sound**](docs/video/simple-intro-en.mp4)
+
 <img src="docs/images/hero-en.jpg" alt="A group chat where a bot delivers a quote with a spreadsheet, and a phone showing the bot asking for approval">
 
 |   100 people   |       300 groups       | 3.26 million messages |  0.07 seconds   |
