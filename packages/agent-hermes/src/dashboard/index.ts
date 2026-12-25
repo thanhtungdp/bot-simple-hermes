@@ -7,11 +7,13 @@ import {
 import { z } from 'zod'
 import { attachFiles } from './attachments'
 import { PromptContext } from './events'
+import { models } from './models'
 import { profiles } from './profiles'
 import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
 import { screen } from './screen'
 import { downloadFile, listSkills, setSkill, signIn, transcribe } from './session'
 import { type HermesSocket, openSocket } from './socket'
+import { countBefore, usageSince } from './usage'
 import { voice } from './voice'
 
 const Profiles = z.looseObject({
@@ -100,7 +102,10 @@ export const hermesAdapter: AgentAdapter = {
   start: (endpoint, run) =>
     withSocket(endpoint, async (socket) => {
       const session = await openSession(socket, endpoint, run)
-      const notes = await attachFiles(socket, session.session_id, run.files)
+      const [notes, before] = await Promise.all([
+        attachFiles(socket, session.session_id, run.files),
+        countBefore(endpoint, session.session_id),
+      ])
       const receipt = await socket.call(
         'prompt.submit',
         {
@@ -117,11 +122,17 @@ export const hermesAdapter: AgentAdapter = {
         admission: receipt.admission_id,
         epoch: session.replay_epoch,
         seq: session.last_sequence,
+        before,
       }
       return { externalId: JSON.stringify(ref) }
     }),
 
   events: streamRun,
+
+  usage: (endpoint, externalId) => {
+    const { session, before } = parseRef(externalId)
+    return usageSince(endpoint, session, before)
+  },
 
   readFile: (endpoint, externalId, file) =>
     downloadFile(endpoint, parseRef(externalId).session, file),
@@ -179,6 +190,7 @@ export const hermesAdapter: AgentAdapter = {
   screen,
 
   profiles,
+  models,
 
   skills: { list: listSkills, set: setSkill },
 }

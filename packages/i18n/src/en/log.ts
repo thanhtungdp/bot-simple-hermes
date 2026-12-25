@@ -8,6 +8,7 @@ export const log = {
   'log.agents.reconnectServer': 'Reconnected a bot server',
   'log.agents.retryRun': 'Retried a bot run',
   'log.agents.reviewFiles': 'Reviewed bot files',
+  'log.agents.setModel': 'Changed a bot model',
   'log.agents.setSkill': 'Changed a bot skill',
   'log.agents.setUpVoice': 'Set up bot voice',
   'log.agents.setVoice': 'Changed a bot voice',

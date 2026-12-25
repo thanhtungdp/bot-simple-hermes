@@ -1,12 +1,11 @@
-import { type AgentEndpoint, AgentError, type AgentProfiles } from '@simple/agent-core'
+import type { AgentEndpoint, AgentProfiles } from '@simple/agent-core'
 import { z } from 'zod'
-import { callSignedIn, readJson } from './session'
+import { callSignedIn, expectOk, readJson } from './session'
 
 /** Hermes chép skill, cài thư viện và bật profile mới trong cùng một lời gọi. */
 const CREATE_TIMEOUT_MS = 120_000
 const MAX_ID_LENGTH = 48
 
-const Refusal = z.looseObject({ detail: z.string() })
 const List = z.looseObject({ profiles: z.array(z.looseObject({ name: z.string() })) })
 const Soul = z.looseObject({ content: z.string() })
 
@@ -29,13 +28,6 @@ export function profileId(name: string, taken: ReadonlySet<string>): string {
   let number = 2
   while (taken.has(`${base}-${number}`)) number++
   return `${base}-${number}`
-}
-
-async function expectOk(response: Response) {
-  if (response.ok) return response.body?.cancel()
-  const refusal = Refusal.safeParse(await response.json().catch(() => undefined))
-  const reason = refusal.success ? refusal.data.detail.slice(0, 300) : `mã ${response.status}`
-  throw new AgentError('rejected', `Hermes không nhận: ${reason}`)
 }
 
 const soulPath = ({ profile }: AgentEndpoint) =>

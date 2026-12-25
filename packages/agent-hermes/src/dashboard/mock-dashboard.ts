@@ -37,6 +37,9 @@ export async function startMockDashboard() {
     souls: { default: 'Bạn là trợ lý.' } as Record<string, string>,
     /** Câu trả lời của mô hình khi hỏi nhanh. Trống thì nhắc lại câu hỏi. */
     answer: null as string | null,
+    model: { provider: 'nha-a', model: 'm1' } as Params,
+    /** Số đếm cộng dồn của phiên. `null` khi Hermes chưa lưu phiên. */
+    counted: null as Params | null,
     receipt: { status: 'started', outcome: null as string | null, result: undefined as unknown },
   }
   const calls: { method: string; params: Params }[] = []
@@ -146,6 +149,32 @@ export async function startMockDashboard() {
     if (soulOf) {
       if (request.method === 'PUT') state.souls[soulOf] = JSON.parse(body).content
       return json(200, { content: state.souls[soulOf] ?? '', exists: true })
+    }
+    if (url.pathname === '/api/model/options') {
+      const row = (slug: string, models: string[]) => ({
+        slug,
+        name: slug.toUpperCase(),
+        models,
+        api_url: '',
+      })
+      const providers = [row('nha-a', ['m1', 'm2']), row('nha-b', ['dat-tien']), row('trong', [])]
+      if (state.model.provider === 'custom') {
+        providers.unshift({ ...row('custom', ['c1', 'c2']), api_url: 'http://rieng/v1' })
+      }
+      return json(200, { ...state.model, providers })
+    }
+    if (url.pathname === '/api/model/set') {
+      const { provider, model, confirm_expensive_model, base_url } = JSON.parse(body)
+      if (model === 'sai' || (provider === 'custom' && !base_url))
+        return json(400, { detail: 'unknown model' })
+      if (model === 'dat-tien' && !confirm_expensive_model) {
+        return json(200, { ok: false, confirm_required: true, confirm_message: 'Giá cao' })
+      }
+      state.model = { provider, model }
+      return json(200, { ok: true })
+    }
+    if (url.pathname === '/api/sessions/p1') {
+      return state.counted ? json(200, state.counted) : json(404, {})
     }
     if (url.pathname === '/api/skills') return json(200, state.skills)
     if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {

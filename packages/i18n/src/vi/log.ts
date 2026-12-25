@@ -9,6 +9,7 @@ export const log = {
   'log.agents.reconnectServer': 'Đăng nhập lại máy chủ bot',
   'log.agents.retryRun': 'Cho bot chạy lại',
   'log.agents.reviewFiles': 'Duyệt file bot làm',
+  'log.agents.setModel': 'Đổi mô hình của bot',
   'log.agents.setSkill': 'Bật tắt skill của bot',
   'log.agents.setUpVoice': 'Bật gọi thoại cho bot',
   'log.agents.setVoice': 'Đổi giọng của bot',

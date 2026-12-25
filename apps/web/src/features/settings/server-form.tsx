@@ -7,6 +7,7 @@ import { describeError } from '../../lib/describe-error'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 import { PasswordField } from '../auth/password-field'
+import { HermesGuide } from './hermes-guide'
 
 const DEFAULT_LIMIT = 10
 
@@ -48,6 +49,7 @@ export function ServerForm({
     <form onSubmit={submit} autoComplete="off" className="flex flex-col gap-4">
       {!server && (
         <>
+          <HermesGuide />
           <Select
             label={t('servers.method')}
             options={[

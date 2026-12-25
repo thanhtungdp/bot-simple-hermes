@@ -74,7 +74,7 @@ Muốn màu thương hiệu của công ty? Một theme chỉ là một danh sá
 
 ## Tất cả tính năng
 
-Bản 0.15 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.16 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 <details open>
 <summary><b>Làm việc cùng bot</b></summary>
@@ -155,6 +155,8 @@ Bản 0.15 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 Nối Simple với dashboard [Hermes](https://github.com/NousResearch/hermes-agent) bằng địa chỉ và tài khoản của bạn. Tạo bao nhiêu bot tùy ý, mỗi bot có tên, gương mặt và profile Hermes riêng. Simple không lưu mật khẩu Hermes.
 
 Agent được nối qua một lớp chuyển đổi, nên có thể thêm loại agent khác mà không phải sửa phần chat.
+
+Chưa có Hermes? Xem [hướng dẫn cài và mở Hermes an toàn](docs/hermes.vi.md), có sẵn đoạn lời nhờ để agent của bạn cài giúp.
 
 ### Cần thêm bot? Nói một câu
 
@@ -260,6 +262,9 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Đăng nhập bằng Google, Microsoft hoặc mã gửi qua email
 - [x] Tạo nhiều bot bằng một câu, tự tạo profile Hermes
 - [x] Trang khóa API và kết nối MCP trong Cài đặt
+- [x] Chọn mô hình riêng cho từng bot
+- [x] Thống kê lượt làm việc, token và chi phí của từng bot
+- [x] Hướng dẫn cài Hermes kèm lời nhờ để agent tự cài
 - [ ] Mini app và sơ đồ trách nhiệm
 - [ ] Ứng dụng iOS và Android bằng React Native
 - [ ] Nối thêm agent khác ngoài Hermes

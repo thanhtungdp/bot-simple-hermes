@@ -1,4 +1,5 @@
 import { getInstructions, setInstructions } from './operations/bot-instructions'
+import { getModel, setModel } from './operations/bot-model'
 import { getVoice, setUpVoice, setVoice } from './operations/bot-voice'
 import { connectServer } from './operations/connect-server'
 import { createAgent } from './operations/create-agent'
@@ -21,6 +22,7 @@ import { setSkill } from './operations/set-skill'
 import { stopRun } from './operations/stop-run'
 import { translate } from './operations/translate'
 import { updateAgent } from './operations/update-agent'
+import { getUsage, listUsage } from './operations/usage'
 import { voiceClose } from './operations/voice-close'
 import { voiceHear } from './operations/voice-hear'
 import { voiceOpen } from './operations/voice-open'
@@ -42,6 +44,10 @@ export const agentOperations = [
   createAgent,
   getInstructions,
   setInstructions,
+  getModel,
+  setModel,
+  listUsage,
+  getUsage,
   updateAgent,
   listAgentUsers,
   listAgents,

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { HermesEvent, HermesPrompt, toAgentEvent, toOutcome, toPrompt } from './events'
 import { createMediaFilter } from './media'
 import { type HermesSocket, openSocket } from './socket'
+import { Counted } from './usage'
 
 const RECONNECT_MS = 1_000
 const MAX_RECONNECT_MS = 15_000
@@ -14,6 +15,8 @@ export const RunRef = z.object({
   admission: z.string(),
   epoch: z.string(),
   seq: z.number(),
+  /** Trống khi lượt này bắt đầu từ bản cũ, hoặc lúc đó không đọc được số đếm. */
+  before: Counted.optional(),
 })
 export type RunRef = z.infer<typeof RunRef>
 

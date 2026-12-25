@@ -74,7 +74,7 @@ Want your brand colours? A theme is a short list of values. Start with [`package
 
 ## Every feature
 
-Version 0.15 works end to end, from install to finished file.
+Version 0.16 works end to end, from install to finished file.
 
 <details open>
 <summary><b>Working with bots</b></summary>
@@ -155,6 +155,8 @@ Version 0.15 works end to end, from install to finished file.
 Connect Simple to your [Hermes](https://github.com/NousResearch/hermes-agent) dashboard with its address and your login. Create as many bots as you like, each with its own name, face and Hermes profile. Simple never stores your Hermes password.
 
 Agents plug in through an adapter, so support for others can be added without touching the chat.
+
+No Hermes yet? Follow the [Hermes install guide](docs/hermes.md). It includes a prompt your own agent can follow.
 
 ### Need more bots? Say so
 
@@ -260,6 +262,9 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Sign in with Google, Microsoft or an email code
 - [x] Create several bots with one sentence, Hermes profiles included
 - [x] API keys and MCP setup in Settings
+- [x] Pick a model for each bot
+- [x] Runs, tokens and cost for each bot
+- [x] Hermes setup guide with a prompt your own agent can follow
 - [ ] Mini apps and accountability chart
 - [ ] iOS and Android apps with React Native
 - [ ] More agents beyond Hermes

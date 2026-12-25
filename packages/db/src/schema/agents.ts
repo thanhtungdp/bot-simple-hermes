@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm'
 import {
+  bigint,
   boolean,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -109,9 +111,16 @@ export const agentRuns = pgTable(
     leaseUntil: at('lease_until'),
     startedAt: at('started_at'),
     finishedAt: at('finished_at'),
+    /** Máy chủ bot đếm giúp. Trống khi lượt chạy từ bản cũ hoặc không đọc được số đếm. */
+    model: text('model'),
+    inputTokens: bigint('input_tokens', { mode: 'number' }),
+    cachedTokens: bigint('cached_tokens', { mode: 'number' }),
+    outputTokens: bigint('output_tokens', { mode: 'number' }),
+    costUsd: doublePrecision('cost_usd'),
     createdAt: createdAt(),
   },
   (t) => [
+    index('agent_runs_usage_idx').on(t.agentId, t.createdAt),
     uniqueIndex('agent_runs_trigger_key').on(t.triggerMessageId, t.agentId),
     index('agent_runs_active_idx')
       .on(t.conversationId)

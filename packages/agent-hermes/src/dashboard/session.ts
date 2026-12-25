@@ -71,6 +71,16 @@ export async function readJson<T>(response: Response, schema: z.ZodType<T>): Pro
   return parsed.data
 }
 
+const Refusal = z.looseObject({ detail: z.string() })
+
+/** Hermes từ chối thì đưa đúng lý do của nó ra cho người dùng. */
+export async function expectOk(response: Response) {
+  if (response.ok) return response.body?.cancel()
+  const refusal = Refusal.safeParse(await response.json().catch(() => undefined))
+  const reason = refusal.success ? refusal.data.detail.slice(0, 300) : `mã ${response.status}`
+  throw new AgentError('rejected', `Hermes không nhận: ${reason}`)
+}
+
 export async function signIn(baseUrl: string, login: AgentLogin): Promise<string> {
   if (login.method !== 'password') {
     throw new AgentError('rejected', 'Dashboard cần tên đăng nhập và mật khẩu')

@@ -5,6 +5,7 @@ import { connect } from './en/connect'
 import { log } from './en/log'
 import { setup } from './en/setup'
 import { signIn } from './en/sign-in'
+import { usage } from './en/usage'
 import type { MessageKey } from './vi'
 
 export const en: Record<MessageKey, string> = {
@@ -15,4 +16,5 @@ export const en: Record<MessageKey, string> = {
   ...log,
   ...signIn,
   ...connect,
+  ...usage,
 }

@@ -101,6 +101,9 @@ export interface AgentAdapter {
   voice?: AgentVoice
   screen?: AgentScreen
   profiles?: AgentProfiles
+  models?: AgentModels
+  /** Lượt vừa xong đã dùng bao nhiêu. Trả về `null` khi máy chủ không đếm được. */
+  usage?(endpoint: AgentEndpoint, externalId: string): Promise<RunUsage | null>
   skills?: {
     list(endpoint: AgentEndpoint): Promise<AgentSkill[]>
     set(endpoint: AgentEndpoint, name: string, enabled: boolean): Promise<void>
@@ -113,6 +116,32 @@ export interface AgentProfiles {
   create(endpoint: AgentEndpoint, bot: NewProfile): Promise<string>
   instructions(endpoint: AgentEndpoint): Promise<string>
   setInstructions(endpoint: AgentEndpoint, text: string): Promise<void>
+}
+
+export interface AgentModels {
+  /** `refresh` hỏi lại các nhà cung cấp thay vì dùng danh sách máy chủ đã nhớ. */
+  list(endpoint: AgentEndpoint, refresh: boolean): Promise<ModelChoices>
+  /** Trả về lời cảnh báo, và chưa đổi gì, khi mô hình cần người dùng xác nhận, ví dụ vì giá cao. */
+  set(
+    endpoint: AgentEndpoint,
+    choice: { provider: string; model: string; confirmed: boolean },
+  ): Promise<string | null>
+}
+
+export interface ModelChoices {
+  provider: string | null
+  model: string | null
+  providers: { id: string; name: string; models: string[] }[]
+}
+
+export interface RunUsage {
+  model: string | null
+  /** Gồm cả phần đọc lại từ bộ nhớ đệm. */
+  inputTokens: number
+  cachedTokens: number
+  outputTokens: number
+  /** Do máy chủ bot ước tính. Trống khi không biết giá. */
+  costUsd: number | null
 }
 
 export interface NewProfile {

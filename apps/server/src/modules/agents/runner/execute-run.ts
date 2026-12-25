@@ -4,6 +4,7 @@ import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { Logger } from '../../../platform/logger'
 import type { Services } from '../../../platform/services'
 import { adapterFor, endpointOf } from '../adapters'
+import { saveUsage } from '../usage.repo'
 import { LEASE_MS, type LoadedRun, loadRun } from './queue'
 import { notifyRun, recordOutcome, recordPrompt, recordStep } from './recorder'
 import { collectFiles, hearVoice, inputFiles } from './run-files'
@@ -84,6 +85,20 @@ async function deliverControls(db: Db, session: Session) {
   }
 }
 
+/** Thống kê chỉ là phần thêm: không đọc được thì ghi log, câu trả lời vẫn tới người dùng. */
+async function recordUsage(
+  db: Db,
+  { adapter, endpoint, loaded, externalId }: Session,
+  log: Logger,
+) {
+  try {
+    const usage = await adapter.usage?.(endpoint, externalId)
+    if (usage) await saveUsage(db, loaded.run.id, usage)
+  } catch (error) {
+    log.warn({ err: error }, 'Không ghi được số token của lượt này')
+  }
+}
+
 async function follow(services: Services, session: Session, signal: AbortSignal, log: Logger) {
   const { db } = services
   const { adapter, endpoint, loaded, externalId } = session
@@ -96,7 +111,9 @@ async function follow(services: Services, session: Session, signal: AbortSignal,
     if (event.type === 'prompt') await recordPrompt(db, loaded, event.prompt)
     if (event.type === 'finished') {
       await text.flush()
+      const counting = recordUsage(db, session, log)
       await recordOutcome(db, loaded, await collectFiles(services, session, event.outcome, log))
+      await counting
     }
   }
 }

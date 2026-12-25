@@ -22,3 +22,6 @@ export const ACTIVE_RUN_STATUSES = ['queued', 'running', 'waiting'] as const
 
 /** Số người hoặc bot thêm bớt trong một lần. */
 export const MAX_CHANNEL_CHANGE = 200
+
+/** Xem thống kê bot theo mấy ngày gần nhất. */
+export const USAGE_PERIODS = [7, 30, 90] as const

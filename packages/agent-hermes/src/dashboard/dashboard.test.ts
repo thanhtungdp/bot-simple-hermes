@@ -225,3 +225,54 @@ it('bật tắt skill và hỏi nhanh một câu', async () => {
   ])
   expect(await ask?.(endpoint, { instructions: 'Dịch', input: 'hi' })).toBe('[hi]')
 })
+
+const counted = (input: number, output: number, cost: number | null = null) => ({
+  model: 'm1',
+  input_tokens: input,
+  output_tokens: output,
+  cache_read_tokens: 100,
+  estimated_cost_usd: cost,
+})
+const used = (externalId: string) => hermesAdapter.usage?.(endpoint, externalId)
+
+it('tính riêng số token của từng lượt, từ số đếm cộng dồn của phiên', async () => {
+  const first = await start('k1')
+  hermes.state.counted = counted(10, 5)
+  expect(await used(first.externalId)).toEqual({
+    model: 'm1',
+    inputTokens: 110,
+    cachedTokens: 100,
+    outputTokens: 5,
+    costUsd: null,
+  })
+  const second = await start('k2', [], first.externalId)
+  hermes.state.counted = counted(30, 15, 0.5)
+  expect(await used(second.externalId)).toMatchObject({
+    inputTokens: 20,
+    cachedTokens: 0,
+    outputTokens: 10,
+    costUsd: 0.5,
+  })
+  // Hermes chuyển sang phiên rút gọn, số đếm chạy lại từ đầu.
+  hermes.state.counted = counted(3, 2)
+  expect(await used(second.externalId)).toMatchObject({ inputTokens: 103, outputTokens: 2 })
+})
+
+it('lượt giao từ bản cũ không có số đếm thì không bịa ra', async () => {
+  const { before, ...old } = JSON.parse((await start()).externalId)
+  expect(before).toBeDefined()
+  hermes.state.counted = counted(10, 5)
+  expect(await used(JSON.stringify(old))).toBeNull()
+})
+
+it('địa chỉ tự nhập: đổi mô hình được, còn rời đi thì báo trước là sẽ mất', async () => {
+  hermes.state.model = { provider: 'custom', model: 'c1' }
+  const set = (provider: string, model: string, confirmed = false) =>
+    hermesAdapter.models?.set(endpoint, { provider, model, confirmed })
+  expect(await set('custom', 'c2')).toBeNull()
+  expect(hermes.state.model.model).toBe('c2')
+  expect(await set('nha-a', 'm1')).toContain('hermes model')
+  expect(hermes.state.model.model).toBe('c2')
+  expect(await set('nha-a', 'm1', true)).toBeNull()
+  expect(hermes.state.model.model).toBe('m1')
+})

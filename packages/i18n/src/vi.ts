@@ -5,8 +5,18 @@ import { connect } from './vi/connect'
 import { log } from './vi/log'
 import { setup } from './vi/setup'
 import { signIn } from './vi/sign-in'
+import { usage } from './vi/usage'
 
 /** Tiếng Việt là bản gốc. Các ngôn ngữ khác phải có đủ đúng những khóa này. */
-export const vi = { ...chat, ...admin, ...setup, ...accounts, ...log, ...signIn, ...connect }
+export const vi = {
+  ...chat,
+  ...admin,
+  ...setup,
+  ...accounts,
+  ...log,
+  ...signIn,
+  ...connect,
+  ...usage,
+}
 
 export type MessageKey = keyof typeof vi

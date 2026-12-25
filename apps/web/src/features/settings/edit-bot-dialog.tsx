@@ -9,9 +9,11 @@ import { useTask } from '../../lib/use-task'
 import { PeoplePicker } from '../accounts/people-picker'
 import { FormError } from '../auth/form-error'
 import { Section } from '../room/section'
+import { BotUsageView } from '../usage/bot-usage'
 import { BotLookFields, trimmed } from './bot-look-fields'
 import { BotTokenCard } from './bot-token'
 import { InstructionsField } from './instructions-field'
+import { ModelField } from './model-field'
 import { ScreenField } from './screen-field'
 import { SkillList } from './skill-list'
 import { VoiceField } from './voice-field'
@@ -146,6 +148,9 @@ export function EditBotDialog({
           />
           <p className="text-[13px] text-muted min-[600px]:col-span-2">{t('bots.reactionHint')}</p>
         </div>
+        <Section title={t('model.title')} icon="server">
+          <ModelField agent={agent} />
+        </Section>
         <Section title={t('bots.instructions')} icon="text">
           <InstructionsField agentId={agent.id} />
         </Section>
@@ -160,6 +165,9 @@ export function EditBotDialog({
         </Section>
         <Section title={t('token.title')} icon="key">
           <BotTokenCard agentId={agent.id} />
+        </Section>
+        <Section title={t('usage.title')} icon="poll">
+          <BotUsageView agentId={agent.id} />
         </Section>
         <Switch label={t('bots.enabled')} checked={enabled} onChange={setEnabled} />
         <FormError message={problem ? describeError(t, problem) : undefined} />

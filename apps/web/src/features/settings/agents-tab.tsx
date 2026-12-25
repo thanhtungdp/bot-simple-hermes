@@ -7,6 +7,7 @@ import { useLocale } from '../../app/locale'
 import { api } from '../../lib/api'
 import { describeError } from '../../lib/describe-error'
 import { MakeBotsDialog } from '../bots/make-bots-dialog'
+import { UsageCard } from '../usage/usage-card'
 import { Card } from './card'
 import { CreateBotDialog } from './create-bot-dialog'
 import { EditBotDialog } from './edit-bot-dialog'
@@ -125,6 +126,7 @@ export function AgentsTab() {
           ))}
         </ul>
       </Card>
+      {agents.length > 0 && <UsageCard agents={agents} />}
       {(open?.type === 'connect' || open?.type === 'reconnect') && (
         <ServerDialog
           server={open.type === 'reconnect' ? open.server : undefined}
