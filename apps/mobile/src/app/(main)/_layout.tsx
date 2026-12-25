@@ -6,6 +6,7 @@ import { CallBar, CallPanel } from '../../features/call/call-panel'
 import { CallProvider, useCall } from '../../features/call/call-provider'
 import { HoldMenu } from '../../features/chat/hold-menu'
 import { ListPane } from '../../features/list/list-pane'
+import { NewMenu } from '../../features/list/new-menu'
 import { usePushBridge } from '../../features/notifications/use-push-bridge'
 import { ChatProvider } from '../../state/chat'
 import { usePanes } from '../../state/panes'
@@ -79,6 +80,7 @@ export default function Main() {
           <UnderCall>
             <Panes />
           </UnderCall>
+          <NewMenu />
           <HoldMenu />
           <CallPanel />
         </Backdrop>

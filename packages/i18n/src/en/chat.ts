@@ -325,6 +325,8 @@ export const chat = {
   'approvals.for': '{name} asked: {task}',
   'approval.waitManager': 'Waiting for an admin to approve.',
   'approval.waitRequester': 'Waiting for the person who asked.',
+  'chat.newDirect': 'Direct message',
+  'chat.newGroup': 'New group',
   'chat.new': 'New message',
   'person.info': 'Details',
   'person.openPanel': 'Open details',

@@ -321,6 +321,8 @@ export const chat = {
   'approvals.for': '{name} giao: {task}',
   'approval.waitManager': 'Đang chờ quản trị duyệt.',
   'approval.waitRequester': 'Đang chờ người giao việc trả lời.',
+  'chat.newDirect': 'Nhắn 1:1',
+  'chat.newGroup': 'Tạo nhóm',
   'chat.new': 'Tin nhắn mới',
   'person.info': 'Thông tin',
   'person.openPanel': 'Mở thông tin',

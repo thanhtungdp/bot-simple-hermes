@@ -1,5 +1,5 @@
 import { api } from '@simple/chat-core'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { BackHandler, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -8,12 +8,9 @@ import { useGo } from '../../lib/go'
 import { useTask } from '../../lib/use-task'
 import { useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
-import { useMe } from '../../state/session'
-import { makeStyles, useLook } from '../../state/theme'
+import { makeStyles } from '../../state/theme'
 import { Button } from '../../ui/button'
 import { Field } from '../../ui/field'
-import { Icon } from '../../ui/icon'
-import { Press } from '../../ui/press'
 import { BottomBar, Screen } from '../../ui/screen'
 import { Txt } from '../../ui/text'
 import { ContactList, Face } from '../people/contact-list'
@@ -23,22 +20,7 @@ import { type Contact, idsOf, useContacts } from '../people/use-contacts'
 
 type Step = 'one' | 'pick' | 'name'
 
-const useStyles = makeStyles((look) => ({
-  group: {
-    height: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 14,
-  },
-  disc: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: look.accent,
-  },
+const useStyles = makeStyles(() => ({
   naming: {
     width: '100%',
     maxWidth: 640,
@@ -106,25 +88,23 @@ export function NewChatScreen() {
   const engine = useEngine()
   const act = useAct()
   const go = useGo()
-  const look = useLook()
-  const styles = useStyles()
   const { bottom } = useSafeAreaInsets()
   const contacts = useContacts()
-  const mayGroup = useMe().permissions.includes('channels.create')
-  const [step, setStep] = useState<Step>('one')
+  const { group } = useLocalSearchParams<{ group?: string }>()
+  const [step, setStep] = useState<Step>(group ? 'pick' : 'one')
   const [picked, setPicked] = useState<readonly Contact[]>([])
   const [title, setTitle] = useState('')
   const { busy, run } = useTask()
   const name = title.trim()
 
   const back = () => {
-    if (step === 'one') router.back()
-    else setStep(step === 'name' ? 'pick' : 'one')
+    if (step === 'name') setStep('pick')
+    else router.back()
   }
   useEffect(() => {
-    if (step === 'one') return
+    if (step !== 'name') return
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
-      setStep(step === 'name' ? 'pick' : 'one')
+      setStep('pick')
       return true
     })
     return () => handler.remove()
@@ -170,7 +150,7 @@ export function NewChatScreen() {
   }
   const picking = step === 'pick'
   return (
-    <Screen fill title={t(picking ? 'channel.pick' : 'chat.new')} onBack={back}>
+    <Screen fill title={t(picking ? 'channel.pick' : 'chat.newDirect')} onBack={back}>
       <ContactList
         {...contacts}
         {...(picking && { picked })}
@@ -178,19 +158,6 @@ export function NewChatScreen() {
         onPress={choose}
         empty={t('chat.noResult')}
         bottom={picking ? 12 : bottom + 12}
-        lead={
-          !picking &&
-          mayGroup && (
-            <Press onPress={() => setStep('pick')} style={styles.group}>
-              <View style={styles.disc}>
-                <Icon name="users" color={look.onAccent} />
-              </View>
-              <Txt weight={700} tone="accent">
-                {t('channel.create')}
-              </Txt>
-            </Press>
-          )
-        }
       />
       {picking && (
         <BottomBar>

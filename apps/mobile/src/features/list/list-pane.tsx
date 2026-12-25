@@ -11,7 +11,6 @@ import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles } from '../../state/theme'
-import { IconButton } from '../../ui/button'
 import { BotFace, PersonFace } from '../../ui/faces'
 import { Press } from '../../ui/press'
 import { SearchBox } from '../../ui/search-box'
@@ -19,6 +18,7 @@ import { ActionRow, Sheet } from '../../ui/sheet'
 import { Txt } from '../../ui/text'
 import { UpdateBar } from '../../ui/update-bar'
 import { ConversationRow, ROW_HEIGHT } from './conversation-row'
+import { NewButton } from './new-menu'
 import { SimpleRow } from './simple-row'
 import { type ListRow, useRows } from './use-rows'
 
@@ -137,7 +137,7 @@ export function ListPane() {
         <Txt size={26} weight={700} style={{ flex: 1 }} accessibilityRole="header">
           {t('nav.chat')}
         </Txt>
-        <IconButton icon="plus" label={t('chat.new')} onPress={() => router.push('/new')} />
+        <NewButton />
       </View>
       <SearchBox
         label={t('chat.search')}
