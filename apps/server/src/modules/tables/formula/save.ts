@@ -3,10 +3,11 @@ import type { Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
 import { AppError } from '../../../kernel/errors'
 import type { Principal } from '../../../kernel/principal'
-import { reachableBases } from '../access'
+import { levelIn, reachableBases } from '../access'
 import { columnOf, type StoredField, storeOf } from '../columns'
 import { type LoadedTable, readFields } from '../tables.repo'
 import { displayValue, loadDirectory, type StoredValue } from '../values'
+import { isVeiled, NO_VEIL } from '../veil'
 import { type Compiled, FormulaError, type Node } from './ast'
 import { checkFormula, scopeOf } from './load'
 import { parseFormula } from './parse'
@@ -15,13 +16,24 @@ type Owner = Pick<LoadedTable, 'id' | 'fields'>
 
 /** Chỉ đi được sang những bảng mà người viết công thức xem được. */
 export async function scopeFor(tx: Tx, principal: Principal, table: Owner) {
-  const bases = new Set((await reachableBases(tx, principal)).map(({ id }) => id))
-  return scopeOf(tx, readFields, table, (baseId) => bases.has(baseId))
+  const bases = new Map((await reachableBases(tx, principal)).map((base) => [base.id, base]))
+  const veil = [...bases.values()][0]?.veil ?? NO_VEIL
+  const canUse = (field: Pick<StoredField, 'id' | 'tableId' | 'uses'>) => !isVeiled(veil, field)
+  const { fields, routes } = await scopeOf(tx, readFields, table, ({ id, baseId }) => {
+    const base = bases.get(baseId)
+    return base !== undefined && levelIn(base, id) !== 'none'
+  })
+  const shown = routes.map((route) => ({ ...route, fields: route.fields.filter(canUse) }))
+  return { scope: { fields, routes: shown }, canUse }
 }
 
 async function read(tx: Tx, principal: Principal, table: Owner, text: string, selfId?: string) {
-  const node = parseFormula(text, await scopeFor(tx, principal, table))
-  return { node, compiled: await checkFormula(tx, readFields, table.fields, node, selfId) }
+  const { scope, canUse } = await scopeFor(tx, principal, table)
+  const node = parseFormula(text, scope)
+  return {
+    node,
+    compiled: await checkFormula(tx, readFields, table.fields, node, { selfId, canUse }),
+  }
 }
 
 /** Đọc công thức để lưu. Sai thì báo lỗi bằng câu dễ hiểu. */
@@ -84,7 +96,7 @@ export async function tryFormula(
 
 /** Các cột đưa vào công thức được, để người viết chọn thay vì gõ. */
 export async function formulaColumns(tx: Tx, principal: Principal, table: Owner, selfId?: string) {
-  const { fields, routes } = await scopeFor(tx, principal, table)
+  const { fields, routes } = (await scopeFor(tx, principal, table)).scope
   const usable = ({ id, type }: StoredField) =>
     id !== selfId && !['link', 'person', 'file', 'image', 'images'].includes(type)
   return [

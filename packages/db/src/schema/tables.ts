@@ -144,6 +144,40 @@ export const dataRowRules = pgTable(
   ],
 )
 
+/** Mức riêng của một nhóm ở một bảng, thay cho mức của cả bộ. Không có dòng nào thì theo bộ. */
+export const dataTableRules = pgTable(
+  'data_table_rules',
+  {
+    tableId: tableId(),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => permissionGroups.id, { onDelete: 'cascade' }),
+    level: text('level', { enum: ['none', 'read', 'edit'] }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tableId, t.groupId] }),
+    index('data_table_rules_group_idx').on(t.groupId),
+  ],
+)
+
+/** Cột mà nhóm này không thấy, hoặc chỉ được xem. Không có dòng nào thì theo bảng. */
+export const dataFieldRules = pgTable(
+  'data_field_rules',
+  {
+    fieldId: uuid('field_id')
+      .notNull()
+      .references(() => dataFields.id, { onDelete: 'cascade' }),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => permissionGroups.id, { onDelete: 'cascade' }),
+    level: text('level', { enum: ['none', 'read'] }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.fieldId, t.groupId] }),
+    index('data_field_rules_group_idx').on(t.groupId),
+  ],
+)
+
 export const dataViews = pgTable(
   'data_views',
   {
@@ -224,7 +258,9 @@ export const dataChanges = pgTable(
     actorName: text('actor_name').notNull(),
     /** Tên người đã nhờ bot làm việc này. */
     askedBy: text('asked_by'),
-    changes: jsonb('changes').$type<{ field: string; from: string; to: string }[]>().notNull(),
+    changes: jsonb('changes')
+      .$type<{ id?: string; field: string; from: string; to: string }[]>()
+      .notNull(),
     createdAt: createdAt(),
   },
   (t) => [index('data_changes_record_idx').on(t.recordId, t.id)],

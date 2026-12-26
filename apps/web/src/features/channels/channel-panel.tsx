@@ -128,16 +128,13 @@ export function ChannelPanel({
         name={title}
         detail={t('channel.size', { people: conversation.memberCount, bots: agents.length })}
         aside={
-          <span className="flex shrink-0">
-            {canManage && (
-              <IconButton
-                icon="pencil"
-                label={t('channel.rename')}
-                onClick={() => setOpen('rename')}
-              />
-            )}
-            <IconButton icon="plus" label={t('channel.add')} onClick={() => setOpen('add')} />
-          </span>
+          canManage && (
+            <IconButton
+              icon="pencil"
+              label={t('channel.rename')}
+              onClick={() => setOpen('rename')}
+            />
+          )
         }
         onClose={onClose}
         footer={footer}
@@ -148,6 +145,7 @@ export function ChannelPanel({
           icon="users"
           count={conversation.memberCount + agents.length}
           startOpen
+          action={{ icon: 'plus', label: t('channel.add'), onClick: () => setOpen('add') }}
         >
           {agents.length === 0 && <p className="mb-1 text-sm text-muted">{t('channel.noBots')}</p>}
           <ul className="-mx-2">

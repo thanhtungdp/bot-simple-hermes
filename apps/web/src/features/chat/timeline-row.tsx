@@ -25,7 +25,6 @@ import { PendingQuote, QuoteBlock } from './quote'
 import { ReviewBar } from './review-bar'
 import { RunSteps } from './run-steps'
 import { ActivityRow, ThreadLink } from './thread-link'
-import { Translation } from './translation'
 import { useAgentLook } from './use-agent-look'
 
 /** Tin của mình có thêm dấu đang gửi hoặc đã gửi, rộng y nhau nên lúc gửi xong không bị nhích chỗ. */
@@ -101,7 +100,7 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
         {!ended && run.status !== 'waiting' && <Dots />}
       </p>
       {run.error && <p className="text-[0.93em]">{run.error}</p>}
-      <RunSteps steps={run.steps} startOpen={!ended} />
+      <RunSteps steps={run.steps} />
       {live?.text && (
         <div className="mt-1 border-t border-line pt-2">
           <BotText text={live.start > 0 ? `… ${live.text}` : live.text} />
@@ -214,7 +213,6 @@ function MessageRow({
         {files.length > 0 && <MessageFiles files={files} mine />}
         {message.erased && <Erased />}
         <MentionText text={text} mentions={message.mentions} />
-        <Translation message={message} />
         <Time at={message.createdAt} spoken={message.spoken} state="check" />
       </MyRow>
     ) : (
@@ -230,7 +228,7 @@ function MessageRow({
         corner={corner}
       >
         {quote}
-        {run && <RunSteps steps={run.steps} startOpen={false} />}
+        {run && <RunSteps steps={run.steps} />}
         {message.erased && <Erased />}
         {sender.kind === 'agent' ? (
           <BotText text={text} />
@@ -239,7 +237,6 @@ function MessageRow({
             <MentionText text={text} mentions={message.mentions} />
           </span>
         )}
-        <Translation message={message} />
         {files.length > 0 && (
           <div className={text ? 'mt-2' : undefined}>
             <MessageFiles files={files} mine={false} />

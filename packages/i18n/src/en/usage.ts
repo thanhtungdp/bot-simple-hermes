@@ -42,6 +42,6 @@ export const usage = {
   'usage.unknownModel': 'Not counted',
   'usage.partial':
     'Tokens were counted for {counted} of {runs} runs. Runs before version 0.16, interrupted runs and API server connections have no count.',
-  'usage.scope': 'Live voice calls, translations and bot drafting are not included.',
+  'usage.scope': 'Live voice calls and bot drafting are not included.',
   'usage.openBot': 'Usage of {name}',
 } as const

@@ -32,6 +32,7 @@ export interface Target {
 }
 type Action = 'created' | 'updated' | 'deleted' | 'restored'
 interface Change {
+  id: string
   field: string
   from: string
   to: string
@@ -115,7 +116,7 @@ async function insertLinks(
 /** Dòng mới chưa ghi ai phụ trách thì ghi là của người thêm, để họ còn thấy nó. */
 function fillOwn(table: LoadedTable, cells: readonly Cells[], own: readonly OwnValue[]) {
   const [first] = own
-  const fields = new Map(table.fields.map((field) => [field.id, field]))
+  const fields = new Map(table.all.map((field) => [field.id, field]))
   const field = first && fields.get(first.fieldId)
   if (!field) return
   for (const { values } of cells) {
@@ -137,7 +138,7 @@ export async function createRecords(
   const cells = await readCells(ctx.tx, ctx.principal, target, inputs, skipped)
   fillOwn(table, cells, await ownValues(ctx.tx, ctx.principal, table.id))
   const ids = cells.map(() => uuidv7())
-  const fields = table.fields.filter(({ column }) => column)
+  const fields = table.all.filter(({ column }) => column)
   const columns = fields.map(({ column }) => sql.identifier(column ?? ''))
   const arrays = fields.map((field) =>
     arrayOf(
@@ -229,7 +230,7 @@ async function writeValues(
     await keepInside(
       ctx.tx.execute(sql`
       update ${storeOf(table.id)} t set ${sql.join(sets, sql`, `)}, updated_at = now(),
-        search = ${searchText(table.fields, partOf)}
+        search = ${searchText(table.all, partOf)}
       from unnest(${sql.join([sql`${sql.param(rows.map(({ id }) => id))}::uuid[]`, ...arrays], sql`, `)})
         as v(${sql.join([sql`id`, ...names], sql`, `)})
       where t.id = v.id`),
@@ -274,7 +275,7 @@ export async function updateRecords(
   const changes = new Map<string, Change[]>()
   const touchedFields = new Map<string, string[]>()
   const note = (id: string, field: StoredField, from: string, to: string) => {
-    changes.set(id, [...(changes.get(id) ?? []), { field: field.name, from, to }])
+    changes.set(id, [...(changes.get(id) ?? []), { id: field.id, field: field.name, from, to }])
     touchedFields.set(id, [...(touchedFields.get(id) ?? []), field.id])
   }
   const valueEdits: { id: string; values: Cells['values'] }[] = []

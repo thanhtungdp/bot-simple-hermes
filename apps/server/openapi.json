@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.38.0"
+    "version": "0.39.0"
   },
   "security": [
     {
@@ -16056,7 +16056,7 @@
                           },
                           "partial": {
                             "type": "boolean",
-                            "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                            "description": "Chỉ thấy một phần dữ liệu, nên không đổi được cấu trúc"
                           },
                           "tables": {
                             "type": "array",
@@ -16469,7 +16469,7 @@
                     },
                     "partial": {
                       "type": "boolean",
-                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                      "description": "Chỉ thấy một phần dữ liệu, nên không đổi được cấu trúc"
                     },
                     "tables": {
                       "type": "array",
@@ -16892,7 +16892,7 @@
                     },
                     "partial": {
                       "type": "boolean",
-                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                      "description": "Chỉ thấy một phần dữ liệu, nên không đổi được cấu trúc"
                     },
                     "tables": {
                       "type": "array",
@@ -17312,7 +17312,7 @@
                     },
                     "partial": {
                       "type": "boolean",
-                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                      "description": "Chỉ thấy một phần dữ liệu, nên không đổi được cấu trúc"
                     },
                     "tables": {
                       "type": "array",
@@ -17591,6 +17591,71 @@
                               "additionalProperties": false
                             },
                             "description": "Bảng không có mặt ở đây thì nhóm thấy mọi dòng"
+                          },
+                          "limits": {
+                            "type": "object",
+                            "properties": {
+                              "tables": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "tableId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read",
+                                        "edit"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "tableId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: nhóm không biết là có bảng này"
+                              },
+                              "fields": {
+                                "maxItems": 1000,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fieldId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "fieldId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: ẩn hẳn cột, kể cả các cột công thức tính từ nó"
+                              }
+                            },
+                            "required": [
+                              "tables",
+                              "fields"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -17598,7 +17663,8 @@
                           "name",
                           "isDefault",
                           "level",
-                          "rules"
+                          "rules",
+                          "limits"
                         ],
                         "additionalProperties": false
                       }
@@ -17863,6 +17929,71 @@
                               "additionalProperties": false
                             },
                             "description": "Bảng không có mặt ở đây thì nhóm thấy mọi dòng"
+                          },
+                          "limits": {
+                            "type": "object",
+                            "properties": {
+                              "tables": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "tableId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read",
+                                        "edit"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "tableId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: nhóm không biết là có bảng này"
+                              },
+                              "fields": {
+                                "maxItems": 1000,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fieldId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "fieldId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: ẩn hẳn cột, kể cả các cột công thức tính từ nó"
+                              }
+                            },
+                            "required": [
+                              "tables",
+                              "fields"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -17870,7 +18001,8 @@
                           "name",
                           "isDefault",
                           "level",
-                          "rules"
+                          "rules",
+                          "limits"
                         ],
                         "additionalProperties": false
                       }
@@ -18137,6 +18269,71 @@
                               "additionalProperties": false
                             },
                             "description": "Bảng không có mặt ở đây thì nhóm thấy mọi dòng"
+                          },
+                          "limits": {
+                            "type": "object",
+                            "properties": {
+                              "tables": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "tableId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read",
+                                        "edit"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "tableId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: nhóm không biết là có bảng này"
+                              },
+                              "fields": {
+                                "maxItems": 1000,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fieldId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "fieldId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: ẩn hẳn cột, kể cả các cột công thức tính từ nó"
+                              }
+                            },
+                            "required": [
+                              "tables",
+                              "fields"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -18144,7 +18341,364 @@
                           "name",
                           "isDefault",
                           "level",
-                          "rules"
+                          "rules",
+                          "limits"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "agents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "read",
+                                  "edit"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "groups",
+                    "agents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bases/{id}/groups/{groupId}/limits": {
+      "patch": {
+        "operationId": "bases.setLimits",
+        "summary": "Đặt mức riêng của một nhóm ở từng bảng, từng cột: không thấy, chỉ xem, hoặc sửa. Danh sách gửi lên thay cho danh sách cũ. Ở nhiều nhóm thì theo nhóm được nhiều nhất",
+        "tags": [
+          "bases"
+        ],
+        "x-permission": "data.build",
+        "x-emits": [
+          "table.changed"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tables": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "tableId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "read",
+                            "edit"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tableId",
+                        "level"
+                      ]
+                    },
+                    "description": "none: nhóm không biết là có bảng này"
+                  },
+                  "fields": {
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fieldId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "read"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "fieldId",
+                        "level"
+                      ]
+                    },
+                    "description": "none: ẩn hẳn cột, kể cả các cột công thức tính từ nó"
+                  }
+                },
+                "required": [
+                  "tables",
+                  "fields"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "isDefault": {
+                            "type": "boolean"
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "read",
+                                  "edit"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rules": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "tableId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "fieldId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "Cột người hoặc cột lựa chọn"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Mã lựa chọn. Trống với cột người: chính người đang xem"
+                                }
+                              },
+                              "required": [
+                                "tableId",
+                                "fieldId",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Bảng không có mặt ở đây thì nhóm thấy mọi dòng"
+                          },
+                          "limits": {
+                            "type": "object",
+                            "properties": {
+                              "tables": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "tableId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read",
+                                        "edit"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "tableId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: nhóm không biết là có bảng này"
+                              },
+                              "fields": {
+                                "maxItems": 1000,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fieldId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "level": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "read"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "fieldId",
+                                    "level"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "none: ẩn hẳn cột, kể cả các cột công thức tính từ nó"
+                              }
+                            },
+                            "required": [
+                              "tables",
+                              "fields"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "isDefault",
+                          "level",
+                          "rules",
+                          "limits"
                         ],
                         "additionalProperties": false
                       }
@@ -18575,6 +19129,10 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Cột đầu tiên là tên của dòng"
+                          },
+                          "locked": {
+                            "type": "boolean",
+                            "description": "Bên đang gọi chỉ được xem cột này"
                           }
                         },
                         "required": [
@@ -18587,7 +19145,8 @@
                           "due",
                           "auto",
                           "formula",
-                          "position"
+                          "position",
+                          "locked"
                         ],
                         "additionalProperties": false
                       }
@@ -19318,6 +19877,10 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Cột đầu tiên là tên của dòng"
+                          },
+                          "locked": {
+                            "type": "boolean",
+                            "description": "Bên đang gọi chỉ được xem cột này"
                           }
                         },
                         "required": [
@@ -19330,7 +19893,8 @@
                           "due",
                           "auto",
                           "formula",
-                          "position"
+                          "position",
+                          "locked"
                         ],
                         "additionalProperties": false
                       }
@@ -20282,6 +20846,10 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Cột đầu tiên là tên của dòng"
+                          },
+                          "locked": {
+                            "type": "boolean",
+                            "description": "Bên đang gọi chỉ được xem cột này"
                           }
                         },
                         "required": [
@@ -20294,7 +20862,8 @@
                           "due",
                           "auto",
                           "formula",
-                          "position"
+                          "position",
+                          "locked"
                         ],
                         "additionalProperties": false
                       }
@@ -20924,6 +21493,10 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Cột đầu tiên là tên của dòng"
+                          },
+                          "locked": {
+                            "type": "boolean",
+                            "description": "Bên đang gọi chỉ được xem cột này"
                           }
                         },
                         "required": [
@@ -20936,7 +21509,8 @@
                           "due",
                           "auto",
                           "formula",
-                          "position"
+                          "position",
+                          "locked"
                         ],
                         "additionalProperties": false
                       }
@@ -21568,6 +22142,10 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Cột đầu tiên là tên của dòng"
+                    },
+                    "locked": {
+                      "type": "boolean",
+                      "description": "Bên đang gọi chỉ được xem cột này"
                     }
                   },
                   "required": [
@@ -21580,7 +22158,8 @@
                     "due",
                     "auto",
                     "formula",
-                    "position"
+                    "position",
+                    "locked"
                   ],
                   "additionalProperties": false
                 }
@@ -21982,6 +22561,10 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Cột đầu tiên là tên của dòng"
+                    },
+                    "locked": {
+                      "type": "boolean",
+                      "description": "Bên đang gọi chỉ được xem cột này"
                     }
                   },
                   "required": [
@@ -21994,7 +22577,8 @@
                     "due",
                     "auto",
                     "formula",
-                    "position"
+                    "position",
+                    "locked"
                   ],
                   "additionalProperties": false
                 }
@@ -22367,6 +22951,10 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Cột đầu tiên là tên của dòng"
+                    },
+                    "locked": {
+                      "type": "boolean",
+                      "description": "Bên đang gọi chỉ được xem cột này"
                     }
                   },
                   "required": [
@@ -22379,7 +22967,8 @@
                     "due",
                     "auto",
                     "formula",
-                    "position"
+                    "position",
+                    "locked"
                   ],
                   "additionalProperties": false
                 }
@@ -35305,7 +35894,7 @@
                     },
                     "partial": {
                       "type": "boolean",
-                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                      "description": "Chỉ thấy một phần dữ liệu, nên không đổi được cấu trúc"
                     },
                     "tables": {
                       "type": "array",
@@ -42942,7 +43531,7 @@
     "/v1/messages/{messageId}/translate": {
       "post": {
         "operationId": "chat.translate",
-        "summary": "Dịch một tin nhắn bằng mô hình của máy chủ bot",
+        "summary": "Dịch một tin nhắn bằng mô hình của máy chủ bot. Sẽ ngừng, đừng dùng cho việc mới",
         "tags": [
           "chat"
         ],

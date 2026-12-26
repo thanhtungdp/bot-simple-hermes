@@ -18,6 +18,7 @@ import {
   isTextual,
   readValue,
   type StoredField,
+  searchText,
   sortKey,
 } from '../tables'
 
@@ -25,6 +26,8 @@ export interface FilterContext {
   fields: readonly StoredField[]
   directory: Directory
   today: string
+  /** Có cột bị che với người gọi, nên ô tìm phải bỏ qua chữ của những cột đó. */
+  veiled?: boolean
 }
 
 const COMPARE = { gt: '>', gte: '>=', lt: '<', lte: '<=' } as const
@@ -177,7 +180,13 @@ export function whereOf(
     const own = sql.join(
       words.map((word) => {
         const seqs = autoSeqs(context.fields, word)
-        const inText = sql`t.search like ${likePattern(word)}`
+        const pattern = likePattern(word)
+        // `t.search` gồm cả cột bị che: dùng nó để tìm nhanh, rồi xét lại chỉ trên cột được xem.
+        const inText = context.veiled
+          ? sql`(t.search like ${pattern} and ${searchText(context.fields, (field) =>
+              columnOf(field, 't.'),
+            )} like ${pattern})`
+          : sql`t.search like ${pattern}`
         return seqs.length > 0
           ? sql`(${inText} or t.seq = any(${sql.param(seqs)}::bigint[]))`
           : inText

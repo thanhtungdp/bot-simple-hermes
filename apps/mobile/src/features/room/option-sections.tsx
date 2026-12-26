@@ -4,14 +4,13 @@ import type { Conversation } from '@simple/contracts'
 import { MESSAGE_TTLS } from '@simple/contracts/limits'
 import { View } from 'react-native'
 import { useAct } from '../../lib/act'
-import { useChat, useEngine } from '../../state/chat'
+import { useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
 import { Choices } from '../../ui/choices'
 import { Picker } from '../../ui/picker'
 import { Txt } from '../../ui/text'
-import { Toggle } from '../../ui/toggle'
 import { Pattern } from '../../ui/wall'
 import { Section } from './section'
 
@@ -41,27 +40,18 @@ function Sample({ wallpaper }: { wallpaper: string | null | undefined }) {
   )
 }
 
-/** Dịch tin nhận được, hình nền chỉ mình thấy, và tin tự xóa. */
+/** Hình nền chỉ mình thấy, và tin tự xóa. */
 export function OptionSections({ conversation }: { conversation: Conversation }) {
   const { t, locale } = useLocale()
   const engine = useEngine()
   const act = useAct()
   const me = useMe()
   const { id, ttlHours, peer, wallpaper } = conversation
-  const translating = useChat((state) => state.autoTranslate.includes(id))
   const canManage = Boolean(peer) || canManageChannel(me, conversation)
   const change = (task: () => Promise<Conversation>) =>
     void act(() => engine.changeConversation(task()))
   return (
     <>
-      <Section title={t('translate.title')} icon="translate">
-        <Toggle
-          label={t('translate.auto')}
-          hint={t('translate.hint')}
-          value={translating}
-          onChange={(on) => engine.translator.setAuto(id, on)}
-        />
-      </Section>
       <Section title={t('wallpaper.title')} icon="palette">
         <Txt size={13} tone="muted">
           {t('wallpaper.roomHint')}

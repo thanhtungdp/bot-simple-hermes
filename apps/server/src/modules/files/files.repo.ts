@@ -34,14 +34,19 @@ export const toFileInfo = (row: FileRow): FileInfo => ({
 })
 
 /**
- * File trong mục Dữ liệu: ai xem được bộ chứa bảng thì xem được file. Người chỉ thấy một phần dòng thì
- * chỉ xem được file nằm trong dòng đó, và file chính họ vừa tải lên.
+ * File trong mục Dữ liệu: ai xem được bộ chứa bảng thì xem được file. Người chỉ thấy một phần thì chỉ
+ * xem được file nằm trong dòng và cột họ thấy, và file chính họ vừa tải lên.
  */
 export async function readableInTables({ tx, principal }: OperationContext) {
   if (!principal.permissions.has('data.read')) return undefined
   const bases = await reachableBases(tx, principal)
   if (bases.length === 0) return undefined
-  const partial = bases.flatMap(({ id, partial: some }) => (some ? [id] : []))
+  const partial = bases.flatMap(({ id, partial: some, narrowed }) => (some || narrowed ? [id] : []))
+  const veil = bases[0]?.veil
+  const shut = <K>(levels: ReadonlyMap<K, string> = new Map()) =>
+    [...levels].flatMap(([id, level]) => (level === 'none' ? [id] : []))
+  const shutTables = shut(veil?.tables)
+  const shutFields = shut(veil?.fields)
   const { userId } = principal
   const inBases = exists(
     tx
@@ -55,6 +60,7 @@ export async function readableInTables({ tx, principal }: OperationContext) {
             dataTables.baseId,
             bases.map(({ id }) => id),
           ),
+          shutTables.length > 0 ? notInArray(dataTables.id, shutTables) : undefined,
           partial.length > 0 && userId
             ? or(
                 notInArray(dataTables.baseId, partial),
@@ -66,6 +72,9 @@ export async function readableInTables({ tx, principal }: OperationContext) {
                     .where(
                       and(
                         eq(dataLinks.toId, files.id),
+                        shutFields.length > 0
+                          ? notInArray(dataLinks.fieldId, shutFields)
+                          : undefined,
                         seesRow(userId, dataTables.id, dataLinks.fromId),
                       ),
                     ),

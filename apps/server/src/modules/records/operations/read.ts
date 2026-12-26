@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { loadTable } from '../../tables'
+import { seenChanges } from '../history'
 import { findPage, findRows, isVisible, readRecord } from '../records.repo'
 import { findRelated } from '../related'
 import { summarize } from '../summary'
@@ -73,7 +74,7 @@ export const recordHistory = defineOperation({
   http: { method: 'GET', path: '/v1/tables/:tableId/records/:id/history' },
   mcp: { expose: true },
   handler: async ({ tx, principal }, { tableId, id, before, limit }) => {
-    await loadTable(tx, principal, tableId)
+    const table = await loadTable(tx, principal, tableId)
     // Dòng ngoài phần được xem thì lịch sử của nó cũng vậy. Dòng trong thùng rác vẫn đọc được.
     if (principal.userId && !(await isVisible(tx, tableId, id))) throw notFound('dòng')
     const rows = await tx
@@ -88,7 +89,14 @@ export const recordHistory = defineOperation({
       )
       .orderBy(desc(dataChanges.id))
       .limit(limit)
-    return { items: rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })) }
+    const canSee = await seenChanges(tx, principal, table)
+    return {
+      items: rows.map((row) => ({
+        ...row,
+        changes: row.changes.filter(canSee).map(({ field, from, to }) => ({ field, from, to })),
+        createdAt: row.createdAt.toISOString(),
+      })),
+    }
   },
 })
 

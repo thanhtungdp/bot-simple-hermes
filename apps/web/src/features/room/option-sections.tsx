@@ -1,8 +1,8 @@
 import { api, canManageChannel, describeError } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { MESSAGE_TTLS } from '@simple/contracts/limits'
-import { Select, Switch, toast } from '@simple/ui-web'
-import { useChat, useEngine } from '../../app/chat-provider'
+import { Select, toast } from '@simple/ui-web'
+import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { WallpaperCards } from '../settings/wallpaper-cards'
@@ -29,13 +29,12 @@ function RoomWallpaper({ conversation: { id, wallpaper } }: { conversation: Conv
   )
 }
 
-/** Dịch tin nhận được, hình nền, và tin tự xóa. */
+/** Hình nền, và tin tự xóa. */
 export function OptionSections({ conversation }: { conversation: Conversation }) {
   const { t } = useLocale()
   const engine = useEngine()
   const me = useMe()
   const { id, ttlHours, peer } = conversation
-  const translating = useChat((state) => state.autoTranslate.includes(id))
   const canManage = Boolean(peer) || canManageChannel(me, conversation)
 
   const setTtl = async (value: string) => {
@@ -48,14 +47,6 @@ export function OptionSections({ conversation }: { conversation: Conversation })
   }
   return (
     <>
-      <Section title={t('translate.title')} icon="translate">
-        <Switch
-          label={t('translate.auto')}
-          checked={translating}
-          onChange={(on) => engine.translator.setAuto(id, on)}
-        />
-        <p className="mt-1 text-[13px] text-muted">{t('translate.hint')}</p>
-      </Section>
       <Section title={t('wallpaper.title')} icon="palette">
         <RoomWallpaper conversation={conversation} />
       </Section>

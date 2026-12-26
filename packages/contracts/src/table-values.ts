@@ -133,6 +133,9 @@ export type LookIcon = (typeof LOOK_ICONS)[number]
 /** Cột do máy tự điền, không ai ghi vào được. */
 export const COMPUTED_TYPES: readonly FieldType[] = ['auto', 'formula']
 export const isComputed = (type: FieldType) => COMPUTED_TYPES.includes(type)
+/** Người đang xem không sửa được ô ở cột này, dù được sửa bảng. */
+export const isFixed = ({ type, locked }: { type: FieldType; locked?: boolean }) =>
+  locked === true || isComputed(type)
 
 /** Kết quả của một công thức là một trong các loại này. */
 export const FORMULA_RESULTS = ['number', 'money', 'text', 'date', 'check'] as const

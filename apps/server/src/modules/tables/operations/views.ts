@@ -6,7 +6,7 @@ import { AppError, notFound } from '../../../kernel/errors'
 import { defineOperation, type OperationContext } from '../../../kernel/operation'
 import { announce } from '../announce'
 import { findViews, insertView, loadTable, toView } from '../tables.repo'
-import { viewConfig } from '../view-config'
+import { keepUnseen, viewConfig, viewFor } from '../view-config'
 
 const Name = z.string().trim().min(1).max(80)
 const MAX_VIEWS = 50
@@ -66,13 +66,17 @@ export const updateView = defineOperation({
       .update(dataViews)
       .set({
         name: name ?? view.name,
-        config: viewConfig(view.type, config ?? {}, table.fields, view.config),
+        config: keepUnseen(
+          table,
+          view.config,
+          viewConfig(view.type, config ?? {}, table.fields, view.config, table.all),
+        ),
       })
       .where(eq(dataViews.id, id))
       .returning()
     if (!row) throw notFound('cách xem')
     await announce(ctx, { baseId: table.baseId, tableId: table.id }, 'updated')
-    return toView(row)
+    return viewFor(table, toView(row))
   },
 })
 

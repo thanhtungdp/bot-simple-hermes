@@ -1,4 +1,5 @@
 import { LegendList } from '@legendapp/list/react-native'
+import type { Contact } from '@simple/chat-core'
 import { searchKey } from '@simple/i18n'
 import { memo, type ReactElement, useMemo, useState } from 'react'
 import { View } from 'react-native'
@@ -9,7 +10,6 @@ import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { SearchBox } from '../../ui/search-box'
 import { Txt } from '../../ui/text'
-import type { Contact } from './use-contacts'
 
 const ROW = 64
 const HEAD = 38

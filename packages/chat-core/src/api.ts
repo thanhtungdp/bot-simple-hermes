@@ -353,8 +353,6 @@ export const api = {
     request('POST', `/v1/agents/${agentId}/voice/setup`, { language }),
   setBotVoice: (agentId: string, voice: string) =>
     request('POST', `/v1/agents/${agentId}/voice`, { voice }),
-  translate: (messageId: string, to: Me['locale']) =>
-    request<{ text: string }>('POST', `/v1/messages/${messageId}/translate`, { to }),
   react: (messageId: string, emoji: Emoji, on: boolean) =>
     request<{ reactions: Reaction[] }>('POST', `/v1/messages/${messageId}/reactions`, {
       emoji,

@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { makeStyles, useLook } from '../../state/theme'
+import { IconButton } from '../../ui/button'
 import { Icon, type IconName } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
@@ -16,6 +17,8 @@ const useStyles = makeStyles((look) => ({
     gap: 12,
   },
   title: { flex: 1 },
+  room: { width: 32 },
+  action: { position: 'absolute', right: 32, top: 5 },
   body: { paddingHorizontal: 6, paddingBottom: 16, gap: 8 },
 }))
 
@@ -25,6 +28,8 @@ export function Section(props: {
   icon: IconName
   count?: number
   startOpen?: boolean
+  /** Nút nhỏ trên dòng tiêu đề, bấm được cả khi phần này đang gập. */
+  action?: { icon: IconName; label: string; onPress: () => void }
   children: ReactNode
 }) {
   const { muted } = useLook()
@@ -46,8 +51,14 @@ export function Section(props: {
             {props.count}
           </Txt>
         )}
+        {props.action && <View style={styles.room} />}
         <Icon name={open ? 'chevronUp' : 'chevronDown'} size={18} color={muted} />
       </Press>
+      {props.action && (
+        <View style={styles.action}>
+          <IconButton {...props.action} />
+        </View>
+      )}
       {open && <View style={styles.body}>{props.children}</View>}
     </View>
   )

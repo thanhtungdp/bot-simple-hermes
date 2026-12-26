@@ -33,11 +33,12 @@ function StepIcon({ status }: { status: RunStep['status'] }) {
   return <Icon name={failed ? 'alert' : 'check'} size={16} color={failed ? danger : accent} />
 }
 
-export function RunSteps({ steps, startOpen }: { steps: RunStep[]; startOpen: boolean }) {
+/** Các bước bot đã làm. Luôn gập sẵn, kể cả lúc đang làm: ai cần xem thì bấm mở. */
+export function RunSteps({ steps }: { steps: RunStep[] }) {
   const { t } = useLocale()
   const { accent } = useLook()
   const styles = useStyles()
-  const [open, setOpen] = useRecyclingState(startOpen)
+  const [open, setOpen] = useRecyclingState(false)
   if (steps.length === 0) return null
   return (
     <View>
@@ -106,7 +107,7 @@ export function RunRow({ run, showName }: { run: Run; showName: boolean }) {
         {!ended && run.status !== 'waiting' && <Dots />}
       </View>
       {run.error && <Txt size={15}>{run.error}</Txt>}
-      <RunSteps steps={run.steps} startOpen={!ended} />
+      <RunSteps steps={run.steps} />
       {live?.text ? (
         <View style={styles.live}>
           <BotText text={live.start > 0 ? `… ${live.text}` : live.text} live />

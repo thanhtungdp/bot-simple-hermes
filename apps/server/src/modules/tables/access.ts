@@ -4,8 +4,7 @@ import {
   dataBaseAgents,
   dataBaseGroups,
   dataBases,
-  dataRowRules,
-  dataTables,
+  type dataTables,
   type Tx,
   users,
 } from '@simple/db'
@@ -14,55 +13,27 @@ import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
 import { readsBase } from '../../platform/base-readers'
 import { groupsOf } from '../../platform/permissions'
+import { seesTable } from '../../platform/row-scope'
+import { NO_VEIL, type Reached, type Veil, veilOf } from './veil'
 
 export type BaseRow = typeof dataBases.$inferSelect
 
 /** `build` là đổi cấu trúc: cần sửa được và thấy mọi dòng, vì đổi cột là đụng tới cả bảng. */
 export type Need = DataLevel | 'build'
 
-interface Reach {
+export interface Reach {
   level: DataLevel
   /** Có bảng trong bộ mà người này chỉ thấy một phần dòng. */
   partial: boolean
+  /** Có bảng hoặc cột trong bộ bị che hay khóa với người này. */
+  narrowed: boolean
+  veil: Veil
+  /** Bot chỉ được xem bộ này, dù người hỏi sửa được. */
+  capped?: boolean
 }
 
 const higher = (a: DataLevel | undefined, b: DataLevel): DataLevel => (a === 'edit' ? a : b)
-
-type Grant = typeof dataBaseGroups.$inferSelect
-
-/** Những bộ có bảng mà mọi nhóm đang cho người này vào đều kèm quy tắc xem dòng. */
-async function partialBases(tx: Tx, grants: readonly Grant[], levels: ReadonlyMap<string, Reach>) {
-  const rules = await tx
-    .select({
-      tableId: dataRowRules.tableId,
-      groupId: dataRowRules.groupId,
-      baseId: dataTables.baseId,
-    })
-    .from(dataRowRules)
-    .innerJoin(dataTables, eq(dataTables.id, dataRowRules.tableId))
-    .where(
-      and(
-        isNull(dataTables.deletedAt),
-        inArray(
-          dataRowRules.groupId,
-          grants.map(({ groupId }) => groupId),
-        ),
-      ),
-    )
-  const ruled = new Set(rules.map(({ tableId, groupId }) => `${tableId} ${groupId}`))
-  return new Set(
-    rules.flatMap(({ tableId, baseId }) => {
-      const best = levels.get(baseId)?.level
-      const open = grants.some(
-        (grant) =>
-          grant.baseId === baseId &&
-          grant.level === best &&
-          !ruled.has(`${tableId} ${grant.groupId}`),
-      )
-      return open ? [] : [baseId]
-    }),
-  )
-}
+const WHOLE = { level: 'edit', partial: false, narrowed: false, veil: NO_VEIL } as const
 
 async function levelsOfUser(tx: Tx, userId: string, bases: readonly BaseRow[]) {
   const levels = new Map<string, Reach>()
@@ -73,7 +44,7 @@ async function levelsOfUser(tx: Tx, userId: string, bases: readonly BaseRow[]) {
   if (!user) return levels
   for (const base of bases) {
     if (user.role !== 'member' || base.createdBy === userId) {
-      levels.set(base.id, { level: 'edit', partial: false })
+      levels.set(base.id, WHOLE)
     }
   }
   if (user.role !== 'member') return levels
@@ -83,14 +54,18 @@ async function levelsOfUser(tx: Tx, userId: string, bases: readonly BaseRow[]) {
     .select()
     .from(dataBaseGroups)
     .where(inArray(dataBaseGroups.groupId, groupIds))
+  const veil = await veilOf(tx, userId, rows)
   const owned = new Set(levels.keys())
+  // Bộ của chính người này vẫn cần biết phần bị che ở bộ khác, vì công thức đi qua bảng khác được.
+  for (const id of owned) levels.set(id, { ...WHOLE, veil })
   for (const { baseId, level } of rows) {
-    levels.set(baseId, { level: higher(levels.get(baseId)?.level, level), partial: false })
-  }
-  if (rows.length === 0) return levels
-  for (const id of await partialBases(tx, rows, levels)) {
-    const reach = levels.get(id)
-    if (reach && !owned.has(id)) levels.set(id, { ...reach, partial: true })
+    if (owned.has(baseId)) continue
+    levels.set(baseId, {
+      level: higher(levels.get(baseId)?.level, level),
+      partial: veil.partial.has(baseId),
+      narrowed: veil.bases.has(baseId),
+      veil,
+    })
   }
   return levels
 }
@@ -101,7 +76,9 @@ async function withinBot(tx: Tx, agentId: string, levels: ReadonlyMap<string, Re
   return new Map(
     rows.flatMap(({ baseId, level }) => {
       const asker = levels.get(baseId)
-      return asker ? [[baseId, level === 'read' ? { ...asker, level } : asker] as const] : []
+      return asker
+        ? [[baseId, level === 'read' ? { ...asker, level, capped: true } : asker] as const]
+        : []
     }),
   )
 }
@@ -133,22 +110,52 @@ export async function requireBase(tx: Tx, principal: Principal, id: string, need
   if (need !== 'read' && base.level !== 'edit') {
     throw new AppError('forbidden', `Bạn chỉ được xem bộ ${base.name}`)
   }
-  if (need === 'build' && base.partial) {
+  if (need === 'build' && (base.partial || base.narrowed)) {
     throw new AppError(
       'forbidden',
-      `Bạn chỉ thấy một phần dòng của bộ ${base.name} nên không đổi được cấu trúc`,
+      `Bạn chỉ thấy một phần của bộ ${base.name} nên không đổi được cấu trúc`,
     )
   }
   return base
 }
 
-/** Trong những người này, ai xem được bộ dữ liệu. Dùng khi báo thay đổi tới các màn hình đang mở. */
-export async function readersAmong(db: Db, baseId: string, userIds: readonly string[]) {
+/** Như trên cho một bảng, tính cả mức riêng của bảng đó. */
+export async function requireTable(
+  tx: Tx,
+  principal: Principal,
+  { id, baseId, name }: Pick<typeof dataTables.$inferSelect, 'id' | 'baseId' | 'name'>,
+  need: Need,
+) {
+  const base = await requireBase(tx, principal, baseId, need === 'build' ? need : 'read').catch(
+    (error) => {
+      throw error instanceof AppError && error.code === 'not_found' ? notFound('bảng') : error
+    },
+  )
+  const level = levelIn(base, id)
+  if (level === 'none') throw notFound('bảng')
+  if (need !== 'read' && level !== 'edit') {
+    throw new AppError('forbidden', `Bạn chỉ được xem bảng ${name}`)
+  }
+  return { ...base, level }
+}
+
+/** Mức ở một bảng của bộ này. Bot chỉ được xem bộ thì bảng nào cũng chỉ xem. */
+export function levelIn({ level, veil, capped }: Reach, tableId: string): Reached {
+  const own = veil.tables.get(tableId) ?? level
+  return capped && own === 'edit' ? 'read' : own
+}
+
+/** Trong những người này, ai xem được bảng của bộ dữ liệu. Dùng khi báo thay đổi tới các màn hình đang mở. */
+export async function readersAmong(
+  db: Db,
+  { baseId, tableId }: { baseId: string; tableId: string },
+  userIds: readonly string[],
+) {
   if (userIds.length === 0) return []
   const rows = await db
     .select({ id: users.id })
     .from(users)
     .innerJoin(dataBases, eq(dataBases.id, baseId))
-    .where(and(inArray(users.id, [...userIds]), readsBase(db)))
+    .where(and(inArray(users.id, [...userIds]), readsBase(db), seesTable(users.id, tableId)))
   return rows.map(({ id }) => id)
 }

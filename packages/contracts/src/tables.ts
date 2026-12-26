@@ -82,6 +82,7 @@ export const Field = z.object({
   auto: AutoNumber.nullable().describe('Cách viết của cột số tự tăng'),
   formula: Formula.nullable().describe('Chỉ có ở cột công thức'),
   position: z.number().int().describe('Cột đầu tiên là tên của dòng'),
+  locked: z.boolean().describe('Bên đang gọi chỉ được xem cột này'),
 })
 export type Field = z.infer<typeof Field>
 
@@ -202,7 +203,7 @@ export const Base = z.object({
   name: Name,
   look: OwnLook,
   level: DataLevel.describe('Bên đang gọi được làm gì với bộ này'),
-  partial: z.boolean().describe('Chỉ thấy một phần dòng, nên không đổi được cấu trúc'),
+  partial: z.boolean().describe('Chỉ thấy một phần dữ liệu, nên không đổi được cấu trúc'),
   tables: z.array(TableSummary),
 })
 export type Base = z.infer<typeof Base>
@@ -230,6 +231,19 @@ export const RowRule = z.object({
 })
 export type RowRule = z.infer<typeof RowRule>
 
+/** Mức riêng của một nhóm ở vài bảng và cột. Không có mặt ở đây thì theo mức của bộ dữ liệu. */
+export const GroupLimits = z.object({
+  tables: z
+    .array(z.object({ tableId: Id, level: z.enum(['none', 'read', 'edit']) }))
+    .max(100)
+    .describe('none: nhóm không biết là có bảng này'),
+  fields: z
+    .array(z.object({ fieldId: Id, level: z.enum(['none', 'read']) }))
+    .max(1_000)
+    .describe('none: ẩn hẳn cột, kể cả các cột công thức tính từ nó'),
+})
+export type GroupLimits = z.infer<typeof GroupLimits>
+
 /** Mọi nhóm quyền và bot, kèm mức đang được cấp. `level` trống là không thấy bộ dữ liệu. */
 export const BaseSharing = z.object({
   groups: z.array(
@@ -239,6 +253,7 @@ export const BaseSharing = z.object({
       isDefault: z.boolean(),
       level: DataLevel.nullable(),
       rules: z.array(RowRule).describe('Bảng không có mặt ở đây thì nhóm thấy mọi dòng'),
+      limits: GroupLimits,
     }),
   ),
   agents: z.array(z.object({ id: Id, name: z.string(), level: DataLevel.nullable() })),

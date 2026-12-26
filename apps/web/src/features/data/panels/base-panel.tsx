@@ -1,5 +1,5 @@
 import { dataApi, describeError } from '@simple/chat-core'
-import type { Base, BaseSharing, DataLevel } from '@simple/contracts'
+import type { Base, BaseSharing, DataLevel, Table } from '@simple/contracts'
 import { Button, Select, Spinner, toast } from '@simple/ui-web'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useChat } from '../../../app/chat-provider'
@@ -7,11 +7,11 @@ import { useLocale } from '../../../app/locale'
 import { useMe } from '../../../app/session'
 import { DataToolsLine } from '../../settings/data-tools'
 import { PersonChip } from '../person-chip'
-import { useDataStore } from '../use-data'
+import { useData, useDataStore } from '../use-data'
 import { DeleteDialog } from './delete-dialog'
+import { GroupScope } from './group-scope'
 import { NameSection } from './name-section'
 import { Panel } from './panel'
-import { RowRules } from './row-rules'
 
 type Level = DataLevel | 'none'
 
@@ -53,6 +53,13 @@ function Sharing({ baseId }: { baseId: string }) {
   useEffect(() => {
     dataApi.baseAccess(baseId).then(setSharing, setError)
   }, [baseId])
+  const ids = useData((state) => state.bases?.find(({ id }) => id === baseId)?.tables)
+    ?.map(({ id }) => id)
+    .join()
+  const [tables, setTables] = useState<Table[]>()
+  useEffect(() => {
+    if (ids) Promise.all(ids.split(',').map(dataApi.table)).then(setTables, setError)
+  }, [ids])
   if (error) return <p className="text-danger">{describeError(t, error)}</p>
   if (!sharing) return <Spinner />
   const set = async (kind: 'groups' | 'agents', id: string, level: DataLevel | null) => {
@@ -73,16 +80,25 @@ function Sharing({ baseId }: { baseId: string }) {
       <section>
         <h3 className="font-semibold">{t('data.whoGroups')}</h3>
         <p className="mb-1 text-[13px] text-muted">{t('data.whoGroupsHint')}</p>
-        {sharing.groups.map(({ id, name, isDefault, level }) => (
-          <div key={id}>
-            <LevelRow name={name} level={level} onChange={(next) => void set('groups', id, next)}>
-              {isDefault ? t('groups.default') : name}
-            </LevelRow>
-            {level && (
-              <RowRules baseId={baseId} groupId={id} sharing={sharing} onSaved={setSharing} />
-            )}
-          </div>
-        ))}
+        {sharing.groups.map((group) => {
+          const { id, name, isDefault, level } = group
+          return (
+            <div key={id}>
+              <LevelRow name={name} level={level} onChange={(next) => void set('groups', id, next)}>
+                {isDefault ? t('groups.default') : name}
+              </LevelRow>
+              {level && tables && (
+                <GroupScope
+                  tables={tables}
+                  baseId={baseId}
+                  group={group}
+                  sharing={sharing}
+                  onSaved={setSharing}
+                />
+              )}
+            </div>
+          )
+        })}
       </section>
       {sharing.agents.length > 0 && (
         <section>

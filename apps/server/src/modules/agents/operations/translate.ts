@@ -36,9 +36,10 @@ async function findTranslator(tx: Tx, conversationId: string) {
   return server && { server, profile: null }
 }
 
+/** Web và app đã bỏ phần dịch từ 0.39. Giữ lại cho app cũ chưa cập nhật và bên đang gọi API. */
 export const translate = defineOperation({
   name: 'chat.translate',
-  summary: 'Dịch một tin nhắn bằng mô hình của máy chủ bot',
+  summary: 'Dịch một tin nhắn bằng mô hình của máy chủ bot. Sẽ ngừng, đừng dùng cho việc mới',
   kind: 'mutation',
   input: z.object({ messageId: Id, to: z.enum(['vi', 'en']) }),
   output: z.object({ text: z.string() }),

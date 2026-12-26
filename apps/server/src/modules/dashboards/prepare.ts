@@ -1,6 +1,7 @@
-import { type FieldType, kindOf, type WidgetConfig } from '@simple/contracts'
+import { type FieldType, kindOf, type Widget, type WidgetConfig } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { AppError } from '../../kernel/errors'
+import type { OperationContext } from '../../kernel/operation'
 import type { Principal } from '../../kernel/principal'
 import { findField, type LoadedTable, loadTable, type StoredField } from '../tables'
 
@@ -61,15 +62,31 @@ export async function openSource(tx: Tx, principal: Principal, baseId: string, t
   return table
 }
 
+const usedBy = ({ measure, by, dateField, filter }: WidgetConfig) =>
+  [measure?.field, by, dateField, ...filter.conditions.map(({ field }) => field)].flatMap(
+    (ref) => ref ?? [],
+  )
+
+/** Bỏ ô của bảng bị che, và ô tính từ cột bị che: chỉ cái tên của ô cũng nói lên điều đang giấu. */
+export async function seenWidgets({ tx, principal }: OperationContext, items: readonly Widget[]) {
+  const unseen = new Map<string, Set<string> | undefined>()
+  for (const tableId of new Set(items.map((item) => item.tableId))) {
+    const table = await loadTable(tx, principal, tableId).catch((error) => {
+      if (error instanceof AppError && error.code === 'not_found') return undefined
+      throw error
+    })
+    const hidden = table?.all.filter((field) => !table.fields.includes(field))
+    unseen.set(tableId, hidden && new Set(hidden.map(({ id }) => id)))
+  }
+  return items.filter((item) => {
+    const hidden = unseen.get(item.tableId)
+    return hidden && !usedBy(item).some((id) => hidden.has(id))
+  })
+}
+
 /** Cột mà ô dùng đã bị xóa thì nói rõ, thay vì ra một con số sai. */
 export function assertAlive({ fields }: LoadedTable, widget: WidgetConfig) {
-  const used = [
-    widget.measure?.field,
-    widget.by,
-    widget.dateField,
-    ...widget.filter.conditions.map(({ field }) => field),
-  ]
-  if (used.some((ref) => ref && !fields.some(({ id }) => id === ref))) {
+  if (usedBy(widget).some((ref) => !fields.some(({ id }) => id === ref))) {
     throw bad('Cột mà ô này dùng đã bị xóa. Hãy sửa lại ô')
   }
 }

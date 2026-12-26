@@ -1,4 +1,4 @@
-import { api } from '@simple/chat-core'
+import { api, type Contact, idsOf, toggledContact } from '@simple/chat-core'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useAct } from '../../lib/act'
@@ -10,8 +10,7 @@ import { BottomBar, Screen } from '../../ui/screen'
 import { Txt } from '../../ui/text'
 import { ContactList } from '../people/contact-list'
 import { PickedStrip } from '../people/picked-strip'
-import { toggled } from '../people/toggled'
-import { type Contact, idsOf, useContacts } from '../people/use-contacts'
+import { useContacts } from '../people/use-contacts'
 
 /** Thêm người và bot vào kênh. */
 export function AddMembersScreen() {
@@ -27,7 +26,7 @@ export function AddMembersScreen() {
   )
   const contacts = useContacts(present)
   const [picked, setPicked] = useState<readonly Contact[]>([])
-  const toggle = (item: Contact) => setPicked(toggled(item))
+  const toggle = (item: Contact) => setPicked(toggledContact(item))
   const add = () =>
     run(() =>
       act(async () => {

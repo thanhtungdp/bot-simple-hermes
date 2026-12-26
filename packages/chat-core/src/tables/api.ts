@@ -12,6 +12,7 @@ import type {
   FileInfo,
   FormulaChecked,
   FormulaColumn,
+  GroupLimits,
   Look,
   Message,
   NewAutomation,
@@ -70,6 +71,8 @@ export const dataApi = {
     request<BaseSharing>('PATCH', `/v1/bases/${id}/access`, access),
   setRowRules: (id: string, groupId: string, rules: readonly RowRule[]) =>
     request<BaseSharing>('PATCH', `/v1/bases/${id}/groups/${groupId}/rules`, { rules }),
+  setGroupLimits: (id: string, groupId: string, limits: GroupLimits) =>
+    request<BaseSharing>('PATCH', `/v1/bases/${id}/groups/${groupId}/limits`, limits),
 
   table: (id: string) => request<Table>('GET', `/v1/tables/${id}`),
   createTable: (baseId: string, body: { name: string; fields?: NewField[]; viewName: string }) =>

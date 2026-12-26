@@ -90,10 +90,6 @@ export interface ChatState {
   members: Record<string, Person[]>
   /** Bảng tin của từng cuộc trò chuyện đã mở. */
   board: Record<string, BoardItem[]>
-  /** Bản dịch theo `mã tin:ngôn ngữ`. `null` khi đang dịch. */
-  translations: Record<string, string | null>
-  /** Những cuộc trò chuyện luôn dịch tin nhận được. */
-  autoTranslate: string[]
   pending: PendingMessage[]
   /** Bản nháp tìm theo `placeKey`. */
   drafts: Record<string, string>
@@ -127,8 +123,6 @@ export const createChatStore = () =>
     people: {},
     members: {},
     board: {},
-    translations: {},
-    autoTranslate: [],
     pending: [],
     drafts: {},
     draftFiles: {},

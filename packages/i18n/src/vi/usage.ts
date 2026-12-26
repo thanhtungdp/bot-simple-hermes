@@ -43,6 +43,6 @@ export const usage = {
   'usage.unknownModel': 'Chưa đếm được',
   'usage.partial':
     'Đếm được token của {counted} trên {runs} lượt. Các lượt trước bản 0.16, lượt bị ngắt hoặc nối bằng khóa API server không có số này.',
-  'usage.scope': 'Chưa tính gọi thoại liền mạch, dịch tin và soạn danh sách bot.',
+  'usage.scope': 'Chưa tính gọi thoại liền mạch và soạn danh sách bot.',
   'usage.openBot': 'Xem thống kê của {name}',
 } as const

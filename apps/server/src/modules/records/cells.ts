@@ -136,6 +136,10 @@ export async function readCells(
         issues.push({ path, message: `Cột ${field.name} do máy tự tính, không ghi vào được` })
         continue
       }
+      if (field.locked) {
+        issues.push({ path, message: `Bạn chỉ được xem cột ${field.name}` })
+        continue
+      }
       if (isJoined(field.type)) {
         const list = pending.get(field) ?? []
         list.push({ path, refs: refsOf(input), cells })

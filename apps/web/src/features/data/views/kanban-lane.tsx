@@ -120,7 +120,10 @@ function isOutside({ currentTarget, clientX, clientY }: DragEvent) {
 }
 
 /** Một cột của Kanban. Cột nằm ngoài màn hình thì chưa hỏi máy chủ. */
-export function KanbanLane(props: LaneProps) {
+export function KanbanLane(given: LaneProps) {
+  // Dời thẻ là sửa cột đang chia, nên cột chỉ được xem thì thẻ đứng yên.
+  const locked = given.table.fields.find(({ id }) => id === given.by)?.locked
+  const props = { ...given, editable: given.editable && !locked }
   const box = useRef<HTMLElement>(null)
   const [seen, setSeen] = useState(false)
   const [over, setOver] = useState(false)

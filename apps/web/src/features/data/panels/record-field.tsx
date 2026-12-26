@@ -1,6 +1,6 @@
 import { editText, NOT_READABLE, readTyped, TYPE_ICONS, typingText } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
-import { isComputed, isFileType } from '@simple/contracts/table-values'
+import { isFileType, isFixed } from '@simple/contracts/table-values'
 import { cx, Icon, Popup, toast } from '@simple/ui-web'
 import { useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -63,7 +63,8 @@ interface InputProps {
 
 /** Một ô trong bảng thông tin dòng: nhãn bên trái, ô sửa bên phải. */
 export function RecordField(props: InputProps) {
-  const { field, value, overdue, editable, onChange } = props
+  const { field, value, overdue, onChange } = props
+  const editable = props.editable && !isFixed(field)
   const box = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const view = <CellView field={field} value={value} overdue={overdue} />
@@ -71,8 +72,7 @@ export function RecordField(props: InputProps) {
     if (isFileType(field.type)) {
       return <FileEditor field={field} value={value} editable={editable} onChange={onChange} />
     }
-    if (!editable || isComputed(field.type))
-      return <div className={cx(BOX, 'flex items-center bg-row py-2')}>{view}</div>
+    if (!editable) return <div className={cx(BOX, 'flex items-center bg-row py-2')}>{view}</div>
     if (!isPicked(field) && field.type !== 'check') return <TextInput {...props} />
     return (
       <>

@@ -13,6 +13,8 @@ export interface DialogProps {
   wide?: boolean
   /** Cao gần hết màn hình, nội dung tự lo phần cuộn và lề. */
   full?: boolean
+  /** Rộng như thường nhưng cao cố định, nội dung tự lo phần cuộn và lề. */
+  tall?: boolean
   /** Nút đứng trước nút đóng. */
   actions?: ReactNode
 }
@@ -26,6 +28,7 @@ export function Dialog({
   children,
   wide,
   full,
+  tall,
   actions,
 }: DialogProps) {
   return (
@@ -43,7 +46,9 @@ export function Dialog({
             'fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] animate-pop flex-col rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-pop outline-none min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:rounded-3xl',
             full
               ? 'h-[92dvh] min-[600px]:h-[min(860px,92dvh)] min-[600px]:w-[min(1080px,calc(100%-48px))]'
-              : 'min-[600px]:h-fit',
+              : tall
+                ? 'h-[92dvh] min-[600px]:h-[min(720px,92dvh)]'
+                : 'min-[600px]:h-fit',
             !full &&
               (wide
                 ? 'min-[600px]:w-[min(720px,calc(100%-48px))]'
@@ -57,7 +62,7 @@ export function Dialog({
             {actions}
             <IconButton icon="close" label={closeLabel} onClick={onClose} className="text-muted" />
           </div>
-          {full ? (
+          {full || tall ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-3xl">
               {children}
             </div>

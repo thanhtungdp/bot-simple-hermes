@@ -26,12 +26,13 @@ import {
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
-import { type Need, requireBase } from './access'
+import { type Need, requireTable } from './access'
 import type { StoredField } from './columns'
 import type { Node } from './formula/ast'
 import { attachFormulas, readFieldRows } from './formula/load'
 import { readFormula } from './formula/save'
 import { addColumn, createStore } from './store'
+import { isVeiled, NO_VEIL, type Veil } from './veil'
 
 export type TableRow = typeof dataTables.$inferSelect
 type FieldRow = typeof dataFields.$inferSelect
@@ -47,6 +48,7 @@ export const toField = (row: FieldRow): StoredField => ({
   auto: row.options.auto ?? null,
   formula: null,
   position: row.position,
+  locked: false,
   column: row.column,
   ...(row.type === 'formula' && { node: row.options.formula as Node }),
 })
@@ -68,6 +70,7 @@ export const publicField = ({
   node: _node,
   compiled: _compiled,
   problem: _problem,
+  uses: _uses,
   ...field
 }: StoredField): Field => field
 
@@ -105,7 +108,11 @@ export interface LoadedTable extends TableRow {
   level: DataLevel
   partial: boolean
   baseName: string
+  /** Các cột bên gọi được xem. */
   fields: StoredField[]
+  /** Mọi cột, kể cả cột bên gọi không được biết là có. Không đưa ra ngoài. */
+  all: StoredField[]
+  veil: Veil
   /** Cột đầu tiên, dùng làm tên của dòng. */
   primary: StoredField
 }
@@ -123,21 +130,21 @@ export async function loadTable(
     .from(dataTables)
     .where(and(eq(dataTables.id, id), isNull(dataTables.deletedAt)))
   if (!row) throw notFound('bảng')
-  const base = await requireBase(tx, principal, row.baseId, need).catch((error) => {
-    throw error instanceof AppError && error.code === 'not_found' ? notFound('bảng') : error
-  })
-  return withFields(tx, row, base)
+  return withFields(tx, row, await requireTable(tx, principal, row, need))
 }
 
 async function withFields(
   tx: Tx,
   row: TableRow,
-  base: Pick<LoadedTable, 'name' | 'level' | 'partial'>,
+  { name, level, partial, veil }: Pick<LoadedTable, 'name' | 'level' | 'partial' | 'veil'>,
 ) {
-  const fields = await findFields(tx, [row.id])
-  const [primary] = fields
+  const all = await findFields(tx, [row.id])
+  const [primary] = all
   if (!primary) throw new Error(`Bảng ${row.id} không có cột nào`)
-  return { ...row, level: base.level, partial: base.partial, baseName: base.name, fields, primary }
+  for (const field of all) field.locked = veil.fields.get(field.id) === 'read'
+  // Cột đầu tiên là tên dòng, hiện ở mọi nơi nhắc tới dòng nên không che được.
+  const fields = all.filter((field) => field === primary || !isVeiled(veil, field))
+  return { ...row, level, partial, veil, baseName: name, fields, all, primary }
 }
 
 /** KHÔNG kiểm tra quyền. Chỉ dùng khi nơi gọi đã kiểm tra cách khác, như mã của biểu mẫu công khai. */
@@ -149,7 +156,12 @@ export async function loadTableUnchecked(tx: Tx, id: string): Promise<LoadedTabl
     .innerJoin(dataBases, eq(dataBases.id, dataTables.baseId))
     .where(and(eq(dataTables.id, id), isNull(dataTables.deletedAt), isNull(dataBases.deletedAt)))
   if (!found) throw notFound('bảng')
-  return withFields(tx, found.table, { name: found.base, level: 'edit', partial: false })
+  return withFields(tx, found.table, {
+    name: found.base,
+    level: 'edit',
+    partial: false,
+    veil: NO_VEIL,
+  })
 }
 
 /** Tìm cột theo mã hoặc theo tên, không phân biệt hoa thường và dấu khi chỉ có một cột khớp. */

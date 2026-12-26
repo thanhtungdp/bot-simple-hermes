@@ -129,15 +129,17 @@ export function Members({ conversation }: { conversation: Conversation }) {
   const count = memberCount + agents.length
   const params = { id }
   return (
-    <Section title={t('channel.members')} icon="users" count={count} startOpen>
-      <Button
-        small
-        variant="secondary"
-        icon="plus"
-        onPress={() => router.push({ pathname: '/add/[id]', params })}
-      >
-        {t('channel.add')}
-      </Button>
+    <Section
+      title={t('channel.members')}
+      icon="users"
+      count={count}
+      startOpen
+      action={{
+        icon: 'plus',
+        label: t('channel.add'),
+        onPress: () => router.push({ pathname: '/add/[id]', params }),
+      }}
+    >
       {!all && <ActivityIndicator color={accent} />}
       {all?.slice(0, FEW).map((item) => (
         <View key={item.id}>{row(item)}</View>

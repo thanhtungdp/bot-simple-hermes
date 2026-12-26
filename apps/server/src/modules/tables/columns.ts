@@ -63,6 +63,8 @@ export interface StoredField extends Field {
   /** Công thức đã dịch. Không dịch được thì có `problem`. */
   compiled?: Compiled
   problem?: string
+  /** Mọi cột mà công thức này tính từ, kể cả qua công thức khác và bảng khác. */
+  uses?: { id: string; tableId: string }[]
 }
 
 /** Khóa của cột trong dòng đọc lên: cột thật, hoặc tên đặt cho công thức. */

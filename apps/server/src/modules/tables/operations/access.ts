@@ -1,9 +1,12 @@
-import { BaseAccess, BaseSharing, Id, RowRule } from '@simple/contracts'
+import { BaseAccess, BaseSharing, GroupLimits, Id, RowRule } from '@simple/contracts'
 import {
   agents,
   dataBaseAgents,
   dataBaseGroups,
+  dataFieldRules,
+  dataFields,
   dataRowRules,
+  dataTableRules,
   dataTables,
   permissionGroups,
   type Tx,
@@ -14,6 +17,7 @@ import { AppError, notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { requireBase } from '../access'
 import { announce } from '../announce'
+import { saveLimits } from '../limits'
 import { saveRules } from '../row-rules'
 import { findFields, findTables } from '../tables.repo'
 
@@ -44,9 +48,29 @@ async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
     .from(dataRowRules)
     .innerJoin(dataTables, eq(dataTables.id, dataRowRules.tableId))
     .where(and(eq(dataTables.baseId, baseId), isNull(dataTables.deletedAt)))
+  const inBase = and(eq(dataTables.baseId, baseId), isNull(dataTables.deletedAt))
+  const tableLimits = await tx
+    .select({ limit: dataTableRules })
+    .from(dataTableRules)
+    .innerJoin(dataTables, eq(dataTables.id, dataTableRules.tableId))
+    .where(inBase)
+  const fieldLimits = await tx
+    .select({ limit: dataFieldRules })
+    .from(dataFieldRules)
+    .innerJoin(dataFields, eq(dataFields.id, dataFieldRules.fieldId))
+    .innerJoin(dataTables, eq(dataTables.id, dataFields.tableId))
+    .where(and(inBase, isNull(dataFields.deletedAt)))
   return {
     groups: groups.map((group) => ({
       ...group,
+      limits: {
+        tables: tableLimits.flatMap(({ limit: { groupId, tableId, level } }) =>
+          groupId === group.id ? [{ tableId, level }] : [],
+        ),
+        fields: fieldLimits.flatMap(({ limit: { groupId, fieldId, level } }) =>
+          groupId === group.id ? [{ fieldId, level }] : [],
+        ),
+      },
       rules: rules.flatMap(({ groupId, rule: { tableId, fieldId, value } }) =>
         groupId === group.id ? [{ tableId, fieldId, value }] : [],
       ),
@@ -114,6 +138,35 @@ export const setBaseAccess = defineOperation({
   },
 })
 
+async function assertGroup(tx: Tx, id: string) {
+  const [group] = await tx
+    .select({ id: permissionGroups.id })
+    .from(permissionGroups)
+    .where(eq(permissionGroups.id, id))
+  if (!group) throw notFound('nhóm quyền')
+}
+
+export const setGroupLimits = defineOperation({
+  name: 'bases.setLimits',
+  summary:
+    'Đặt mức riêng của một nhóm ở từng bảng, từng cột: không thấy, chỉ xem, hoặc sửa. Danh sách ' +
+    'gửi lên thay cho danh sách cũ. Ở nhiều nhóm thì theo nhóm được nhiều nhất',
+  kind: 'mutation',
+  input: GroupLimits.extend({ id: Id, groupId: Id }),
+  output: BaseSharing,
+  permission: 'data.build',
+  http: { method: 'PATCH', path: '/v1/bases/:id/groups/:groupId/limits' },
+  emits: ['table.changed'],
+  handler: async (ctx, { id, groupId, tables, fields }) => {
+    const { tx } = ctx
+    await requireBase(tx, ctx.principal, id, 'build')
+    await assertGroup(tx, groupId)
+    await saveLimits(tx, { baseId: id, groupId }, { tables, fields })
+    await announce(ctx, { baseId: id }, 'updated')
+    return readAccess(tx, id)
+  },
+})
+
 export const setRowRules = defineOperation({
   name: 'bases.setRowRules',
   summary:
@@ -128,11 +181,7 @@ export const setRowRules = defineOperation({
   handler: async (ctx, { id, groupId, rules }) => {
     const { tx } = ctx
     await requireBase(tx, ctx.principal, id, 'build')
-    const [group] = await tx
-      .select({ id: permissionGroups.id })
-      .from(permissionGroups)
-      .where(eq(permissionGroups.id, groupId))
-    if (!group) throw notFound('nhóm quyền')
+    await assertGroup(tx, groupId)
     const tableIds = (await findTables(tx, [id])).map((table) => table.id)
     const fields = await findFields(tx, tableIds)
     const fieldsOf = new Map(

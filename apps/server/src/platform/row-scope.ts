@@ -13,13 +13,17 @@ export async function enterRowScope(tx: Tx, { userId }: Principal) {
 
 /**
  * Điều kiện: người này thấy được dòng này. Dùng ở nơi phải xét nhiều người một lượt, như gửi bình
- * luận. Chưa xét quyền trên bộ dữ liệu.
+ * luận. Bảng bị che thì không dòng nào thấy được. Chưa xét quyền trên bộ dữ liệu.
  */
 export const seesRow = (
   userId: SQLWrapper | string,
   tableId: SQLWrapper | string,
   recordId: SQLWrapper | string,
 ) => sql<boolean>`public.simple_sees_row(${userId}::uuid, ${tableId}::uuid, ${recordId}::uuid)`
+
+/** Người này xem được bảng này: có một nhóm cho vào bộ mà không che bảng. */
+export const seesTable = (userId: SQLWrapper | string, tableId: SQLWrapper | string) =>
+  sql<boolean>`public.simple_sees_table(${userId}::uuid, ${tableId}::uuid)`
 
 /** Trong những dòng này, dòng nào còn đó, kể cả khi người gọi không được xem. */
 export async function aliveRows(tx: Db | Tx, tableId: string, ids: readonly string[]) {
