@@ -41,7 +41,7 @@ export async function actForAsker(
   services: Pick<Services, 'db' | 'secrets'>,
   bot: Principal,
   code: string | undefined,
-): Promise<Principal> {
+): Promise<{ principal: Principal; runId: string }> {
   const runs = await activeRuns(services.db, bot.id)
   if (runs.length === 0) {
     throw new AppError(
@@ -63,5 +63,5 @@ export async function actForAsker(
   }
   const principal = await botFor(services.db, bot, run.askerId)
   if (!principal) throw new AppError('forbidden', 'Người hỏi không còn dùng Simple')
-  return principal
+  return { principal, runId: run.id }
 }

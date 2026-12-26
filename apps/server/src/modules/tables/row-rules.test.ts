@@ -1,6 +1,6 @@
 import type { Field, FileInfo, TableRecord } from '@simple/contracts'
 import { permissionGroupMembers, permissionGroups } from '@simple/db'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createHarness, type Harness } from '../../../test/harness'
 import { createShop, DATA, type Shop } from '../../../test/tables-kit'
@@ -146,6 +146,12 @@ describe('đọc', () => {
           headers: { authorization: `Bearer ${who.token}` },
         })
       ).body
+    // Xuất file là một quyền riêng, xem được bảng chưa đủ.
+    expect(await file(lan)).toContain('data.export')
+    await h.services.db
+      .update(permissionGroups)
+      .set({ permissions: [...DATA, 'chat.write', 'data.export'] })
+      .where(eq(permissionGroups.id, sales))
     expect(await file(lan)).toContain('L1')
     expect(await file(lan)).not.toContain('N1')
     expect(await file(owner)).toContain('N1')

@@ -10,7 +10,7 @@ export const describeExportPaths = (scope: object) => ({
         'Số, tiền và ngày trong file Excel là số thật. Excel nhận nhiều nhất 1.048.575 dòng, ' +
         'nhiều hơn thì dùng CSV.',
       tags: ['records'],
-      'x-permission': 'data.read',
+      'x-permission': 'data.export',
       parameters: [
         {
           name: 'tableId',

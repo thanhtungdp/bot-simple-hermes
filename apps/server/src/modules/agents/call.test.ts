@@ -46,7 +46,7 @@ it('gọi theo lượt: nghe ra chữ, bot biết đang nói chuyện, rồi đ�
   expect(said.body.spoken).toBe(true)
   await h.jobs.drain()
   const { text } = await hermes.called('prompt.submit')
-  expect(text).toMatch(/^\[Live voice call\..*\n\nChào em$/s)
+  expect(text).toMatch(/^\[Live voice call\..*\n\nChào em\n\[To send a file/s)
 
   const { body } = await h.call(owner, 'POST', `${voice}/speak`, { text: 'Dạ em nghe' })
   expect(Buffer.from(body.audio, 'base64').toString()).toBe('tiếng: Dạ em nghe')

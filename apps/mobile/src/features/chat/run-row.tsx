@@ -1,5 +1,5 @@
 import { useRecyclingState } from '@legendapp/list/react-native'
-import { api, moodOf } from '@simple/chat-core'
+import { api, isAsking, moodOf } from '@simple/chat-core'
 import type { Run, RunStep } from '@simple/contracts'
 import { ActivityIndicator, View } from 'react-native'
 import { useAct } from '../../lib/act'
@@ -88,6 +88,13 @@ export function RunRow({ run, showName }: { run: Run; showName: boolean }) {
   const ended = failed || run.status === 'stopped'
   const update = (task: () => Promise<Run>) => act(async () => engine.receiveRun(await task()))
   const sender = { agent, name: agent?.name ?? '', mood: moodOf(run, Boolean(live?.text)) }
+  if (run.approval && isAsking(run)) {
+    return (
+      <TheirRow {...sender} mood="ask" head={showName} full>
+        <ApprovalCard run={run} approval={run.approval} />
+      </TheirRow>
+    )
+  }
   return (
     <TheirRow {...sender} head={showName} full>
       <View style={styles.line} accessibilityLiveRegion="polite">

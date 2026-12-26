@@ -91,8 +91,12 @@ async function noticesOf(tx: Tx, { type, payload }: DomainEvent): Promise<Notice
     const { approvalId } = as(type)
     const found = await findApproval(tx, approvalId)
     if (!found) return []
-    const managed = found.approval.kind === 'approval' && found.agent.approver === 'managers'
-    const userIds = managed ? await findApprovers(tx) : [found.run.requestedBy]
+    const { kind } = found.approval
+    const asker = found.run.requestedBy
+    const managed = kind === 'rows' || (kind === 'approval' && found.agent.approver === 'managers')
+    const approvers = managed ? await findApprovers(tx) : [asker]
+    // Xin đọc thêm dòng thì người hỏi không tự duyệt được, nên cũng không cần báo.
+    const userIds = kind === 'rows' ? approvers.filter((id) => id !== asker) : approvers
     return [{ kind: 'approval', refId: approvalId, userIds }]
   }
   return []

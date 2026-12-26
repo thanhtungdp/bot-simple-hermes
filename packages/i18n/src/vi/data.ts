@@ -239,9 +239,12 @@ export const data = {
   'data.relatedIn': '{base}, {count} dòng',
   'permission.data.build': 'Tạo và sửa bảng dữ liệu',
   'permission.data.buildHint': 'Tạo bộ dữ liệu, thêm bảng, thêm cột và cấp quyền xem',
+  'permission.data.export': 'Xuất dữ liệu ra file',
+  'permission.data.exportHint': 'Tải bảng về Excel, CSV và để bot đọc hơn 200 dòng mỗi lần hỏi',
   'api.can.data.read': 'Đọc các bảng dữ liệu bạn xem được',
   'api.can.data.write': 'Thêm và sửa dòng trong bảng',
   'api.can.data.build': 'Tạo và sửa bảng, cột',
+  'api.can.data.export': 'Tải bảng về Excel, CSV',
   'token.mcp': 'Cho bot dùng bảng dữ liệu',
   'token.mcpHint':
     'Dán đoạn này vào cấu hình Hermes của bot. Bot chỉ thấy những bộ dữ liệu bạn mở cho nó trong mục Dữ liệu.',

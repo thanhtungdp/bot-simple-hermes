@@ -1,5 +1,6 @@
 import type { Agent, Conversation, PendingApproval, Run } from '@simple/contracts'
-import { agentRuns } from '@simple/db'
+import { agentRuns, approvals } from '@simple/db'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createHarness, type Harness } from '../../../test/harness'
 import { MOCK_KEY, type MockHermes, startMockHermes } from '../../../test/mock-hermes'
@@ -136,4 +137,38 @@ describe('ai duyệt lệnh', () => {
     expect(await decide(tuan.token, id)).toBe(404)
     expect(await decide(botKey.token, id)).toBe(403)
   })
+})
+
+it('được duyệt đọc thêm dòng ngay lúc bot đang trả lời thì việc vẫn được giao lại', async () => {
+  const room = await open(mai)
+  await h.call(mai.token, 'POST', `/v1/conversations/${room.id}/messages`, { text: 'Liệt kê hết' })
+  await jobs.drain()
+  const first = await hermes.waitForRun(0)
+  const { db } = h.services
+  const [run] = await db.select().from(agentRuns).where(eq(agentRuns.agentId, bot.id))
+  const [request] = await db
+    .insert(approvals)
+    .values({
+      runId: run?.id ?? '',
+      kind: 'rows',
+      externalId: 'simple-rows',
+      context: {},
+      title: 'Đọc thêm',
+      choices: ['once', 'deny'],
+    })
+    .returning()
+  const url = `/v1/approvals/${request?.id}/decide`
+  expect((await h.call(mai.token, 'POST', url, { decision: 'once' })).status).toBe(403)
+  expect((await h.call(owner.token, 'POST', url, { decision: 'once' })).status).toBe(200)
+  hermes.finish(first, 'completed', { output: 'Đang chờ duyệt' })
+  for (let i = 0; i < 100; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    await jobs.drain()
+    const [now] = await db.select().from(agentRuns).where(eq(agentRuns.agentId, bot.id))
+    if (now?.attempt === 2) break
+  }
+  const again = await hermes.waitForRun(1)
+  expect(again.input).toContain('approved reading more rows')
+  expect(again.input).toContain('Liệt kê hết')
+  hermes.finish(again, 'completed', { output: 'Đây là tất cả' })
 })

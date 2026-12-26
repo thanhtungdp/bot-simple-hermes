@@ -7,6 +7,7 @@ import {
 import { z } from 'zod'
 import { attachFiles } from './attachments'
 import { PromptContext } from './events'
+import { SEND_FILES_NOTE } from './media'
 import { models } from './models'
 import { profiles } from './profiles'
 import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
@@ -112,7 +113,7 @@ export const hermesAdapter: AgentAdapter = {
         {
           session_id: session.session_id,
           submission_id: run.idempotencyKey,
-          text: [run.input, ...notes].filter(Boolean).join('\n'),
+          text: [run.input, ...notes, SEND_FILES_NOTE].filter(Boolean).join('\n'),
           // Không có dòng này thì Hermes tưởng đang ở terminal: bot bỏ định dạng và không gửi file.
           surface: 'desktop',
         },

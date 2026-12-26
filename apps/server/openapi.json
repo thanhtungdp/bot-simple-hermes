@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.37.0"
+    "version": "0.38.0"
   },
   "security": [
     {
@@ -399,7 +399,8 @@
                           "system.manage",
                           "data.read",
                           "data.write",
-                          "data.build"
+                          "data.build",
+                          "data.export"
                         ]
                       }
                     }
@@ -2142,7 +2143,8 @@
                                 "approvals.decide",
                                 "agents.manage",
                                 "users.manage",
-                                "data.build"
+                                "data.build",
+                                "data.export"
                               ]
                             }
                           },
@@ -2267,7 +2269,8 @@
                         "approvals.decide",
                         "agents.manage",
                         "users.manage",
-                        "data.build"
+                        "data.build",
+                        "data.export"
                       ]
                     }
                   },
@@ -2409,7 +2412,8 @@
                         "approvals.decide",
                         "agents.manage",
                         "users.manage",
-                        "data.build"
+                        "data.build",
+                        "data.export"
                       ]
                     }
                   },
@@ -3179,7 +3183,8 @@
                           "system.manage",
                           "data.read",
                           "data.write",
-                          "data.build"
+                          "data.build",
+                          "data.export"
                         ]
                       }
                     },
@@ -39497,8 +39502,10 @@
                                     "type": "string",
                                     "enum": [
                                       "approval",
-                                      "question"
-                                    ]
+                                      "question",
+                                      "rows"
+                                    ],
+                                    "description": "rows: bot xin đọc nhiều dòng dữ liệu hơn mức cho phép"
                                   },
                                   "title": {
                                     "type": "string"
@@ -39778,8 +39785,10 @@
                                     "type": "string",
                                     "enum": [
                                       "approval",
-                                      "question"
-                                    ]
+                                      "question",
+                                      "rows"
+                                    ],
+                                    "description": "rows: bot xin đọc nhiều dòng dữ liệu hơn mức cho phép"
                                   },
                                   "title": {
                                     "type": "string"
@@ -40075,8 +40084,10 @@
                               "type": "string",
                               "enum": [
                                 "approval",
-                                "question"
-                              ]
+                                "question",
+                                "rows"
+                              ],
+                              "description": "rows: bot xin đọc nhiều dòng dữ liệu hơn mức cho phép"
                             },
                             "title": {
                               "type": "string"
@@ -40365,8 +40376,10 @@
                               "type": "string",
                               "enum": [
                                 "approval",
-                                "question"
-                              ]
+                                "question",
+                                "rows"
+                              ],
+                              "description": "rows: bot xin đọc nhiều dòng dữ liệu hơn mức cho phép"
                             },
                             "title": {
                               "type": "string"
@@ -40679,8 +40692,10 @@
                               "type": "string",
                               "enum": [
                                 "approval",
-                                "question"
-                              ]
+                                "question",
+                                "rows"
+                              ],
+                              "description": "rows: bot xin đọc nhiều dòng dữ liệu hơn mức cho phép"
                             },
                             "title": {
                               "type": "string"
@@ -40834,8 +40849,10 @@
                             "type": "string",
                             "enum": [
                               "approval",
-                              "question"
-                            ]
+                              "question",
+                              "rows"
+                            ],
+                            "description": "rows: bot xin đọc nhiều dòng dữ liệu hơn mức cho phép"
                           },
                           "title": {
                             "type": "string"
@@ -44364,7 +44381,8 @@
                         "system.manage",
                         "data.read",
                         "data.write",
-                        "data.build"
+                        "data.build",
+                        "data.export"
                       ]
                     }
                   },
@@ -44423,7 +44441,8 @@
                               "system.manage",
                               "data.read",
                               "data.write",
-                              "data.build"
+                              "data.build",
+                              "data.export"
                             ]
                           }
                         },
@@ -44586,7 +44605,8 @@
                                 "system.manage",
                                 "data.read",
                                 "data.write",
-                                "data.build"
+                                "data.build",
+                                "data.export"
                               ]
                             }
                           },
@@ -49500,7 +49520,7 @@
         "tags": [
           "records"
         ],
-        "x-permission": "data.read",
+        "x-permission": "data.export",
         "parameters": [
           {
             "name": "tableId",

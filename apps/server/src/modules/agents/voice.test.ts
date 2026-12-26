@@ -47,7 +47,8 @@ it('bot nghe tin thoại qua bản chép lời, chưa cài dịch vụ nghe thì
     await h.call(token, 'POST', `${base}/messages`, { fileIds: [file.json().id] })
     await h.jobs.drain()
     await expect.poll(() => prompts().length).toBe(before + 1)
-    return prompts().at(-1)?.params.text
+    // Bỏ dòng cuối: lời dặn cách gửi file.
+    return String(prompts().at(-1)?.params.text).split('\n').slice(0, -1).join('\n')
   }
   expect(await speak('Một')).toBe('[Voice message, transcribed] làm báo giá cho chị Lan')
   hermes.state.transcript = null

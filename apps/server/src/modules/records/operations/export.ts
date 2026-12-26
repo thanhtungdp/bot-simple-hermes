@@ -14,7 +14,7 @@ export const exportRecords = defineOperation({
   kind: 'mutation',
   input: RecordExport,
   output: z.object({ name: z.string(), count: z.number().int() }),
-  permission: 'data.read',
+  permission: 'data.export',
   handler: async ({ tx, principal }, input) => {
     const { table, where } = await planExport(tx, principal, input)
     const { rows } = await tx.execute<{ count: number }>(

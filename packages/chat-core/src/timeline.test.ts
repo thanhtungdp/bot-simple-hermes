@@ -134,3 +134,14 @@ it('tin đã tự xóa thì biến mất, trừ khi nó mở đầu một chủ 
     2, 4,
   ])
 })
+
+it('bot trả lời xong mà còn xin đọc thêm dữ liệu thì thẻ duyệt vẫn hiện', () => {
+  const asking: Run = {
+    ...run('r1', 'm1', 'completed'),
+    approval: { id: 'x', kind: 'rows', title: '', detail: null, choices: ['once'], decision: null },
+  }
+  const list = [message(1, '2026-12-24T08:00:00Z')]
+  expect(buildTimeline(list, [asking], []).at(-1)).toMatchObject({ type: 'run', key: 'r1' })
+  const done = { ...asking, approval: null }
+  expect(buildTimeline(list, [done], []).at(-1)?.type).toBe('message')
+})

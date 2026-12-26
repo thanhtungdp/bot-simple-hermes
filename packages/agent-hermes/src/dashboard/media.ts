@@ -15,6 +15,13 @@ const TAG = new RegExp(
 )
 const MARKER = 'MEDIA:'
 
+/**
+ * Hermes bản mới dặn bot chỉ cần nhắc tới đường dẫn, vì Slack hay Telegram tự quét chữ để lấy file.
+ * Simple không quét, để file bot chỉ nhắc tên không lọt vào nhóm, nên phải dặn bot dùng thẻ.
+ */
+export const SEND_FILES_NOTE =
+  '[To send a file in this chat, write MEDIA:/absolute/path on its own line, one line per file, outside code blocks. A path without MEDIA: is not delivered. Send only files the user asked for.]'
+
 export function extractMedia(text: string): { text: string; files: string[] } {
   const files = new Set<string>()
   const rest = text.replace(TAG, (_whole, ...paths: (string | undefined)[]) => {

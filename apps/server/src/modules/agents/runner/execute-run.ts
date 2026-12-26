@@ -74,8 +74,10 @@ async function deliverControls(db: Db, session: Session) {
     .where(
       and(eq(approvals.runId, runId), isNotNull(approvals.decision), isNull(approvals.deliveredAt)),
     )
-  for (const answer of answers) {
-    await adapter.respond(endpoint, externalId, answer, answer.decision ?? '')
+  for (const { kind, ...answer } of answers) {
+    // Yêu cầu do Simple tạo ra, máy chủ bot không biết tới nó.
+    if (kind === 'rows') continue
+    await adapter.respond(endpoint, externalId, { ...answer, kind }, answer.decision ?? '')
     await db.update(approvals).set({ deliveredAt: new Date() }).where(eq(approvals.id, answer.id))
     await db
       .update(agentRuns)

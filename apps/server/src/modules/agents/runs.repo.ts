@@ -1,9 +1,18 @@
 import { ACTIVE_RUN_STATUSES, type Run } from '@simple/contracts'
 import { agentRuns, approvals, type Db, members, messages, runSteps, type Tx } from '@simple/db'
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 
 const TITLE_LENGTH = 160
 const MAX_ACTIVE = 200
+/** Xin đọc thêm dòng vẫn chờ được sau khi bot trả lời xong, nhưng không chờ mãi. */
+const ROWS_WAIT_MS = 24 * 3_600_000
+
+/** Yêu cầu chưa ai trả lời và còn hiệu lực. */
+export const isOpenApproval = () =>
+  and(
+    isNull(approvals.decidedAt),
+    or(ne(approvals.kind, 'rows'), gt(approvals.createdAt, new Date(Date.now() - ROWS_WAIT_MS))),
+  )
 
 type RunRow = typeof agentRuns.$inferSelect
 
@@ -19,7 +28,7 @@ async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
   const prompts = await db
     .select()
     .from(approvals)
-    .where(and(inArray(approvals.runId, ids), isNull(approvals.decidedAt)))
+    .where(and(inArray(approvals.runId, ids), isOpenApproval()))
     .orderBy(asc(approvals.id))
   const triggerIds = rows.map((row) => row.triggerMessageId)
   const triggers = await db
