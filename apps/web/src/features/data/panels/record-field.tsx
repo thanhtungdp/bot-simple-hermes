@@ -7,6 +7,7 @@ import { useLocale } from '../../../app/locale'
 import { CellPicker, isPicked } from '../cell-picker'
 import { CellView } from '../cell-view'
 import { FileEditor } from '../files/file-editor'
+import { SensitivityMark } from '../sensitivity'
 
 const BOX = 'min-h-11 w-full rounded-xl border-[1.5px] border-line bg-surface px-3 text-left'
 
@@ -109,6 +110,9 @@ export function RecordField(props: InputProps) {
           <Icon name={TYPE_ICONS[field.type]} size={16} />
         </span>
         <span className="truncate">{field.name}</span>
+        <span className="pt-1">
+          <SensitivityMark item={field} />
+        </span>
       </span>
       <div className="min-w-0">{input()}</div>
     </div>

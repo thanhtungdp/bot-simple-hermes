@@ -15,6 +15,7 @@ import { useLocale } from '../../../app/locale'
 import { useTask } from '../../../lib/use-task'
 import { FormError } from '../../auth/form-error'
 import { ConfirmDialog } from '../../settings/confirm-dialog'
+import { SensitivityPick } from '../sensitivity'
 import { useData, useDataStore } from '../use-data'
 import { AutoOptions, FRESH_AUTO } from './auto-options'
 import { ChoicesEditor, freshChoice } from './choices-editor'
@@ -62,6 +63,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const [type, setType] = useState<FieldType>(field?.type ?? 'text')
   const [auto, setAuto] = useState(field?.auto ?? FRESH_AUTO)
   const [formula, setFormula] = useState(field?.formula?.text ?? '')
+  const [level, setLevel] = useState(field?.sensitivity ?? 'normal')
   const [due, setDue] = useState(field?.due ?? false)
   const [choices, setChoices] = useState(() =>
     field?.type === 'select'
@@ -96,8 +98,12 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
     if (type === 'formula') body.formula = formula.trim()
     if (type === 'link' && !field) body.linkTableId = linkTableId
     try {
-      if (field) await dataApi.updateField(field.id, { ...body, acceptLoss })
-      else await dataApi.createField(table.id, body)
+      const { id } = field
+        ? await dataApi.updateField(field.id, { ...body, acceptLoss })
+        : await dataApi.createField(table.id, body)
+      if (level !== (field?.sensitivity ?? 'normal')) {
+        await dataApi.setLabels(table.id, { fields: [{ fieldId: id, level }] })
+      }
     } catch (failure) {
       if (converting && !acceptLoss && failure instanceof ApiError && failure.status === 409) {
         return setAsking({ kind: 'loss', message: failure.message })
@@ -154,6 +160,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
             onChange={setDue}
           />
         )}
+        <SensitivityPick value={level} isPrimary={isPrimary} onChange={setLevel} />
         <FormError message={error ? describeError(t, error) : undefined} />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" loading={busy} disabled={type === 'formula' && !formula.trim()}>

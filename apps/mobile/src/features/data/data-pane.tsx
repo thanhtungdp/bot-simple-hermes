@@ -16,6 +16,7 @@ import { Press } from '../../ui/press'
 import { SearchBox } from '../../ui/search-box'
 import { Txt } from '../../ui/text'
 import { LookIcon } from './chips'
+import { SensitivityMark } from './sensitivity-mark'
 import { useData, useDataStore } from './use-data'
 
 const useStyles = makeStyles((look) => ({
@@ -62,6 +63,7 @@ const TableRow = memo(function TableRow({ table, open }: { table: TableSummary; 
           <Txt numberOfLines={1} style={styles.grow}>
             {table.name}
           </Txt>
+          <SensitivityMark item={table} />
           <Txt size={14} tone="muted">
             {formatNumber(table.count, locale)}
           </Txt>

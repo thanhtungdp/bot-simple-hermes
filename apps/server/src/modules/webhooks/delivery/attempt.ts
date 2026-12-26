@@ -5,6 +5,7 @@ import type { Services } from '../../../platform/services'
 import { type ClaimedDelivery, RETRY_DELAYS_MS } from './queue'
 import { sendWebhook } from './send'
 import { signWebhook } from './signature'
+import { withhold } from './withhold'
 
 type Outcome = { ok: true; status: number } | { ok: false; status: number | null; error: string }
 
@@ -20,7 +21,7 @@ async function send(claimed: ClaimedDelivery, services: Services): Promise<Outco
   const body = JSON.stringify({
     type: event.type,
     timestamp: event.createdAt.toISOString(),
-    data: event.payload,
+    ...(await withhold(services.db, event)),
   })
   const timestamp = Math.floor(Date.now() / 1000)
   try {

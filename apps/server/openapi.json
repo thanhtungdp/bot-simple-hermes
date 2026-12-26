@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.39.0"
+    "version": "0.40.0"
   },
   "security": [
     {
@@ -16169,6 +16169,14 @@
                                   "minimum": -9007199254740991,
                                   "maximum": 9007199254740991,
                                   "description": "Bảng lớn thì là số ước lượng"
+                                },
+                                "sensitivity": {
+                                  "type": "string",
+                                  "enum": [
+                                    "normal",
+                                    "internal",
+                                    "secret"
+                                  ]
                                 }
                               },
                               "required": [
@@ -16177,7 +16185,8 @@
                                 "name",
                                 "look",
                                 "position",
-                                "count"
+                                "count",
+                                "sensitivity"
                               ],
                               "additionalProperties": false
                             }
@@ -16582,6 +16591,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Bảng lớn thì là số ước lượng"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -16590,7 +16607,8 @@
                           "name",
                           "look",
                           "position",
-                          "count"
+                          "count",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -17005,6 +17023,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Bảng lớn thì là số ước lượng"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -17013,7 +17039,8 @@
                           "name",
                           "look",
                           "position",
-                          "count"
+                          "count",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -17425,6 +17452,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Bảng lớn thì là số ước lượng"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -17433,7 +17468,8 @@
                           "name",
                           "look",
                           "position",
-                          "count"
+                          "count",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -17695,12 +17731,17 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "secret": {
+                            "type": "boolean",
+                            "description": "Được đọc cả bảng và cột gắn nhãn Mật"
                           }
                         },
                         "required": [
                           "id",
                           "name",
-                          "level"
+                          "level",
+                          "secret"
                         ],
                         "additionalProperties": false
                       }
@@ -17838,6 +17879,11 @@
                             "read",
                             "edit"
                           ]
+                        },
+                        "secret": {
+                          "default": false,
+                          "description": "Được đọc cả bảng và cột gắn nhãn Mật",
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -18033,12 +18079,17 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "secret": {
+                            "type": "boolean",
+                            "description": "Được đọc cả bảng và cột gắn nhãn Mật"
                           }
                         },
                         "required": [
                           "id",
                           "name",
-                          "level"
+                          "level",
+                          "secret"
                         ],
                         "additionalProperties": false
                       }
@@ -18373,12 +18424,17 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "secret": {
+                            "type": "boolean",
+                            "description": "Được đọc cả bảng và cột gắn nhãn Mật"
                           }
                         },
                         "required": [
                           "id",
                           "name",
-                          "level"
+                          "level",
+                          "secret"
                         ],
                         "additionalProperties": false
                       }
@@ -18729,12 +18785,17 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "secret": {
+                            "type": "boolean",
+                            "description": "Được đọc cả bảng và cột gắn nhãn Mật"
                           }
                         },
                         "required": [
                           "id",
                           "name",
-                          "level"
+                          "level",
+                          "secret"
                         ],
                         "additionalProperties": false
                       }
@@ -18926,6 +18987,14 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Bảng lớn thì là số ước lượng"
+                    },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
                     },
                     "level": {
                       "type": "string",
@@ -19133,6 +19202,14 @@
                           "locked": {
                             "type": "boolean",
                             "description": "Bên đang gọi chỉ được xem cột này"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -19146,7 +19223,8 @@
                           "auto",
                           "formula",
                           "position",
-                          "locked"
+                          "locked",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -19373,6 +19451,7 @@
                     "look",
                     "position",
                     "count",
+                    "sensitivity",
                     "level",
                     "partial",
                     "fields",
@@ -19675,6 +19754,14 @@
                       "maximum": 9007199254740991,
                       "description": "Bảng lớn thì là số ước lượng"
                     },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
+                    },
                     "level": {
                       "type": "string",
                       "enum": [
@@ -19881,6 +19968,14 @@
                           "locked": {
                             "type": "boolean",
                             "description": "Bên đang gọi chỉ được xem cột này"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -19894,7 +19989,8 @@
                           "auto",
                           "formula",
                           "position",
-                          "locked"
+                          "locked",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -20121,6 +20217,7 @@
                     "look",
                     "position",
                     "count",
+                    "sensitivity",
                     "level",
                     "partial",
                     "fields",
@@ -20644,6 +20741,14 @@
                       "maximum": 9007199254740991,
                       "description": "Bảng lớn thì là số ước lượng"
                     },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
+                    },
                     "level": {
                       "type": "string",
                       "enum": [
@@ -20850,6 +20955,14 @@
                           "locked": {
                             "type": "boolean",
                             "description": "Bên đang gọi chỉ được xem cột này"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -20863,7 +20976,8 @@
                           "auto",
                           "formula",
                           "position",
-                          "locked"
+                          "locked",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -21090,6 +21204,7 @@
                     "look",
                     "position",
                     "count",
+                    "sensitivity",
                     "level",
                     "partial",
                     "fields",
@@ -21291,6 +21406,14 @@
                       "maximum": 9007199254740991,
                       "description": "Bảng lớn thì là số ước lượng"
                     },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
+                    },
                     "level": {
                       "type": "string",
                       "enum": [
@@ -21497,6 +21620,14 @@
                           "locked": {
                             "type": "boolean",
                             "description": "Bên đang gọi chỉ được xem cột này"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -21510,7 +21641,8 @@
                           "auto",
                           "formula",
                           "position",
-                          "locked"
+                          "locked",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -21737,6 +21869,722 @@
                     "look",
                     "position",
                     "count",
+                    "sensitivity",
+                    "level",
+                    "partial",
+                    "fields",
+                    "views"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tables/{id}/labels": {
+      "patch": {
+        "operationId": "tables.setLabels",
+        "summary": "Đặt nhãn nhạy cảm cho bảng và cột. internal: không có trong thông báo đẩy và webhook. secret: thêm không xuất ra file, không vào tin tự động, bot không đọc trừ khi được cấp riêng",
+        "tags": [
+          "tables"
+        ],
+        "x-permission": "data.build",
+        "x-emits": [
+          "table.changed"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "table": {
+                    "description": "Nhãn của cả bảng",
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "internal",
+                      "secret"
+                    ]
+                  },
+                  "fields": {
+                    "default": [],
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fieldId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "normal",
+                            "internal",
+                            "secret"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "fieldId",
+                        "level"
+                      ]
+                    }
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "baseId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
+                    },
+                    "position": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Bảng lớn thì là số ước lượng"
+                    },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "read",
+                        "edit"
+                      ]
+                    },
+                    "partial": {
+                      "type": "boolean"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "tableId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "number",
+                              "money",
+                              "select",
+                              "person",
+                              "date",
+                              "link",
+                              "check",
+                              "phone",
+                              "file",
+                              "image",
+                              "images",
+                              "auto",
+                              "formula"
+                            ]
+                          },
+                          "choices": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "color": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gray",
+                                    "blue",
+                                    "green",
+                                    "yellow",
+                                    "red",
+                                    "purple",
+                                    "teal",
+                                    "pink"
+                                  ]
+                                },
+                                "done": {
+                                  "type": "boolean",
+                                  "description": "Chọn mục này nghĩa là việc đã xong"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "color",
+                                "done"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "linkTableId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Bảng được liên kết tới"
+                          },
+                          "due": {
+                            "type": "boolean"
+                          },
+                          "auto": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "prefix": {
+                                    "default": "",
+                                    "description": "Phần chữ đứng trước, ví dụ DH-",
+                                    "type": "string",
+                                    "maxLength": 12,
+                                    "pattern": "^\\S*$"
+                                  },
+                                  "digits": {
+                                    "default": 4,
+                                    "description": "Ít hơn thì thêm số 0 ở trước",
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  },
+                                  "start": {
+                                    "default": 1,
+                                    "description": "Số của dòng đầu tiên",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000000
+                                  }
+                                },
+                                "required": [
+                                  "prefix",
+                                  "digits",
+                                  "start"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Cách viết của cột số tự tăng"
+                          },
+                          "formula": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "description": "Công thức viết bằng tên cột hiện giờ"
+                                  },
+                                  "result": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "money",
+                                      "text",
+                                      "date",
+                                      "check"
+                                    ]
+                                  },
+                                  "tables": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                                  },
+                                  "error": {
+                                    "description": "Vì sao công thức không còn tính được",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "result",
+                                  "tables",
+                                  "error"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Chỉ có ở cột công thức"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "Cột đầu tiên là tên của dòng"
+                          },
+                          "locked": {
+                            "type": "boolean",
+                            "description": "Bên đang gọi chỉ được xem cột này"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "tableId",
+                          "name",
+                          "type",
+                          "choices",
+                          "linkTableId",
+                          "due",
+                          "auto",
+                          "formula",
+                          "position",
+                          "locked",
+                          "sensitivity"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "views": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "tableId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "grid",
+                              "kanban",
+                              "gallery",
+                              "calendar"
+                            ]
+                          },
+                          "config": {
+                            "type": "object",
+                            "properties": {
+                              "filter": {
+                                "type": "object",
+                                "properties": {
+                                  "match": {
+                                    "default": "all",
+                                    "type": "string",
+                                    "enum": [
+                                      "all",
+                                      "any"
+                                    ]
+                                  },
+                                  "conditions": {
+                                    "maxItems": 20,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "field": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 80,
+                                          "description": "Mã cột hoặc tên cột"
+                                        },
+                                        "op": {
+                                          "type": "string",
+                                          "enum": [
+                                            "is",
+                                            "isNot",
+                                            "contains",
+                                            "notContains",
+                                            "gt",
+                                            "gte",
+                                            "lt",
+                                            "lte",
+                                            "isAny",
+                                            "isNone",
+                                            "empty",
+                                            "notEmpty",
+                                            "overdue",
+                                            "today",
+                                            "next7",
+                                            "thisMonth"
+                                          ]
+                                        },
+                                        "value": {
+                                          "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                                          "anyOf": [
+                                            {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string",
+                                                  "maxLength": 500
+                                                },
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "boolean"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "maxItems": 200,
+                                              "type": "array",
+                                              "items": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string",
+                                                    "maxLength": 500
+                                                  },
+                                                  {
+                                                    "type": "number"
+                                                  },
+                                                  {
+                                                    "type": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "field",
+                                        "op"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "match",
+                                  "conditions"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "sorts": {
+                                "maxItems": 3,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "field": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 80,
+                                      "description": "Mã cột hoặc tên cột"
+                                    },
+                                    "desc": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "field",
+                                    "desc"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "hidden": {
+                                "maxItems": 200,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "description": "Các cột đang ẩn"
+                              },
+                              "widths": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "additionalProperties": {
+                                  "type": "integer",
+                                  "minimum": 60,
+                                  "maximum": 800
+                                }
+                              },
+                              "by": {
+                                "description": "Kanban: cột chọn một hoặc cột người để chia nhóm. Lịch: cột ngày. Mã hoặc tên cột",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "filter",
+                              "sorts",
+                              "hidden",
+                              "widths"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "tableId",
+                          "name",
+                          "type",
+                          "config",
+                          "position"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "baseId",
+                    "name",
+                    "look",
+                    "position",
+                    "count",
+                    "sensitivity",
                     "level",
                     "partial",
                     "fields",
@@ -22146,6 +22994,14 @@
                     "locked": {
                       "type": "boolean",
                       "description": "Bên đang gọi chỉ được xem cột này"
+                    },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
                     }
                   },
                   "required": [
@@ -22159,7 +23015,8 @@
                     "auto",
                     "formula",
                     "position",
-                    "locked"
+                    "locked",
+                    "sensitivity"
                   ],
                   "additionalProperties": false
                 }
@@ -22565,6 +23422,14 @@
                     "locked": {
                       "type": "boolean",
                       "description": "Bên đang gọi chỉ được xem cột này"
+                    },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
                     }
                   },
                   "required": [
@@ -22578,7 +23443,8 @@
                     "auto",
                     "formula",
                     "position",
-                    "locked"
+                    "locked",
+                    "sensitivity"
                   ],
                   "additionalProperties": false
                 }
@@ -22955,6 +23821,14 @@
                     "locked": {
                       "type": "boolean",
                       "description": "Bên đang gọi chỉ được xem cột này"
+                    },
+                    "sensitivity": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "internal",
+                        "secret"
+                      ]
                     }
                   },
                   "required": [
@@ -22968,7 +23842,8 @@
                     "auto",
                     "formula",
                     "position",
-                    "locked"
+                    "locked",
+                    "sensitivity"
                   ],
                   "additionalProperties": false
                 }
@@ -36007,6 +36882,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "Bảng lớn thì là số ước lượng"
+                          },
+                          "sensitivity": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "internal",
+                              "secret"
+                            ]
                           }
                         },
                         "required": [
@@ -36015,7 +36898,8 @@
                           "name",
                           "look",
                           "position",
-                          "count"
+                          "count",
+                          "sensitivity"
                         ],
                         "additionalProperties": false
                       }
@@ -50977,6 +51861,11 @@
                       "erased"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51056,6 +51945,11 @@
                       "added"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51133,6 +52027,11 @@
                       "action"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51188,6 +52087,11 @@
                       "title"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51249,6 +52153,11 @@
                       "title"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51312,6 +52221,11 @@
                       "agentId"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51379,6 +52293,11 @@
                       "error"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51452,6 +52371,11 @@
                       "title"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51525,6 +52449,11 @@
                       "decidedBy"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51608,6 +52537,11 @@
                       "decidedBy"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51734,6 +52668,11 @@
                       "recordIds"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -51971,6 +52910,11 @@
                       "records"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -52045,6 +52989,11 @@
                       "action"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -52096,6 +53045,11 @@
                       "webhookId"
                     ],
                     "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [

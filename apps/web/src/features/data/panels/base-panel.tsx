@@ -1,6 +1,6 @@
 import { dataApi, describeError } from '@simple/chat-core'
-import type { Base, BaseSharing, DataLevel, Table } from '@simple/contracts'
-import { Button, Select, Spinner, toast } from '@simple/ui-web'
+import type { Base, BaseSharing, DataLevel, Sensitivity, Table } from '@simple/contracts'
+import { Button, Select, Spinner, Switch, toast } from '@simple/ui-web'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useChat } from '../../../app/chat-provider'
 import { useLocale } from '../../../app/locale'
@@ -40,8 +40,11 @@ function LevelRow(props: {
   )
 }
 
-const granted = (list: readonly { id: string; level: DataLevel | null }[]) =>
-  list.flatMap(({ id, level }) => (level ? [{ id, level }] : []))
+type Grant = { id: string; level: DataLevel | null; secret?: boolean }
+const granted = (list: readonly Grant[]) =>
+  list.flatMap(({ id, level, secret = false }) => (level ? [{ id, level, secret }] : []))
+
+const isSecret = ({ sensitivity }: { sensitivity: Sensitivity }) => sensitivity === 'secret'
 
 /** Nhóm quyền và bot nào dùng được bộ dữ liệu này. Đổi là lưu ngay. */
 function Sharing({ baseId }: { baseId: string }) {
@@ -60,12 +63,13 @@ function Sharing({ baseId }: { baseId: string }) {
   useEffect(() => {
     if (ids) Promise.all(ids.split(',').map(dataApi.table)).then(setTables, setError)
   }, [ids])
+  const hasSecret = tables?.some((table) => isSecret(table) || table.fields.some(isSecret))
   if (error) return <p className="text-danger">{describeError(t, error)}</p>
   if (!sharing) return <Spinner />
-  const set = async (kind: 'groups' | 'agents', id: string, level: DataLevel | null) => {
+  const set = async (kind: 'groups' | 'agents', id: string, change: Partial<Grant>) => {
     const next = {
       ...sharing,
-      [kind]: sharing[kind].map((item) => (item.id === id ? { ...item, level } : item)),
+      [kind]: sharing[kind].map((item) => (item.id === id ? { ...item, ...change } : item)),
     }
     setSharing(next)
     try {
@@ -84,7 +88,11 @@ function Sharing({ baseId }: { baseId: string }) {
           const { id, name, isDefault, level } = group
           return (
             <div key={id}>
-              <LevelRow name={name} level={level} onChange={(next) => void set('groups', id, next)}>
+              <LevelRow
+                name={name}
+                level={level}
+                onChange={(next) => void set('groups', id, { level: next })}
+              >
                 {isDefault ? t('groups.default') : name}
               </LevelRow>
               {level && tables && (
@@ -104,11 +112,22 @@ function Sharing({ baseId }: { baseId: string }) {
         <section>
           <h3 className="font-semibold">{t('data.whoBots')}</h3>
           <p className="mb-1 text-[13px] text-muted">{t('data.whoBotsHint')}</p>
-          {sharing.agents.map(({ id, name, level }) => (
+          {sharing.agents.map(({ id, name, level, secret }) => (
             <div key={id}>
-              <LevelRow name={name} level={level} onChange={(next) => void set('agents', id, next)}>
+              <LevelRow
+                name={name}
+                level={level}
+                onChange={(next) => void set('agents', id, { level: next })}
+              >
                 {bots.some((bot) => bot.id === id) ? <PersonChip id={id} /> : name}
               </LevelRow>
+              {level && (secret || hasSecret) && (
+                <Switch
+                  label={t('data.label.botShort')}
+                  checked={secret}
+                  onChange={(next) => void set('agents', id, { secret: next })}
+                />
+              )}
               {level && managesBots && <DataToolsLine agentId={id} />}
             </div>
           ))}

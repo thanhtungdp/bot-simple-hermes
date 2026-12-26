@@ -4,6 +4,7 @@ import { sendTest } from './operations/send-test'
 import { subscribe } from './operations/subscribe'
 import { unsubscribe } from './operations/unsubscribe'
 
+export { contentOf } from './content'
 export { queueNotifications } from './recipients'
 export { createPushSender } from './sender'
 export const notificationOperations = [pushKey, subscribe, unsubscribe, registerDevice, sendTest]

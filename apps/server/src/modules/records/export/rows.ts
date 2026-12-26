@@ -1,8 +1,9 @@
 import type { CellValue, RecordExport } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
+import { AppError } from '../../../kernel/errors'
 import type { Principal } from '../../../kernel/principal'
-import { findField, type StoredField, storeOf } from '../../tables'
+import { findField, type StoredField, storeOf, withheldFields } from '../../tables'
 import { orderOf } from '../filters'
 import { columnsOf, resolveScope, type StoredRow, toRecords } from '../records.repo'
 import type { Cell } from './xlsx'
@@ -17,12 +18,21 @@ const cellOf = (value: CellValue | undefined): Cell => {
 
 export async function planExport(tx: Tx, principal: Principal, input: RecordExport) {
   const scope = await resolveScope(tx, principal, input)
-  const fields = input.fields?.map((ref) => findField(scope.table.fields, ref))
+  const { table } = scope
+  if (table.sensitivity === 'secret') {
+    throw new AppError('forbidden', `Bảng ${table.name} gắn nhãn Mật nên không xuất ra file được`)
+  }
+  const wanted = input.fields?.map((ref) => findField(table.fields, ref)) ?? table.fields
+  const withheld = await withheldFields(tx, table, ['secret'])
+  const fields = wanted.filter(({ id }) => !withheld.has(id))
+  if (fields.length === 0) {
+    throw new AppError('forbidden', 'Các cột đã chọn đều gắn nhãn Mật nên không xuất được')
+  }
   // Câu sắp xếp sai thì phải báo ngay ở đây, trước khi file bắt đầu được gửi đi.
   return {
     ...scope,
     order: orderOf(scope.context, scope.sorts),
-    fields: fields ?? scope.table.fields,
+    fields,
   }
 }
 export type ExportPlan = Awaited<ReturnType<typeof planExport>>

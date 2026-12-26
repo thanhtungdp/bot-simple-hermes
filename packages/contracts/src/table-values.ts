@@ -133,6 +133,8 @@ export type LookIcon = (typeof LOOK_ICONS)[number]
 /** Cột do máy tự điền, không ai ghi vào được. */
 export const COMPUTED_TYPES: readonly FieldType[] = ['auto', 'formula']
 export const isComputed = (type: FieldType) => COMPUTED_TYPES.includes(type)
+export const SENSITIVITIES = ['normal', 'internal', 'secret'] as const
+
 /** Người đang xem không sửa được ô ở cột này, dù được sửa bảng. */
 export const isFixed = ({ type, locked }: { type: FieldType; locked?: boolean }) =>
   locked === true || isComputed(type)

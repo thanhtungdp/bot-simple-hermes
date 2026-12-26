@@ -21,6 +21,7 @@ import { MainHeader } from './main-header'
 import { FieldPanel } from './panels/field-panel'
 import { RecordPanel } from './panels/record-panel'
 import { TablePanel } from './panels/table-panel'
+import { SensitivityMark } from './sensitivity'
 import { TableToolbar } from './toolbar/table-toolbar'
 import { ImportDialog } from './transfer/import-dialog'
 import { TransferMenu } from './transfer/transfer-menu'
@@ -139,11 +140,12 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           title={table.name}
           look={tableLook(table)}
           above={base?.name}
+          mark={<SensitivityMark item={table} size={18} />}
           onBack={onBack}
           onSettings={builds ? () => show({ kind: 'table' }) : undefined}
         >
           <TransferMenu
-            tableId={table.id}
+            table={table}
             count={count}
             query={() => ({
               filter: query.filter,

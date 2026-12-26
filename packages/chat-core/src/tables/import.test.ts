@@ -17,6 +17,7 @@ const field = (id: string, name: string, type: FieldType): Field => ({
   formula: null,
   position: 0,
   locked: false,
+  sensitivity: 'normal' as const,
 })
 const SHEET: SheetRow[] = [
   ['BÁO CÁO ĐƠN HÀNG'],

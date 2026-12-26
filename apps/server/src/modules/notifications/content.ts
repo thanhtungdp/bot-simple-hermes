@@ -2,6 +2,7 @@ import { conversations, type Db } from '@simple/db'
 import { createTranslator, previewOf } from '@simple/i18n'
 import { eq } from 'drizzle-orm'
 import { isMember } from '../../platform/membership'
+import { mayCarryLabelled } from '../../platform/sensitivity'
 import type { Services } from '../../platform/services'
 import { findReview } from '../agents'
 import { filesOfMessages } from '../files'
@@ -38,7 +39,8 @@ async function placeOf(db: Db, conversationId: string, { threadId, topicId }: Pl
 
 /**
  * Viết nội dung theo dữ liệu mới nhất và ngôn ngữ của người nhận. Trả về rỗng khi không cần báo
- * nữa: đã đọc, đã có người duyệt, hoặc đã rời kênh. `discreet` thì chỉ nêu tên, không kèm nội dung.
+ * nữa: đã đọc, đã có người duyệt, hoặc đã rời kênh. `discreet` thì chỉ nêu tên, không kèm nội dung. Nơi
+ * có dữ liệu gắn nhãn Nội bộ hoặc Mật thì luôn như vậy, và không nêu cả tên dòng.
  */
 export async function contentOf(
   { db }: Services,
@@ -61,12 +63,18 @@ export async function contentOf(
     const files = (await filesOfMessages(db, [message.id])).get(message.id) ?? []
     if (!(await isMember(db, conversation.id, userId))) return undefined
     const url = await placeOf(db, conversation.id, message)
+    const { senderKind: kind, senderId: id } = message
+    const labelled = await mayCarryLabelled(db, {
+      conversationId: conversation.id,
+      sender: { kind, id },
+    })
     return {
       title:
-        conversation.kind === 'channel'
+        conversation.kind === 'channel' && !(labelled && conversation.recordId)
           ? `${message.senderName} · ${conversation.title}`
           : message.senderName,
-      body: discreet ? t('push.newMessage') : previewOf({ text: message.text, files }, t),
+      body:
+        discreet || labelled ? t('push.newMessage') : previewOf({ text: message.text, files }, t),
       url,
       tag: url,
     }
@@ -84,9 +92,13 @@ export async function contentOf(
     const found = await findReview(db, refId)
     if (found?.message.reviewStatus !== 'waiting') return undefined
     const files = (await filesOfMessages(db, [refId])).get(refId) ?? []
+    const labelled = await mayCarryLabelled(db, {
+      conversationId: found.message.conversationId,
+      sender: { kind: 'agent', id: found.agent.id },
+    })
     return {
       title: t('push.approval', { name: found.agent.name }),
-      body: discreet ? t('push.look') : previewOf({ text: '', files }, t),
+      body: discreet || labelled ? t('push.look') : previewOf({ text: '', files }, t),
       url: '/approvals',
       tag: refId,
     }
@@ -95,12 +107,16 @@ export async function contentOf(
   if (!found || found.approval.decidedAt) return undefined
   const { approval, run, agent, topicId } = found
   const { conversationId, threadId } = run
+  const labelled = await mayCarryLabelled(db, {
+    conversationId,
+    sender: { kind: 'agent', id: agent.id },
+  })
   const inside = await isMember(db, conversationId, userId)
   return {
     title: t(approval.kind === 'question' ? 'push.question' : 'push.approval', {
       name: agent.name,
     }),
-    body: discreet ? t('push.look') : previewOf({ text: approval.title, files: [] }, t),
+    body: discreet || labelled ? t('push.look') : previewOf({ text: approval.title, files: [] }, t),
     url: inside ? await placeOf(db, conversationId, { threadId, topicId }) : '/approvals',
     tag: approval.id,
   }

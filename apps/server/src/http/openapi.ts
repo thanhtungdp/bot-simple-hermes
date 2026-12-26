@@ -83,6 +83,11 @@ function describeOperation(op: AnyOperation): Json {
   }
 }
 
+const WITHHELD = z
+  .literal(true)
+  .optional()
+  .describe('Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm')
+
 function describeWebhooks(): Json {
   return Object.fromEntries(
     Object.entries(EVENT_SCHEMAS).map(([type, data]) => [
@@ -95,7 +100,12 @@ function describeWebhooks(): Json {
             content: {
               'application/json': {
                 schema: jsonSchema(
-                  z.object({ type: z.literal(type), timestamp: Timestamp, data }),
+                  z.object({
+                    type: z.literal(type),
+                    timestamp: Timestamp,
+                    data,
+                    withheld: WITHHELD,
+                  }),
                   'output',
                 ),
               },

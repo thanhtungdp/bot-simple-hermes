@@ -1,5 +1,5 @@
 import type { IconName } from '@simple/brand'
-import type { Field, FieldType, ViewType } from '@simple/contracts'
+import type { Field, FieldType, Sensitivity, ViewType } from '@simple/contracts'
 import { FIELD_TYPES, GROUP_TYPES, isComputed, isFileType } from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
 
@@ -21,6 +21,19 @@ export const TYPE_ICONS: Record<FieldType, IconName> = {
   auto: 'listNumber',
   formula: 'formula',
 }
+
+type Label = Exclude<Sensitivity, 'normal'>
+const LABEL_ICONS: Record<Label, IconName> = { internal: 'shield', secret: 'lock' }
+
+/** Cách hiện nhãn nhạy cảm. Trống khi không có nhãn, hoặc máy chủ chưa có tính năng này. */
+export const labelLook = ({ sensitivity }: { sensitivity?: Sensitivity }) =>
+  sensitivity === 'internal' || sensitivity === 'secret'
+    ? {
+        icon: LABEL_ICONS[sensitivity],
+        name: `data.label.${sensitivity}` as MessageKey,
+        hint: `data.label.${sensitivity}Hint` as MessageKey,
+      }
+    : undefined
 
 /** Một cột trong ô chọn cột. */
 export const fieldOption = ({ id, name, type }: Field) => ({

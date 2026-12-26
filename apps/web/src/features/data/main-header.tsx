@@ -9,6 +9,8 @@ export function MainHeader(props: {
   title: string
   look?: Look
   above?: string
+  /** Dấu cạnh tên. */
+  mark?: ReactNode
   /** Chỉ có trên màn hình hẹp, nơi danh sách bảng nằm ở trang riêng. */
   onBack: (() => void) | undefined
   onSettings?: () => void
@@ -45,6 +47,7 @@ export function MainHeader(props: {
         )}
         <div className="flex items-center gap-1">
           <h1 className="truncate text-2xl font-bold max-[599px]:text-xl">{props.title}</h1>
+          {props.mark}
           {props.onSettings && (
             <IconButton
               icon="tune"

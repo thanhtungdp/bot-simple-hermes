@@ -12,6 +12,7 @@ import {
   MAX_FORMULA,
   MAX_PAGE,
   MAX_RECORDS_PER_CALL,
+  SENSITIVITIES,
   VIEW_TYPES,
 } from './table-values'
 
@@ -20,6 +21,13 @@ const Name = z.string().trim().min(1).max(80)
 /** Người và nhóm quyền: chỉ xem hoặc được sửa. Không có trong danh sách là không thấy. */
 export const DataLevel = z.enum(['read', 'edit'])
 export type DataLevel = z.infer<typeof DataLevel>
+
+/**
+ * Nhãn nhạy cảm của bảng hoặc cột. Nội bộ: giá trị không có trong thông báo đẩy và webhook. Mật: thêm
+ * không xuất ra file, không vào tin tự động, và bot không đọc trừ khi được cấp riêng.
+ */
+export const Sensitivity = z.enum(SENSITIVITIES)
+export type Sensitivity = z.infer<typeof Sensitivity>
 
 /** Icon và màu của bộ dữ liệu hoặc bảng. */
 export const Look = z.object({ icon: z.enum(LOOK_ICONS), color: z.enum(CHOICE_COLORS) })
@@ -83,6 +91,7 @@ export const Field = z.object({
   formula: Formula.nullable().describe('Chỉ có ở cột công thức'),
   position: z.number().int().describe('Cột đầu tiên là tên của dòng'),
   locked: z.boolean().describe('Bên đang gọi chỉ được xem cột này'),
+  sensitivity: Sensitivity,
 })
 export type Field = z.infer<typeof Field>
 
@@ -195,6 +204,7 @@ export const TableSummary = z.object({
   look: OwnLook,
   position: z.number().int(),
   count: z.number().int().describe('Bảng lớn thì là số ước lượng'),
+  sensitivity: Sensitivity,
 })
 export type TableSummary = z.infer<typeof TableSummary>
 
@@ -216,49 +226,6 @@ export const Table = TableSummary.extend({
   views: z.array(View),
 })
 export type Table = z.infer<typeof Table>
-
-export const BaseAccess = z.object({
-  groups: z.array(z.object({ id: Id, level: DataLevel })).max(200),
-  agents: z.array(z.object({ id: Id, level: DataLevel })).max(200),
-})
-export type BaseAccess = z.infer<typeof BaseAccess>
-
-/** Chỉ thấy những dòng có cột bằng một giá trị. */
-export const RowRule = z.object({
-  tableId: Id,
-  fieldId: Id.describe('Cột người hoặc cột lựa chọn'),
-  value: Id.nullable().describe('Mã lựa chọn. Trống với cột người: chính người đang xem'),
-})
-export type RowRule = z.infer<typeof RowRule>
-
-/** Mức riêng của một nhóm ở vài bảng và cột. Không có mặt ở đây thì theo mức của bộ dữ liệu. */
-export const GroupLimits = z.object({
-  tables: z
-    .array(z.object({ tableId: Id, level: z.enum(['none', 'read', 'edit']) }))
-    .max(100)
-    .describe('none: nhóm không biết là có bảng này'),
-  fields: z
-    .array(z.object({ fieldId: Id, level: z.enum(['none', 'read']) }))
-    .max(1_000)
-    .describe('none: ẩn hẳn cột, kể cả các cột công thức tính từ nó'),
-})
-export type GroupLimits = z.infer<typeof GroupLimits>
-
-/** Mọi nhóm quyền và bot, kèm mức đang được cấp. `level` trống là không thấy bộ dữ liệu. */
-export const BaseSharing = z.object({
-  groups: z.array(
-    z.object({
-      id: Id,
-      name: z.string(),
-      isDefault: z.boolean(),
-      level: DataLevel.nullable(),
-      rules: z.array(RowRule).describe('Bảng không có mặt ở đây thì nhóm thấy mọi dòng'),
-      limits: GroupLimits,
-    }),
-  ),
-  agents: z.array(z.object({ id: Id, name: z.string(), level: DataLevel.nullable() })),
-})
-export type BaseSharing = z.infer<typeof BaseSharing>
 
 export const LinkedRecord = z.object({
   id: Id,

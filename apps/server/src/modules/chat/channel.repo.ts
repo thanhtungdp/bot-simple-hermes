@@ -14,7 +14,7 @@ import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { usableAgents } from '../../platform/agent-access'
 import { assertMember } from '../../platform/membership'
-import { agentsOfBase, readersOfRecord, recordOfRoom } from './record-room'
+import { agentsOfTable, readersOfRecord, recordOfRoom } from './record-room'
 
 export async function agentsOfChannels(db: Db | Tx, ids: string[]) {
   const found = new Map<string, AgentLook[]>()
@@ -34,7 +34,7 @@ export async function agentsOfChannels(db: Db | Tx, ids: string[]) {
 /** Bot gọi được ở nơi này: bot của kênh, hoặc mọi bot xem được bộ dữ liệu khi đây là bình luận. */
 export async function agentsHere(tx: Db | Tx, conversationId: string): Promise<AgentLook[]> {
   const record = await recordOfRoom(tx, conversationId)
-  if (record) return agentsOfBase(tx, record.baseId)
+  if (record) return agentsOfTable(tx, record)
   return (await agentsOfChannels(tx, [conversationId])).get(conversationId) ?? []
 }
 

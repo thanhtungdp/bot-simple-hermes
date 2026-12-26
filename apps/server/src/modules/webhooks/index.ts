@@ -8,6 +8,7 @@ import { testWebhook } from './operations/test-webhook'
 import { updateWebhook } from './operations/update-webhook'
 
 export { queueDelivery, queueWebhooks } from './delivery/queue'
+export { withhold } from './delivery/withhold'
 export { createWebhookSender } from './delivery/worker'
 export { WebhookUrl } from './url'
 export { insertWebhook, newSigningSecret, patchWebhook, removeWebhook } from './webhooks.repo'

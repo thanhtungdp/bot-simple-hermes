@@ -124,6 +124,14 @@ export async function veilOf(tx: Tx, userId: string, grants: readonly Grant[]): 
   return { tables, fields, bases, partial }
 }
 
+/** Phần bị che ở `more` thắng mức của `veil`. */
+export const mergeVeils = (veil: Veil, more: Veil): Veil => ({
+  tables: new Map([...veil.tables, ...more.tables]),
+  fields: new Map([...veil.fields, ...more.fields]),
+  bases: new Set([...veil.bases, ...more.bases]),
+  partial: veil.partial,
+})
+
 /** Cột này bị che, hoặc là công thức tính từ một cột bị che nên nhìn kết quả là suy ra được. */
 export const isVeiled = (
   { tables, fields }: Veil,

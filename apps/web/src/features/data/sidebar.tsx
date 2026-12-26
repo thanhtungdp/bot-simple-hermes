@@ -7,6 +7,7 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { useColumns } from '../../lib/use-media'
 import { LookIcon } from './look-icon'
+import { SensitivityMark } from './sensitivity'
 import { setSidebarOpen, toggleFolded, useFolded } from './sidebar-store'
 import { isBuildable, useCanBuild, useData } from './use-data'
 import { type SidebarActions, useSidebarMenu } from './use-sidebar-menu'
@@ -28,6 +29,7 @@ function TableRow({ table }: { table: TableSummary }) {
       <span title={table.name} className="min-w-0 flex-1 truncate">
         {table.name}
       </span>
+      <SensitivityMark item={table} />
       <span className="text-[13px] text-muted tabular-nums">
         {formatNumber(table.count, locale)}
       </span>

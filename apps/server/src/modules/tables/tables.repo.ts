@@ -49,6 +49,7 @@ export const toField = (row: FieldRow): StoredField => ({
   formula: null,
   position: row.position,
   locked: false,
+  sensitivity: row.sensitivity,
   column: row.column,
   ...(row.type === 'formula' && { node: row.options.formula as Node }),
 })

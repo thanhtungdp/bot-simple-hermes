@@ -33,6 +33,7 @@ export async function describeBases(tx: Tx, bases: readonly (BaseRow & Reach)[])
         name: table.name,
         look: table.look as Look | null,
         position: table.position,
+        sensitivity: table.sensitivity,
         count: counts.get(table.id) ?? 0,
       })),
   }))
@@ -48,6 +49,7 @@ export async function describeTable(tx: Tx, principal: Principal, id: string): P
     name: table.name,
     look: table.look as Look | null,
     position: table.position,
+    sensitivity: table.sensitivity,
     count: counts.get(id) ?? 0,
     level: table.level,
     partial: table.partial || table.all.length > table.fields.length,
