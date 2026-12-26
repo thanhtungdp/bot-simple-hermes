@@ -1,5 +1,6 @@
 import type { NameOf } from '@simple/chat-core'
 import { type DataState, dataStoreOf } from '@simple/chat-core'
+import type { DataLevel } from '@simple/contracts'
 import { useCallback } from 'react'
 import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../app/chat-provider'
@@ -11,6 +12,10 @@ export const useData = <T>(select: (state: DataState) => T): T =>
 
 /** Được tạo bộ dữ liệu, bảng và cột. Từng bộ còn xét thêm mức quyền riêng. */
 export const useCanBuild = () => useMe().permissions.includes('data.build')
+
+/** Đổi cột là đụng tới cả bảng, nên người chỉ thấy một phần dòng thì không đổi được cấu trúc. */
+export const isBuildable = ({ level, partial }: { level: DataLevel; partial: boolean }) =>
+  level === 'edit' && !partial
 
 /** Tên của người hoặc bot trong cột Người. */
 export function useNameOf(): NameOf {

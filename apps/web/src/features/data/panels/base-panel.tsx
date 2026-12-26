@@ -11,6 +11,7 @@ import { useDataStore } from '../use-data'
 import { DeleteDialog } from './delete-dialog'
 import { NameSection } from './name-section'
 import { Panel } from './panel'
+import { RowRules } from './row-rules'
 
 type Level = DataLevel | 'none'
 
@@ -67,26 +68,30 @@ function Sharing({ baseId }: { baseId: string }) {
       toast(describeError(t, failure))
     }
   }
+  const ruled =
+    sharing.groups.some(({ level, rules }) => level && rules.length > 0) &&
+    sharing.agents.some(({ level }) => level)
   return (
     <>
       <section>
         <h3 className="font-semibold">{t('data.whoGroups')}</h3>
         <p className="mb-1 text-[13px] text-muted">{t('data.whoGroupsHint')}</p>
         {sharing.groups.map(({ id, name, isDefault, level }) => (
-          <LevelRow
-            key={id}
-            name={name}
-            level={level}
-            onChange={(next) => void set('groups', id, next)}
-          >
-            {isDefault ? t('groups.default') : name}
-          </LevelRow>
+          <div key={id}>
+            <LevelRow name={name} level={level} onChange={(next) => void set('groups', id, next)}>
+              {isDefault ? t('groups.default') : name}
+            </LevelRow>
+            {level && (
+              <RowRules baseId={baseId} groupId={id} sharing={sharing} onSaved={setSharing} />
+            )}
+          </div>
         ))}
       </section>
       {sharing.agents.length > 0 && (
         <section>
           <h3 className="font-semibold">{t('data.whoBots')}</h3>
           <p className="mb-1 text-[13px] text-muted">{t('data.whoBotsHint')}</p>
+          {ruled && <p className="mb-1 text-[13px] text-danger">{t('data.rows.bots')}</p>}
           {sharing.agents.map(({ id, name, level }) => (
             <div key={id}>
               <LevelRow name={name} level={level} onChange={(next) => void set('agents', id, next)}>

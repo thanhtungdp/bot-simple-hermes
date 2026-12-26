@@ -10,7 +10,7 @@ import {
 } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation, type OperationContext } from '../../../kernel/operation'
-import { loadTable } from '../../tables'
+import { loadTable, startWriting } from '../../tables'
 import { importRecords } from '../import'
 import { contextFor, findRows, toRecords } from '../records.repo'
 import { upsertRecords } from '../upsert'
@@ -21,6 +21,7 @@ const Moved = z.object({ ids: z.array(Id) })
 
 const open = async (ctx: OperationContext, tableId: string): Promise<Target> => {
   const table = await loadTable(ctx.tx, ctx.principal, tableId, { need: 'edit', lock: 'write' })
+  await startWriting(ctx.tx, tableId)
   return { table, directory: (await contextFor(ctx.tx, table)).directory }
 }
 

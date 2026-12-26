@@ -9,6 +9,7 @@ import type { Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
 import { AppError, type Issue } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
+import { aliveRows } from '../../platform/row-scope'
 import {
   columnOf,
   type Directory,
@@ -84,6 +85,9 @@ async function resolveLinks(
     found.set(id, [id])
     if (title !== null) found.set(title, [...(found.get(title) ?? []), id])
   }
+  // Ô đang nối tới dòng người này không được xem thì vẫn giữ được liên kết đó khi sửa.
+  const unseen = ids.filter((id) => !found.has(id))
+  for (const id of await aliveRows(tx, tableId, unseen)) found.set(id, [id])
   for (const { path, refs: wanted, cells } of pending) {
     const linked: string[] = []
     for (const ref of wanted) {

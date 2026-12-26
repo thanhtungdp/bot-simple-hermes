@@ -18,6 +18,7 @@ import {
   type LoadedTable,
   loadDirectory,
   loadTable,
+  ownValues,
   type StoredField,
   type StoredValue,
   slotOf,
@@ -48,6 +49,19 @@ export const contextFor = async (
   today,
 })
 
+/**
+ * PostgreSQL đã tự lọc theo quy tắc xem dòng, nhưng không đoán được quy tắc giữ lại bao nhiêu dòng.
+ * Nói rõ giá trị ở đây để nó chọn cách tìm nhanh cho người chỉ có vài dòng trong bảng triệu dòng.
+ */
+async function hintOf(tx: Tx, principal: Principal, table: LoadedTable) {
+  const own = table.partial ? await ownValues(tx, principal, table.id) : []
+  const parts = own.flatMap(({ fieldId, value }) => {
+    const field = table.fields.find(({ id }) => id === fieldId)
+    return field ? [sql`${columnOf(field, 't.')} = ${value}`] : []
+  })
+  return parts.length > 0 ? sql` and (${sql.join(parts, sql` or `)})` : sql``
+}
+
 /** Bộ lọc gửi kèm thắng bộ lọc đã lưu của cách xem. */
 export async function resolveScope(
   tx: Tx,
@@ -73,7 +87,12 @@ export async function resolveScope(
   const where = input.also?.length
     ? sql`${main} and ${whereOf(context, { filter: { match: 'all', conditions: input.also } })}`
     : main
-  return { table, context, where, sorts: sorts.map((sort) => ({ desc: false, ...sort })) }
+  return {
+    table,
+    context,
+    where: sql`${where}${await hintOf(tx, principal, table)}`,
+    sorts: sorts.map((sort) => ({ desc: false, ...sort })),
+  }
 }
 
 export const columnsOf = (fields: readonly StoredField[], prefix = '') =>
@@ -86,6 +105,12 @@ export const columnsOf = (fields: readonly StoredField[], prefix = '') =>
     ],
     sql`, `,
   )
+
+/** Người đang gọi thấy dòng này, kể cả khi nó nằm trong thùng rác. */
+export async function isVisible(tx: Tx, tableId: string, id: string) {
+  const { rows } = await tx.execute(sql`select 1 from ${storeOf(tableId)} where id = ${id}`)
+  return rows.length > 0
+}
 
 /** Đọc các dòng theo mã, giữ đúng thứ tự đã cho. */
 export async function findRows(

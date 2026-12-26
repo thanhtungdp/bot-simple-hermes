@@ -11,6 +11,7 @@ import {
   users,
 } from '@simple/db'
 import { and, eq, exists, isNull, or } from 'drizzle-orm'
+import { seesRow } from './row-scope'
 
 /** Điều kiện trên `users` và `data_bases` của câu truy vấn bên ngoài: người này xem được bộ này. */
 export function readsBase(db: Db | Tx) {
@@ -39,7 +40,7 @@ export function readsBase(db: Db | Tx) {
 
 /**
  * Điều kiện trên `members` của câu truy vấn bên ngoài. Phần bình luận của một dòng chỉ mở cho người
- * còn xem được bộ dữ liệu, nên thu quyền là có hiệu lực ngay dù họ từng ở trong đó.
+ * còn xem được dòng đó, nên thu quyền là có hiệu lực ngay dù họ từng ở trong đó.
  */
 export const stillInside = (db: Db | Tx) =>
   or(
@@ -56,6 +57,7 @@ export const stillInside = (db: Db | Tx) =>
             eq(conversations.id, members.conversationId),
             isNull(dataTables.deletedAt),
             readsBase(db),
+            seesRow(users.id, conversations.tableId, conversations.recordId),
           ),
         ),
     ),

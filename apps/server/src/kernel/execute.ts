@@ -3,6 +3,7 @@ import { auditLog, type Tx } from '@simple/db'
 import { z } from 'zod'
 import type { Logger } from '../platform/logger'
 import { appendEvent } from '../platform/outbox'
+import { enterRowScope } from '../platform/row-scope'
 import type { Services } from '../platform/services'
 import { AppError } from './errors'
 import { claimIdempotencyKey, storeIdempotentResponse } from './idempotency'
@@ -78,6 +79,10 @@ export async function execute(
 
   return services.db.transaction(
     async (tx) => {
+      // Đổi cấu trúc bảng cần quyền của chủ bảng. Người chỉ thấy một phần dòng đã bị `requireBase` chặn.
+      const builds = op.kind === 'mutation' && op.permission === 'data.build'
+      if (!builds) await enterRowScope(tx, meta.principal)
+
       const claim =
         op.kind === 'mutation' && meta.idempotencyKey && !op.secretOutput
           ? { actorId: meta.principal.id, key: meta.idempotencyKey, operation: op.name, input }

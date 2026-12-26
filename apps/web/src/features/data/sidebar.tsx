@@ -8,7 +8,7 @@ import { useMe } from '../../app/session'
 import { useColumns } from '../../lib/use-media'
 import { LookIcon } from './look-icon'
 import { setSidebarOpen, toggleFolded, useFolded } from './sidebar-store'
-import { useCanBuild, useData } from './use-data'
+import { isBuildable, useCanBuild, useData } from './use-data'
 import { type SidebarActions, useSidebarMenu } from './use-sidebar-menu'
 
 const ROW = 'flex min-h-11 w-full items-center gap-2.5 rounded-xl pr-3 pl-2 text-left'
@@ -43,7 +43,7 @@ function BaseSection(props: {
   const { t } = useLocale()
   const { base } = props
   const folded = useFolded(base.id)
-  const builds = useCanBuild() && base.level === 'edit'
+  const builds = useCanBuild() && isBuildable(base)
   return (
     <section className="mb-3">
       <div data-base={base.id} className="flex min-h-11 items-center">

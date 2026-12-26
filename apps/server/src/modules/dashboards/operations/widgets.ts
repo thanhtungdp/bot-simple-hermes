@@ -24,10 +24,10 @@ const path = '/v1/bases/:baseId/widgets'
 const Many = z.object({ items: z.array(Widget) })
 
 const openBase = (ctx: OperationContext, id: string) =>
-  requireBase(ctx.tx, ctx.principal, id, 'edit')
+  requireBase(ctx.tx, ctx.principal, id, 'build')
 
 /** Người không xem được bộ dữ liệu thì không biết là có ô này. */
-async function openWidget(ctx: OperationContext, id: string, need: 'read' | 'edit' = 'edit') {
+async function openWidget(ctx: OperationContext, id: string, need: 'read' | 'build' = 'build') {
   const widget = await getWidget(ctx.tx, id)
   await requireBase(ctx.tx, ctx.principal, widget.baseId, need).catch((error) => {
     throw error instanceof AppError && error.code === 'not_found' ? notFound('ô tổng quan') : error

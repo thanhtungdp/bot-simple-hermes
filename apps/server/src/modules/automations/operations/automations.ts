@@ -28,7 +28,7 @@ import { nextRun } from '../schedule'
 const path = '/v1/tables/:tableId/automations'
 
 const openTable = (ctx: OperationContext, id: string) =>
-  loadTable(ctx.tx, ctx.principal, id, { need: 'edit' })
+  loadTable(ctx.tx, ctx.principal, id, { need: 'build' })
 
 async function open(ctx: OperationContext, id: string) {
   const automation = await getAutomation(ctx.tx, id, { lock: true })

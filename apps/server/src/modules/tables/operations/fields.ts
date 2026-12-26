@@ -9,6 +9,7 @@ import { SEARCHED, type StoredField } from '../columns'
 import { convertField } from '../convert'
 import { describeFormulas } from '../formula/load'
 import { readFormula } from '../formula/save'
+import { assertNotRuling } from '../row-rules'
 import { requestSweep } from '../sweep'
 import {
   assertFieldName,
@@ -31,7 +32,7 @@ async function openField(ctx: OperationContext, id: string) {
     .where(and(eq(dataFields.id, id), isNull(dataFields.deletedAt)))
   if (!row) throw notFound('cột')
   const table = await loadTable(ctx.tx, ctx.principal, row.tableId, {
-    need: 'edit',
+    need: 'build',
     lock: 'alter',
   }).catch((error) => {
     throw error instanceof AppError && error.code === 'not_found' ? notFound('cột') : error
@@ -70,7 +71,7 @@ export const createField = defineOperation({
   mcp: { expose: true },
   emits: ['table.changed'],
   handler: async (ctx, { tableId, ...field }) => {
-    const table = await loadTable(ctx.tx, ctx.principal, tableId, { need: 'edit', lock: 'alter' })
+    const table = await loadTable(ctx.tx, ctx.principal, tableId, { need: 'build', lock: 'alter' })
     const created = await insertField(ctx.tx, ctx.principal, tableId, field)
     await announce(ctx, { baseId: table.baseId, tableId }, 'updated')
     return show(ctx, tableId, created.id)
@@ -113,6 +114,7 @@ export const updateField = defineOperation({
     }
     if (type && type !== field.type) {
       if (id === table.primary.id) assertPrimary(type)
+      await assertNotRuling(ctx.tx, field)
       field = await convertField(ctx.tx, field, type, acceptLoss)
     }
     const options: FieldOptions = {}
@@ -164,6 +166,7 @@ export const deleteField = defineOperation({
     if (id === table.primary.id) {
       throw new AppError('bad_request', 'Không xóa được cột đầu tiên vì đó là tên của dòng')
     }
+    await assertNotRuling(ctx.tx, field)
     await ctx.tx.update(dataFields).set({ deletedAt: new Date() }).where(eq(dataFields.id, id))
     if (SEARCHED.includes(field.type)) await requestSweep(ctx.tx, table.id)
     await announce(ctx, { baseId: table.baseId, tableId: table.id }, 'updated')
@@ -188,7 +191,7 @@ export const restoreField = defineOperation({
       .where(and(eq(dataFields.id, id), isNotNull(dataFields.deletedAt)))
     if (!row) throw notFound('cột trong thùng rác')
     const table = await loadTable(ctx.tx, ctx.principal, row.tableId, {
-      need: 'edit',
+      need: 'build',
       lock: 'alter',
     })
     await assertFieldName(ctx.tx, table.id, row.name)

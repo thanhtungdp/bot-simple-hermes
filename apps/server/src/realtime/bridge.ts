@@ -50,6 +50,8 @@ export function startBridge(services: Services, hub: Hub, log: Logger) {
     if (notice.type === 'tables') hub.broadcast({ type: 'tables' })
     if (notice.type === 'records') {
       const { baseId, tableId, ids } = notice
+      // Báo cho cả người không thấy dòng đó, vì dòng vừa rời khỏi phần của họ thì màn hình phải bỏ
+      // nó đi. Lời báo chỉ có mã, nội dung thì app hỏi lại và bị lọc như thường.
       hub.publish(await readersAmong(db, baseId, hub.users()), { type: 'records', tableId, ids })
     }
     if (notice.type === 'board') await publish(notice.conversationId, notice)

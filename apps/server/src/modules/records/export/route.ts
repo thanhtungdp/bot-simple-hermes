@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify'
 import { disposition, metaOf } from '../../../http/raw'
 import { AppError } from '../../../kernel/errors'
 import { execute } from '../../../kernel/execute'
+import { enterRowScope } from '../../../platform/row-scope'
 import type { Services } from '../../../platform/services'
 import { exportRecords } from '../operations/export'
 import { csv } from './csv'
@@ -51,6 +52,7 @@ export function registerExports(app: FastifyInstance, services: Services) {
         async (tx) => {
           // Sắp xếp cả bảng triệu dòng có thể lâu hơn mức cho phép của một câu lệnh thường.
           await tx.execute(sql`set local statement_timeout = '10min'`)
+          await enterRowScope(tx, meta.principal)
           const plan = await planExport(tx, meta.principal, input)
           const rows = readAll(tx, meta.principal, plan)
           await pipeline(

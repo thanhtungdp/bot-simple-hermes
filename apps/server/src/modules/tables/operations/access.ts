@@ -1,11 +1,21 @@
-import { BaseAccess, BaseSharing, Id } from '@simple/contracts'
-import { agents, dataBaseAgents, dataBaseGroups, permissionGroups, type Tx } from '@simple/db'
-import { and, desc, eq } from 'drizzle-orm'
+import { BaseAccess, BaseSharing, Id, RowRule } from '@simple/contracts'
+import {
+  agents,
+  dataBaseAgents,
+  dataBaseGroups,
+  dataRowRules,
+  dataTables,
+  permissionGroups,
+  type Tx,
+} from '@simple/db'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
-import { AppError } from '../../../kernel/errors'
+import { AppError, notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { requireBase } from '../access'
 import { announce } from '../announce'
+import { saveRules } from '../row-rules'
+import { findFields, findTables } from '../tables.repo'
 
 async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
   const groups = await tx
@@ -29,10 +39,23 @@ async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
       and(eq(dataBaseAgents.agentId, agents.id), eq(dataBaseAgents.baseId, baseId)),
     )
     .orderBy(agents.name)
-  return { groups, agents: bots }
+  const rules = await tx
+    .select({ groupId: dataRowRules.groupId, rule: dataRowRules })
+    .from(dataRowRules)
+    .innerJoin(dataTables, eq(dataTables.id, dataRowRules.tableId))
+    .where(and(eq(dataTables.baseId, baseId), isNull(dataTables.deletedAt)))
+  return {
+    groups: groups.map((group) => ({
+      ...group,
+      rules: rules.flatMap(({ groupId, rule: { tableId, fieldId, value } }) =>
+        groupId === group.id ? [{ tableId, fieldId, value }] : [],
+      ),
+    })),
+    agents: bots,
+  }
 }
 
-// Hai thao tác này không mở qua MCP, để bot không tự cấp thêm quyền cho mình.
+// Các thao tác này không mở qua MCP, để bot không tự cấp thêm quyền cho mình.
 
 export const getBaseAccess = defineOperation({
   name: 'bases.getAccess',
@@ -43,7 +66,7 @@ export const getBaseAccess = defineOperation({
   permission: 'data.build',
   http: { method: 'GET', path: '/v1/bases/:id/access' },
   handler: async ({ tx, principal }, { id }) => {
-    await requireBase(tx, principal, id, 'edit')
+    await requireBase(tx, principal, id, 'build')
     return readAccess(tx, id)
   },
 })
@@ -61,7 +84,7 @@ export const setBaseAccess = defineOperation({
   emits: ['table.changed'],
   handler: async (ctx, { id, groups, agents: bots }) => {
     const { tx } = ctx
-    await requireBase(tx, ctx.principal, id, 'edit')
+    await requireBase(tx, ctx.principal, id, 'build')
     try {
       if (groups) {
         await tx.delete(dataBaseGroups).where(eq(dataBaseGroups.baseId, id))
@@ -86,6 +109,36 @@ export const setBaseAccess = defineOperation({
       if ((cause?.code ?? code) !== FOREIGN_KEY) throw error
       throw new AppError('bad_request', 'Nhóm quyền hoặc bot không còn tồn tại')
     }
+    await announce(ctx, { baseId: id }, 'updated')
+    return readAccess(tx, id)
+  },
+})
+
+export const setRowRules = defineOperation({
+  name: 'bases.setRowRules',
+  summary:
+    'Đặt nhóm này thấy những dòng nào ở từng bảng. Danh sách gửi lên thay cho danh sách cũ, bảng ' +
+    'không có quy tắc thì thấy mọi dòng. Ở nhiều nhóm thì thấy phần gộp lại',
+  kind: 'mutation',
+  input: z.object({ id: Id, groupId: Id, rules: z.array(RowRule).max(100) }),
+  output: BaseSharing,
+  permission: 'data.build',
+  http: { method: 'PATCH', path: '/v1/bases/:id/groups/:groupId/rules' },
+  emits: ['table.changed'],
+  handler: async (ctx, { id, groupId, rules }) => {
+    const { tx } = ctx
+    await requireBase(tx, ctx.principal, id, 'build')
+    const [group] = await tx
+      .select({ id: permissionGroups.id })
+      .from(permissionGroups)
+      .where(eq(permissionGroups.id, groupId))
+    if (!group) throw notFound('nhóm quyền')
+    const tableIds = (await findTables(tx, [id])).map((table) => table.id)
+    const fields = await findFields(tx, tableIds)
+    const fieldsOf = new Map(
+      tableIds.map((tableId) => [tableId, fields.filter((field) => field.tableId === tableId)]),
+    )
+    await saveRules(tx, groupId, fieldsOf, rules)
     await announce(ctx, { baseId: id }, 'updated')
     return readAccess(tx, id)
   },

@@ -57,7 +57,7 @@ export const updateBase = defineOperation({
   mcp: { expose: true },
   emits: ['table.changed'],
   handler: async (ctx, { id, ...change }) => {
-    await requireBase(ctx.tx, ctx.principal, id, 'edit')
+    await requireBase(ctx.tx, ctx.principal, id, 'build')
     if (Object.keys(change).length > 0)
       await ctx.tx.update(dataBases).set(change).where(eq(dataBases.id, id))
     await announce(ctx, { baseId: id }, 'updated')
@@ -76,7 +76,7 @@ export const deleteBase = defineOperation({
   mcp: { expose: true },
   emits: ['table.changed'],
   handler: async (ctx, { id }) => {
-    await requireBase(ctx.tx, ctx.principal, id, 'edit')
+    await requireBase(ctx.tx, ctx.principal, id, 'build')
     await ctx.tx.update(dataBases).set({ deletedAt: new Date() }).where(eq(dataBases.id, id))
     await announce(ctx, { baseId: id }, 'deleted')
     return OK
@@ -101,7 +101,7 @@ export const restoreBase = defineOperation({
       .returning()
     if (!row) throw notFound('bộ dữ liệu trong thùng rác')
     // Quyền chỉ tính được sau khi khôi phục. Không đủ quyền thì cả giao dịch bị hủy.
-    const base = await requireBase(ctx.tx, ctx.principal, id, 'edit').catch((error) => {
+    const base = await requireBase(ctx.tx, ctx.principal, id, 'build').catch((error) => {
       throw error instanceof AppError ? notFound('bộ dữ liệu trong thùng rác') : error
     })
     await announce(ctx, { baseId: base.id }, 'restored')

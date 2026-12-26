@@ -30,9 +30,9 @@ const MAX_CACHED = 500
 type Raw = { key: string | null; count: string } & Record<string, string | null>
 const recent = new Map<string, { until: number; rows: Raw[] }>()
 
-async function cached(tx: Tx, statement: SQL): Promise<Raw[]> {
+async function cached(tx: Tx, statement: SQL, viewer: string | null): Promise<Raw[]> {
   const { sql: text, params } = new PgDialect().sqlToQuery(statement)
-  const key = JSON.stringify([text, params])
+  const key = JSON.stringify([viewer, text, params])
   const known = recent.get(key)
   if (known && Date.now() < known.until) return known.rows
   const started = Date.now()
@@ -88,10 +88,16 @@ export async function summarize(
       const value = row?.[`m${index}`]
       return value === null || value === undefined ? null : Number(value)
     })
+  // Người chỉ thấy một phần dòng thì cùng một câu lệnh ra số khác nhau, không dùng chung được.
+  const viewer = table.partial ? principal.userId : null
   const figures = sql`count(*) as count${sql.join(measures, sql``)}`
   const store = storeOf(table.id)
 
-  const [all] = await cached(tx, sql`select null as key, ${figures} from ${store} t where ${where}`)
+  const [all] = await cached(
+    tx,
+    sql`select null as key, ${figures} from ${store} t where ${where}`,
+    viewer,
+  )
   const total: SummaryRow = {
     key: null,
     label: '',
@@ -117,6 +123,7 @@ export async function summarize(
     sql`select (${groupKey(field, input.unit ?? 'day')})::text as key, ${figures}
       from ${store} t ${links} where ${where} group by 1
       order by ${sql.raw(ORDER[input.order ?? 'count'])}, key limit ${input.top ?? MAX_GROUPS}`,
+    viewer,
   )
   const titles = await linkTitles(tx, principal, field, rows, context.directory)
   const labelOf = (key: string | null) => {

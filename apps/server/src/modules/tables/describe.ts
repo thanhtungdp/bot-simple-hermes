@@ -8,21 +8,24 @@ import { findTables, findViews, loadTable, publicField, readFields } from './tab
 
 export async function describeBases(
   tx: Tx,
-  bases: readonly (BaseRow & { level: Base['level'] })[],
+  bases: readonly (BaseRow & Pick<Base, 'level' | 'partial'>)[],
 ): Promise<Base[]> {
   const tables = await findTables(
     tx,
     bases.map(({ id }) => id),
   )
+  const partial = new Set(bases.flatMap(({ id, partial: some }) => (some ? [id] : [])))
   const counts = await countRows(
     tx,
     tables.map(({ id }) => id),
+    new Set(tables.flatMap(({ id, baseId }) => (partial.has(baseId) ? [id] : []))),
   )
-  return bases.map(({ id, name, look, level }) => ({
+  return bases.map(({ id, name, look, level, partial }) => ({
     id,
     name,
     look: look as Look | null,
     level,
+    partial,
     tables: tables
       .filter(({ baseId }) => baseId === id)
       .map((table) => ({
@@ -38,7 +41,7 @@ export async function describeBases(
 
 export async function describeTable(tx: Tx, principal: Principal, id: string): Promise<Table> {
   const table = await loadTable(tx, principal, id)
-  const counts = await countRows(tx, [id])
+  const counts = await countRows(tx, [id], new Set(table.partial ? [id] : []))
   await describeFormulas(tx, readFields, table)
   return {
     id,
@@ -48,6 +51,7 @@ export async function describeTable(tx: Tx, principal: Principal, id: string): P
     position: table.position,
     count: counts.get(id) ?? 0,
     level: table.level,
+    partial: table.partial,
     fields: table.fields.map(publicField),
     views: await findViews(tx, id),
   }

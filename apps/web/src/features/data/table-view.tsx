@@ -24,7 +24,7 @@ import { TablePanel } from './panels/table-panel'
 import { TableToolbar } from './toolbar/table-toolbar'
 import { ImportDialog } from './transfer/import-dialog'
 import { TransferMenu } from './transfer/transfer-menu'
-import { useCanBuild, useData } from './use-data'
+import { isBuildable, useCanBuild, useData } from './use-data'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
 import { useViewConfig } from './use-view-config'
@@ -58,7 +58,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   const { table, view, onBack } = props
   const base = useData((state) => state.bases?.find(({ id }) => id === table.baseId))
   const editable = table.level === 'edit'
-  const builds = useCanBuild() && editable
+  const builds = useCanBuild() && isBuildable(table)
   const { config, change } = useViewConfig(table, view)
   const [search, setSearch] = useState('')
   const [typed, setTyped] = useState('')

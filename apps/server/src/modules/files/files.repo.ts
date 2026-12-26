@@ -10,12 +10,14 @@ import {
   isNull,
   lt,
   notExists,
+  notInArray,
   or,
   sql,
 } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { stillInside } from '../../platform/base-readers'
+import { seesRow } from '../../platform/row-scope'
 import { reachableBases } from '../tables'
 
 type FileRow = typeof files.$inferSelect
@@ -31,12 +33,17 @@ export const toFileInfo = (row: FileRow): FileInfo => ({
   hasPreview: row.hasPreview,
 })
 
-/** File trong mục Dữ liệu: ai xem được bộ chứa bảng thì xem được file. */
+/**
+ * File trong mục Dữ liệu: ai xem được bộ chứa bảng thì xem được file. Người chỉ thấy một phần dòng thì
+ * chỉ xem được file nằm trong dòng đó, và file chính họ vừa tải lên.
+ */
 export async function readableInTables({ tx, principal }: OperationContext) {
   if (!principal.permissions.has('data.read')) return undefined
   const bases = await reachableBases(tx, principal)
   if (bases.length === 0) return undefined
-  return exists(
+  const partial = bases.flatMap(({ id, partial: some }) => (some ? [id] : []))
+  const { userId } = principal
+  const inBases = exists(
     tx
       .select({ id: dataTables.id })
       .from(dataTables)
@@ -48,9 +55,27 @@ export async function readableInTables({ tx, principal }: OperationContext) {
             dataTables.baseId,
             bases.map(({ id }) => id),
           ),
+          partial.length > 0 && userId
+            ? or(
+                notInArray(dataTables.baseId, partial),
+                eq(files.uploadedBy, userId),
+                exists(
+                  tx
+                    .select({ id: dataLinks.toId })
+                    .from(dataLinks)
+                    .where(
+                      and(
+                        eq(dataLinks.toId, files.id),
+                        seesRow(userId, dataTables.id, dataLinks.fromId),
+                      ),
+                    ),
+                ),
+              )
+            : undefined,
         ),
       ),
   )
+  return inBases
 }
 
 /** Người trong cuộc trò chuyện, và người duyệt đối với file đang chờ duyệt. */

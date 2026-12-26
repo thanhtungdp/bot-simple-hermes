@@ -1,4 +1,4 @@
-import { getBaseAccess, setBaseAccess } from './operations/access'
+import { getBaseAccess, setBaseAccess, setRowRules } from './operations/access'
 import {
   createBase,
   deleteBase,
@@ -28,6 +28,7 @@ export {
   sortKey,
   storeOf,
 } from './columns'
+export { assertReadOnly, keepInside, type OwnValue, ownValues, startWriting } from './row-rules'
 export { createSweeper } from './sweep'
 export {
   findField,
@@ -62,6 +63,7 @@ export const tableOperations = [
   restoreBase,
   getBaseAccess,
   setBaseAccess,
+  setRowRules,
   getTable,
   createTable,
   updateTable,

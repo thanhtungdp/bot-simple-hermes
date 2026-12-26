@@ -34,7 +34,7 @@ export const createTable = defineOperation({
   emits: ['table.changed'],
   handler: async (ctx, input) => {
     const { baseId, name } = input
-    await requireBase(ctx.tx, ctx.principal, baseId, 'edit')
+    await requireBase(ctx.tx, ctx.principal, baseId, 'build')
     await assertTableName(ctx.tx, baseId, name)
     if ((await findTables(ctx.tx, [baseId])).length >= MAX_TABLES) {
       throw new AppError('bad_request', `Mỗi bộ dữ liệu có nhiều nhất ${MAX_TABLES} bảng`)
@@ -61,7 +61,7 @@ export const updateTable = defineOperation({
   mcp: { expose: true },
   emits: ['table.changed'],
   handler: async (ctx, { id, name, look, position }) => {
-    const { baseId } = await loadTable(ctx.tx, ctx.principal, id, { need: 'edit' })
+    const { baseId } = await loadTable(ctx.tx, ctx.principal, id, { need: 'build' })
     if (name) {
       await assertTableName(ctx.tx, baseId, name, id)
       await ctx.tx.update(dataTables).set({ name }).where(eq(dataTables.id, id))
@@ -93,7 +93,7 @@ export const deleteTable = defineOperation({
   mcp: { expose: true },
   emits: ['table.changed'],
   handler: async (ctx, { id }) => {
-    const { baseId } = await loadTable(ctx.tx, ctx.principal, id, { need: 'edit' })
+    const { baseId } = await loadTable(ctx.tx, ctx.principal, id, { need: 'build' })
     await ctx.tx.update(dataTables).set({ deletedAt: new Date() }).where(eq(dataTables.id, id))
     await announce(ctx, { baseId, tableId: id }, 'deleted')
     return OK
@@ -116,7 +116,7 @@ export const restoreTable = defineOperation({
       .from(dataTables)
       .where(and(eq(dataTables.id, id), isNotNull(dataTables.deletedAt)))
     if (!row) throw notFound('bảng trong thùng rác')
-    await requireBase(ctx.tx, ctx.principal, row.baseId, 'edit')
+    await requireBase(ctx.tx, ctx.principal, row.baseId, 'build')
     await assertTableName(ctx.tx, row.baseId, row.name)
     await ctx.tx.update(dataTables).set({ deletedAt: null }).where(eq(dataTables.id, id))
     await announce(ctx, { baseId: row.baseId, tableId: id }, 'restored')

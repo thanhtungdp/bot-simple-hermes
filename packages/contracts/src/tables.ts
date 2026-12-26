@@ -202,6 +202,7 @@ export const Base = z.object({
   name: Name,
   look: OwnLook,
   level: DataLevel.describe('Bên đang gọi được làm gì với bộ này'),
+  partial: z.boolean().describe('Chỉ thấy một phần dòng, nên không đổi được cấu trúc'),
   tables: z.array(TableSummary),
 })
 export type Base = z.infer<typeof Base>
@@ -209,6 +210,7 @@ export type Base = z.infer<typeof Base>
 /** Đủ để vẽ một bảng: cột và các cách xem. */
 export const Table = TableSummary.extend({
   level: DataLevel,
+  partial: z.boolean(),
   fields: z.array(Field),
   views: z.array(View),
 })
@@ -220,10 +222,24 @@ export const BaseAccess = z.object({
 })
 export type BaseAccess = z.infer<typeof BaseAccess>
 
+/** Chỉ thấy những dòng có cột bằng một giá trị. */
+export const RowRule = z.object({
+  tableId: Id,
+  fieldId: Id.describe('Cột người hoặc cột lựa chọn'),
+  value: Id.nullable().describe('Mã lựa chọn. Trống với cột người: chính người đang xem'),
+})
+export type RowRule = z.infer<typeof RowRule>
+
 /** Mọi nhóm quyền và bot, kèm mức đang được cấp. `level` trống là không thấy bộ dữ liệu. */
 export const BaseSharing = z.object({
   groups: z.array(
-    z.object({ id: Id, name: z.string(), isDefault: z.boolean(), level: DataLevel.nullable() }),
+    z.object({
+      id: Id,
+      name: z.string(),
+      isDefault: z.boolean(),
+      level: DataLevel.nullable(),
+      rules: z.array(RowRule).describe('Bảng không có mặt ở đây thì nhóm thấy mọi dòng'),
+    }),
   ),
   agents: z.array(z.object({ id: Id, name: z.string(), level: DataLevel.nullable() })),
 })
