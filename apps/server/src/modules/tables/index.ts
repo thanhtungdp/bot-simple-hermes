@@ -9,6 +9,7 @@ import {
 } from './operations/bases'
 import { createField, deleteField, restoreField, updateField } from './operations/fields'
 import { checkFormulaOp, listFormulaColumns } from './operations/formulas'
+import { setLabels } from './operations/labels'
 import { getTable, listBases } from './operations/read'
 import { createTable, deleteTable, restoreTable, updateTable } from './operations/tables'
 import { listTrash } from './operations/trash'
@@ -55,6 +56,7 @@ export {
 } from './values'
 export { isVeiled, type Veil } from './veil'
 export { viewConfig } from './view-config'
+export { withheldFields } from './withheld'
 export { insertBase, showBase }
 export const tableOperations = [
   listBases,
@@ -71,6 +73,7 @@ export const tableOperations = [
   updateTable,
   deleteTable,
   restoreTable,
+  setLabels,
   createField,
   updateField,
   deleteField,

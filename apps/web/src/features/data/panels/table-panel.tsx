@@ -1,8 +1,9 @@
-import { dataApi, TYPE_ICONS, typeLabel } from '@simple/chat-core'
+import { dataApi, describeError, TYPE_ICONS, typeLabel } from '@simple/chat-core'
 import type { Field, Table } from '@simple/contracts'
-import { Button, Icon } from '@simple/ui-web'
+import { Button, Icon, toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../../app/locale'
+import { SensitivityMark, SensitivityPick } from '../sensitivity'
 import { useDataStore } from '../use-data'
 import { DeleteDialog } from './delete-dialog'
 import { NameSection } from './name-section'
@@ -40,6 +41,17 @@ export function TablePanel(props: {
           await Promise.all([store.refreshTable(table.id), store.refreshBases()])
         }}
       />
+      <SensitivityPick
+        value={table.sensitivity}
+        onChange={async (level) => {
+          try {
+            await dataApi.setLabels(table.id, { table: level })
+            await Promise.all([store.refreshTable(table.id), store.refreshBases()])
+          } catch (error) {
+            toast(describeError(t, error))
+          }
+        }}
+      />
       <section>
         <h3 className="mb-1.5 font-semibold">{t('data.fields')}</h3>
         <ul>
@@ -54,6 +66,7 @@ export function TablePanel(props: {
                   <Icon name={TYPE_ICONS[field.type]} size={18} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{field.name}</span>
+                <SensitivityMark item={field} />
                 <span className="text-[13px] text-muted">{t(typeLabel(field.type))}</span>
               </button>
               <button

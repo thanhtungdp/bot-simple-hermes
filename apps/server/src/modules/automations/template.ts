@@ -3,6 +3,8 @@ import type { StoredField } from '../tables'
 
 const MAX_CELL = 500
 const MAX_LINES = 10
+/** Thay cho giá trị của cột gắn nhãn Mật. */
+const WITHHELD = '•••'
 
 const twoDigits = (text: string) => text.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1')
 
@@ -26,6 +28,7 @@ export const fillTemplate = (
   template: string,
   fields: readonly StoredField[],
   record: TableRecord,
+  withheld: ReadonlySet<string> = new Set(),
 ) =>
   template.replace(/(@?)\{([^{}]+)\}/g, (whole, at: string, name: string) => {
     const wanted = foldText(name.trim())
@@ -33,6 +36,7 @@ export const fillTemplate = (
       fields.find((item) => item.name === name.trim()) ??
       fields.find((item) => foldText(item.name) === wanted)
     if (!field) return whole
+    if (withheld.has(field.id)) return WITHHELD
     const value = record.fields[field.name]
     // Chưa có người phụ trách thì bỏ luôn dấu @.
     return at && value === undefined ? '' : at + cellText(field, value)

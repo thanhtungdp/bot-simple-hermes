@@ -23,6 +23,7 @@ import { CellView, CheckMark } from './cell-view'
 import { DateBox } from './date-box'
 import { FileField } from './file-field'
 import { LinkPick, ValuePick } from './pick-sheet'
+import { SensitivityMark } from './sensitivity-mark'
 import { TypeBox } from './type-box'
 
 const useStyles = makeStyles((look) => ({
@@ -226,6 +227,7 @@ export function FieldInput(props: InputProps) {
         <Txt size={14} tone="muted" numberOfLines={1} style={styles.grow}>
           {field.name}
         </Txt>
+        <SensitivityMark item={field} />
       </View>
       <Input {...props} />
     </View>

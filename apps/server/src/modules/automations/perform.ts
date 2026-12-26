@@ -7,7 +7,7 @@ import { assertMember } from '../../platform/membership'
 import { appendMessage, mentionPeople, postMessage } from '../chat'
 import { openRoom } from '../comments'
 import { matchingRecords } from '../records'
-import type { LoadedTable } from '../tables'
+import { type LoadedTable, withheldFields } from '../tables'
 import { queueDelivery } from '../webhooks'
 import type { AutomationRow, StoredAction } from './automations.repo'
 import { targetDay } from './schedule'
@@ -22,15 +22,17 @@ interface Matched {
   table: LoadedTable
   items: TableRecord[]
   count: number
+  /** Cột gắn nhãn Mật, không viết vào tin. */
+  secrets: ReadonlySet<string>
 }
 
 type Of<T extends AutomationAction['type']> = Extract<AutomationAction, { type: T }>
 
 async function sendMessage(ctx: OperationContext, action: Of<'message'>, matched: Matched) {
-  const { automation, table, items, count } = matched
+  const { automation, table, items, count, secrets } = matched
   // Người tạo đã rời kênh thì tự động hóa cũng không được nhắn vào đó nữa.
   await assertMember(ctx.tx, action.conversationId, ctx.userId)
-  const lines = items.map((item) => fillTemplate(action.text, table.fields, item))
+  const lines = items.map((item) => fillTemplate(action.text, table.fields, item, secrets))
   const text = digest(lines, count)
   const { message } = await appendMessage(ctx.tx, {
     conversationId: action.conversationId,
@@ -41,7 +43,11 @@ async function sendMessage(ctx: OperationContext, action: Of<'message'>, matched
   await ctx.emit('message.created', message)
 }
 
-async function askBot(ctx: OperationContext, action: Of<'bot'>, { table, items }: Matched) {
+async function askBot(
+  ctx: OperationContext,
+  action: Of<'bot'>,
+  { table, items, secrets }: Matched,
+) {
   const [agent] = await ctx.tx
     .select({ name: agents.name })
     .from(agents)
@@ -51,7 +57,7 @@ async function askBot(ctx: OperationContext, action: Of<'bot'>, { table, items }
     const target = { tableId: table.id, id: item.id }
     const message = await postMessage(ctx, {
       conversationId: await openRoom(ctx.tx, ctx.principal, target),
-      text: `@${agent.name} ${fillTemplate(action.text, table.fields, item)}`,
+      text: `@${agent.name} ${fillTemplate(action.text, table.fields, item, secrets)}`,
     })
     if (!message.mentions.some(({ id }) => id === action.agentId)) {
       throw new AppError('forbidden', `${agent.name} không còn xem được bộ ${table.baseName}`)
@@ -64,13 +70,19 @@ async function callWebhook(
   { webhookId }: Extract<StoredAction, { type: 'webhook' }>,
   { automation, table, items, count }: Matched,
 ) {
+  const withheld = await withheldFields(ctx.tx, table, ['internal', 'secret'])
+  const hidden = new Set(table.all.flatMap(({ id, name }) => (withheld.has(id) ? [name] : [])))
+  const records = items.map((item) => ({
+    ...item,
+    fields: Object.fromEntries(Object.entries(item.fields).filter(([name]) => !hidden.has(name))),
+  }))
   const eventId = await ctx.emit('automation.triggered', {
     automationId: automation.id,
     name: automation.name,
     baseId: table.baseId,
     tableId: table.id,
     count,
-    records: items,
+    records,
   })
   await queueDelivery(ctx.tx, { webhookId, eventId, eventType: 'automation.triggered' })
 }
@@ -97,7 +109,8 @@ export async function perform(
   // Chạy thử lấy một dòng làm mẫu, không báo số dòng còn lại.
   const count = run.test ? found.items.length : found.count
   if (count === 0) return 0
-  const matched = { automation, table: found.table, items: found.items, count }
+  const secrets = await withheldFields(ctx.tx, found.table, ['secret'])
+  const matched = { automation, table: found.table, items: found.items, count, secrets }
   for (const action of automation.actions) {
     if (action.type === 'message') await sendMessage(ctx, action, matched)
     else if (action.type === 'bot') await askBot(ctx, action, matched)

@@ -30,6 +30,7 @@ import type {
   RelatedGroup,
   RowRule,
   Table,
+  TableLabels,
   TableRecord,
   TemplateInfo,
   TrashItem,
@@ -79,6 +80,8 @@ export const dataApi = {
     request<Table>('POST', `/v1/bases/${baseId}/tables`, body),
   updateTable: (id: string, change: { name?: string; look?: Look | null; position?: number }) =>
     request<Table>('PATCH', `/v1/tables/${id}`, change),
+  setLabels: (id: string, labels: TableLabels) =>
+    request<Table>('PATCH', `/v1/tables/${id}/labels`, labels),
   deleteTable: (id: string) => request('DELETE', `/v1/tables/${id}`),
 
   /** Tải file lên bảng. Đưa file trả về vào ô thì mới được giữ lại. */

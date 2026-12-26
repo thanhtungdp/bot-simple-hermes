@@ -32,6 +32,11 @@ export const dataBases = pgTable('data_bases', {
 })
 
 const level = () => text('level', { enum: ['read', 'edit'] }).notNull()
+/** Nhãn nhạy cảm. Cột hoặc bảng gắn nhãn thì không ra ngoài qua một số đường, xem `sensitivity.ts`. */
+const sensitivity = () =>
+  text('sensitivity', { enum: ['normal', 'internal', 'secret'] })
+    .notNull()
+    .default('normal')
 const baseId = () =>
   uuid('base_id')
     .notNull()
@@ -60,6 +65,8 @@ export const dataBaseAgents = pgTable(
       .notNull()
       .references(() => agents.id, { onDelete: 'cascade' }),
     level: level(),
+    /** Bot này được đọc cả bảng và cột gắn nhãn Mật của bộ. */
+    readsSecret: boolean('reads_secret').notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.baseId, t.agentId] }),
@@ -75,6 +82,7 @@ export const dataTables = pgTable(
     name: text('name').notNull(),
     look: look(),
     position: integer('position').notNull(),
+    sensitivity: sensitivity(),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     deletedAt: at('deleted_at'),
@@ -109,6 +117,7 @@ export const dataFields = pgTable(
     column: text('column'),
     options: jsonb('options').$type<FieldOptions>().notNull().default({}),
     position: integer('position').notNull(),
+    sensitivity: sensitivity(),
     createdAt: createdAt(),
     deletedAt: at('deleted_at'),
   },

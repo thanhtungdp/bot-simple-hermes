@@ -8,7 +8,7 @@ import {
   type Tx,
   users,
 } from '@simple/db'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, ne, or } from 'drizzle-orm'
 import { readsBase } from '../../platform/base-readers'
 import { seesRow } from '../../platform/row-scope'
 
@@ -36,12 +36,23 @@ export const readersOfRecord = (tx: Tx, { baseId, tableId, recordId }: RoomRecor
     .where(and(readsBase(tx), recordId ? seesRow(users.id, tableId, recordId) : undefined))
     .orderBy(asc(users.name))
 
-export async function agentsOfBase(tx: Db | Tx, baseId: string) {
+/** Bot dùng được bộ dữ liệu. Bảng gắn nhãn Mật thì chỉ bot được cấp riêng. */
+export async function agentsOfTable(
+  tx: Db | Tx,
+  { baseId, tableId }: { baseId: string; tableId: string },
+) {
   const rows = await tx
     .select({ agent: agents })
     .from(dataBaseAgents)
     .innerJoin(agents, eq(agents.id, dataBaseAgents.agentId))
-    .where(and(eq(dataBaseAgents.baseId, baseId), eq(agents.enabled, true)))
+    .innerJoin(dataTables, eq(dataTables.id, tableId))
+    .where(
+      and(
+        eq(dataBaseAgents.baseId, baseId),
+        eq(agents.enabled, true),
+        or(ne(dataTables.sensitivity, 'secret'), dataBaseAgents.readsSecret),
+      ),
+    )
     .orderBy(asc(agents.id))
   return rows.map(({ agent }) => agent)
 }

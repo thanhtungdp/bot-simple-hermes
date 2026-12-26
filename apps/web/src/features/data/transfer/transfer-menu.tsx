@@ -1,4 +1,5 @@
 import { dataApi, type ExportQuery } from '@simple/chat-core'
+import type { Table } from '@simple/contracts'
 import { Icon, PopupButton, PopupItem, toast } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
 import { useMe } from '../../../app/session'
@@ -8,22 +9,23 @@ const EXCEL_ROWS = 1_048_575
 
 /** Nhập từ file và tải bảng về. File tải về đúng những gì đang lọc, sắp xếp và hiện cột. */
 export function TransferMenu(props: {
-  tableId: string
+  table: Table
   query: () => ExportQuery
   count: number | null
   onImport: (() => void) | undefined
   onForms: (() => void) | undefined
 }) {
   const { t } = useLocale()
-  const { tableId, query, count, onImport, onForms } = props
-  const exports = useMe().permissions.includes('data.export')
+  const { table, query, count, onImport, onForms } = props
+  const exports = useMe().permissions.includes('data.export') && table.sensitivity !== 'secret'
   const save = (as: 'xlsx' | 'csv') => {
     if (as === 'xlsx' && count !== null && count > EXCEL_ROWS) return toast(t('data.exportTooMany'))
     const link = document.createElement('a')
-    link.href = dataApi.exportPath(tableId, as, query())
+    link.href = dataApi.exportPath(table.id, as, query())
     link.download = ''
     link.click()
-    toast(t('data.exporting'))
+    const some = table.fields.some(({ sensitivity }) => sensitivity === 'secret')
+    toast(t(some ? 'data.exportingPart' : 'data.exporting'))
   }
   if (!exports && !onImport && !onForms) return null
   const label = t(exports ? 'data.transfer' : 'data.import')

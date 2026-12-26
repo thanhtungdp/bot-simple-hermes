@@ -42,7 +42,10 @@ async function runTool(
   meta: CallMeta,
   args: Record<string, unknown> = {},
 ) {
-  if (meta.principal.kind !== 'bot') return execute(services, op, args, meta)
+  if (meta.principal.kind !== 'bot') {
+    const principal = { ...meta.principal, byTool: true }
+    return execute(services, op, args, { ...meta, principal })
+  }
   const { [RUN_CODE]: code, ...input } = args
   const given = typeof code === 'string' && code ? code : undefined
   const { principal, runId } = await actForAsker(services, meta.principal, given)

@@ -14,7 +14,8 @@ import type { Principal } from '../../kernel/principal'
 import { readsBase } from '../../platform/base-readers'
 import { groupsOf } from '../../platform/permissions'
 import { seesTable } from '../../platform/row-scope'
-import { NO_VEIL, type Reached, type Veil, veilOf } from './veil'
+import { secretVeil } from './sensitivity'
+import { mergeVeils, NO_VEIL, type Reached, type Veil, veilOf } from './veil'
 
 export type BaseRow = typeof dataBases.$inferSelect
 
@@ -70,12 +71,30 @@ async function levelsOfUser(tx: Tx, userId: string, bases: readonly BaseRow[]) {
   return levels
 }
 
+/** Che thêm phần gắn nhãn Mật. */
+const without = (levels: ReadonlyMap<string, Reach>, secrets: Veil) =>
+  new Map(
+    [...levels].map(([baseId, reach]) => [
+      baseId,
+      {
+        ...reach,
+        narrowed: reach.narrowed || secrets.bases.has(baseId),
+        veil: mergeVeils(reach.veil, secrets),
+      },
+    ]),
+  )
+
 /** Bỏ những bộ chưa cấp cho bot, và bot chỉ được xem thì người hỏi sửa được cũng không giúp gì. */
 async function withinBot(tx: Tx, agentId: string, levels: ReadonlyMap<string, Reach>) {
   const rows = await tx.select().from(dataBaseAgents).where(eq(dataBaseAgents.agentId, agentId))
+  const secrets = await secretVeil(
+    tx,
+    rows.flatMap(({ baseId, readsSecret }) => (readsSecret ? [baseId] : [])),
+  )
+  const seen = without(levels, secrets)
   return new Map(
     rows.flatMap(({ baseId, level }) => {
-      const asker = levels.get(baseId)
+      const asker = seen.get(baseId)
       return asker
         ? [[baseId, level === 'read' ? { ...asker, level, capped: true } : asker] as const]
         : []
@@ -97,6 +116,7 @@ export async function reachableBases(tx: Tx, principal: Principal, baseId?: stri
   if (!principal.userId) return []
   let levels = await levelsOfUser(tx, principal.userId, bases)
   if (principal.kind === 'bot') levels = await withinBot(tx, principal.id, levels)
+  else if (principal.byTool) levels = without(levels, await secretVeil(tx))
   return bases.flatMap((base) => {
     const reach = levels.get(base.id)
     return reach ? [{ ...base, ...reach }] : []

@@ -36,7 +36,12 @@ async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
     )
     .orderBy(desc(permissionGroups.isDefault), permissionGroups.name)
   const bots = await tx
-    .select({ id: agents.id, name: agents.name, level: dataBaseAgents.level })
+    .select({
+      id: agents.id,
+      name: agents.name,
+      level: dataBaseAgents.level,
+      secret: dataBaseAgents.readsSecret,
+    })
     .from(agents)
     .leftJoin(
       dataBaseAgents,
@@ -75,7 +80,7 @@ async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
         groupId === group.id ? [{ tableId, fieldId, value }] : [],
       ),
     })),
-    agents: bots,
+    agents: bots.map((bot) => ({ ...bot, secret: bot.secret ?? false })),
   }
 }
 
@@ -121,11 +126,16 @@ export const setBaseAccess = defineOperation({
       }
       if (bots) {
         await tx.delete(dataBaseAgents).where(eq(dataBaseAgents.baseId, id))
-        const rows = new Map(bots.map((agent) => [agent.id, agent.level]))
+        const rows = new Map(bots.map((agent) => [agent.id, agent]))
         if (rows.size > 0) {
-          await tx
-            .insert(dataBaseAgents)
-            .values([...rows].map(([agentId, level]) => ({ baseId: id, agentId, level })))
+          await tx.insert(dataBaseAgents).values(
+            [...rows].map(([agentId, { level, secret }]) => ({
+              baseId: id,
+              agentId,
+              level,
+              readsSecret: secret,
+            })),
+          )
         }
       }
     } catch (error) {

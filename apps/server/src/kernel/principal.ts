@@ -9,6 +9,8 @@ export interface Principal {
   name: string
   /** Tên người đã hỏi, chỉ có khi bên gọi là bot. */
   askedBy?: string
+  /** Gọi qua công cụ MCP bằng khóa API, nên coi như bot: không đọc dữ liệu gắn nhãn Mật. */
+  byTool?: boolean
   /** Chỉ có khi gọi từ một phiên đăng nhập trên trình duyệt. */
   sessionId?: string
   permissions: ReadonlySet<Permission>

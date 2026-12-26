@@ -6,7 +6,7 @@ import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { usableAgents } from '../../platform/agent-access'
 import { assertMember } from '../../platform/membership'
-import { agentsOfBase } from '../chat'
+import { agentsOfTable } from '../chat'
 import { matchingRecords } from '../records'
 import { findField, type LoadedTable } from '../tables'
 import { insertWebhook, newSigningSecret, removeWebhook, WebhookUrl } from '../webhooks'
@@ -53,9 +53,9 @@ async function assertAction(ctx: OperationContext, table: LoadedTable, action: A
   if (action.type === 'bot') {
     const usable = await usableAgents(ctx.tx, ctx.userId)
     if (!usable.some(({ id }) => id === action.agentId)) throw notFound('bot')
-    const here = await agentsOfBase(ctx.tx, table.baseId)
+    const here = await agentsOfTable(ctx.tx, { baseId: table.baseId, tableId: table.id })
     if (!here.some(({ id }) => id === action.agentId)) {
-      throw new AppError('bad_request', `Bot chưa được xem bộ ${table.baseName}`)
+      throw new AppError('bad_request', `Bot chưa được xem bảng ${table.name}`)
     }
   }
 }

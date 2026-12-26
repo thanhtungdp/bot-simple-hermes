@@ -3,6 +3,7 @@ import type { Field } from '@simple/contracts'
 import { cx, Icon, PopupButton, PopupItem } from '@simple/ui-web'
 import { type PointerEvent, useRef } from 'react'
 import { useLocale } from '../../../app/locale'
+import { SensitivityMark } from '../sensitivity'
 import { type Columns, HEAD } from './geometry'
 import { isNumeric } from './grid-row'
 
@@ -97,6 +98,7 @@ function HeadCell({
             <span title={field.name} className="truncate">
               {field.name}
             </span>
+            <SensitivityMark item={field} />
             {field.formula?.error && (
               <span className="text-danger" title={field.formula.error}>
                 <Icon name="alert" size={16} />
