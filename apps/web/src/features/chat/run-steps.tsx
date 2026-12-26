@@ -14,9 +14,10 @@ function StepIcon({ status }: { status: RunStep['status'] }) {
   return <Icon name={status === 'done' ? 'check' : 'alert'} size={16} />
 }
 
-export function RunSteps({ steps, startOpen }: { steps: RunStep[]; startOpen: boolean }) {
+/** Các bước bot đã làm. Luôn gập sẵn, kể cả lúc đang làm: ai cần xem thì bấm mở. */
+export function RunSteps({ steps }: { steps: RunStep[] }) {
   const { t } = useLocale()
-  const [open, setOpen] = useState(startOpen)
+  const [open, setOpen] = useState(false)
   if (steps.length === 0) return null
   return (
     <div className="text-[0.93em]">

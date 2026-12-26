@@ -145,15 +145,8 @@ export function ChannelPanel({
           icon="users"
           count={conversation.memberCount + agents.length}
           startOpen
+          action={{ icon: 'plus', label: t('channel.add'), onClick: () => setOpen('add') }}
         >
-          <Button
-            variant="secondary"
-            icon="plus"
-            className="mb-2 w-full"
-            onClick={() => setOpen('add')}
-          >
-            {t('channel.add')}
-          </Button>
           {agents.length === 0 && <p className="mb-1 text-sm text-muted">{t('channel.noBots')}</p>}
           <ul className="-mx-2">
             {agents.map((agent) => (

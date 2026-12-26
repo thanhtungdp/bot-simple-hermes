@@ -84,7 +84,7 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
   const body = (
     <>
       <QuoteBlock message={message} mine={mine} />
-      {run && <RunSteps steps={run.steps} startOpen={false} />}
+      {run && <RunSteps steps={run.steps} />}
       {mine && files.length > 0 && <MessageFiles message={message} mine />}
       {erased && (
         <Txt style={{ color, opacity: 0.7, fontStyle: 'italic' }}>{t('message.erased')}</Txt>

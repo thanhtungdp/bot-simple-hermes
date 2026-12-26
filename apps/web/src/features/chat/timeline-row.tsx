@@ -100,7 +100,7 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
         {!ended && run.status !== 'waiting' && <Dots />}
       </p>
       {run.error && <p className="text-[0.93em]">{run.error}</p>}
-      <RunSteps steps={run.steps} startOpen={!ended} />
+      <RunSteps steps={run.steps} />
       {live?.text && (
         <div className="mt-1 border-t border-line pt-2">
           <BotText text={live.start > 0 ? `… ${live.text}` : live.text} />
@@ -228,7 +228,7 @@ function MessageRow({
         corner={corner}
       >
         {quote}
-        {run && <RunSteps steps={run.steps} startOpen={false} />}
+        {run && <RunSteps steps={run.steps} />}
         {message.erased && <Erased />}
         {sender.kind === 'agent' ? (
           <BotText text={text} />
