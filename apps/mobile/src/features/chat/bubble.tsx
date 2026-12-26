@@ -6,14 +6,14 @@ import { makeStyles, useLook } from '../../state/theme'
 import { BotFace, PersonFace } from '../../ui/faces'
 import { Txt } from '../../ui/text'
 
-const FACE = 32
+const FACE = 24
 const SHARP = 6
 
 const useStyles = makeStyles((look) => ({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingRight: 10 },
+  row: { alignItems: 'flex-start', paddingRight: 10 },
   mineRow: { alignItems: 'flex-end', paddingLeft: 32 },
-  face: { width: FACE },
-  side: { flexShrink: 1, alignItems: 'flex-start' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingBottom: 4 },
+  name: { flexShrink: 1 },
   bubble: {
     maxWidth: '100%',
     borderRadius: look.bubbleRadius,
@@ -32,47 +32,44 @@ export interface BubbleProps {
   children: ReactNode
 }
 
+interface Sender {
+  agent: AgentLook | null
+  name: string
+  senderId?: string | null
+  mood?: BotMood
+}
+
+export function SenderFace({ agent, name, senderId, mood }: Sender) {
+  if (!agent) return <PersonFace id={senderId ?? null} name={name} size={FACE} />
+  const { color, shape, avatar } = agent
+  return <BotFace color={color} shape={shape} avatar={avatar} mood={mood} size={FACE} />
+}
+
+/** Ảnh và tên nằm trong bong bóng, nên chữ được dùng gần hết bề ngang. */
 export function TheirRow(
-  props: BubbleProps & {
-    agent: AgentLook | null
-    name: string
-    senderId?: string | null
-    mood?: BotMood
-    showFace: boolean
-    showName?: boolean
-    /** Trải hết bề ngang, dành cho câu trả lời có bảng hay đoạn mã. */
-    full?: boolean
-  },
+  props: BubbleProps &
+    Sender & {
+      /** Hiện ảnh và tên người gửi. Chỉ tin đầu mỗi lượt trong nhóm mới cần. */
+      head?: boolean
+      /** Trải hết bề ngang, dành cho câu trả lời có bảng hay đoạn mã. */
+      full?: boolean
+    },
 ) {
-  const { agent, name, mood } = props
   const styles = useStyles()
   return (
     <View style={styles.row}>
-      <View style={styles.face}>
-        {props.showFace &&
-          (agent ? (
-            <BotFace
-              color={agent.color}
-              shape={agent.shape}
-              avatar={agent.avatar}
-              mood={mood}
-              size={FACE}
-            />
-          ) : (
-            <PersonFace id={props.senderId ?? null} name={name} size={FACE} />
-          ))}
-      </View>
-      <View style={[styles.side, props.full && { flex: 1 }]}>
-        <View style={[styles.bubble, styles.theirs, props.full && { width: '100%' }]}>
-          {props.showName && props.showFace && (
-            <Txt size={13} weight={600} tone="accent" numberOfLines={1}>
-              {name}
+      <View style={[styles.bubble, styles.theirs, props.full && { width: '100%' }]}>
+        {props.head && (
+          <View style={styles.head}>
+            <SenderFace {...props} />
+            <Txt size={14} weight={600} tone="accent" numberOfLines={1} style={styles.name}>
+              {props.name}
             </Txt>
-          )}
-          {props.children}
-        </View>
-        {props.footer}
+          </View>
+        )}
+        {props.children}
       </View>
+      {props.footer}
     </View>
   )
 }

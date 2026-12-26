@@ -14,6 +14,7 @@ import { makeStyles, useLook } from '../../state/theme'
 import { Button, IconButton } from '../../ui/button'
 import { FileIcon } from '../../ui/file-icon'
 import { Txt } from '../../ui/text'
+import { FileName } from './file-name'
 import { PdfFile } from './pdf-file'
 import { shareFile } from './share-file'
 import { TextFile } from './text-file'
@@ -116,14 +117,14 @@ export function FileScreen() {
       <View style={[styles.head, { paddingTop: top + 6 }]}>
         <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
         <View style={styles.words}>
-          <Txt weight={600} numberOfLines={1} ellipsizeMode="middle">
-            {file?.name}
-          </Txt>
           {file && (
-            <Txt size={12} tone="muted">
-              {!fromLibrary && files.length > 1 && `${index + 1}/${files.length} · `}
-              {fileSize(file.size, locale)}
-            </Txt>
+            <>
+              <FileName name={file.name} />
+              <Txt size={12} tone="muted">
+                {!fromLibrary && files.length > 1 && `${index + 1}/${files.length} · `}
+                {fileSize(file.size, locale)}
+              </Txt>
+            </>
           )}
         </View>
         {fromLibrary && place && (

@@ -123,8 +123,7 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
       agent={agent}
       name={sender.name}
       senderId={sender.kind === 'user' ? sender.id : null}
-      showFace={first}
-      showName={showNames}
+      head={first && showNames}
       full={bot && /```|\n\s*\|/.test(text)}
       footer={footer}
     >
@@ -211,7 +210,7 @@ export const TimelineRow = memo(
         </View>
       )
     }
-    if (item.type === 'run') return <RunRow run={item.run} />
+    if (item.type === 'run') return <RunRow run={item.run} showName={showNames} />
     if (item.type === 'pending') return <PendingRow message={item.message} />
     if (item.type === 'activity') {
       return <ActivityRow threadId={item.threadId} message={item.message} />

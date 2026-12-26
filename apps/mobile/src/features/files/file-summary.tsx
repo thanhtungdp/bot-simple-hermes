@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import { useLocale } from '../../state/locale'
 import { FileIcon } from '../../ui/file-icon'
 import { Txt } from '../../ui/text'
+import { FileName } from './file-name'
 
 export function FileSummary({
   file,
@@ -18,10 +19,7 @@ export function FileSummary({
     <>
       <FileIcon name={file.name} mime={file.mime} />
       <View style={{ flex: 1 }}>
-        {/* Cắt ở giữa, vì cuối tên có phiên bản và loại file. */}
-        <Txt size={15} weight={600} numberOfLines={1} ellipsizeMode="middle">
-          {file.name}
-        </Txt>
+        <FileName name={file.name} size={15} />
         <Txt size={12} tone="muted">
           {[extensionOf(file.name), fileSize(file.size, locale)].filter(Boolean).join(' · ')}
         </Txt>

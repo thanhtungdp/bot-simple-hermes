@@ -36,11 +36,15 @@ const useStyles = makeStyles((look) => ({
   head: {
     minHeight: 48,
     flexDirection: 'row',
+    // Cột hẹp trên máy gập hoặc chữ phóng to thì các nút lọc xuống hàng dưới, tên trang không bị ép dọc.
+    flexWrap: 'wrap',
     alignItems: 'center',
+    columnGap: 8,
     paddingLeft: 16,
     paddingRight: 12,
+    paddingBottom: 4,
   },
-  title: { flex: 1 },
+  title: { flexGrow: 1 },
 }))
 
 /** Kho ảnh, file và link, tìm và lọc được. Dùng chung cho một cuộc trò chuyện và cho mọi nơi. */
@@ -116,7 +120,13 @@ export function Library(props: {
     <>
       {title && (
         <View style={styles.head}>
-          <Txt size={26} weight={700} style={styles.title} accessibilityRole="header">
+          <Txt
+            size={26}
+            weight={700}
+            style={styles.title}
+            numberOfLines={1}
+            accessibilityRole="header"
+          >
             {title}
           </Txt>
           {filters}

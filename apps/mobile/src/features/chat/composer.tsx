@@ -17,6 +17,7 @@ import { useDraftFiles } from '../files/use-draft-files'
 import { mayRecord, RecordingBar, type Voice } from '../voice/recording-bar'
 import { MentionMenu, useMentions } from './mentions'
 import { QuoteStrip } from './quote'
+import { useRefit } from './use-refit'
 
 const useStyles = makeStyles((look) => ({
   frame: {
@@ -62,6 +63,7 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
   const typed = useRef(text)
   const [forced, setForced] = useState<Forced>()
   const [caret, setCaret] = useState(text.length)
+  const refit = useRefit(forced)
   const draft = useDraftFiles(place)
   const [picking, setPicking] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -158,7 +160,7 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
           selectionColor={look.accent}
           maxFontSizeMultiplier={MAX_SCALE}
           textAlignVertical="center"
-          style={[font(look, Math.max(16, look.reading.size), 400, 1.35), styles.input]}
+          style={[font(look, Math.max(16, look.reading.size), 400, 1.35), styles.input, refit]}
         />
         <LayoutAnimationConfig skipEntering>
           <Animated.View key={writing ? 'send' : 'mic'} entering={ZoomIn.duration(150)}>

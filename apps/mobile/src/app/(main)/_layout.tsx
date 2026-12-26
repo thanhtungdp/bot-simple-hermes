@@ -28,10 +28,10 @@ const useStyles = makeStyles((look) => ({
   },
 }))
 
-/** Android mặc định phóng to rồi mờ dần, trông giật khi trang có nhiều tin. */
-const SLIDE = process.env.EXPO_OS === 'android' ? 'ios_from_right' : 'default'
+/** Mỗi máy một kiểu: Android hiện dần tại chỗ, iPhone trượt ngang theo hệ thống. */
+const OPEN = process.env.EXPO_OS === 'android' ? 'fade' : 'default'
 /** Ngón tay đã đưa trang đi rồi thì không chạy hiệu ứng nữa. */
-const slide = (still: boolean) => (still ? 'none' : SLIDE)
+const open = (still: boolean) => (still ? 'none' : OPEN)
 
 /**
  * Khung chat luôn nằm trong cùng một ngăn xếp, kể cả khi mở hay gập máy. Mở ra thì danh sách hiện
@@ -64,7 +64,7 @@ function Panes() {
               )}
               screenOptions={{
                 headerShown: false,
-                animation: wide ? 'none' : slide(still),
+                animation: wide ? 'none' : open(still),
                 fullScreenGestureEnabled: true,
                 contentStyle: styles.content,
                 freezeOnBlur: true,
@@ -72,9 +72,9 @@ function Panes() {
             >
               <Stack.Screen name="index" />
               <Stack.Screen name="c/[id]" />
-              <Stack.Screen name="t/[id]/[threadId]" options={{ animation: slide(still) }} />
-              <Stack.Screen name="add/[id]" options={{ animation: slide(still) }} />
-              <Stack.Screen name="members/[id]" options={{ animation: slide(still) }} />
+              <Stack.Screen name="t/[id]/[threadId]" options={{ animation: open(still) }} />
+              <Stack.Screen name="add/[id]" options={{ animation: open(still) }} />
+              <Stack.Screen name="members/[id]" options={{ animation: open(still) }} />
               <Stack.Screen
                 name="file/[id]"
                 options={{ presentation: 'fullScreenModal', animation: 'fade' }}

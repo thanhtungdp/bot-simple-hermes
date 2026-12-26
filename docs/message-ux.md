@@ -16,19 +16,22 @@ dưới đây từng là một lỗi có thật hoặc một góp ý của ngư�
 
 ## Bàn phím
 
-| Đừng làm                                                                               | Hãy làm                                                                              | Vì sao                                                                           |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Đổi khoảng đệm của danh sách theo từng khung hình bàn phím (`KeyboardAwareLegendList`) | Dịch nguyên khối danh sách và ô nhập bằng `KeyboardStickyView`                       | Mỗi lần đổi đệm là dàn lại mọi tin, phòng có ảnh và file bị khựng                |
-| Thêm khoảng trống trước rồi cuộn bù sau                                                | Đổi đệm và điểm neo trong cùng một khung hình (`features/chat/use-keyboard-room.ts`) | Lệch nhau hai khung hình là mắt thấy tin nháy lúc bàn phím dừng (lỗi của 0.23.1) |
-| Giữ khoảng trống bằng `useState` hoặc trong phần đầu danh sách                         | Giữ trong store, đưa vào `contentContainerStyle`                                     | Hai cách kia không vẽ chung lượt với điểm neo                                    |
-| Bỏ khoảng trống ngay khi bàn phím hạ ở cuối phòng dài                                  | Chuyển tạm phần đó xuống dưới 100 ms                                                 | Android tự kéo danh sách lên, cộng với phần cuộn bù thành lệch hai lần           |
-| Áp cách trên cho phòng ít tin                                                          | Chỉ làm khi nội dung dài hơn màn hình                                                | Phòng ngắn tự dồn tin xuống đáy, thêm đệm thì tin đứng lơ lửng                   |
+| Đừng làm                                                                               | Hãy làm                                                                                    | Vì sao                                                                           |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Đổi khoảng đệm của danh sách theo từng khung hình bàn phím (`KeyboardAwareLegendList`) | Dịch nguyên khối danh sách và ô nhập bằng `KeyboardStickyView`                             | Mỗi lần đổi đệm là dàn lại mọi tin, phòng có ảnh và file bị khựng                |
+| Thêm khoảng trống trước rồi cuộn bù sau                                                | Đổi đệm và điểm neo trong cùng một khung hình (`features/chat/use-keyboard-room.ts`)       | Lệch nhau hai khung hình là mắt thấy tin nháy lúc bàn phím dừng (lỗi của 0.23.1) |
+| Giữ khoảng trống bằng `useState` hoặc trong phần đầu danh sách                         | Giữ trong store, đưa vào `contentContainerStyle`                                           | Hai cách kia không vẽ chung lượt với điểm neo                                    |
+| Bỏ khoảng trống ngay khi bàn phím hạ ở cuối phòng dài                                  | Chuyển tạm phần đó xuống dưới 100 ms                                                       | Android tự kéo danh sách lên, cộng với phần cuộn bù thành lệch hai lần           |
+| Áp cách trên cho phòng ít tin                                                          | Chỉ làm khi nội dung dài hơn màn hình                                                      | Phòng ngắn tự dồn tin xuống đáy, thêm đệm thì tin đứng lơ lửng                   |
+| Bật bàn phím lúc đang đọc tin cũ nhất mà để danh sách tự về mép trên                   | Giữ nguyên tin (`hold`), lúc ẩn thì cuộn khỏi khoảng trống cùng lúc với bàn phím (`leave`) | iPhone tự cuộn theo mép mới nên tin tụt cả một bàn phím                          |
 
 Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, kể cả màn hình ngoài của máy gập.
 
 ## Mở phòng
 
-- Lúc trang đang trượt vào chỉ vẽ phần tin nhìn thấy. Việc còn lại chờ `lib/use-settled.ts`.
+- Mỗi máy một kiểu chuyển trang. Android hiện dần tại chỗ (`fade`), iPhone trượt ngang theo hệ thống. Đừng bắt Android
+  trượt cả trang: hai trang đầy tin cùng chạy ngang thì nặng và lạ mắt.
+- Lúc trang đang hiện vào chỉ vẽ phần tin nhìn thấy. Việc còn lại chờ `lib/use-settled.ts`.
 - Hình nền là ảnh lặp vẽ sẵn (`ui/wall.tsx`). SVG phủ cả màn hình làm khựng đúng lúc trang trượt vào.
 - Đoán trước chiều cao ô nhập và đầu trang, để khung hình đầu tiên đã đúng chỗ.
 - Hai nơi cùng cần một trang tin thì dùng chung một lượt tải.
@@ -59,6 +62,8 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 
 ## Ô nhập
 
+- Android đo ô nhập trước khi nhận chữ mới do app đặt, nên gửi tin dài xong ô vẫn cao. `features/chat/use-refit.ts` bắt
+  nó đo lại.
 - Điện thoại giữ chữ, app chỉ nghe theo. Ép chữ xuống sau mỗi phím làm bộ gõ tiếng Việt nhảy dấu.
 - App chỉ đặt chữ khi thật sự cần: chọn tên sau dấu `@`, gửi xong, hoặc nơi khác chép chữ vào. Đặt xong phải thôi
   ngay, không thì chữ gõ tiếp bị mất.
@@ -86,6 +91,11 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 
 - Đầu trang, tên phòng, tin ghim và thanh topic là các viên nang nổi, tin mờ dần bên dưới. Dùng lại `ui/float.tsx`.
 - Thứ nằm trên đầu phòng phải chung một lớp nổi. Thanh ghim để riêng thì lệch màu và có lúc bị che.
+- Ảnh đại diện và tên nằm trong bong bóng, chỉ ở tin đầu mỗi lượt trong nhóm. Để ảnh thành một cột riêng là mọi dòng chữ
+  hẹp đi 38 điểm. Chat riêng không cần ảnh, vì đầu trang đã có.
+- Tiêu đề đứng cạnh nút thì hàng đó phải được xuống dòng (`flexWrap`), tiêu đề chỉ một dòng. Cột trái của máy gập chỉ
+  khoảng 243 điểm, không cho xuống dòng thì chữ bị ép thành cột dọc.
+- Tên file dài: rút phần đầu, giữ phần cuối bằng `FileName`. `ellipsizeMode="middle"` của Android cắt mất nét chữ cuối.
 - Bố cục đơn giản. Hiệu ứng kính chỉ dùng ở ô nhập và thanh nổi.
 - Giờ gửi nằm vào khoảng trống cuối câu, nên tin ngắn chỉ có một dòng.
 - Chữ ở mục đang chọn phải đọc rõ, cả nền sáng lẫn nền tối.
@@ -103,10 +113,10 @@ không bắt được lỗi này.
 3. **Bật lại cách làm cũ để đối chứng.** Cách đo không thấy lỗi ở bản cũ thì cũng không chứng minh được bản mới.
 4. **Thử đủ các phòng:** một tin, vừa đầy màn hình, rất dài, có ảnh và file. Phòng dài thì thử ở cuối, ở giữa và ở
    đầu. Làm cả chiều mở lẫn chiều đóng.
-5. **Thử trên máy thật.** Máy ảo không có bàn phím thật và không cho biết cảm giác dưới ngón tay.
+5. **Thử cả iPhone lẫn Android cho mỗi thay đổi.** Hai máy xử lý khoảng đệm và chuyển trang khác nhau, đúng máy này
+   chưa chắc đúng máy kia. Máy gập thì thử cả lúc mở ra.
+6. **Thử trên máy thật.** Máy ảo không có bàn phím thật và không cho biết cảm giác dưới ngón tay.
 
 ## Còn tồn tại
 
-- Trên Android ảo, gửi tin dài nhiều dòng xong thì ô nhập vẫn cao, không thu lại.
-- Chưa thử trên iPhone: khoảng trống cho bàn phím (`contentInset`). Vuốt quay lại chưa ai xác nhận trên iPhone thật.
 - Lần mở phòng đầu tiên sau khi bật app còn chậm hơn những lần sau.

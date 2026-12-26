@@ -14,7 +14,7 @@ import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
 import { ApprovalCard } from './approval-card'
-import { TheirRow } from './bubble'
+import { SenderFace, TheirRow } from './bubble'
 import { BotText } from './message-text'
 
 const useStyles = makeStyles((look) => ({
@@ -75,7 +75,7 @@ export function RunSteps({ steps, startOpen }: { steps: RunStep[]; startOpen: bo
 }
 
 /** Việc bot đang làm, đã dừng hoặc bị lỗi. */
-export function RunRow({ run }: { run: Run }) {
+export function RunRow({ run, showName }: { run: Run; showName: boolean }) {
   const { t } = useLocale()
   const me = useMe()
   const engine = useEngine()
@@ -87,15 +87,11 @@ export function RunRow({ run }: { run: Run }) {
   const failed = run.status === 'failed'
   const ended = failed || run.status === 'stopped'
   const update = (task: () => Promise<Run>) => act(async () => engine.receiveRun(await task()))
+  const sender = { agent, name: agent?.name ?? '', mood: moodOf(run, Boolean(live?.text)) }
   return (
-    <TheirRow
-      agent={agent}
-      name={agent?.name ?? ''}
-      mood={moodOf(run, Boolean(live?.text))}
-      showFace
-      full
-    >
+    <TheirRow {...sender} head={showName} full>
       <View style={styles.line} accessibilityLiveRegion="polite">
+        {!showName && <SenderFace {...sender} />}
         {failed && <Icon name="alert" size={16} color={danger} />}
         <Txt weight={600} tone={failed ? 'danger' : 'ink'}>
           {t(`run.${run.status}`)}

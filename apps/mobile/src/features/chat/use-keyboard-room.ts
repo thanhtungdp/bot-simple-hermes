@@ -6,6 +6,8 @@ import { createStore, useStore } from 'zustand'
 const IOS = process.env.EXPO_OS === 'ios'
 /** Đủ để máy cuộn bù xong, trước khi danh sách được phép ngắn lại. */
 const SPARE_MS = 100
+/** Tự khai khoảng trống thì danh sách thôi cuộn theo mép trên. */
+const hold = (on: boolean, top: number) => (on ? { top } : null)
 const current = () => (KeyboardController.isVisible() ? KeyboardController.state().height : 0)
 
 /**
@@ -19,6 +21,9 @@ const current = () => (KeyboardController.isVisible() ? KeyboardController.state
  * Bàn phím hạ xuống thì phần bớt ở trên được chuyển tạm xuống dưới (`spare`). Danh sách mà ngắn lại ngay lúc đang ở
  * cuối thì Android tự kéo nó lên, cộng với phần cuộn bù thành lệch hai lần. Phòng ít tin thì ngược lại: danh sách tự dồn
  * tin xuống đáy và không có gì để kéo, đệm ở dưới chỉ làm tin đứng lơ lửng.
+ *
+ * Đang đứng ở tin cũ nhất của phòng dài thì có hai chỗ nữa phải giữ. Lúc hiện, iPhone tự cuộn tới mép trên mới nên tin
+ * tụt xuống (`hold`). Lúc ẩn, chỗ trống ở trên sắp mất nên phải cuộn khỏi nó cùng lúc với bàn phím (`leave`).
  */
 export function useKeyboardRoom(list: RefObject<LegendListRef | null>, bottom: number) {
   const [store] = useState(() =>
@@ -26,24 +31,38 @@ export function useKeyboardRoom(list: RefObject<LegendListRef | null>, bottom: n
   )
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
+    const isLong = (room: number) => {
+      const size = list.current?.getState()
+      return size !== undefined && size.contentLength - (IOS ? 0 : room) > size.scrollLength + 1
+    }
+    const leave = () => {
+      const { room } = store.getState()
+      const scroll = list.current?.getState().scroll ?? 0
+      const top = IOS ? 0 : room
+      if (room > 0 && scroll < top - 1 && isLong(room)) {
+        void list.current?.scrollToOffset({ offset: top, animated: true })
+      }
+    }
     const settle = (height: number) => {
       const room = Math.max(0, height - bottom)
       const before = store.getState().room
       const change = room - before
       if (change === 0) return
-      const size = list.current?.getState()
-      const long = size !== undefined && size.contentLength - before >= size.scrollLength
+      const long = isLong(before)
       clearTimeout(timer)
+      if (IOS) list.current?.reportContentInset(hold(long && change > 0, room))
       store.setState({ room, spare: long ? Math.max(0, -change) : 0 })
       timer = setTimeout(() => store.setState({ spare: 0 }), SPARE_MS)
       if (!IOS) list.current?.setVisibleContentAnchorOffset((offset) => offset + change)
     }
     const shown = KeyboardEvents.addListener('keyboardDidShow', ({ height }) => settle(height))
+    const hiding = KeyboardEvents.addListener('keyboardWillHide', leave)
     const hidden = KeyboardEvents.addListener('keyboardDidHide', () => settle(0))
     return () => {
       clearTimeout(timer)
       store.setState({ spare: 0 })
       shown.remove()
+      hiding.remove()
       hidden.remove()
     }
   }, [store, list, bottom])
