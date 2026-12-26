@@ -1,4 +1,4 @@
-import { isSortable, TYPE_ICONS, typeLabel } from '@simple/chat-core'
+import { columnType, isSortable, TYPE_ICONS, typeLabel } from '@simple/chat-core'
 import type { Field } from '@simple/contracts'
 import { cx, Icon, PopupButton, PopupItem } from '@simple/ui-web'
 import { type PointerEvent, useRef } from 'react'
@@ -92,8 +92,8 @@ function HeadCell({
               isNumeric(field) && 'justify-end',
             )}
           >
-            <span className="text-muted" title={t(typeLabel(field.type))}>
-              <Icon name={TYPE_ICONS[field.type]} size={16} />
+            <span className="text-muted" title={t(typeLabel(columnType(field)))}>
+              <Icon name={TYPE_ICONS[columnType(field)]} size={16} />
             </span>
             <span title={field.name} className="truncate">
               {field.name}

@@ -68,6 +68,15 @@ describe('công thức trong một dòng', () => {
     expect(await column(shop.orders.id, 'Thành tiền')).toEqual([550_000, undefined, undefined])
   })
 
+  it('cột chỉ lấy nguyên một cột ở bảng khác thì được báo là lấy từ bảng khác', async () => {
+    const price = await formula(shop.orders.id, 'Giá bán', '{Hàng.Giá bán}')
+    expect(price.formula).toMatchObject({ lookup: true, text: '{Hàng.Giá bán}', result: 'money' })
+    const doubled = await formula(shop.orders.id, 'Giá đôi', '{Hàng.Giá bán} * 2')
+    expect(doubled.formula).toMatchObject({ lookup: false })
+    await h.call(token, 'DELETE', `/v1/fields/${price.id}`)
+    await h.call(token, 'DELETE', `/v1/fields/${doubled.id}`)
+  })
+
   it('điều kiện, ngày, chữ và ô trống', async () => {
     const value = async (text: string) => {
       const { error, samples } = await check(shop.orders.id, text)

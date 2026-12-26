@@ -89,6 +89,7 @@ export const data = {
   'data.changeType': 'Đổi loại dữ liệu',
   'data.changeAnyway': 'Vẫn đổi',
   'data.linkTo': 'Liên kết tới bảng',
+  'data.linkSingle': 'Chỉ chọn một',
   'data.due': 'Báo quá hạn',
   'data.dueHint': 'Ngày đã qua mà việc chưa xong thì hiện màu đỏ.',
   'data.choices': 'Các lựa chọn',
@@ -122,6 +123,10 @@ export const data = {
   'data.autoHint':
     'Máy tự điền theo thứ tự tạo dòng: {first}, {second}… Các dòng đang có cũng được đánh số.',
   'data.type.formula': 'Công thức',
+  'data.type.lookup': 'Lấy từ bảng khác',
+  'data.lookupVia': 'Theo cột liên kết',
+  'data.lookupField': 'Lấy cột',
+  'data.lookupNoLink': 'Bảng này chưa có cột liên kết. Hãy thêm một cột Liên kết bảng trước.',
   'data.formula': 'Công thức',
   'data.formulaPlaceholder': 'Bấm tên cột bên dưới, hoặc gõ {Số lượng} * {Đơn giá}',
   'data.formulaRecipes': 'Mẫu dùng ngay',

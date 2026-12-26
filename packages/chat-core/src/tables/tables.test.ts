@@ -2,7 +2,15 @@ import type { TableRecord } from '@simple/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import type { DataApi } from './api'
 import { TableRows } from './rows'
-import { guessType, parseClipboard, readPasted, readTyped, toClipboard, typingText } from './values'
+import {
+  guessType,
+  parseClipboard,
+  readPasted,
+  readTyped,
+  toClipboard,
+  toggleLink,
+  typingText,
+} from './values'
 
 const record = (id: string, name: string): TableRecord => ({
   id,
@@ -129,5 +137,15 @@ describe('sửa ô số', () => {
         }
       }
     }
+  })
+})
+
+describe('chọn dòng liên kết', () => {
+  const a = { id: 'a', title: 'A' }
+  const b = { id: 'b', title: 'B' }
+  it('chỉ chọn một thì dòng mới thay dòng cũ, bấm lại thì bỏ', () => {
+    expect(toggleLink({ single: true }, [a], b)).toEqual([b])
+    expect(toggleLink({ single: true }, [a], a)).toEqual([])
+    expect(toggleLink({ single: false }, [a], b)).toEqual([a, b])
   })
 })

@@ -63,6 +63,7 @@ export const Formula = z.object({
   result: z.enum(FORMULA_RESULTS),
   tables: z.array(Id).describe('Các bảng khác mà kết quả phụ thuộc vào'),
   error: z.string().nullable().describe('Vì sao công thức không còn tính được'),
+  lookup: z.boolean().describe('Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm'),
 })
 export type Formula = z.infer<typeof Formula>
 const FormulaText = z
@@ -85,6 +86,7 @@ export const Field = z.object({
   /** Chỉ có ở cột chọn một. */
   choices: z.array(Choice),
   linkTableId: Id.nullable().describe('Bảng được liên kết tới'),
+  single: z.boolean().describe('Cột liên kết: mỗi dòng chỉ nối tới một dòng'),
   /** Báo quá hạn, chỉ có ở cột ngày. */
   due: z.boolean(),
   auto: AutoNumber.nullable().describe('Cách viết của cột số tự tăng'),
@@ -100,6 +102,7 @@ export const NewField = z.object({
   type: FieldKind,
   choices: z.array(NewChoice).max(200).optional().describe('Các lựa chọn của cột chọn một'),
   linkTableId: Id.optional().describe('Bắt buộc với cột liên kết bảng'),
+  single: z.boolean().optional().describe('Cột liên kết: mỗi dòng chỉ nối tới một dòng'),
   due: z.boolean().optional().describe('Cột ngày: báo quá hạn khi việc chưa xong'),
   auto: AutoNumber.optional().describe('Cột số tự tăng, máy tự điền cho cả các dòng đang có'),
   formula: FormulaText.optional(),

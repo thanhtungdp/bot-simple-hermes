@@ -1,4 +1,11 @@
-import { editText, NOT_READABLE, readTyped, TYPE_ICONS, typingText } from '@simple/chat-core'
+import {
+  columnType,
+  editText,
+  NOT_READABLE,
+  readTyped,
+  TYPE_ICONS,
+  typingText,
+} from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
 import { isFileType, isFixed } from '@simple/contracts/table-values'
 import { cx, Icon, Popup, toast } from '@simple/ui-web'
@@ -107,7 +114,7 @@ export function RecordField(props: InputProps) {
     <div className="grid grid-cols-[128px_minmax(0,1fr)] items-start gap-3">
       <span className="flex min-w-0 gap-2 pt-2.5 text-[14px] text-muted" title={field.name}>
         <span className="pt-0.5">
-          <Icon name={TYPE_ICONS[field.type]} size={16} />
+          <Icon name={TYPE_ICONS[columnType(field)]} size={16} />
         </span>
         <span className="truncate">{field.name}</span>
         <span className="pt-1">

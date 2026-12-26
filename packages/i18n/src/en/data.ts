@@ -90,6 +90,7 @@ export const data: Record<keyof typeof vi, string> = {
   'data.changeType': 'Change type',
   'data.changeAnyway': 'Change anyway',
   'data.linkTo': 'Link to table',
+  'data.linkSingle': 'Only one record',
   'data.due': 'Flag when overdue',
   'data.dueHint': 'Past dates turn red until the work is done.',
   'data.choices': 'Choices',
@@ -123,6 +124,10 @@ export const data: Record<keyof typeof vi, string> = {
   'data.autoHint':
     'Filled in the order rows are created: {first}, {second}… Existing rows are numbered too.',
   'data.type.formula': 'Formula',
+  'data.type.lookup': 'From another table',
+  'data.lookupVia': 'Through link column',
+  'data.lookupField': 'Column to show',
+  'data.lookupNoLink': 'This table has no link column yet. Add a Link column first.',
   'data.formula': 'Formula',
   'data.formulaPlaceholder': 'Tap a column below, or type {Order quantity} * {Unit price}',
   'data.formulaRecipes': 'Ready to use',

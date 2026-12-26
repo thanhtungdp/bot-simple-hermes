@@ -44,6 +44,7 @@ export const toField = (row: FieldRow): StoredField => ({
   type: row.type as FieldType,
   choices: (row.options.choices ?? []) as Field['choices'],
   linkTableId: row.options.linkTableId ?? null,
+  single: row.options.single ?? false,
   due: row.options.due ?? false,
   auto: row.options.auto ?? null,
   formula: null,
@@ -221,6 +222,7 @@ async function optionsFor(tx: Tx, principal: Principal, tableId: string, field: 
   if (field.type === 'link') {
     if (!field.linkTableId) throw new AppError('bad_request', 'Chọn bảng cần liên kết')
     options.linkTableId = (await loadTable(tx, principal, field.linkTableId)).id
+    options.single = field.single ?? false
   }
   return options
 }

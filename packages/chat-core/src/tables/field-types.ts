@@ -3,9 +3,17 @@ import type { Field, FieldType, Sensitivity, ViewType } from '@simple/contracts'
 import { FIELD_TYPES, GROUP_TYPES, isComputed, isFileType } from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
 
-export const typeLabel = (type: FieldType) => `data.type.${type}` as MessageKey
+/** Loại cột như người dùng thấy. `lookup` là cột công thức chỉ lấy nguyên một cột ở bảng khác. */
+export type ColumnType = FieldType | 'lookup'
+export const columnType = ({
+  type,
+  formula,
+}: Pick<Field, 'type'> & Partial<Pick<Field, 'formula'>>): ColumnType =>
+  formula?.lookup ? 'lookup' : type
 
-export const TYPE_ICONS: Record<FieldType, IconName> = {
+export const typeLabel = (type: ColumnType) => `data.type.${type}` as MessageKey
+
+export const TYPE_ICONS: Record<ColumnType, IconName> = {
   text: 'text',
   number: 'number',
   money: 'money',
@@ -20,6 +28,7 @@ export const TYPE_ICONS: Record<FieldType, IconName> = {
   images: 'images',
   auto: 'listNumber',
   formula: 'formula',
+  lookup: 'layers',
 }
 
 type Label = Exclude<Sensitivity, 'normal'>
@@ -36,10 +45,10 @@ export const labelLook = ({ sensitivity }: { sensitivity?: Sensitivity }) =>
     : undefined
 
 /** Một cột trong ô chọn cột. */
-export const fieldOption = ({ id, name, type }: Field) => ({
-  value: id,
-  label: name,
-  icon: TYPE_ICONS[type],
+export const fieldOption = (field: Field) => ({
+  value: field.id,
+  label: field.name,
+  icon: TYPE_ICONS[columnType(field)],
 })
 
 /** Icon và màu của từng kiểu xem. Màu lấy trong bảng màu lựa chọn của brand. */

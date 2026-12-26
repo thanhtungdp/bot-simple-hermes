@@ -13,6 +13,7 @@ const field = (id: string, name: string, type: FieldType): Field => ({
   tableId: 't',
   linkTableId: null,
   due: false,
+  single: false,
   auto: null,
   formula: null,
   position: 0,

@@ -326,6 +326,8 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Separate right to export data, and a row limit for bots
 - [x] Access per table and hidden columns
 - [x] Sensitivity labels that keep data from bots, exports, notifications and webhooks
+- [x] Link columns limited to one record
+- [x] Columns that show a value from a linked table
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

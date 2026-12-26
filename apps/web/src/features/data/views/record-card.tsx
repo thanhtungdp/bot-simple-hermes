@@ -1,4 +1,4 @@
-import { cellText, filesOf, isOverdue, TYPE_ICONS } from '@simple/chat-core'
+import { cellText, columnType, filesOf, isOverdue, TYPE_ICONS } from '@simple/chat-core'
 import type { Field, Table, TableRecord } from '@simple/contracts'
 import { kindOf } from '@simple/contracts/table-values'
 import { cx, Icon } from '@simple/ui-web'
@@ -52,7 +52,7 @@ export const RecordCard = memo(function RecordCard(props: {
       {filled.slice(0, MAX_LINES).map((field) => (
         <span key={field.id} className="flex min-w-0 items-center gap-2 text-[14px]">
           <span className="text-muted" title={field.name}>
-            <Icon name={TYPE_ICONS[field.type]} size={16} />
+            <Icon name={TYPE_ICONS[columnType(field)]} size={16} />
           </span>
           <span className={cx('flex min-w-0', kindOf(field) !== 'number' && 'flex-1')}>
             {kindOf(field) === 'check' ? (

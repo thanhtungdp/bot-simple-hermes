@@ -85,6 +85,7 @@ export async function attachFormulas(tx: Tx, read: ReadFields, fields: StoredFie
       result: field.compiled?.result ?? 'text',
       tables: field.compiled?.tables ?? [],
       error: field.problem ?? null,
+      lookup: field.node.k === 'look',
     }
   }
   return fields
