@@ -5,7 +5,7 @@ import { eq, isNull, type SQL, sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import type { Logger } from '../../platform/logger'
 import type { Services } from '../../platform/services'
-import { isTextual, type StoredField, sortKey, storeName, storeOf } from './columns'
+import { isJoined, isTextual, type StoredField, sortKey, storeName, storeOf } from './columns'
 import { countRows } from './store'
 import { findFields, toView } from './tables.repo'
 
@@ -47,7 +47,7 @@ export function wantedIndexes(
     const [first] = config.sorts
     const by = first && fields.find(({ id }) => id === first.field)
     // Lựa chọn và người xếp theo tên chứ không theo mã, nên chỉ mục không giúp được.
-    const sortable = by && !EQUAL_TYPES.includes(by.type) && by.type !== 'link' ? by : undefined
+    const sortable = by && !EQUAL_TYPES.includes(by.type) && !isJoined(by.type) ? by : undefined
     const order = sortable
       ? [sql`(${sortKey(sortable)}) ${sql.raw(first?.desc ? 'desc' : 'asc')} nulls last`]
       : []

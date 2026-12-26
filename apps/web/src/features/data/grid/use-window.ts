@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { type Columns, HEAD, NUMBER, type Range, ROW, rangeOf, scaleOf } from './geometry'
+import { type Columns, HEAD, type Range, ROW, rangeOf, scaleOf } from './geometry'
 
 const same = (a: Range, b: Range) =>
   a.base === b.base &&
@@ -98,8 +98,8 @@ export function useWindow(
       if (y < top) goTo(y)
       else if (y > top + room) goTo(y - room)
       if (col === 0) return
-      const pinned = NUMBER + (columns.widths[0] ?? 0)
-      const x = NUMBER + (columns.lefts[col] ?? 0)
+      const pinned = columns.number + (columns.widths[0] ?? 0)
+      const x = columns.number + (columns.lefts[col] ?? 0)
       const width = columns.widths[col] ?? 0
       if (x - pinned < box.scrollLeft) box.scrollLeft = x - pinned
       else if (x + width > box.scrollLeft + box.clientWidth) {

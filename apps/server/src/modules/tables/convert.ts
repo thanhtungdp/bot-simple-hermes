@@ -2,7 +2,7 @@ import type { FieldType } from '@simple/contracts'
 import { dataFields, type Tx } from '@simple/db'
 import { eq, sql } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
-import { ARRAY_TYPES, columnOf, type StoredField, storeOf } from './columns'
+import { ARRAY_TYPES, columnOf, isJoined, type StoredField, storeOf } from './columns'
 import { addColumn, roughCount } from './store'
 import { requestSweep } from './sweep'
 import { makeChoices, toField } from './tables.repo'
@@ -41,6 +41,15 @@ async function choicesFrom(tx: Tx, field: StoredField, texts: ReadonlySet<string
   return choices
 }
 
+/** Ảnh cũng là file, một ảnh cũng là nhiều ảnh. Chiều ngược lại có thể mất file nên không nhận. */
+const canKeepFiles = (from: FieldType, to: FieldType) =>
+  (from === 'image' && (to === 'images' || to === 'file')) || (from === 'images' && to === 'file')
+
+async function switchFiles(tx: Tx, field: StoredField, type: FieldType) {
+  await tx.update(dataFields).set({ type }).where(eq(dataFields.id, field.id))
+  return { ...field, type }
+}
+
 /**
  * Đổi kiểu một cột: chép từng phần sang cột mới rồi mới thay. Giá trị không đổi được sẽ thành ô
  * trống, nên nếu có thì phải được người gọi đồng ý trước.
@@ -51,8 +60,9 @@ export async function convertField(
   type: FieldType,
   acceptLoss: boolean,
 ): Promise<StoredField> {
-  if (field.type === 'link' || type === 'link' || !field.column) {
-    throw new AppError('bad_request', 'Cột liên kết không đổi kiểu được. Hãy thêm một cột mới')
+  if (canKeepFiles(field.type, type)) return switchFiles(tx, field, type)
+  if (isJoined(field.type) || isJoined(type) || !field.column) {
+    throw new AppError('bad_request', 'Không đổi được giữa hai loại cột này. Hãy thêm một cột mới')
   }
   const { tableId } = field
   if ((await roughCount(tx, tableId)) > MAX_ROWS) {

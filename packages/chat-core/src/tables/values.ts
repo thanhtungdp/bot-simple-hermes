@@ -2,6 +2,7 @@ import {
   type CellInput,
   type CellValue,
   type Field,
+  type FileInfo,
   foldText,
   formatDate,
   formatNumber,
@@ -15,7 +16,10 @@ import {
 export type NameOf = (personId: string) => string | undefined
 
 export const linksOf = (value: CellValue | undefined): LinkedRecord[] =>
-  Array.isArray(value) ? value : []
+  Array.isArray(value) ? value.filter((item): item is LinkedRecord => 'title' in item) : []
+
+export const filesOf = (value: CellValue | undefined): FileInfo[] =>
+  Array.isArray(value) ? value.filter((item): item is FileInfo => 'mime' in item) : []
 
 /** Giá trị đang hiện thành dạng máy chủ nhận. */
 export const toInput = (value: CellValue | undefined): CellInput =>
@@ -44,6 +48,12 @@ export function cellText(
     case 'link':
       return linksOf(value)
         .map(({ title }) => title ?? '…')
+        .join(', ')
+    case 'file':
+    case 'image':
+    case 'images':
+      return filesOf(value)
+        .map(({ name }) => name)
         .join(', ')
     default:
       return String(value)
@@ -106,6 +116,9 @@ const WIDTHS: Record<Field['type'], number> = {
   link: 220,
   check: 150,
   phone: 150,
+  file: 220,
+  image: 130,
+  images: 190,
 }
 export const defaultWidth = (field: Field, first: boolean) =>
   first ? 230 : field.type === 'date' && field.due ? 195 : WIDTHS[field.type]

@@ -9,7 +9,7 @@ import { FormError } from '../../auth/form-error'
 import { ConfirmDialog } from '../../settings/confirm-dialog'
 import { useData, useDataStore } from '../use-data'
 import { ChoicesEditor, freshChoice } from './choices-editor'
-import { PRIMARY_TYPES, TYPE_ICONS, typeLabel } from './field-types'
+import { PRIMARY_TYPES, TYPE_ICONS, targetsOf, typeLabel } from './field-types'
 import { Panel } from './panel'
 
 function TypePicker(props: {
@@ -67,13 +67,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const { busy, error, run } = useTask()
 
   const converting = field !== undefined && type !== field.type
-  const options = isPrimary
-    ? PRIMARY_TYPES
-    : field?.type === 'link'
-      ? (['link'] as const)
-      : field
-        ? FIELD_TYPES.filter((item) => item !== 'link')
-        : FIELD_TYPES
+  const options = isPrimary ? PRIMARY_TYPES : field ? targetsOf(field.type) : FIELD_TYPES
 
   const save = async (acceptLoss = false) => {
     const kept = choices

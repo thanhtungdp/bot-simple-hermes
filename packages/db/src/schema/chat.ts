@@ -179,9 +179,16 @@ export const files = pgTable(
   'files',
   {
     id: id(),
-    conversationId: uuid('conversation_id')
-      .notNull()
-      .references(() => conversations.id, { onDelete: 'cascade' }),
+    /** File nằm trong một cuộc trò chuyện hoặc một bảng của mục Dữ liệu. */
+    conversationId: uuid('conversation_id').references(() => conversations.id, {
+      onDelete: 'cascade',
+    }),
+    /** Bảng mà file được tải lên. Ô nào đang giữ file thì ghi ở `data_links`. */
+    tableId: uuid('table_id').references((): AnyPgColumn => dataTables.id, {
+      onDelete: 'set null',
+    }),
+    /** Lần cuối bị bỏ khỏi một ô. Không ô nào giữ thì một ngày sau mới dọn, để còn hoàn tác. */
+    releasedAt: at('released_at'),
     /** Trống khi đã tải lên mà chưa gửi. Quá một ngày thì bị dọn. */
     messageId: uuid('message_id').references(() => messages.id, { onDelete: 'cascade' }),
     uploadedBy: uuid('uploaded_by').references(() => users.id),

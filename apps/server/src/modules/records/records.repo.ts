@@ -16,6 +16,7 @@ import {
   type StoredValue,
   storeOf,
 } from '../tables'
+import { filesInCells } from './cell-files'
 import { type FilterContext, orderOf, whereOf, wordsOf } from './filters'
 import { linkedRecords, recordsLinkedTo } from './links'
 
@@ -118,7 +119,19 @@ export async function toRecords(
   }: { fields: readonly StoredField[]; directory: Directory; format?: Format },
 ): Promise<TableRecord[]> {
   const ids = rows.map(({ id }) => id)
-  const links = await linkedRecords(tx, principal, fields, ids, directory)
+  const links: Map<string, Map<string, CellValue & unknown[]>> = await linkedRecords(
+    tx,
+    principal,
+    fields,
+    ids,
+    directory,
+  )
+  const [tableId] = fields.map((field) => field.tableId)
+  if (tableId) {
+    for (const [fieldId, cells] of await filesInCells(tx, tableId, fields, ids)) {
+      links.set(fieldId, cells)
+    }
+  }
   return rows.map((row) => {
     const cells: Record<string, CellValue> = {}
     for (const field of fields) {

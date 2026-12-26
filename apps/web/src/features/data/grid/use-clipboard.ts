@@ -1,14 +1,17 @@
 import {
   cellText,
   describeError,
+  filesOf,
   parseClipboard,
   type TableRows,
   toClipboard,
 } from '@simple/chat-core'
 import type { CellInput, Field, TableRecord } from '@simple/contracts'
+import { isFileType, maxFilesOf } from '@simple/contracts/table-values'
 import { toast } from '@simple/ui-web'
 import type { ClipboardEvent } from 'react'
 import { useLocale } from '../../../app/locale'
+import { useUploadFiles } from '../files/use-cell-files'
 import { useNameOf } from '../use-data'
 import { boxOf, type Selection } from './selection'
 
@@ -25,6 +28,7 @@ export function useClipboard(props: {
 }) {
   const { t, locale } = useLocale()
   const nameOf = useNameOf()
+  const upload = useUploadFiles()
   const { rows, fields, selection, editable } = props
 
   const onCopy = (event: ClipboardEvent) => {
@@ -70,10 +74,12 @@ export function useClipboard(props: {
     const columns = fields.slice(left, left + width)
     const cellsAt = (row: number) =>
       Object.fromEntries(
-        columns.map((field, col): [string, CellInput] => [
-          field.id,
-          (fill ? grid[0]?.[0] : grid[row]?.[col])?.trim() || null,
-        ]),
+        // Chữ dán vào không thành file được, nên các cột file giữ nguyên.
+        columns.flatMap((field, col): [string, CellInput][] =>
+          isFileType(field.type)
+            ? []
+            : [[field.id, (fill ? grid[0]?.[0] : grid[row]?.[col])?.trim() || null]],
+        ),
       )
     const count = rows.store.getState().count ?? 0
     const old = await rows.read(top, Math.min(top + height, count) - 1)
@@ -88,7 +94,22 @@ export function useClipboard(props: {
     })
   }
 
+  /** Dán ảnh chụp màn hình hoặc file đã chép vào ô đang chọn. */
+  const pasteFiles = async (field: Field, row: TableRecord, picked: File[]) => {
+    const old = field.type === 'image' ? [] : filesOf(row.fields[field.id])
+    const added = await upload(field, picked, { room: maxFilesOf(field.type) - old.length })
+    if (added.length > 0) await rows.edit(row, { [field.id]: [...old, ...added] })
+  }
+
   const onPaste = (event: ClipboardEvent) => {
+    const field = selection && fields[selection.anchor.col]
+    const row = selection && rows.rowAt(selection.anchor.row)
+    const picked = [...event.clipboardData.files]
+    if (field && row && picked.length > 0 && isFileType(field.type)) {
+      event.preventDefault()
+      if (!editable) return toast(t('data.readOnly'))
+      return void pasteFiles(field, row, picked)
+    }
     const text = event.clipboardData.getData('text/plain')
     if (!selection || !text) return
     event.preventDefault()

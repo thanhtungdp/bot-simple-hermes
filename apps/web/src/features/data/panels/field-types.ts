@@ -1,5 +1,5 @@
 import type { Field, FieldType, ViewType } from '@simple/contracts'
-import { GROUP_TYPES } from '@simple/contracts/table-values'
+import { FIELD_TYPES, GROUP_TYPES, isFileType } from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
 import type { IconName } from '@simple/ui-web'
 
@@ -15,6 +15,9 @@ export const TYPE_ICONS: Record<FieldType, IconName> = {
   link: 'link',
   check: 'checkbox',
   phone: 'phone',
+  file: 'attach',
+  image: 'image',
+  images: 'images',
 }
 
 /** Một cột trong ô chọn cột. */
@@ -34,6 +37,17 @@ export const VIEW_LOOKS: Record<ViewType, { icon: IconName; color: string }> = {
 
 /** Loại dùng làm cột tên của dòng được. */
 export const PRIMARY_TYPES: readonly FieldType[] = ['text', 'number', 'date', 'phone']
+
+/** Đổi kiểu được sang những loại nào mà không phải tạo cột mới. */
+export function targetsOf(type: FieldType): readonly FieldType[] {
+  if (type === 'link' || type === 'file') return [type]
+  if (type === 'image') return ['image', 'images', 'file']
+  if (type === 'images') return ['images', 'file']
+  return FIELD_TYPES.filter((item) => item !== 'link' && !isFileType(item))
+}
+
+/** Sắp xếp được theo cột này. */
+export const isSortable = ({ type }: Pick<Field, 'type'>) => type !== 'link' && !isFileType(type)
 
 /** Các cột chia nhóm được cho kiểu xem này. Kiểu xem không chia nhóm thì trống. */
 export const groupFields = (type: ViewType, fields: readonly Field[]) =>

@@ -3,7 +3,9 @@ import type { Field, ViewConfig } from '@simple/contracts'
 
 export const ROW = 44
 export const HEAD = 44
-export const NUMBER = 56
+/** Cột số thứ tự. Trên điện thoại thì hẹp lại, và cột tên không chiếm quá nửa màn hình. */
+const NUMBER = { wide: 56, compact: 46 }
+const COMPACT_NAME = 156
 /** Cột cuối chứa nút thêm cột. */
 export const ADD = 56
 /** Trình duyệt giới hạn chiều cao vùng cuộn, thấp nhất là Firefox khoảng 17,8 triệu px. */
@@ -16,6 +18,8 @@ const STRIDE = 4
 const BASE_EVERY = 500
 
 export interface Columns {
+  /** Độ rộng của cột số thứ tự. */
+  number: number
   fields: Field[]
   widths: number[]
   /** Mép trái của từng cột, tính từ sau cột số thứ tự. */
@@ -23,18 +27,23 @@ export interface Columns {
   total: number
 }
 
-export function layoutColumns(fields: readonly Field[], config: ViewConfig): Columns {
+export function layoutColumns(
+  fields: readonly Field[],
+  config: ViewConfig,
+  compact = false,
+): Columns {
   const shown = fields.filter(({ id }, index) => index === 0 || !config.hidden.includes(id))
-  const widths = shown.map(
-    (field, index) => config.widths[field.id] ?? defaultWidth(field, index === 0),
-  )
+  const widths = shown.map((field, index) => {
+    const width = config.widths[field.id] ?? defaultWidth(field, index === 0)
+    return compact && index === 0 ? Math.min(width, COMPACT_NAME) : width
+  })
   const lefts: number[] = []
   let total = 0
   for (const width of widths) {
     lefts.push(total)
     total += width
   }
-  return { fields: shown, widths, lefts, total }
+  return { number: compact ? NUMBER.compact : NUMBER.wide, fields: shown, widths, lefts, total }
 }
 
 /**
@@ -60,7 +69,7 @@ export interface Range {
 export function rangeOf(
   view: { top: number; left: number; width: number; height: number },
   rows: number,
-  { lefts, widths }: Columns,
+  { number, lefts, widths }: Columns,
 ): Range {
   const first = Math.floor(view.top / ROW) - OVER_ROWS
   const last = Math.ceil((view.top + view.height) / ROW) + OVER_ROWS
@@ -68,7 +77,7 @@ export function rangeOf(
   const to = Math.min(rows - 1, Math.ceil(last / STRIDE) * STRIDE)
   const base = Math.floor(from / BASE_EVERY) * BASE_EVERY
   const inside = (index: number) => {
-    const left = NUMBER + (lefts[index] ?? 0)
+    const left = number + (lefts[index] ?? 0)
     return (
       left + (widths[index] ?? 0) > view.left - OVER_WIDTH &&
       left < view.left + view.width + OVER_WIDTH

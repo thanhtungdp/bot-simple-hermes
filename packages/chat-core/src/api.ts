@@ -121,7 +121,7 @@ function readReply(status: number, data: unknown): unknown {
 }
 
 /** Tải một file lên, báo tiến độ từ 0 tới 1. */
-async function upload(
+export async function upload(
   path: string,
   file: FileSource,
   mime: string,

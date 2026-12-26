@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Id, Timestamp } from './common'
+import { FileInfo } from './files'
 import {
   CHOICE_COLORS,
   FIELD_TYPES,
@@ -181,6 +182,7 @@ export const CellValue = z.union([
   z.number(),
   z.boolean(),
   z.array(LinkedRecord),
+  z.array(FileInfo),
   z.null(),
 ])
 export type CellValue = z.infer<typeof CellValue>
@@ -208,7 +210,8 @@ export const RecordFields = z
   .record(z.string().min(1).max(80), CellInput)
   .describe(
     'Khóa là mã cột hoặc tên cột. Số nhận "12,5 triệu", ngày nhận 2026-12-31 hoặc 31/12/2026, ' +
-      'lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng. null để xóa ô.',
+      'lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng, ' +
+      'file và hình ảnh nhận danh sách mã file đã tải lên bảng này. null để xóa ô.',
   )
 export type RecordFields = z.infer<typeof RecordFields>
 

@@ -7,10 +7,10 @@ import { readRecord } from '../records'
 const MAX_CELL = 2_000
 
 const show = (value: unknown) =>
-  (Array.isArray(value) ? value.map(({ title }) => title ?? '?').join(', ') : String(value)).slice(
-    0,
-    MAX_CELL,
-  )
+  (Array.isArray(value)
+    ? value.map(({ title, name }) => title ?? name ?? '?').join(', ')
+    : String(value)
+  ).slice(0, MAX_CELL)
 
 /**
  * Nội dung của dòng đang được bình luận, để bot trả lời được ngay mà không phải tự tìm. Đọc bằng

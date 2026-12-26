@@ -7,6 +7,7 @@ import {
   columnOf,
   type Directory,
   findField,
+  isJoined,
   isTextual,
   type LoadedTable,
   readValue,
@@ -15,9 +16,10 @@ import {
   sortKey,
   storeOf,
 } from '../tables'
+import { resolveFiles } from './cell-files'
 import { type OpenTable, openTables } from './links'
 
-/** Các ô của một dòng sau khi đọc xong. Ô liên kết là danh sách mã dòng. */
+/** Các ô của một dòng sau khi đọc xong. Ô liên kết là danh sách mã dòng, ô file là danh sách mã file. */
 export interface Cells {
   values: Map<StoredField, StoredValue>
   links: Map<StoredField, string[]>
@@ -30,7 +32,7 @@ const refsOf = (input: CellInput): string[] =>
     .map((item) => item.trim())
     .filter(Boolean)
 
-interface PendingLink {
+export interface PendingLink {
   path: string
   refs: string[]
   cells: Cells
@@ -96,7 +98,7 @@ export async function readCells(
     for (const [ref, input] of Object.entries(record)) {
       const field = fieldOf(ref)
       const path = `${index}.${field.name}`
-      if (field.type === 'link') {
+      if (isJoined(field.type)) {
         const list = pending.get(field) ?? []
         list.push({ path, refs: refsOf(input), cells })
         pending.set(field, list)
@@ -115,6 +117,10 @@ export async function readCells(
       [...pending.keys()].flatMap(({ linkTableId }) => linkTableId ?? []),
     )
     for (const [field, items] of pending) {
+      if (field.type !== 'link') {
+        await resolveFiles(tx, table.id, field, items, issues)
+        continue
+      }
       const linked = tables.get(field.linkTableId ?? '')
       if (!linked) {
         throw new AppError('forbidden', `Bạn không xem được bảng mà cột ${field.name} liên kết tới`)

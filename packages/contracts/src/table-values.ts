@@ -10,8 +10,21 @@ export const FIELD_TYPES = [
   'link',
   'check',
   'phone',
+  'file',
+  'image',
+  'images',
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
+
+/** Các cột chứa file tải lên. `image` giữ đúng một ảnh, hai loại kia giữ nhiều. */
+export const FILE_TYPES = ['file', 'image', 'images'] as const satisfies readonly FieldType[]
+export type FileFieldType = (typeof FILE_TYPES)[number]
+export const isFileType = (type: FieldType): type is FileFieldType =>
+  (FILE_TYPES as readonly FieldType[]).includes(type)
+export const MAX_CELL_FILES = 50
+export const maxFilesOf = (type: FieldType) => (type === 'image' ? 1 : MAX_CELL_FILES)
+/** Cột ảnh chỉ nhận ảnh mà trình duyệt hiện được. */
+export const IMAGE_MIME = /^image\/(png|jpeg|gif|webp|avif|bmp)$/
 
 export const VIEW_TYPES = ['grid', 'kanban', 'gallery', 'calendar'] as const
 export type ViewType = (typeof VIEW_TYPES)[number]

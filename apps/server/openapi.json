@@ -15786,7 +15786,7 @@
     "/v1/files/{id}": {
       "get": {
         "operationId": "files.get",
-        "summary": "Thông tin một file trong cuộc trò chuyện đang tham gia",
+        "summary": "Thông tin một file trong cuộc trò chuyện đang tham gia hoặc trong bảng xem được",
         "tags": [
           "files"
         ],
@@ -18032,7 +18032,10 @@
                               "date",
                               "link",
                               "check",
-                              "phone"
+                              "phone",
+                              "file",
+                              "image",
+                              "images"
                             ]
                           },
                           "choices": {
@@ -18674,7 +18677,10 @@
                               "date",
                               "link",
                               "check",
-                              "phone"
+                              "phone",
+                              "file",
+                              "image",
+                              "images"
                             ]
                           },
                           "choices": {
@@ -19270,7 +19276,10 @@
                             "date",
                             "link",
                             "check",
-                            "phone"
+                            "phone",
+                            "file",
+                            "image",
+                            "images"
                           ]
                         },
                         "choices": {
@@ -19499,7 +19508,10 @@
                               "date",
                               "link",
                               "check",
-                              "phone"
+                              "phone",
+                              "file",
+                              "image",
+                              "images"
                             ]
                           },
                           "choices": {
@@ -20040,7 +20052,10 @@
                               "date",
                               "link",
                               "check",
-                              "phone"
+                              "phone",
+                              "file",
+                              "image",
+                              "images"
                             ]
                           },
                           "choices": {
@@ -20451,7 +20466,10 @@
                       "date",
                       "link",
                       "check",
-                      "phone"
+                      "phone",
+                      "file",
+                      "image",
+                      "images"
                     ]
                   },
                   "choices": {
@@ -20548,7 +20566,10 @@
                         "date",
                         "link",
                         "check",
-                        "phone"
+                        "phone",
+                        "file",
+                        "image",
+                        "images"
                       ]
                     },
                     "choices": {
@@ -20730,7 +20751,10 @@
                       "date",
                       "link",
                       "check",
-                      "phone"
+                      "phone",
+                      "file",
+                      "image",
+                      "images"
                     ]
                   },
                   "choices": {
@@ -20828,7 +20852,10 @@
                         "date",
                         "link",
                         "check",
-                        "phone"
+                        "phone",
+                        "file",
+                        "image",
+                        "images"
                       ]
                     },
                     "choices": {
@@ -21116,7 +21143,10 @@
                         "date",
                         "link",
                         "check",
-                        "phone"
+                        "phone",
+                        "file",
+                        "image",
+                        "images"
                       ]
                     },
                     "choices": {
@@ -22761,6 +22791,83 @@
                                   }
                                 },
                                 {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "mime": {
+                                        "type": "string"
+                                      },
+                                      "size": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "width": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "height": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "duration": {
+                                        "default": null,
+                                        "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "hasPreview": {
+                                        "type": "boolean",
+                                        "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "mime",
+                                      "size",
+                                      "width",
+                                      "height",
+                                      "duration",
+                                      "hasPreview"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                {
                                   "type": "null"
                                 }
                               ]
@@ -23359,6 +23466,83 @@
                             }
                           },
                           {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "mime": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "width": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "height": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "duration": {
+                                  "default": null,
+                                  "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "hasPreview": {
+                                  "type": "boolean",
+                                  "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "mime",
+                                "size",
+                                "width",
+                                "height",
+                                "duration",
+                                "hasPreview"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          {
                             "type": "null"
                           }
                         ]
@@ -23851,7 +24035,7 @@
                           }
                         ]
                       },
-                      "description": "Khóa là mã cột hoặc tên cột. Số nhận \"12,5 triệu\", ngày nhận 2026-12-31 hoặc 31/12/2026, lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng. null để xóa ô."
+                      "description": "Khóa là mã cột hoặc tên cột. Số nhận \"12,5 triệu\", ngày nhận 2026-12-31 hoặc 31/12/2026, lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng, file và hình ảnh nhận danh sách mã file đã tải lên bảng này. null để xóa ô."
                     }
                   },
                   "format": {
@@ -23933,6 +24117,83 @@
                                     "required": [
                                       "id",
                                       "title"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "mime": {
+                                        "type": "string"
+                                      },
+                                      "size": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "width": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "height": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "duration": {
+                                        "default": null,
+                                        "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "hasPreview": {
+                                        "type": "boolean",
+                                        "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "mime",
+                                      "size",
+                                      "width",
+                                      "height",
+                                      "duration",
+                                      "hasPreview"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -24099,7 +24360,7 @@
                               }
                             ]
                           },
-                          "description": "Khóa là mã cột hoặc tên cột. Số nhận \"12,5 triệu\", ngày nhận 2026-12-31 hoặc 31/12/2026, lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng. null để xóa ô."
+                          "description": "Khóa là mã cột hoặc tên cột. Số nhận \"12,5 triệu\", ngày nhận 2026-12-31 hoặc 31/12/2026, lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng, file và hình ảnh nhận danh sách mã file đã tải lên bảng này. null để xóa ô."
                         }
                       },
                       "required": [
@@ -24187,6 +24448,83 @@
                                     "required": [
                                       "id",
                                       "title"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "mime": {
+                                        "type": "string"
+                                      },
+                                      "size": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "width": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "height": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "duration": {
+                                        "default": null,
+                                        "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "hasPreview": {
+                                        "type": "boolean",
+                                        "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "mime",
+                                      "size",
+                                      "width",
+                                      "height",
+                                      "duration",
+                                      "hasPreview"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -24353,7 +24691,7 @@
                           }
                         ]
                       },
-                      "description": "Khóa là mã cột hoặc tên cột. Số nhận \"12,5 triệu\", ngày nhận 2026-12-31 hoặc 31/12/2026, lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng. null để xóa ô."
+                      "description": "Khóa là mã cột hoặc tên cột. Số nhận \"12,5 triệu\", ngày nhận 2026-12-31 hoặc 31/12/2026, lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng, file và hình ảnh nhận danh sách mã file đã tải lên bảng này. null để xóa ô."
                     }
                   },
                   "format": {
@@ -24436,6 +24774,83 @@
                                     "required": [
                                       "id",
                                       "title"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "mime": {
+                                        "type": "string"
+                                      },
+                                      "size": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "width": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "height": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "duration": {
+                                        "default": null,
+                                        "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "hasPreview": {
+                                        "type": "boolean",
+                                        "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "mime",
+                                      "size",
+                                      "width",
+                                      "height",
+                                      "duration",
+                                      "hasPreview"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -41542,6 +41957,131 @@
           },
           "400": {
             "description": "`{ ok: false, error_code, description }`"
+          }
+        }
+      }
+    },
+    "/v1/tables/{tableId}/files": {
+      "post": {
+        "operationId": "tables.upload",
+        "summary": "Tải file lên để đưa vào ô Tệp đính kèm hoặc Hình ảnh",
+        "description": "Thân yêu cầu là nội dung file. Đưa `id` trả về vào ô khi tạo hoặc sửa dòng. File không ô nào giữ thì sau một ngày bị dọn.",
+        "tags": [
+          "tables"
+        ],
+        "x-permission": "data.write",
+        "parameters": [
+          {
+            "name": "tableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "*/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "width": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "height": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "duration": {
+                      "default": null,
+                      "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hasPreview": {
+                      "type": "boolean",
+                      "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "mime",
+                    "size",
+                    "width",
+                    "height",
+                    "duration",
+                    "hasPreview"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         }
       }

@@ -5,7 +5,7 @@ import { memo, useState } from 'react'
 import { CellPicker, isPicked } from '../cell-picker'
 import { CellView } from '../cell-view'
 import { CellInput } from './cell-input'
-import { type Columns, NUMBER, ROW } from './geometry'
+import { type Columns, ROW } from './geometry'
 
 export type LeaveKey = 'Enter' | 'Tab' | 'Escape' | 'blur'
 
@@ -53,7 +53,7 @@ function GridCell({ props, col }: { props: RowProps; col: number }) {
       aria-selected={picked}
       data-row={props.index}
       data-col={col}
-      style={{ width: columns.widths[col], ...(col === 0 && { left: NUMBER }) }}
+      style={{ width: columns.widths[col], ...(col === 0 && { left: columns.number }) }}
       className={cx(
         'relative flex h-full shrink-0 items-center border-r border-b border-line px-3',
         col === 0 && 'sticky z-10 font-semibold',
@@ -101,14 +101,14 @@ export const GridRow = memo(function GridRow(props: RowProps) {
       role="row"
       aria-rowindex={index + 2}
       className="group absolute left-0 flex"
-      style={{ top: props.top, height: ROW, width: NUMBER + columns.total }}
+      style={{ top: props.top, height: ROW, width: columns.number + columns.total }}
     >
       <button
         type="button"
         tabIndex={-1}
         aria-label={props.openLabel}
         data-open={index}
-        style={{ width: NUMBER }}
+        style={{ width: columns.number }}
         className={cx(
           'sticky left-0 z-10 grid h-full shrink-0 place-items-center border-r border-b border-line text-[13px] text-muted tabular-nums',
           opened ? 'solid-hover' : 'bg-surface',

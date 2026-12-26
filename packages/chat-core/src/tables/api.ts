@@ -6,6 +6,7 @@ import type {
   Conversation,
   Field,
   FieldType,
+  FileInfo,
   Look,
   NewChoice,
   NewField,
@@ -23,7 +24,8 @@ import type {
   ViewConfig,
   ViewType,
 } from '@simple/contracts'
-import { request } from '../api'
+import { request, upload } from '../api'
+import type { FileSource } from '../transport'
 
 type List<T> = { items: T[] }
 export interface RecordWrite {
@@ -55,6 +57,20 @@ export const dataApi = {
   updateTable: (id: string, change: { name?: string; look?: Look | null; position?: number }) =>
     request<Table>('PATCH', `/v1/tables/${id}`, change),
   deleteTable: (id: string) => request('DELETE', `/v1/tables/${id}`),
+
+  /** Tải file lên bảng. Đưa file trả về vào ô thì mới được giữ lại. */
+  uploadFile: (
+    tableId: string,
+    file: { name: string; mime: string },
+    body: FileSource,
+    onProgress: (part: number) => void = () => {},
+  ): Promise<FileInfo> =>
+    upload(
+      `/v1/tables/${tableId}/files?name=${encodeURIComponent(file.name)}`,
+      body,
+      file.mime,
+      onProgress,
+    ),
 
   createField: (tableId: string, field: NewField) =>
     request<Field>('POST', `/v1/tables/${tableId}/fields`, field),

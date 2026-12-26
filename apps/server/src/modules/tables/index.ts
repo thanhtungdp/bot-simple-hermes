@@ -18,6 +18,7 @@ export { announce } from './announce'
 export {
   ARRAY_TYPES,
   columnOf,
+  isJoined,
   isTextual,
   type StoredField,
   searchText,

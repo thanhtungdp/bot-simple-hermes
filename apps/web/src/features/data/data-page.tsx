@@ -5,6 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
+import { FileViewer } from '../files/file-viewer'
 import { MainHeader } from './main-header'
 import { BasePanel } from './panels/base-panel'
 import { DeleteDialog, type Doomed } from './panels/delete-dialog'
@@ -131,6 +132,7 @@ export default function DataPage() {
           )}
         </main>
       )}
+      <FileViewer />
       {settings && (
         <BasePanel
           key={settings.id}

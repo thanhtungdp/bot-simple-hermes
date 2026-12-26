@@ -5,13 +5,17 @@ import {
   cx,
   type HoldAction,
   Icon,
+  IconButton,
   Popup,
+  PopupButton,
+  PopupItem,
   toast,
   useContextMenu,
 } from '@simple/ui-web'
 import { type FormEvent, useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { copyText } from '../../../lib/copy'
+import { useColumns } from '../../../lib/use-media'
 import { useDataStore } from '../use-data'
 import { ViewIcon } from '../view-icon'
 import { NewViewDialog } from './new-view-dialog'
@@ -40,6 +44,80 @@ function NameForm(props: { label: string; value: string; onSave: (name: string) 
   )
 }
 
+/** Trên điện thoại chỉ hiện cách xem đang mở, bấm vào thì thấy hết. */
+function ViewPicker(props: {
+  views: readonly View[]
+  view: View
+  onPick: (id: string) => void
+  onMore: (id: string) => void
+  /** Trống khi không được thêm. */
+  onAdd: (() => void) | undefined
+}) {
+  const { t } = useLocale()
+  const { views, view, onPick, onMore, onAdd } = props
+  return (
+    <PopupButton
+      label={t('data.views')}
+      className="w-72"
+      trigger={
+        <button
+          type="button"
+          className="flex h-10 min-w-0 items-center gap-2 rounded-xl row-selected px-3 font-semibold"
+        >
+          <ViewIcon type={view.type} />
+          <span className="truncate">{view.name}</span>
+          <Icon name="chevronDown" size={16} />
+        </button>
+      }
+    >
+      {(close) => (
+        <>
+          {views.map((item) => (
+            <div key={item.id} className="flex items-center">
+              <div className={cx('min-w-0 flex-1', item.id === view.id && 'font-semibold')}>
+                <PopupItem
+                  leading={<ViewIcon type={item.type} />}
+                  onClick={() => {
+                    close()
+                    onPick(item.id)
+                  }}
+                >
+                  {item.name}
+                </PopupItem>
+              </div>
+              {item.id === view.id && (
+                <span className="text-accent">
+                  <Icon name="check" size={18} />
+                </span>
+              )}
+              <IconButton
+                icon="more"
+                label={t('data.moreFor', { name: item.name })}
+                onClick={() => {
+                  close()
+                  onMore(item.id)
+                }}
+                className="size-10 text-muted"
+              />
+            </div>
+          ))}
+          {onAdd && (
+            <PopupItem
+              leading={<Icon name="plus" size={18} />}
+              onClick={() => {
+                close()
+                onAdd()
+              }}
+            >
+              {t('data.newView')}
+            </PopupItem>
+          )}
+        </>
+      )}
+    </PopupButton>
+  )
+}
+
 /** Các cách xem đã lưu. Bấm vào cách xem đang mở, hoặc bấm chuột phải, để đổi tên hay xóa. */
 export function ViewTabs(props: {
   table: Table
@@ -53,8 +131,9 @@ export function ViewTabs(props: {
   const [adding, setAdding] = useState(false)
   const [renaming, setRenaming] = useState<View>()
   const bar = useRef<HTMLDivElement>(null)
+  const compact = useColumns() === 1
   const editable = table.level === 'edit'
-  const tabOf = (id: string) => bar.current?.querySelector(`[data-view="${id}"]`) ?? null
+  const tabOf = (id: string) => bar.current?.querySelector(`[data-view="${id}"]`) ?? bar.current
   const run = async (task: () => Promise<void>) => {
     try {
       await task()
@@ -121,25 +200,35 @@ export function ViewTabs(props: {
       {...area}
       className="flex min-w-0 items-center gap-1 overflow-x-auto select-none"
     >
-      {table.views.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          data-view={item.id}
-          aria-current={item.id === view.id}
-          onClick={(event) =>
-            item.id === view.id ? openAt(event.currentTarget, itemsOf(item.id)) : onPick(item.id)
-          }
-          className={cx(
-            'flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[14px] font-semibold',
-            item.id === view.id ? 'row-selected' : 'hover:bg-hover',
-          )}
-        >
-          <ViewIcon type={item.type} />
-          <span className="max-w-48 truncate">{item.name}</span>
-        </button>
-      ))}
-      {editable && (
+      {compact && (
+        <ViewPicker
+          views={table.views}
+          view={view}
+          onPick={onPick}
+          onMore={(id) => openAt(bar.current, itemsOf(id))}
+          onAdd={editable ? () => setAdding(true) : undefined}
+        />
+      )}
+      {!compact &&
+        table.views.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            data-view={item.id}
+            aria-current={item.id === view.id}
+            onClick={(event) =>
+              item.id === view.id ? openAt(event.currentTarget, itemsOf(item.id)) : onPick(item.id)
+            }
+            className={cx(
+              'flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[14px] font-semibold',
+              item.id === view.id ? 'row-selected' : 'hover:bg-hover',
+            )}
+          >
+            <ViewIcon type={item.type} />
+            <span className="max-w-48 truncate">{item.name}</span>
+          </button>
+        ))}
+      {!compact && editable && (
         <button
           type="button"
           aria-label={t('data.newView')}

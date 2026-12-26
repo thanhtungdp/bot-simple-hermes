@@ -2,8 +2,8 @@ import type { Field } from '@simple/contracts'
 import { cx, Icon, PopupButton, PopupItem } from '@simple/ui-web'
 import { type PointerEvent, useRef } from 'react'
 import { useLocale } from '../../../app/locale'
-import { TYPE_ICONS, typeLabel } from '../panels/field-types'
-import { type Columns, HEAD, NUMBER } from './geometry'
+import { isSortable, TYPE_ICONS, typeLabel } from '../panels/field-types'
+import { type Columns, HEAD } from './geometry'
 
 export interface HeaderActions {
   onSort: (field: Field, desc: boolean) => void
@@ -64,7 +64,7 @@ function HeadCell({
 }) {
   const { t } = useLocale()
   const width = columns.widths[col] ?? 0
-  const sortable = field.type !== 'link'
+  const sortable = isSortable(field)
   return (
     <div
       role="columnheader"
@@ -73,7 +73,7 @@ function HeadCell({
         event.preventDefault()
         event.currentTarget.querySelector('button')?.click()
       }}
-      style={{ width, ...(col === 0 && { left: NUMBER }) }}
+      style={{ width, ...(col === 0 && { left: columns.number }) }}
       className={cx(
         'relative flex h-full shrink-0 border-r border-b border-line solid-row',
         col === 0 && 'sticky z-10',
@@ -184,7 +184,7 @@ export function GridHeader(props: {
     >
       <span
         className="sticky left-0 z-10 shrink-0 border-r border-b border-line solid-row"
-        style={{ width: NUMBER }}
+        style={{ width: columns.number }}
       />
       {cell(0)}
       {skipped > 0 && <span className="shrink-0" style={{ width: skipped }} />}
