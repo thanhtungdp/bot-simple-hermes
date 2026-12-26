@@ -7,7 +7,7 @@ import { clearPushes, muteWhileViewing, onPushTap, resumePush } from '../../lib/
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
-import { placeOfUrl } from './push-url'
+import { placeOfUrl, recordOfUrl } from './push-url'
 
 /** Nối thông báo của điện thoại với app: bấm thì mở đúng chỗ, đã đọc thì dọn thông báo cũ. */
 export function usePushBridge() {
@@ -16,7 +16,12 @@ export function usePushBridge() {
   const go = useGo()
   const engine = useEngine()
   const [, screen] = useSegments() as string[]
-  const params = useGlobalSearchParams<{ id?: string; threadId?: string; topic?: string }>()
+  const params = useGlobalSearchParams<{
+    id?: string
+    threadId?: string
+    topic?: string
+    tab?: string
+  }>()
   /** Các cuộc trò chuyện đã đọc hết, nối thành chuỗi để chỉ chạy lại khi thật sự đổi. */
   const read = useChat(({ conversations }) =>
     conversations
@@ -26,6 +31,8 @@ export function usePushBridge() {
   )
 
   const viewing = (url: string) => {
+    const record = recordOfUrl(url)
+    if (record) return screen === 'row' && record.id === params.id && params.tab === record.tab
     const place = placeOfUrl(url)
     if (!place || place.conversationId !== params.id) return false
     if (place.threadId) return screen === 't' && place.threadId === params.threadId
@@ -34,6 +41,8 @@ export function usePushBridge() {
   const open = async (url: string) => {
     const place = placeOfUrl(url)
     if (viewing(url)) return
+    const record = recordOfUrl(url)
+    if (record) return go.record(record)
     const known = () =>
       engine.store.getState().conversations.some(({ id }) => id === place?.conversationId)
     // Nhóm vừa được thêm vào thì máy chưa biết, phải hỏi máy chủ trước rồi mới mở được.
@@ -58,7 +67,7 @@ export function usePushBridge() {
     return onPushTap((url) => void latest.current.open(url))
   }, [])
 
-  const { id, threadId, topic } = params
+  const { id, threadId, topic, tab } = params
   // biome-ignore lint/correctness/useExhaustiveDependencies: chạy lại khi chuyển sang nơi khác
   useEffect(() => {
     const done = new Set(read.split(','))
@@ -76,5 +85,5 @@ export function usePushBridge() {
     clear()
     const watch = AppState.addEventListener('change', clear)
     return () => watch.remove()
-  }, [read, screen, id, threadId, topic])
+  }, [read, screen, id, threadId, topic, tab])
 }

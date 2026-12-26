@@ -1,3 +1,4 @@
+import { tableLook } from '@simple/chat-core'
 import type { Base, TableSummary } from '@simple/contracts'
 import { formatNumber } from '@simple/contracts/table-values'
 import { Button, cx, Icon, IconButton, Spinner, useContextMenu } from '@simple/ui-web'
@@ -5,7 +6,6 @@ import { NavLink } from 'react-router'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { useColumns } from '../../lib/use-media'
-import { lookOf } from './look'
 import { LookIcon } from './look-icon'
 import { setSidebarOpen, toggleFolded, useFolded } from './sidebar-store'
 import { useCanBuild, useData } from './use-data'
@@ -24,7 +24,7 @@ function TableRow({ table }: { table: TableSummary }) {
         cx(ROW, isActive ? 'row-selected font-semibold' : 'hover:bg-hover')
       }
     >
-      <LookIcon look={lookOf(table)} size="small" />
+      <LookIcon look={tableLook(table)} size="small" />
       <span title={table.name} className="min-w-0 flex-1 truncate">
         {table.name}
       </span>
@@ -54,7 +54,7 @@ function BaseSection(props: {
             onClick={() => toggleFolded(base.id)}
             className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-xl px-2 text-left text-[14px] font-semibold hover:bg-hover"
           >
-            <LookIcon look={lookOf(base, 'folder')} size="small" />
+            <LookIcon look={tableLook(base, 'folder')} size="small" />
             <span title={base.name} className="truncate">
               {base.name}
             </span>

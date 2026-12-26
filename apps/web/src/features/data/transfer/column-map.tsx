@@ -1,9 +1,16 @@
-import { IMPORT_TYPES, type ImportColumn, type Target, withPrimary } from '@simple/chat-core'
+import {
+  IMPORT_TYPES,
+  type ImportColumn,
+  PRIMARY_TYPES,
+  type Target,
+  TYPE_ICONS,
+  typeLabel,
+  withPrimary,
+} from '@simple/chat-core'
 import type { FieldType, Table } from '@simple/contracts'
 import { isFileType } from '@simple/contracts/table-values'
 import { Select, type SelectOption } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
-import { PRIMARY_TYPES, TYPE_ICONS, typeLabel } from '../panels/field-types'
 
 const SKIP = 'skip'
 const keyOf = (target: Target) =>

@@ -23,4 +23,12 @@ export const mobile = {
   'files.allowCamera': 'Simple needs the camera. Turn it on in your phone settings.',
   'app.updateReady': 'A new version is ready. Tap to restart.',
   'app.version': 'Version {version}',
+  'data.findTable': 'Find a table',
+  'data.noneYet': 'You have no data yet. Create one in the web app, or ask an admin for access.',
+  'data.noRows': 'This table has no rows yet.',
+  'data.saveRow': 'Save row',
+  'data.clearDate': 'Clear date',
+  'data.sortNone': 'By creation order',
+  'data.resetFilter': 'Back to the saved view',
+  'data.call': 'Call {name}',
 } as const

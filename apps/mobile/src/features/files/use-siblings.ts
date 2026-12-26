@@ -7,6 +7,7 @@ import { useChat } from '../../state/chat'
 /** Các file cùng tin với file đang mở, để lướt qua lại. Tin đã trôi xa thì hỏi máy chủ. */
 export function useSiblings(conversationId: string, id: string) {
   const opened = useStore(gallery, ({ items }) => items)
+  const loose = useStore(gallery, (state) => state.loose)
   const messages = useChat((state) => state.messages[conversationId])
   const [fetched, setFetched] = useState<FileInfo>()
   const [failed, setFailed] = useState(false)
@@ -18,7 +19,7 @@ export function useSiblings(conversationId: string, id: string) {
     [opened, messages, id],
   )
   useEffect(() => {
-    if (local?.length) return
+    if (local?.length || loose.length > 0) return
     let gone = false
     api.file(id).then(
       (file) => !gone && setFetched(file),
@@ -27,15 +28,17 @@ export function useSiblings(conversationId: string, id: string) {
     return () => {
       gone = true
     }
-  }, [id, local])
+  }, [id, local, loose])
   const files = useMemo(
     (): { file: FileInfo; place?: GalleryItem }[] =>
-      local?.length
-        ? local.map((place) => ({ file: place.file, place }))
-        : fetched
-          ? [{ file: fetched }]
-          : [],
-    [local, fetched],
+      loose.length > 0
+        ? loose.map((file) => ({ file }))
+        : local?.length
+          ? local.map((place) => ({ file: place.file, place }))
+          : fetched
+            ? [{ file: fetched }]
+            : [],
+    [local, fetched, loose],
   )
   return { files, failed, fromLibrary: opened.length > 0 }
 }

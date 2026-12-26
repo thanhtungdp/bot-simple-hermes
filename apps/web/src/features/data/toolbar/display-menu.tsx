@@ -1,7 +1,7 @@
+import { fieldOption, groupFields, TYPE_ICONS } from '@simple/chat-core'
 import type { Field, View, ViewConfig } from '@simple/contracts'
 import { cx, Icon, PopupButton, Select, Switch } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
-import { fieldOption, groupFields, TYPE_ICONS } from '../panels/field-types'
 import { type RecordMode, setRecordMode, useRecordMode } from '../record-mode'
 import { ToolButton } from './tool-button'
 

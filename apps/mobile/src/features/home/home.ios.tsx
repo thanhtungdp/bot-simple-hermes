@@ -9,13 +9,14 @@ import { useLocale } from '../../state/locale'
 import { usePanes } from '../../state/panes'
 import { useLook } from '../../state/theme'
 import { FloatingTabs } from './floating-tabs'
-import { TABS, useUnreadRooms } from './tabs'
+import { useTabs, useUnreadRooms } from './tabs'
 import { showTab, type TabId, useTab } from './use-tab'
 
 /** Biểu tượng có sẵn của iPhone, lúc thường và lúc đang chọn. */
 /** Ảnh vẽ từ bộ icon chung: `pnpm --filter @simple/brand solar`. */
 const ICONS = {
   chat: [require('../../../assets/tabs/chat.png'), require('../../../assets/tabs/chat-on.png')],
+  data: [require('../../../assets/tabs/table.png'), require('../../../assets/tabs/table-on.png')],
   files: [
     require('../../../assets/tabs/folder.png'),
     require('../../../assets/tabs/folder-on.png'),
@@ -41,6 +42,7 @@ function NativeTabs() {
   const { accent } = useLook()
   const { top } = useSafeAreaInsets()
   const tab = useTab((state) => state.tab)
+  const tabs = useTabs()
   const unread = useUnreadRooms()
   const [provenance, setProvenance] = useState(0)
   return (
@@ -52,7 +54,7 @@ function NativeTabs() {
       }}
       ios={{ tabBarTintColor: accent, tabBarControllerMode: 'tabBar' }}
     >
-      {TABS.map(({ id, label, Pane }) => (
+      {tabs.map(({ id, label, Pane }) => (
         <Tabs.Screen
           key={id}
           screenKey={id}

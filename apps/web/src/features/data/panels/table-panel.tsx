@@ -1,11 +1,10 @@
-import { dataApi } from '@simple/chat-core'
+import { dataApi, TYPE_ICONS, typeLabel } from '@simple/chat-core'
 import type { Field, Table } from '@simple/contracts'
 import { Button, Icon } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useDataStore } from '../use-data'
 import { DeleteDialog } from './delete-dialog'
-import { TYPE_ICONS, typeLabel } from './field-types'
 import { NameSection } from './name-section'
 import { Panel } from './panel'
 

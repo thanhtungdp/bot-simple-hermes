@@ -1,7 +1,7 @@
+import { fieldOption, isSortable } from '@simple/chat-core'
 import type { Field, Sort } from '@simple/contracts'
 import { Button, IconButton, PopupButton, Select } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
-import { fieldOption, isSortable } from '../panels/field-types'
 import { ToolButton } from './tool-button'
 
 const MAX_SORTS = 3

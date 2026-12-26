@@ -1,4 +1,12 @@
-import { ApiError, dataApi, describeError } from '@simple/chat-core'
+import {
+  ApiError,
+  dataApi,
+  describeError,
+  PRIMARY_TYPES,
+  TYPE_ICONS,
+  targetsOf,
+  typeLabel,
+} from '@simple/chat-core'
 import type { Field, FieldType, NewField, Table } from '@simple/contracts'
 import { FIELD_TYPES } from '@simple/contracts/table-values'
 import { Button, cx, Icon, Select, Switch, TextField } from '@simple/ui-web'
@@ -10,7 +18,6 @@ import { ConfirmDialog } from '../../settings/confirm-dialog'
 import { useData, useDataStore } from '../use-data'
 import { AutoOptions, FRESH_AUTO } from './auto-options'
 import { ChoicesEditor, freshChoice } from './choices-editor'
-import { PRIMARY_TYPES, TYPE_ICONS, targetsOf, typeLabel } from './field-types'
 import { FormulaEditor } from './formula-editor'
 import { Panel } from './panel'
 

@@ -1,7 +1,7 @@
+import type { IconName } from '@simple/brand'
 import type { Field, FieldType, ViewType } from '@simple/contracts'
 import { FIELD_TYPES, GROUP_TYPES, isComputed, isFileType } from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
-import type { IconName } from '@simple/ui-web'
 
 export const typeLabel = (type: FieldType) => `data.type.${type}` as MessageKey
 

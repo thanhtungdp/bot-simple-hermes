@@ -1,10 +1,9 @@
-import { describeError } from '@simple/chat-core'
+import { describeError, tableLook } from '@simple/chat-core'
 import type { Look } from '@simple/contracts'
 import { Button, TextField, toast } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useTask } from '../../../lib/use-task'
-import { lookOf } from '../look'
 import { LookPicker } from './look-picker'
 
 /** Icon và ô đổi tên, nút lưu chỉ hiện khi tên đã khác. */
@@ -30,7 +29,7 @@ export function NameSection(props: {
       <div className="flex items-start gap-3">
         <div className="pt-7">
           <LookPicker
-            look={lookOf(item, props.fallback)}
+            look={tableLook(item, props.fallback)}
             auto={!item.look}
             onChange={(look) => void run(() => onSave({ look }))}
           />

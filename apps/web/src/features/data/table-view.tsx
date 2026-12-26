@@ -1,4 +1,10 @@
-import { localToday, type RowsQuery } from '@simple/chat-core'
+import {
+  freshCondition,
+  isComplete,
+  localToday,
+  type RowsQuery,
+  tableLook,
+} from '@simple/chat-core'
 import type { Field, Table, View } from '@simple/contracts'
 import { kindOf } from '@simple/contracts/table-values'
 import { Button, IconButton } from '@simple/ui-web'
@@ -10,12 +16,10 @@ import { useColumns } from '../../lib/use-media'
 import { AutomationsPanel } from './automations/automations-panel'
 import { Grid } from './grid/grid'
 import type { HeaderActions } from './grid/grid-header'
-import { lookOf } from './look'
 import { MainHeader } from './main-header'
 import { FieldPanel } from './panels/field-panel'
 import { RecordPanel } from './panels/record-panel'
 import { TablePanel } from './panels/table-panel'
-import { freshCondition, isComplete } from './toolbar/filter-ops'
 import { TableToolbar } from './toolbar/table-toolbar'
 import { ImportDialog } from './transfer/import-dialog'
 import { TransferMenu } from './transfer/transfer-menu'
@@ -129,7 +133,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
       <div className="flex min-w-0 flex-1 flex-col">
         <MainHeader
           title={table.name}
-          look={lookOf(table)}
+          look={tableLook(table)}
           above={base?.name}
           onBack={onBack}
           onSettings={builds ? () => show({ kind: 'table' }) : undefined}

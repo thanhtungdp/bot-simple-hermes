@@ -2,7 +2,7 @@ import type { TableRecord } from '@simple/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import type { DataApi } from './api'
 import { TableRows } from './rows'
-import { guessType, parseClipboard, readPasted, toClipboard } from './values'
+import { guessType, parseClipboard, readPasted, readTyped, toClipboard, typingText } from './values'
 
 const record = (id: string, name: string): TableRecord => ({
   id,
@@ -112,5 +112,22 @@ describe('các dòng đang mở', () => {
     rows.refresh()
     await vi.waitFor(() => expect(query.mock.calls.length).toBeGreaterThan(before))
     rows.close()
+  })
+})
+
+describe('sửa ô số', () => {
+  it('thêm chữ số vào số đang có không đổi thành số lẻ', () => {
+    const field = { type: 'number' as const }
+    expect(typingText(field, 1400, 'vi')).toBe('1400')
+    expect(readTyped(field, `${typingText(field, 1400, 'vi')}0`)).toBe(14000)
+  })
+  it('mở ra rồi lưu lại vẫn đúng số cũ', () => {
+    for (const type of ['number', 'money'] as const) {
+      for (const locale of ['vi', 'en'] as const) {
+        for (const value of [0, -5, 1400, 12_500_000, 2.5, 1.234, 1234.567, 0.125]) {
+          expect(readTyped({ type }, typingText({ type }, value, locale))).toBe(value)
+        }
+      }
+    }
   })
 })

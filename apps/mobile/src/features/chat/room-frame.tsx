@@ -42,6 +42,7 @@ export function RoomFrame(props: {
   empty?: ReactNode
   /** Không cho nhắn, kèm lý do. */
   locked?: string | undefined
+  placeholder?: string
 }) {
   return (
     <ThemeProvider wallpaper={props.conversation.wallpaper}>
@@ -108,6 +109,7 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
                   conversation={conversation}
                   place={place}
                   bottom={bottom}
+                  placeholder={props.placeholder}
                   onLayout={onLayout}
                 />
               )}
@@ -121,7 +123,7 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
         >
           {header}
           {top && props.rail}
-          {!place.threadId && (
+          {!place.threadId && !conversation.record && (
             <PinnedBar
               conversationId={conversation.id}
               onLayout={({ nativeEvent }) => {

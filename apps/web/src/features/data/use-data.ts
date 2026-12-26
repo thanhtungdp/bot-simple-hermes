@@ -1,9 +1,9 @@
 import type { NameOf } from '@simple/chat-core'
+import { type DataState, dataStoreOf } from '@simple/chat-core'
 import { useCallback } from 'react'
 import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useMe } from '../../app/session'
-import { type DataState, dataStoreOf } from './data-store'
 
 export const useDataStore = () => dataStoreOf(useEngine())
 export const useData = <T>(select: (state: DataState) => T): T =>

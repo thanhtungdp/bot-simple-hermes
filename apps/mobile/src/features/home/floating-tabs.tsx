@@ -7,7 +7,7 @@ import { makeStyles, OnSelected, useLook } from '../../state/theme'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
-import { TABS, useUnreadRooms } from './tabs'
+import { type Tab, useTabs, useUnreadRooms } from './tabs'
 import { showTab, type TabId, useTab } from './use-tab'
 
 const HEIGHT = 62
@@ -55,7 +55,7 @@ const useStyles = makeStyles((look) => ({
   },
 }))
 
-function TabButton({ id, label, icon }: Pick<(typeof TABS)[number], 'id' | 'label' | 'icon'>) {
+function TabButton({ id, label, icon }: Pick<Tab, 'id' | 'label' | 'icon'>) {
   const { t } = useLocale()
   const styles = useStyles()
   const selected = useTab((state) => state.tab === id)
@@ -95,7 +95,7 @@ function TabButton({ id, label, icon }: Pick<(typeof TABS)[number], 'id' | 'labe
   )
 }
 
-function TabFace({ icon, selected }: { icon: (typeof TABS)[number]['icon']; selected: boolean }) {
+function TabFace({ icon, selected }: { icon: Tab['icon']; selected: boolean }) {
   const { accent, muted } = useLook()
   return <Icon name={icon} size={23} color={selected ? accent : muted} solid={selected} />
 }
@@ -118,6 +118,7 @@ export function FloatingTabs() {
   const { t } = useLocale()
   const styles = useStyles()
   const insets = useSafeAreaInsets()
+  const tabs = useTabs()
   const tab = useTab((state) => state.tab)
   const [opened, setOpened] = useState<TabId[]>([tab])
   if (!opened.includes(tab)) setOpened([...opened, tab])
@@ -126,11 +127,13 @@ export function FloatingTabs() {
   return (
     <View style={styles.page}>
       <SafeAreaInsetsContext value={{ ...insets, bottom: dock }}>
-        {TABS.filter(({ id }) => opened.includes(id)).map(({ id, Pane }) => (
-          <View key={id} style={id === tab ? styles.page : styles.hidden}>
-            <Pane />
-          </View>
-        ))}
+        {tabs
+          .filter(({ id }) => opened.includes(id))
+          .map(({ id, Pane }) => (
+            <View key={id} style={id === tab ? styles.page : styles.hidden}>
+              <Pane />
+            </View>
+          ))}
       </SafeAreaInsetsContext>
       <View
         pointerEvents="box-none"
@@ -142,7 +145,7 @@ export function FloatingTabs() {
         ]}
       >
         <View accessibilityRole="tablist" accessibilityLabel={t('nav.main')} style={styles.bar}>
-          {TABS.map(({ id, label, icon }) => (
+          {tabs.map(({ id, label, icon }) => (
             <TabButton key={id} id={id} label={label} icon={icon} />
           ))}
         </View>
