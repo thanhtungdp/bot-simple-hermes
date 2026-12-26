@@ -11,6 +11,7 @@ import { useData, useDataStore } from '../use-data'
 import { AutoOptions, FRESH_AUTO } from './auto-options'
 import { ChoicesEditor, freshChoice } from './choices-editor'
 import { PRIMARY_TYPES, TYPE_ICONS, targetsOf, typeLabel } from './field-types'
+import { FormulaEditor } from './formula-editor'
 import { Panel } from './panel'
 
 function TypePicker(props: {
@@ -53,6 +54,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const [name, setName] = useState(field?.name ?? '')
   const [type, setType] = useState<FieldType>(field?.type ?? 'text')
   const [auto, setAuto] = useState(field?.auto ?? FRESH_AUTO)
+  const [formula, setFormula] = useState(field?.formula?.text ?? '')
   const [due, setDue] = useState(field?.due ?? false)
   const [choices, setChoices] = useState(() =>
     field?.type === 'select'
@@ -84,6 +86,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
     if (type === 'select' && !converting) body.choices = kept
     if (type === 'date') body.due = due
     if (type === 'auto') body.auto = auto
+    if (type === 'formula') body.formula = formula.trim()
     if (type === 'link' && !field) body.linkTableId = linkTableId
     try {
       if (field) await dataApi.updateField(field.id, { ...body, acceptLoss })
@@ -129,6 +132,9 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
           />
         )}
         {type === 'auto' && <AutoOptions value={auto} onChange={setAuto} />}
+        {type === 'formula' && (
+          <FormulaEditor table={table} fieldId={field?.id} value={formula} onChange={setFormula} />
+        )}
         {type === 'date' && (
           <Switch
             label={
@@ -143,7 +149,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
         )}
         <FormError message={error ? describeError(t, error) : undefined} />
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" loading={busy}>
+          <Button type="submit" loading={busy} disabled={type === 'formula' && !formula.trim()}>
             {t('data.saveField')}
           </Button>
           <Button variant="secondary" onClick={onClose}>

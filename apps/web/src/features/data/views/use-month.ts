@@ -33,7 +33,7 @@ export function useMonth(input: {
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [moved, setMoved] = useState<Moved[]>([])
   const [round, setRound] = useState(0)
-  useTableChanges(table.id, () => setRound((now) => now + 1))
+  useTableChanges(table, () => setRound((now) => now + 1))
   const { filter, sorts, search } = input.query
   const key = JSON.stringify({ filter, sorts, search })
 

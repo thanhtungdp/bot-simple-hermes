@@ -2,8 +2,9 @@ import type { Base, Look, Table } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import type { Principal } from '../../kernel/principal'
 import type { BaseRow } from './access'
+import { describeFormulas } from './formula/load'
 import { countRows } from './store'
-import { findTables, findViews, loadTable, publicField } from './tables.repo'
+import { findTables, findViews, loadTable, publicField, readFields } from './tables.repo'
 
 export async function describeBases(
   tx: Tx,
@@ -38,6 +39,7 @@ export async function describeBases(
 export async function describeTable(tx: Tx, principal: Principal, id: string): Promise<Table> {
   const table = await loadTable(tx, principal, id)
   const counts = await countRows(tx, [id])
+  await describeFormulas(tx, readFields, table)
   return {
     id,
     baseId: table.baseId,

@@ -33,12 +33,21 @@ export interface TemplateTable {
   rows: Sample[][]
 }
 
+/** Cột công thức, thêm sau khi có đủ các bảng vì công thức thường đi qua bảng khác. */
+export interface TemplateFormula {
+  table: Words
+  name: Words
+  /** Viết đủ hai thứ tiếng như mọi chữ khác. */
+  formula: Words
+}
+
 export interface Template {
   id: string
   name: Words
   description: Words
   look: Look
   tables: TemplateTable[]
+  formulas?: TemplateFormula[]
 }
 
 export const text = (name: Words): TemplateField => ({ name, type: 'text' })

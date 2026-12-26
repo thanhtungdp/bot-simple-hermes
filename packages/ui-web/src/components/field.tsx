@@ -1,5 +1,5 @@
 import { Field } from '@base-ui/react/field'
-import type { InputHTMLAttributes, ReactNode } from 'react'
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 import { cx } from '../cx'
 
 export const fieldBox = cx(
@@ -44,6 +44,7 @@ export function TextArea({
   placeholder,
   maxLength,
   autoFocus,
+  boxRef,
 }: {
   label: string
   hint?: string
@@ -52,6 +53,8 @@ export function TextArea({
   placeholder?: string
   maxLength?: number
   autoFocus?: boolean
+  /** Ô nhập thật, để chèn chữ vào đúng chỗ con trỏ. */
+  boxRef?: Ref<HTMLTextAreaElement>
 }) {
   return (
     <FieldShell label={label} hint={hint}>
@@ -61,7 +64,7 @@ export function TextArea({
         placeholder={placeholder}
         maxLength={maxLength}
         autoFocus={autoFocus}
-        render={<textarea rows={3} />}
+        render={<textarea ref={boxRef} rows={3} />}
         className={cx(fieldBox, 'field-sizing-content h-auto max-h-64 min-h-24 resize-none py-3')}
       />
     </FieldShell>

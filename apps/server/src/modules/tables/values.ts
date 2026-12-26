@@ -4,6 +4,7 @@ import {
   foldText,
   formatDate,
   formatNumber,
+  kindOf,
   MAX_CELL_LENGTH,
   parseCheck,
   parseDate,
@@ -59,12 +60,12 @@ export const choiceOf = (field: Pick<Field, 'choices'>, text: string) =>
 
 /** Giá trị đang lưu, viết ra như người đọc nhìn thấy. */
 export function displayValue(
-  field: Pick<Field, 'type' | 'choices'>,
+  field: Pick<Field, 'type' | 'choices' | 'formula'>,
   value: StoredValue | undefined,
   directory: Directory,
 ): string {
   if (value === null || value === undefined || value === '') return ''
-  switch (field.type) {
+  switch (kindOf(field)) {
     case 'number':
     case 'money':
       return formatNumber(Number(value))
@@ -89,13 +90,14 @@ const quoted = (text: string) => `"${text.slice(0, 60)}"`
 /** Hiểu cả mã lẫn cách viết thường ngày. Cột liên kết có cách đọc riêng, không đi qua đây. */
 export function readValue(field: StoredField, input: CellInput, directory: Directory): Reading {
   if (Array.isArray(input)) return { problem: 'Cột này chỉ nhận một giá trị' }
-  if (field.type === 'check') {
+  const type = kindOf(field)
+  if (type === 'check') {
     return { value: typeof input === 'string' ? parseCheck(input) : Boolean(input) }
   }
   if (input === null || (typeof input === 'string' && !input.trim())) return { value: null }
-  if (field.type === 'number' || field.type === 'money') {
+  if (type === 'number' || type === 'money') {
     if (typeof input === 'number') return { value: input }
-    const value = typeof input === 'string' ? parseNumber(input, field.type === 'money') : null
+    const value = typeof input === 'string' ? parseNumber(input, type === 'money') : null
     if (value !== null && Math.abs(value) < 1e15) return { value }
     return {
       problem: `${quoted(String(input))} không phải là số. Ví dụ: 12.500.000 hoặc 12,5 triệu`,
@@ -106,7 +108,7 @@ export function readValue(field: StoredField, input: CellInput, directory: Direc
     const seq = readAuto(field.auto, text)
     return seq === null ? { problem: `${quoted(text)} không phải số của cột này` } : { value: seq }
   }
-  switch (field.type) {
+  switch (type) {
     case 'date': {
       const value = parseDate(text)
       return value

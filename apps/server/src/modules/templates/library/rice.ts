@@ -329,4 +329,23 @@ export const rice: Template = {
       ],
     },
   ],
+  formulas: [
+    {
+      table: BUYER,
+      name: 'Còn nợ|Owed',
+      formula:
+        'SUM({Công nợ.Số tiền}, {Công nợ.Trạng thái} <> "Đã trả")|SUM({Receivables.Amount}, {Receivables.Status} <> "Paid")',
+    },
+    {
+      table: 'Mẻ xay xát|Milling runs',
+      name: 'Tỷ lệ thu hồi (%)|Yield (%)',
+      formula:
+        'ROUND({Gạo ra (kg)} / {Lúa vào (kg)} * 100, 1)|ROUND({Rice out (kg)} / {Paddy in (kg)} * 100, 1)',
+    },
+    {
+      table: BUYER,
+      name: 'Vượt hạn mức|Over limit',
+      formula: '{Còn nợ} > {Hạn mức nợ}|{Owed} > {Credit limit}',
+    },
+  ],
 }

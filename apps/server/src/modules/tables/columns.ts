@@ -3,20 +3,23 @@ import {
   type Field,
   type FieldType,
   type FileFieldType,
+  isComputed,
   isFileType,
+  kindOf,
 } from '@simple/contracts'
 import { type SQL, sql } from 'drizzle-orm'
+import type { Compiled, Node } from './formula/ast'
 
 /** Chữ được xếp theo thứ tự tiếng Việt: a, ă, â, b… */
 const TEXT = 'text collate "vi-x-icu"'
 
 /** Cột liên kết và các cột file không có cột thật, giá trị nằm ở bảng `data_links`. */
 type Joined = 'link' | FileFieldType
-type Plain = Exclude<FieldType, Joined | 'auto'>
+type Plain = Exclude<FieldType, Joined | 'auto' | 'formula'>
 export const isJoined = (type: FieldType): type is Joined => type === 'link' || isFileType(type)
 
 /** Có cột thật trong bảng. Các loại khác nằm ở `data_links` hoặc được tính ra khi đọc. */
-export const isStored = (type: FieldType): type is Plain => !isJoined(type) && type !== 'auto'
+export const isStored = (type: FieldType): type is Plain => !isJoined(type) && !isComputed(type)
 
 /** Kiểu cột thật của từng loại. */
 const PG_TYPES: Record<Plain, string> = {
@@ -55,7 +58,16 @@ export const columnType = (type: FieldType) =>
 /** Cột kèm chỗ lưu thật của nó. */
 export interface StoredField extends Field {
   column: string | null
+  /** Cây công thức như đã lưu. */
+  node?: Node
+  /** Công thức đã dịch. Không dịch được thì có `problem`. */
+  compiled?: Compiled
+  problem?: string
 }
+
+/** Khóa của cột trong dòng đọc lên: cột thật, hoặc tên đặt cho công thức. */
+export const slotOf = ({ id, type, column }: StoredField) =>
+  type === 'formula' ? `f_${hex(id).slice(-20)}` : column
 
 /** Chữ dài thì chỉ xếp theo phần đầu, vì chỉ mục của PostgreSQL không chứa được chữ quá dài. */
 const SORT_LENGTH = 200
@@ -67,12 +79,18 @@ const autoOf = ({ prefix: head, digits, start }: AutoFormat, prefix: string): SQ
 }
 
 export const columnOf = (field: StoredField, prefix = ''): SQL => {
+  if (field.type === 'formula') {
+    // Công thức có câu con nên phải nói rõ là cột của bảng nào.
+    const own = prefix || `"data"."${storeName(field.tableId)}".`
+    return field.compiled?.sql(own) ?? sql`null::text`
+  }
   if (field.auto) return autoOf(field.auto, prefix)
   if (!field.column) throw new Error(`Cột ${field.id} không có chỗ lưu`)
   return sql`${sql.raw(prefix)}${sql.identifier(field.column)}`
 }
 
-export const isTextual = ({ type }: Pick<Field, 'type'>) => type === 'text' || type === 'phone'
+export const isTextual = (field: Pick<Field, 'type' | 'formula'>) =>
+  ['text', 'phone'].includes(kindOf(field))
 
 /** Biểu thức dùng cho cả câu sắp xếp lẫn chỉ mục, nên hai bên luôn khớp nhau. */
 export const sortKey = (field: StoredField, prefix = ''): SQL =>

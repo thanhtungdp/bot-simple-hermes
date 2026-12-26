@@ -8,6 +8,8 @@ import type {
   Field,
   FieldType,
   FileInfo,
+  FormulaChecked,
+  FormulaColumn,
   Look,
   NewChoice,
   NewField,
@@ -42,6 +44,7 @@ export interface FieldChange {
   choices?: NewChoice[]
   due?: boolean
   auto?: AutoNumber
+  formula?: string
   position?: number
   acceptLoss?: boolean
 }
@@ -82,6 +85,14 @@ export const dataApi = {
   updateField: (id: string, change: FieldChange) =>
     request<Field>('PATCH', `/v1/fields/${id}`, change),
   deleteField: (id: string) => request('DELETE', `/v1/fields/${id}`),
+
+  checkFormula: (tableId: string, body: { text: string; fieldId?: string }) =>
+    request<FormulaChecked>('POST', `/v1/tables/${tableId}/formula/check`, body),
+  formulaColumns: (tableId: string, fieldId?: string) =>
+    request<List<FormulaColumn>>(
+      'GET',
+      `/v1/tables/${tableId}/formula/columns${fieldId ? `?fieldId=${fieldId}` : ''}`,
+    ),
 
   createView: (
     tableId: string,

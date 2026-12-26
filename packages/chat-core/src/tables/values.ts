@@ -6,6 +6,7 @@ import {
   foldText,
   formatDate,
   formatNumber,
+  kindOf,
   type LinkedRecord,
   parseCheck,
   parseDate,
@@ -25,15 +26,19 @@ export const filesOf = (value: CellValue | undefined): FileInfo[] =>
 export const toInput = (value: CellValue | undefined): CellInput =>
   value === undefined ? null : Array.isArray(value) ? value.map(({ id }) => id) : value
 
+/** Cột công thức được hiện và lọc như một cột thường cùng loại với kết quả. */
+export const shownAs = (field: Field): Field =>
+  field.type === 'formula' ? { ...field, type: kindOf(field) } : field
+
 /** Chữ của một ô, dùng để hiện, để sửa và để chép sang Excel. */
 export function cellText(
-  field: Pick<Field, 'type' | 'choices'>,
+  field: Pick<Field, 'type' | 'choices'> & Partial<Pick<Field, 'formula'>>,
   value: CellValue | undefined,
   nameOf: NameOf,
   locale: 'vi' | 'en' = 'vi',
 ): string {
   if (value === null || value === undefined) return ''
-  switch (field.type) {
+  switch (kindOf(field)) {
     case 'number':
     case 'money':
       return formatNumber(Number(value), locale)
@@ -120,6 +125,7 @@ const WIDTHS: Record<Field['type'], number> = {
   image: 130,
   images: 190,
   auto: 130,
+  formula: 160,
 }
 export const defaultWidth = (field: Field, first: boolean) =>
   first ? 230 : field.type === 'date' && field.due ? 195 : WIDTHS[field.type]

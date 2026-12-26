@@ -4,6 +4,7 @@ import {
   type Filter,
   type FilterOp,
   foldText,
+  kindOf,
   readAuto,
   type Sort,
 } from '@simple/contracts'
@@ -45,6 +46,8 @@ const OPS: Record<FieldType, readonly FilterOp[]> = {
   file: ALWAYS,
   image: ALWAYS,
   images: ALWAYS,
+  /** Công thức lọc theo loại kết quả, xem `kindOf`. */
+  formula: ALWAYS,
   auto: ['is', 'isNot', 'isAny', 'isNone', 'gt', 'gte', 'lt', 'lte'],
 }
 
@@ -99,11 +102,11 @@ function linkCondition(field: StoredField, op: FilterOp, values: readonly unknow
 function condition(input: Condition, context: FilterContext): SQL {
   const field = findField(context.fields, input.field)
   const { op } = input
-  if (!OPS[field.type].includes(op)) {
-    const allowed = OPS[field.type].join(', ')
+  const allowed = OPS[kindOf(field)]
+  if (!allowed.includes(op)) {
     throw new AppError(
       'bad_request',
-      `Cột ${field.name} không lọc được bằng ${op}. Dùng: ${allowed}`,
+      `Cột ${field.name} không lọc được bằng ${op}. Dùng: ${allowed.join(', ')}`,
     )
   }
   const raw = listOf(input.value)
@@ -120,6 +123,7 @@ function condition(input: Condition, context: FilterContext): SQL {
     const pattern = likePattern(String(raw[0] ?? ''))
     const has = sql`simple_search_key(${column}) like ${pattern}`
     // Vế đầu dùng được chỉ mục tìm kiếm, vế sau mới xét đúng cột này.
+    if (field.type === 'formula' && op === 'contains') return has
     return op === 'contains'
       ? sql`(t.search like ${pattern} and ${has})`
       : sql`(${column} is null or not ${has})`

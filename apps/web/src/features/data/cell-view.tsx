@@ -1,4 +1,4 @@
-import { filesOf, linksOf } from '@simple/chat-core'
+import { filesOf, linksOf, shownAs } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
 import { formatDate, formatNumber } from '@simple/contracts/table-values'
 import { cx, Icon } from '@simple/ui-web'
@@ -24,7 +24,8 @@ export function CheckMark({ on }: { on: boolean }) {
 /** Cách hiện giá trị của từng loại cột, dùng chung cho lưới và bảng thông tin dòng. */
 export function CellView(props: { field: Field; value: CellValue | undefined; overdue?: boolean }) {
   const { t, locale } = useLocale()
-  const { field, value, overdue } = props
+  const { value, overdue } = props
+  const field = shownAs(props.field)
   if (field.type === 'check') return <CheckMark on={value === true} />
   if (value === undefined || value === null) return null
   switch (field.type) {

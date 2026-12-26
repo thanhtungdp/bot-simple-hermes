@@ -1,4 +1,4 @@
-import { NOT_READABLE, readTyped } from '@simple/chat-core'
+import { NOT_READABLE, readTyped, shownAs } from '@simple/chat-core'
 import type { Condition, Field, Filter, FilterOp } from '@simple/contracts'
 import { MAX_CONDITIONS } from '@simple/contracts/table-values'
 import { Button, cx, IconButton, PopupButton, Select } from '@simple/ui-web'
@@ -9,7 +9,7 @@ import { ChoiceChip } from '../choice-chip'
 import { editText } from '../grid/cell-input'
 import { fieldOption } from '../panels/field-types'
 import { PickList } from '../pick-list'
-import { freshCondition, isComplete, needsValue, OPS, opLabel } from './filter-ops'
+import { freshCondition, isComplete, needsValue, opLabel, opsOf } from './filter-ops'
 import { ToolButton } from './tool-button'
 
 const listOf = (value: Condition['value']) =>
@@ -168,11 +168,11 @@ export function FilterMenu(props: {
                     if (next) replace(index, freshCondition(next))
                   }}
                 />
-                {OPS[field.type].length > 1 && (
+                {opsOf(field).length > 1 && (
                   <Select<FilterOp>
                     compact
                     label={t('data.operator')}
-                    options={OPS[field.type].map((op) => ({
+                    options={opsOf(field).map((op) => ({
                       value: op,
                       label: t(opLabel(field, op)),
                     }))}
@@ -188,7 +188,7 @@ export function FilterMenu(props: {
                 )}
                 {needsValue(condition.op) && (
                   <Value
-                    field={field}
+                    field={shownAs(field)}
                     value={condition.value}
                     onChange={(value) => replace(index, { ...condition, value })}
                   />

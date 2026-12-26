@@ -1,11 +1,12 @@
-import type { Condition, Field, FieldType, FilterOp } from '@simple/contracts'
+import type { Condition, Field, FilterOp } from '@simple/contracts'
+import { kindOf, type ShownType } from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
 
 const BLANK = ['empty', 'notEmpty'] as const
 const ORDER = ['is', 'gt', 'gte', 'lt', 'lte', ...BLANK] as const
 
 /** Các phép lọc hiện cho từng loại cột, phép hay dùng đứng đầu. */
-export const OPS: Record<FieldType, readonly FilterOp[]> = {
+const OPS: Record<ShownType, readonly FilterOp[]> = {
   text: ['contains', 'notContains', 'is', ...BLANK],
   phone: ['contains', 'is', ...BLANK],
   number: ORDER,
@@ -20,6 +21,7 @@ export const OPS: Record<FieldType, readonly FilterOp[]> = {
   images: ['notEmpty', 'empty'],
   auto: ['is', 'gt', 'gte', 'lt', 'lte'],
 }
+export const opsOf = (field: Field) => OPS[kindOf(field)]
 
 const DATE_LABELS: Partial<Record<FilterOp, MessageKey>> = {
   is: 'data.op.on',
@@ -27,7 +29,7 @@ const DATE_LABELS: Partial<Record<FilterOp, MessageKey>> = {
   gt: 'data.op.after',
 }
 export const opLabel = (field: Field, op: FilterOp): MessageKey =>
-  (field.type === 'date' && DATE_LABELS[op]) || (`data.op.${op}` as MessageKey)
+  (kindOf(field) === 'date' && DATE_LABELS[op]) || (`data.op.${op}` as MessageKey)
 
 const NO_VALUE: readonly FilterOp[] = [...BLANK, 'overdue', 'today', 'next7', 'thisMonth']
 export const needsValue = (op: FilterOp) => !NO_VALUE.includes(op)
@@ -37,6 +39,6 @@ export const isComplete = ({ op, value }: Condition) =>
   !needsValue(op) || (Array.isArray(value) ? value.length > 0 : value !== undefined && value !== '')
 
 export const freshCondition = (field: Field): Condition => {
-  const op = OPS[field.type][0] ?? 'notEmpty'
-  return { field: field.id, op, ...(field.type === 'check' && { value: true }) }
+  const op = opsOf(field)[0] ?? 'notEmpty'
+  return { field: field.id, op, ...(kindOf(field) === 'check' && { value: true }) }
 }

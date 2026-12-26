@@ -210,7 +210,12 @@ export async function updateRecords(
     skipped,
   )
   const rows = new Map(
-    (await findRows(ctx.tx, table, ids, { lock: true })).map((row) => [row.id, row]),
+    (
+      await findRows(ctx.tx, table, ids, {
+        lock: true,
+        fields: table.fields.filter(({ column }) => column),
+      })
+    ).map((row) => [row.id, row]),
   )
   const missing = ids.filter((id) => !rows.has(id))
   if (missing.length > 0) {

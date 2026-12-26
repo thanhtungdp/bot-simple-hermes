@@ -1,5 +1,6 @@
 import { localToday, type RowsQuery } from '@simple/chat-core'
 import type { Field, Table, View } from '@simple/contracts'
+import { kindOf } from '@simple/contracts/table-values'
 import { Button, IconButton } from '@simple/ui-web'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -27,6 +28,14 @@ import { Gallery } from './views/gallery'
 import { Kanban } from './views/kanban'
 
 const CARD_VIEWS = { kanban: Kanban, gallery: Gallery, calendar: Calendar }
+
+/** Trên bảng lớn, cộng một công thức đi qua bảng khác phải tính lại từng dòng nên bỏ qua. */
+const MAX_JOINED_SUM = 20_000
+const measuresOf = ({ fields, count }: Table) =>
+  fields
+    .filter((field) => kindOf(field) === 'money')
+    .filter(({ formula }) => !formula?.tables.length || count <= MAX_JOINED_SUM)
+    .map(({ id }) => id)
 
 type Side = { kind: 'table' } | { kind: 'field'; field: Field | undefined }
 
@@ -68,12 +77,14 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
       },
       sorts: sorts.filter(alive),
       search,
-      measures: table.fields.filter(({ type }) => type === 'money').map(({ id }) => id),
+      measures: measuresOf(table),
     }
   }, [table.fields, config.filter, config.sorts, search])
   const rows = useRows(table, query)
   // Đổi kiểu cột làm giá trị đang giữ trên máy không còn đúng.
-  const shape = table.fields.map(({ id, type }) => id + type).join()
+  const shape = table.fields
+    .map(({ id, type, formula }) => id + type + (formula?.text ?? ''))
+    .join()
   useEffect(() => rows.refresh(), [rows, shape])
   const count = useStore(rows.store, (state) => state.count)
   const canUndo = useStore(rows.store, (state) => state.canUndo)

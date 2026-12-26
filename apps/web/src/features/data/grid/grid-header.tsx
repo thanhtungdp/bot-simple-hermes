@@ -4,6 +4,7 @@ import { type PointerEvent, useRef } from 'react'
 import { useLocale } from '../../../app/locale'
 import { isSortable, TYPE_ICONS, typeLabel } from '../panels/field-types'
 import { type Columns, HEAD } from './geometry'
+import { isNumeric } from './grid-row'
 
 export interface HeaderActions {
   onSort: (field: Field, desc: boolean) => void
@@ -87,7 +88,7 @@ function HeadCell({
             type="button"
             className={cx(
               'flex min-w-0 flex-1 items-center gap-1.5 px-3 text-left text-[14px] font-semibold hover:bg-hover',
-              (field.type === 'number' || field.type === 'money') && 'justify-end',
+              isNumeric(field) && 'justify-end',
             )}
           >
             <span className="text-muted" title={t(typeLabel(field.type))}>
@@ -96,6 +97,11 @@ function HeadCell({
             <span title={field.name} className="truncate">
               {field.name}
             </span>
+            {field.formula?.error && (
+              <span className="text-danger" title={field.formula.error}>
+                <Icon name="alert" size={16} />
+              </span>
+            )}
           </button>
         }
       >

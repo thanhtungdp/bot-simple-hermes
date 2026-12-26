@@ -203,4 +203,21 @@ export const install: Template = {
       ],
     },
   ],
+  formulas: [
+    {
+      table: SITE,
+      name: 'Còn phải thu|Balance',
+      formula: '{Giá trị} - {Đã cọc}|{Value} - {Deposit}',
+    },
+    {
+      table: 'Vật tư|Materials',
+      name: 'Thành tiền|Total',
+      formula: '{Số lượng} * {Đơn giá}|{Quantity} * {Unit price}',
+    },
+    {
+      table: SITE,
+      name: 'Tiền vật tư|Material cost',
+      formula: 'SUM({Vật tư.Thành tiền})|SUM({Materials.Total})',
+    },
+  ],
 }

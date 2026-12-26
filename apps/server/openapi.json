@@ -18036,7 +18036,8 @@
                               "file",
                               "image",
                               "images",
-                              "auto"
+                              "auto",
+                              "formula"
                             ]
                           },
                           "choices": {
@@ -18137,6 +18138,56 @@
                             ],
                             "description": "Cách viết của cột số tự tăng"
                           },
+                          "formula": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "description": "Công thức viết bằng tên cột hiện giờ"
+                                  },
+                                  "result": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "money",
+                                      "text",
+                                      "date",
+                                      "check"
+                                    ]
+                                  },
+                                  "tables": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                                  },
+                                  "error": {
+                                    "description": "Vì sao công thức không còn tính được",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "result",
+                                  "tables",
+                                  "error"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Chỉ có ở cột công thức"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -18153,6 +18204,7 @@
                           "linkTableId",
                           "due",
                           "auto",
+                          "formula",
                           "position"
                         ],
                         "additionalProperties": false
@@ -18723,7 +18775,8 @@
                               "file",
                               "image",
                               "images",
-                              "auto"
+                              "auto",
+                              "formula"
                             ]
                           },
                           "choices": {
@@ -18824,6 +18877,56 @@
                             ],
                             "description": "Cách viết của cột số tự tăng"
                           },
+                          "formula": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "description": "Công thức viết bằng tên cột hiện giờ"
+                                  },
+                                  "result": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "money",
+                                      "text",
+                                      "date",
+                                      "check"
+                                    ]
+                                  },
+                                  "tables": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                                  },
+                                  "error": {
+                                    "description": "Vì sao công thức không còn tính được",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "result",
+                                  "tables",
+                                  "error"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Chỉ có ở cột công thức"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -18840,6 +18943,7 @@
                           "linkTableId",
                           "due",
                           "auto",
+                          "formula",
                           "position"
                         ],
                         "additionalProperties": false
@@ -19364,7 +19468,8 @@
                             "file",
                             "image",
                             "images",
-                            "auto"
+                            "auto",
+                            "formula"
                           ]
                         },
                         "choices": {
@@ -19443,6 +19548,12 @@
                               "maximum": 1000000000
                             }
                           }
+                        },
+                        "formula": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "Tên cột đặt trong {…}. Cùng dòng: {Số lượng} * {Đơn giá}. Cột của dòng được liên kết: {Sản phẩm.Giá bán}. Cộng các dòng ở bảng khác đang liên kết tới dòng này: SUM({Đơn hàng.Giá trị}, {Đơn hàng.Trạng thái} = \"Đã giao\"). Hàm: SUM, COUNT, AVG, MIN, MAX, IF, AND, OR, NOT, ROUND, ABS, TODAY, ISBLANK. Nối chữ bằng &"
                         }
                       },
                       "required": [
@@ -19624,7 +19735,8 @@
                               "file",
                               "image",
                               "images",
-                              "auto"
+                              "auto",
+                              "formula"
                             ]
                           },
                           "choices": {
@@ -19725,6 +19837,56 @@
                             ],
                             "description": "Cách viết của cột số tự tăng"
                           },
+                          "formula": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "description": "Công thức viết bằng tên cột hiện giờ"
+                                  },
+                                  "result": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "money",
+                                      "text",
+                                      "date",
+                                      "check"
+                                    ]
+                                  },
+                                  "tables": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                                  },
+                                  "error": {
+                                    "description": "Vì sao công thức không còn tính được",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "result",
+                                  "tables",
+                                  "error"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Chỉ có ở cột công thức"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -19741,6 +19903,7 @@
                           "linkTableId",
                           "due",
                           "auto",
+                          "formula",
                           "position"
                         ],
                         "additionalProperties": false
@@ -20210,7 +20373,8 @@
                               "file",
                               "image",
                               "images",
-                              "auto"
+                              "auto",
+                              "formula"
                             ]
                           },
                           "choices": {
@@ -20311,6 +20475,56 @@
                             ],
                             "description": "Cách viết của cột số tự tăng"
                           },
+                          "formula": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "description": "Công thức viết bằng tên cột hiện giờ"
+                                  },
+                                  "result": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "money",
+                                      "text",
+                                      "date",
+                                      "check"
+                                    ]
+                                  },
+                                  "tables": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                                  },
+                                  "error": {
+                                    "description": "Vì sao công thức không còn tính được",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "result",
+                                  "tables",
+                                  "error"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Chỉ có ở cột công thức"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -20327,6 +20541,7 @@
                           "linkTableId",
                           "due",
                           "auto",
+                          "formula",
                           "position"
                         ],
                         "additionalProperties": false
@@ -20666,7 +20881,8 @@
                       "file",
                       "image",
                       "images",
-                      "auto"
+                      "auto",
+                      "formula"
                     ]
                   },
                   "choices": {
@@ -20745,6 +20961,12 @@
                         "maximum": 1000000000
                       }
                     }
+                  },
+                  "formula": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Tên cột đặt trong {…}. Cùng dòng: {Số lượng} * {Đơn giá}. Cột của dòng được liên kết: {Sản phẩm.Giá bán}. Cộng các dòng ở bảng khác đang liên kết tới dòng này: SUM({Đơn hàng.Giá trị}, {Đơn hàng.Trạng thái} = \"Đã giao\"). Hàm: SUM, COUNT, AVG, MIN, MAX, IF, AND, OR, NOT, ROUND, ABS, TODAY, ISBLANK. Nối chữ bằng &"
                   }
                 },
                 "required": [
@@ -20794,7 +21016,8 @@
                         "file",
                         "image",
                         "images",
-                        "auto"
+                        "auto",
+                        "formula"
                       ]
                     },
                     "choices": {
@@ -20895,6 +21118,56 @@
                       ],
                       "description": "Cách viết của cột số tự tăng"
                     },
+                    "formula": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "description": "Công thức viết bằng tên cột hiện giờ"
+                            },
+                            "result": {
+                              "type": "string",
+                              "enum": [
+                                "number",
+                                "money",
+                                "text",
+                                "date",
+                                "check"
+                              ]
+                            },
+                            "tables": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                            },
+                            "error": {
+                              "description": "Vì sao công thức không còn tính được",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "result",
+                            "tables",
+                            "error"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Chỉ có ở cột công thức"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -20911,6 +21184,7 @@
                     "linkTableId",
                     "due",
                     "auto",
+                    "formula",
                     "position"
                   ],
                   "additionalProperties": false
@@ -21021,7 +21295,8 @@
                       "file",
                       "image",
                       "images",
-                      "auto"
+                      "auto",
+                      "formula"
                     ]
                   },
                   "choices": {
@@ -21093,6 +21368,12 @@
                       }
                     }
                   },
+                  "formula": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Tên cột đặt trong {…}. Cùng dòng: {Số lượng} * {Đơn giá}. Cột của dòng được liên kết: {Sản phẩm.Giá bán}. Cộng các dòng ở bảng khác đang liên kết tới dòng này: SUM({Đơn hàng.Giá trị}, {Đơn hàng.Trạng thái} = \"Đã giao\"). Hàm: SUM, COUNT, AVG, MIN, MAX, IF, AND, OR, NOT, ROUND, ABS, TODAY, ISBLANK. Nối chữ bằng &"
+                  },
                   "position": {
                     "description": "0 là cột tên, không đổi được",
                     "type": "integer",
@@ -21149,7 +21430,8 @@
                         "file",
                         "image",
                         "images",
-                        "auto"
+                        "auto",
+                        "formula"
                       ]
                     },
                     "choices": {
@@ -21250,6 +21532,56 @@
                       ],
                       "description": "Cách viết của cột số tự tăng"
                     },
+                    "formula": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "description": "Công thức viết bằng tên cột hiện giờ"
+                            },
+                            "result": {
+                              "type": "string",
+                              "enum": [
+                                "number",
+                                "money",
+                                "text",
+                                "date",
+                                "check"
+                              ]
+                            },
+                            "tables": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                            },
+                            "error": {
+                              "description": "Vì sao công thức không còn tính được",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "result",
+                            "tables",
+                            "error"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Chỉ có ở cột công thức"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -21266,6 +21598,7 @@
                     "linkTableId",
                     "due",
                     "auto",
+                    "formula",
                     "position"
                   ],
                   "additionalProperties": false
@@ -21482,7 +21815,8 @@
                         "file",
                         "image",
                         "images",
-                        "auto"
+                        "auto",
+                        "formula"
                       ]
                     },
                     "choices": {
@@ -21583,6 +21917,56 @@
                       ],
                       "description": "Cách viết của cột số tự tăng"
                     },
+                    "formula": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "description": "Công thức viết bằng tên cột hiện giờ"
+                            },
+                            "result": {
+                              "type": "string",
+                              "enum": [
+                                "number",
+                                "money",
+                                "text",
+                                "date",
+                                "check"
+                              ]
+                            },
+                            "tables": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "description": "Các bảng khác mà kết quả phụ thuộc vào"
+                            },
+                            "error": {
+                              "description": "Vì sao công thức không còn tính được",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "result",
+                            "tables",
+                            "error"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Chỉ có ở cột công thức"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -21599,7 +21983,303 @@
                     "linkTableId",
                     "due",
                     "auto",
+                    "formula",
                     "position"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tables/{tableId}/formula/check": {
+      "post": {
+        "operationId": "fields.checkFormula",
+        "summary": "Thử một công thức trên vài dòng đầu mà không lưu",
+        "tags": [
+          "fields"
+        ],
+        "x-permission": "data.build",
+        "parameters": [
+          {
+            "name": "tableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fieldId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Tên cột đặt trong {…}. Cùng dòng: {Số lượng} * {Đơn giá}. Cột của dòng được liên kết: {Sản phẩm.Giá bán}. Cộng các dòng ở bảng khác đang liên kết tới dòng này: SUM({Đơn hàng.Giá trị}, {Đơn hàng.Trạng thái} = \"Đã giao\"). Hàm: SUM, COUNT, AVG, MIN, MAX, IF, AND, OR, NOT, ROUND, ABS, TODAY, ISBLANK. Nối chữ bằng &"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "result": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "number",
+                            "money",
+                            "text",
+                            "date",
+                            "check"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "samples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "result",
+                    "samples"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tables/{tableId}/formula/columns": {
+      "get": {
+        "operationId": "fields.formulaColumns",
+        "summary": "Các cột đưa vào công thức được, gồm cả cột của những bảng đang liên kết",
+        "tags": [
+          "fields"
+        ],
+        "x-permission": "data.build",
+        "parameters": [
+          {
+            "name": "tableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "fieldId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "description": "Viết trong {…}"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "number",
+                              "money",
+                              "select",
+                              "person",
+                              "date",
+                              "link",
+                              "check",
+                              "phone",
+                              "file",
+                              "image",
+                              "images",
+                              "auto",
+                              "formula"
+                            ]
+                          },
+                          "table": {
+                            "description": "Tên đường đi sang bảng khác, trống là cột của bảng này",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "many": {
+                            "type": "boolean",
+                            "description": "Nối tới nhiều dòng nên phải nằm trong SUM, COUNT…"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type",
+                          "table",
+                          "many"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
                   ],
                   "additionalProperties": false
                 }

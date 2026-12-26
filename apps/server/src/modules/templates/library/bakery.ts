@@ -321,4 +321,16 @@ export const bakery: Template = {
       ],
     },
   ],
+  formulas: [
+    {
+      table: PRODUCT,
+      name: 'Lãi bán lẻ|Retail margin',
+      formula: '{Giá lẻ} - {Giá vốn}|{Retail price} - {Cost}',
+    },
+    {
+      table: MATERIAL,
+      name: 'Cần nhập thêm|To reorder',
+      formula: 'MAX({Mức tối thiểu} - {Tồn kho}, 0)|MAX({Minimum} - {In stock}, 0)',
+    },
+  ],
 }

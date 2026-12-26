@@ -1,5 +1,6 @@
 import { cellText, filesOf, isOverdue } from '@simple/chat-core'
 import type { Field, Table, TableRecord } from '@simple/contracts'
+import { kindOf } from '@simple/contracts/table-values'
 import { cx, Icon } from '@simple/ui-web'
 import { type DragEvent, memo } from 'react'
 import { Link } from 'react-router'
@@ -54,8 +55,8 @@ export const RecordCard = memo(function RecordCard(props: {
           <span className="text-muted" title={field.name}>
             <Icon name={TYPE_ICONS[field.type]} size={16} />
           </span>
-          <span className={cx('flex min-w-0', field.type !== 'number' && 'flex-1')}>
-            {field.type === 'check' ? (
+          <span className={cx('flex min-w-0', kindOf(field) !== 'number' && 'flex-1')}>
+            {kindOf(field) === 'check' ? (
               <span title={field.name} className="truncate">
                 {field.name}
               </span>
@@ -67,7 +68,7 @@ export const RecordCard = memo(function RecordCard(props: {
               />
             )}
           </span>
-          {field.type === 'number' && (
+          {kindOf(field) === 'number' && (
             <span className="max-w-1/2 truncate text-[13px] text-muted">{field.name}</span>
           )}
         </span>

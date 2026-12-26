@@ -215,4 +215,17 @@ export const b2b: Template = {
       ],
     },
   ],
+  formulas: [
+    {
+      table: 'Hợp đồng|Contracts',
+      name: 'Đã thu|Collected',
+      formula:
+        'SUM({Thu tiền.Số tiền}, {Thu tiền.Trạng thái} = "Đã thu")|SUM({Payments.Amount}, {Payments.Status} = "Paid")',
+    },
+    {
+      table: 'Hợp đồng|Contracts',
+      name: 'Còn phải thu|Outstanding',
+      formula: '{Giá trị} - {Đã thu}|{Value} - {Collected}',
+    },
+  ],
 }
