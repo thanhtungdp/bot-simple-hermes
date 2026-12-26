@@ -28,7 +28,7 @@ export function GroupsCard({
     const extra = both.flatMap(({ agentIds }) => agentIds)
     const all = granted.includes('agents.manage')
     return {
-      permissions: ['chat.read', 'chat.write', ...new Set(granted)],
+      permissions: ['chat.read', 'chat.write', 'data.read', 'data.write', ...new Set(granted)],
       agentIds: granted.includes('agents.use')
         ? agents
             .filter(({ id, access }) => all || access === 'everyone' || extra.includes(id))

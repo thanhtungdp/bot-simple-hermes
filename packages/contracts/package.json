@@ -1,13 +1,14 @@
 {
   "name": "@simple/contracts",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./file-groups": "./src/file-groups.ts",
     "./limits": "./src/limits.ts",
-    "./mentions": "./src/mentions.ts"
+    "./mentions": "./src/mentions.ts",
+    "./table-values": "./src/table-values.ts"
   },
   "scripts": {
     "typecheck": "tsc"

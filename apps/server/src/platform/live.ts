@@ -18,6 +18,8 @@ export type LiveNotice =
   | { type: 'approvals' }
   /** Danh sách cuộc trò chuyện của những người này vừa đổi. */
   | { type: 'conversations'; userIds: string[] }
+  | { type: 'records'; baseId: string; tableId: string; ids: string[] | null }
+  | { type: 'tables' }
   /** Quyền hoặc trạng thái tài khoản vừa đổi, các màn hình đang mở phải kiểm tra lại. */
   | { type: 'access'; userId: string }
 

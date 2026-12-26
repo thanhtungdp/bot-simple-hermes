@@ -20,6 +20,7 @@ export function createHub() {
         if (set.size === 0) byUser.delete(connection.userId)
       }
     },
+    users: () => [...byUser.keys()],
     isEmpty: () => byUser.size === 0,
     publish(userIds: Iterable<string>, message: LiveMessage) {
       const data = JSON.stringify(message)

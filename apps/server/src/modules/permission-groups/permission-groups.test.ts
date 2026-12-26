@@ -60,6 +60,8 @@ it('quyền được cộng từ các nhóm, có hiệu lực ngay, và mất kh
     'chat.write',
     'channels.create',
     'agents.use',
+    'data.read',
+    'data.write',
   ])
   const { body } = await create(owner, ['approvals.decide'])
   const { body: account } = await assign(owner, mai, [body.id])

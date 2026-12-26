@@ -58,6 +58,7 @@ export class ChatEngine {
   readonly typing: Typing
   readonly trail: Trail
   readonly outbox: Outbox
+  private readonly dataListeners = new Set<(event: LiveMessage) => void>()
   private expiryTimer: ReturnType<typeof setInterval> | undefined
 
   constructor(
@@ -318,7 +319,16 @@ export class ChatEngine {
     this.store.setState(({ runs }) => ({ runs: withEntry(runs, id, items) }))
   }
 
+  /** Mục Dữ liệu có kho riêng, chỉ cần nghe chung một kết nối. */
+  onData(listener: (event: LiveMessage) => void): () => void {
+    this.dataListeners.add(listener)
+    return () => this.dataListeners.delete(listener)
+  }
+
   receive = (event: LiveMessage) => {
+    if (['records', 'tables', 'resync'].includes(event.type)) {
+      for (const listener of this.dataListeners) listener(event)
+    }
     if (event.type === 'resync') void this.sync()
     if (event.type === 'approvals') void this.guard(() => this.loadApprovals())
     if (event.type === 'conversations') void this.refreshChannels()

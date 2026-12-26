@@ -1,0 +1,277 @@
+import type { TableRows } from '@simple/chat-core'
+import type { Table, ViewConfig } from '@simple/contracts'
+import { Button, Icon, toast } from '@simple/ui-web'
+import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { useStore } from 'zustand'
+import { useLocale } from '../../../app/locale'
+import { isPicked } from '../cell-picker'
+import { ADD, HEAD, layoutColumns, NUMBER, ROW } from './geometry'
+import { GridFooter } from './grid-footer'
+import { GridHeader, type HeaderActions } from './grid-header'
+import { GridRow, type LeaveKey, type RowActions } from './grid-row'
+import { boxOf, moved, type Selection, single } from './selection'
+import { useClipboard } from './use-clipboard'
+import { useWindow } from './use-window'
+
+export interface GridProps {
+  table: Table
+  rows: TableRows
+  config: ViewConfig
+  editable: boolean
+  openedId: string | undefined
+  onOpen: (id: string) => void
+  onAddRow: () => void
+  header: HeaderActions
+}
+
+const cellAt = (target: EventTarget | null) => {
+  const cell = (target as Element | null)?.closest<HTMLElement>('[data-col]')
+  if (!cell) return undefined
+  return { row: Number(cell.dataset.row), col: Number(cell.dataset.col) }
+}
+
+/** Lưới kiểu ARIA: chỉ vẽ phần đang nhìn thấy nên không dùng thẻ `table`, và giữ tiêu điểm chung. */
+export function Grid(props: GridProps) {
+  const { t } = useLocale()
+  const { table, rows, config, editable, openedId, onOpen } = props
+  const state = useStore(rows.store)
+  const count = state.count ?? 0
+  const scroller = useRef<HTMLDivElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
+  const columns = useMemo(() => layoutColumns(table.fields, config), [table.fields, config])
+  // Thêm một hàng cho nút Thêm dòng.
+  const { range, height, place, reveal } = useWindow(scroller, layer, count + 1, columns)
+  const [selection, setSelection] = useState<Selection | null>(null)
+  const [editing, setEditing] = useState<'open' | 'fresh' | null>(null)
+  const box = selection && boxOf(selection)
+
+  useEffect(() => rows.show(range.from, Math.max(range.from, range.to)), [rows, range, count])
+
+  // Số dòng giờ trỏ vào dòng khác, giữ vùng chọn cũ là dễ xóa nhầm.
+  useEffect(() => {
+    setSelection(null)
+    setEditing(null)
+    reveal(0, 0)
+  }, [state.round])
+
+  const select = (next: Selection) => {
+    setSelection(next)
+    setEditing(null)
+    reveal(next.focus.row, next.focus.col)
+  }
+  const active = selection?.anchor
+  const activeField = active && columns.fields[active.col]
+  const activeRow = active && rows.rowAt(active.row)
+
+  const startEditing = (mode: 'open' | 'fresh') => {
+    if (!activeField || !activeRow) return
+    if (!editable) return toast(t('data.readOnly'))
+    if (activeField.type === 'check') {
+      const next = activeRow.fields[activeField.id] !== true
+      return void rows.edit(activeRow, { [activeField.id]: next })
+    }
+    // Vẽ ngay để chữ đang gõ rơi thẳng vào ô nhập.
+    flushSync(() => setEditing(mode))
+  }
+
+  const clear = async () => {
+    if (!box || !editable) return
+    const fields = columns.fields.slice(box.left, box.right + 1)
+    const empty = Object.fromEntries(
+      fields.map(({ id, type }) => [id, type === 'check' ? false : null]),
+    )
+    if (box.top === box.bottom && activeRow) return void rows.edit(activeRow, empty)
+    const old = await rows.read(box.top, box.bottom)
+    const edits = old.map(({ id }) => ({ id, fields: empty }))
+    await rows.paste(edits, [], old).catch(() => toast(t('error.unexpected')))
+  }
+
+  // Các dòng được nhớ lại giữa những lần vẽ, nên hàm truyền xuống phải giữ nguyên.
+  const latest = useRef({ select, selection, columns, count })
+  latest.current = { select, selection, columns, count }
+  const actions = useMemo<RowActions>(
+    () => ({
+      save: (row, field, value) => void rows.edit(row, { [field.id]: value }),
+      leave: (key: LeaveKey, shift) => {
+        setEditing(null)
+        if (key === 'blur') return
+        scroller.current?.focus({ preventScroll: true })
+        const now = latest.current
+        if (key === 'Escape' || !now.selection) return
+        const next = moved(
+          single(now.selection.anchor.row, now.selection.anchor.col),
+          {
+            key: key === 'Enter' ? (shift ? 'ArrowUp' : 'ArrowDown') : 'Tab',
+            shift: key === 'Tab' && shift,
+            far: false,
+          },
+          { rows: now.count, cols: now.columns.fields.length },
+        )
+        if (next) now.select(next)
+      },
+    }),
+    [rows],
+  )
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.target !== scroller.current) return
+    const far = event.ctrlKey || event.metaKey
+    if (far && event.key.toLowerCase() === 'z' && !event.shiftKey) {
+      event.preventDefault()
+      return void rows.undo()
+    }
+    if (!selection || count === 0) return
+    const next = moved(
+      selection,
+      { key: event.key, shift: event.shiftKey, far },
+      { rows: count, cols: columns.fields.length },
+    )
+    if (next) {
+      event.preventDefault()
+      return select(next)
+    }
+    if (far || event.altKey) return
+    if (event.key === ' ') {
+      event.preventDefault()
+      if (activeField?.type === 'check') startEditing('open')
+      else if (activeRow) onOpen(activeRow.id)
+    } else if (event.key === 'Enter' || event.key === 'F2') {
+      event.preventDefault()
+      startEditing('open')
+    } else if (event.key === 'Escape') setSelection(null)
+    else if (event.key === 'Delete' || event.key === 'Backspace') void clear()
+    else if (event.key.length === 1 || event.key === 'Process') {
+      if (activeField?.type === 'check') return
+      if (activeField && isPicked(activeField)) event.preventDefault()
+      startEditing('fresh')
+    }
+  }
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0) return
+    const target = event.target as Element
+    if (target.closest('input')) return
+    const cell = cellAt(target)
+    if (!cell) return
+    event.preventDefault()
+    scroller.current?.focus({ preventScroll: true })
+    if (event.shiftKey && selection) return select({ anchor: selection.anchor, focus: cell })
+    const again = active?.row === cell.row && active.col === cell.col
+    const field = columns.fields[cell.col]
+    // Ô đánh dấu thì bấm một lần là đổi, ô chọn từ danh sách thì bấm lần hai là mở.
+    if (again && field && (isPicked(field) || field.type === 'check')) return startEditing('open')
+    select(single(cell.row, cell.col))
+  }
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.buttons !== 1 || !selection || editing || event.pointerType === 'touch') return
+    const cell = cellAt(event.target)
+    if (!cell || (cell.row === selection.focus.row && cell.col === selection.focus.col)) return
+    setSelection({ anchor: selection.anchor, focus: cell })
+  }
+  const { onCopy, onPaste } = useClipboard({
+    rows,
+    fields: columns.fields,
+    selection,
+    editable,
+    onPasted: setSelection,
+  })
+
+  const picked = box ? box.bottom - box.top + 1 : 0
+  const removePicked = async () => {
+    if (!box) return
+    const ids = (await rows.read(box.top, box.bottom)).map(({ id }) => id)
+    if (await rows.remove(ids)) {
+      setSelection(null)
+      toast(t('data.rowsDeleted', { count: ids.length }))
+    }
+  }
+  const lines: number[] = []
+  for (let row = range.from; row <= Math.min(range.to, count - 1); row += 1) lines.push(row)
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        ref={scroller}
+        role="grid"
+        tabIndex={0}
+        aria-label={table.name}
+        aria-rowcount={count + 1}
+        aria-colcount={columns.fields.length + 1}
+        onScroll={place}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onDoubleClick={(event) => cellAt(event.target) && startEditing('open')}
+        onClick={(event) => {
+          const button = (event.target as Element).closest<HTMLElement>('[data-open]')
+          const record = button && rows.rowAt(Number(button.dataset.open))
+          if (record) onOpen(record.id)
+        }}
+        onCopy={onCopy}
+        onPaste={onPaste}
+        className="min-h-0 flex-1 overflow-auto overscroll-contain border-t border-line outline-none select-none"
+      >
+        <GridHeader
+          columns={columns}
+          left={range.left}
+          right={range.right}
+          actions={props.header}
+        />
+        <div
+          className="relative overflow-clip"
+          style={{
+            height: height - HEAD,
+            width: NUMBER + columns.total + ADD,
+            overflowX: 'visible',
+          }}
+        >
+          <div ref={layer} className="absolute top-0 left-0">
+            {lines.map((row) => {
+              const record = rows.rowAt(row)
+              const inside = box && row >= box.top && row <= box.bottom
+              return (
+                <GridRow
+                  key={row}
+                  index={row}
+                  top={(row - range.base) * ROW}
+                  record={record}
+                  columns={columns}
+                  fields={table.fields}
+                  left={range.left}
+                  right={range.right}
+                  active={active?.row === row ? active.col : -1}
+                  from={inside ? box.left : -1}
+                  to={inside ? box.right : -2}
+                  editing={active?.row === row ? editing : null}
+                  opened={Boolean(record && record.id === openedId)}
+                  openLabel={t('data.openRow')}
+                  actions={actions}
+                />
+              )
+            })}
+            {range.to >= count && state.count !== null && editable && (
+              <button
+                type="button"
+                onClick={props.onAddRow}
+                className="absolute left-0 flex items-center gap-2 px-5 text-muted hover:text-ink"
+                style={{ top: (count - range.base) * ROW, height: ROW }}
+              >
+                <Icon name="plus" size={18} />
+                <span className="whitespace-nowrap">{t('data.addRow')}</span>
+              </button>
+            )}
+          </div>
+        </div>
+        <GridFooter columns={columns} left={range.left} right={range.right} state={state} />
+      </div>
+      {picked > 1 && editable && (
+        <div className="absolute inset-x-0 bottom-16 z-30 mx-auto flex w-fit animate-pop items-center gap-2 rounded-full border border-line bg-surface py-1 pr-1 pl-5 shadow-pop">
+          <span className="font-semibold">{t('data.rowsPicked', { count: picked })}</span>
+          <Button variant="quiet" className="text-danger" onClick={() => void removePicked()}>
+            {t('data.deleteRows')}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

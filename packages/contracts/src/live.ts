@@ -28,6 +28,10 @@ export type LiveMessage =
   | { type: 'conversations' }
   /** Danh sách lệnh chờ quản trị duyệt vừa đổi. */
   | { type: 'approvals' }
+  /** Dòng của một bảng vừa đổi. `ids` trống nghĩa là đổi nhiều, cần tải lại phần đang xem. */
+  | { type: 'records'; tableId: string; ids: string[] | null }
+  /** Bộ dữ liệu, bảng, cột, cách xem hoặc quyền vừa đổi. */
+  | { type: 'tables' }
   /** Vai trò hoặc quyền của chính người này vừa đổi. */
   | { type: 'me' }
   /** Nhịp đều đặn để app biết kết nối còn sống. */

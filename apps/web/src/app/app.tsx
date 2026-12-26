@@ -18,6 +18,7 @@ import { Shell } from './shell'
 import { isDark } from './use-dark'
 
 const WelcomePage = lazy(() => import('../features/setup/welcome-page'))
+const DataPage = lazy(() => import('../features/data/data-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
 
 applyTheme(themeById(undefined, isDark()))
@@ -67,6 +68,8 @@ export function App() {
                       <Route path="/c/:id" element={<ChatPage />} />
                       <Route path="/c/:id/t/:threadId" element={<ChatPage />} />
                       <Route path="/c/:id/topic/:topicId" element={<ChatPage />} />
+                      <Route path="/data/:tableId?" element={<DataPage />} />
+                      <Route path="/data/:tableId/r/:recordId" element={<DataPage />} />
                       <Route path="/files" element={<FilesPage />} />
                       <Route path="/approvals" element={<ApprovalsPage />} />
                       <Route path="/settings/:tab?" element={<SettingsPage />} />

@@ -1,0 +1,94 @@
+import type {
+  Base,
+  BaseAccess,
+  BaseSharing,
+  CellInput,
+  Field,
+  FieldType,
+  NewChoice,
+  NewField,
+  RecordChange,
+  RecordPage,
+  RecordQuery,
+  RecordSummary,
+  RecordSummaryQuery,
+  RelatedGroup,
+  Table,
+  TableRecord,
+  TrashItem,
+  View,
+  ViewConfig,
+} from '@simple/contracts'
+import { request } from '../api'
+
+type List<T> = { items: T[] }
+export interface RecordWrite {
+  id: string
+  fields: Record<string, CellInput>
+}
+export interface FieldChange {
+  name?: string
+  type?: FieldType
+  choices?: NewChoice[]
+  due?: boolean
+  position?: number
+  acceptLoss?: boolean
+}
+
+export const dataApi = {
+  bases: () => request<List<Base>>('GET', '/v1/bases'),
+  createBase: (name: string) => request<Base>('POST', '/v1/bases', { name }),
+  updateBase: (id: string, name: string) => request<Base>('PATCH', `/v1/bases/${id}`, { name }),
+  deleteBase: (id: string) => request('DELETE', `/v1/bases/${id}`),
+  baseAccess: (id: string) => request<BaseSharing>('GET', `/v1/bases/${id}/access`),
+  setBaseAccess: (id: string, access: Partial<BaseAccess>) =>
+    request<BaseSharing>('PATCH', `/v1/bases/${id}/access`, access),
+
+  table: (id: string) => request<Table>('GET', `/v1/tables/${id}`),
+  createTable: (baseId: string, body: { name: string; fields?: NewField[]; viewName: string }) =>
+    request<Table>('POST', `/v1/bases/${baseId}/tables`, body),
+  updateTable: (id: string, change: { name?: string; position?: number }) =>
+    request<Table>('PATCH', `/v1/tables/${id}`, change),
+  deleteTable: (id: string) => request('DELETE', `/v1/tables/${id}`),
+
+  createField: (tableId: string, field: NewField) =>
+    request<Field>('POST', `/v1/tables/${tableId}/fields`, field),
+  updateField: (id: string, change: FieldChange) =>
+    request<Field>('PATCH', `/v1/fields/${id}`, change),
+  deleteField: (id: string) => request('DELETE', `/v1/fields/${id}`),
+
+  createView: (tableId: string, name: string, config: Partial<ViewConfig>) =>
+    request<View>('POST', `/v1/tables/${tableId}/views`, { name, config }),
+  updateView: (id: string, change: { name?: string; config?: Partial<ViewConfig> }) =>
+    request<View>('PATCH', `/v1/views/${id}`, change),
+  deleteView: (id: string) => request('DELETE', `/v1/views/${id}`),
+
+  query: ({ tableId, ...body }: RecordQuery) =>
+    request<RecordPage>('POST', `/v1/tables/${tableId}/query`, body),
+  summary: ({ tableId, ...body }: RecordSummaryQuery) =>
+    request<RecordSummary>('POST', `/v1/tables/${tableId}/summary`, body),
+  record: (tableId: string, id: string) =>
+    request<TableRecord>('GET', `/v1/tables/${tableId}/records/${id}`),
+  history: (tableId: string, id: string, before?: string) =>
+    request<List<RecordChange>>(
+      'GET',
+      `/v1/tables/${tableId}/records/${id}/history${before ? `?before=${before}` : ''}`,
+    ),
+  related: (tableId: string, id: string) =>
+    request<{ groups: RelatedGroup[] }>('GET', `/v1/tables/${tableId}/records/${id}/related`),
+  createRecords: (tableId: string, records: RecordWrite['fields'][]) =>
+    request<List<TableRecord>>('POST', `/v1/tables/${tableId}/records`, { records }),
+  updateRecords: (tableId: string, records: RecordWrite[]) =>
+    request<List<TableRecord>>('PATCH', `/v1/tables/${tableId}/records`, { records }),
+  deleteRecords: (tableId: string, ids: string[]) =>
+    request<{ ids: string[] }>('POST', `/v1/tables/${tableId}/records/delete`, { ids }),
+  restoreRecords: (tableId: string, ids: string[]) =>
+    request<{ ids: string[] }>('POST', `/v1/tables/${tableId}/records/restore`, { ids }),
+
+  trash: () => request<List<TrashItem>>('GET', '/v1/data-trash'),
+  restore: ({ kind, id, tableId }: TrashItem) => {
+    if (kind === 'record') return dataApi.restoreRecords(tableId ?? '', [id])
+    return request('POST', `/v1/${kind}s/${id}/restore`, {})
+  },
+}
+export type DataApi = typeof dataApi

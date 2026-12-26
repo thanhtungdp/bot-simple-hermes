@@ -72,13 +72,18 @@ const NAMES = {
   clock: 'clock-circle',
   eye: 'eye',
   eyeOff: 'eye-off',
+  table: 'table',
+  tune: 'tuning-2',
+  filter: 'filter',
+  sort: 'sort-vertical',
+  undo: 'undo-left',
 }
 /** Chuông tắt của Solar là chữ z nhỏ, ở cỡ 14 không đọc được, nên gạch chéo như các icon tắt khác. */
 const SLASHED = ['bellOff']
 /** Luôn tô kín: nút điều khiển và dấu ba chấm, vẽ nét thì khó nhận ra lúc nhỏ. */
 const ALWAYS_SOLID = ['stop', 'play', 'pause', 'more', 'hangUp']
 /** Có thêm bản tô kín cho mục đang mở. */
-const WHEN_ACTIVE = ['chat', 'folder', 'shield', 'settings']
+const WHEN_ACTIVE = ['chat', 'table', 'folder', 'shield', 'settings']
 /** Thanh tab của iPhone là thanh gốc, chỉ nhận ảnh. */
 const IPHONE_TABS = ['chat', 'folder', 'settings']
 

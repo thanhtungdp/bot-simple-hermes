@@ -1,0 +1,233 @@
+import type { DataLevel, Field, FieldType, NewChoice, NewField, View } from '@simple/contracts'
+import { CHOICE_COLORS, type ChoiceColor, foldText, MAX_FIELDS } from '@simple/contracts'
+import { dataFields, dataTables, dataViews, type FieldOptions, type Tx, uuidv7 } from '@simple/db'
+import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
+import { AppError, notFound } from '../../kernel/errors'
+import type { Principal } from '../../kernel/principal'
+import { requireBase } from './access'
+import type { StoredField } from './columns'
+import { addColumn, createStore } from './store'
+
+export type TableRow = typeof dataTables.$inferSelect
+type FieldRow = typeof dataFields.$inferSelect
+
+export const toField = (row: FieldRow): StoredField => ({
+  id: row.id,
+  tableId: row.tableId,
+  name: row.name,
+  type: row.type as FieldType,
+  choices: (row.options.choices ?? []) as Field['choices'],
+  linkTableId: row.options.linkTableId ?? null,
+  due: row.options.due ?? false,
+  position: row.position,
+  column: row.column,
+})
+
+export const toView = (row: typeof dataViews.$inferSelect): View => ({
+  id: row.id,
+  tableId: row.tableId,
+  name: row.name,
+  type: 'grid',
+  config: row.config as View['config'],
+  position: row.position,
+})
+
+/** Bỏ phần chỉ máy chủ cần biết. */
+export const publicField = ({ column: _, ...field }: StoredField): Field => field
+
+export async function findFields(tx: Tx, tableIds: readonly string[]): Promise<StoredField[]> {
+  if (tableIds.length === 0) return []
+  const rows = await tx
+    .select()
+    .from(dataFields)
+    .where(and(inArray(dataFields.tableId, [...tableIds]), isNull(dataFields.deletedAt)))
+    .orderBy(asc(dataFields.position), asc(dataFields.id))
+  return rows.map(toField)
+}
+
+export const findViews = async (tx: Tx, tableId: string): Promise<View[]> =>
+  (
+    await tx
+      .select()
+      .from(dataViews)
+      .where(eq(dataViews.tableId, tableId))
+      .orderBy(asc(dataViews.position), asc(dataViews.id))
+  ).map(toView)
+
+/**
+ * Ghi dòng thì giữ khóa chung, sửa cột thì giữ khóa riêng. Nhờ vậy không ai ghi vào một cột đang
+ * được đổi kiểu, còn nhiều người ghi dòng cùng lúc thì không phải chờ nhau.
+ */
+export const lockTable = (tx: Tx, tableId: string, mode: 'write' | 'alter') =>
+  tx.execute(
+    mode === 'alter'
+      ? sql`select pg_advisory_xact_lock(hashtextextended(${tableId}, 727))`
+      : sql`select pg_advisory_xact_lock_shared(hashtextextended(${tableId}, 727))`,
+  )
+
+export interface LoadedTable extends TableRow {
+  level: DataLevel
+  baseName: string
+  fields: StoredField[]
+  /** Cột đầu tiên, dùng làm tên của dòng. */
+  primary: StoredField
+}
+
+/** Mở một bảng sau khi đã kiểm tra quyền trên bộ dữ liệu chứa nó. */
+export async function loadTable(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  { need = 'read', lock }: { need?: DataLevel; lock?: 'write' | 'alter' } = {},
+): Promise<LoadedTable> {
+  if (lock) await lockTable(tx, id, lock)
+  const [row] = await tx
+    .select()
+    .from(dataTables)
+    .where(and(eq(dataTables.id, id), isNull(dataTables.deletedAt)))
+  if (!row) throw notFound('bảng')
+  const base = await requireBase(tx, principal, row.baseId, need).catch((error) => {
+    throw error instanceof AppError && error.code === 'not_found' ? notFound('bảng') : error
+  })
+  const fields = await findFields(tx, [id])
+  const [primary] = fields
+  if (!primary) throw new Error(`Bảng ${id} không có cột nào`)
+  return { ...row, level: base.level, baseName: base.name, fields, primary }
+}
+
+/** Tìm cột theo mã hoặc theo tên, không phân biệt hoa thường và dấu khi chỉ có một cột khớp. */
+export function findField(fields: readonly StoredField[], ref: string): StoredField {
+  const exact = fields.find(({ id, name }) => id === ref || name === ref)
+  if (exact) return exact
+  const close = fields.filter(({ name }) => foldText(name) === foldText(ref))
+  if (close.length === 1 && close[0]) return close[0]
+  const names = fields.map(({ name }) => name).join(', ')
+  throw new AppError('bad_request', `Không có cột "${ref}". Các cột đang có: ${names}`)
+}
+
+export const makeChoices = (choices: readonly NewChoice[], from = 0): Field['choices'] => {
+  const seen = new Set<string>()
+  for (const { name } of choices) {
+    if (seen.has(foldText(name))) throw new AppError('bad_request', `Lựa chọn "${name}" bị trùng`)
+    seen.add(foldText(name))
+  }
+  return choices.map(({ id, name, color, done }, index) => ({
+    id: id ?? uuidv7(),
+    name,
+    color: color ?? (CHOICE_COLORS[(from + index + 1) % CHOICE_COLORS.length] as ChoiceColor),
+    done: done ?? false,
+  }))
+}
+
+/** Loại dùng làm tên dòng được. */
+const PRIMARY_TYPES: readonly FieldType[] = ['text', 'number', 'date', 'phone']
+
+export function assertPrimary(type: FieldType) {
+  if (PRIMARY_TYPES.includes(type)) return
+  throw new AppError('bad_request', 'Cột đầu tiên phải là chữ, số, ngày hoặc điện thoại')
+}
+
+export async function assertFieldName(tx: Tx, tableId: string, name: string, except?: string) {
+  const taken = (await findFields(tx, [tableId])).find(
+    (field) => field.id !== except && field.name.toLowerCase() === name.toLowerCase(),
+  )
+  if (taken) throw new AppError('conflict', `Bảng đã có cột ${name}`)
+}
+
+/** Phần riêng của từng loại cột. Bảng được liên kết phải là bảng mà người gọi xem được. */
+export async function optionsFor(tx: Tx, principal: Principal, field: NewField) {
+  const options: FieldOptions = {}
+  if (field.type === 'select') options.choices = makeChoices(field.choices ?? [])
+  if (field.type === 'date') options.due = field.due ?? false
+  if (field.type === 'link') {
+    if (!field.linkTableId) throw new AppError('bad_request', 'Chọn bảng cần liên kết')
+    options.linkTableId = (await loadTable(tx, principal, field.linkTableId)).id
+  }
+  return options
+}
+
+export async function insertField(
+  tx: Tx,
+  principal: Principal,
+  tableId: string,
+  field: NewField,
+): Promise<StoredField> {
+  await assertFieldName(tx, tableId, field.name)
+  const [last] = await tx
+    .select({ position: max(dataFields.position) })
+    .from(dataFields)
+    .where(eq(dataFields.tableId, tableId))
+  const position = (last?.position ?? -1) + 1
+  if ((await findFields(tx, [tableId])).length >= MAX_FIELDS) {
+    throw new AppError('bad_request', `Mỗi bảng có nhiều nhất ${MAX_FIELDS} cột`)
+  }
+  if (position === 0) assertPrimary(field.type)
+  const options = await optionsFor(tx, principal, field)
+  const column = await addColumn(tx, tableId, field.type)
+  const [row] = await tx
+    .insert(dataFields)
+    .values({ tableId, name: field.name, type: field.type, column, options, position })
+    .returning()
+  if (!row) throw new Error('Không tạo được cột')
+  return toField(row)
+}
+
+export const EMPTY_VIEW: View['config'] = {
+  filter: { match: 'all', conditions: [] },
+  sorts: [],
+  hidden: [],
+  widths: {},
+}
+
+export async function insertView(
+  tx: Tx,
+  values: { tableId: string; name: string; config?: View['config'] },
+) {
+  const [last] = await tx
+    .select({ position: max(dataViews.position) })
+    .from(dataViews)
+    .where(eq(dataViews.tableId, values.tableId))
+  const [row] = await tx
+    .insert(dataViews)
+    .values({ config: EMPTY_VIEW, ...values, type: 'grid', position: (last?.position ?? -1) + 1 })
+    .returning()
+  if (!row) throw new Error('Không tạo được cách xem')
+  return toView(row)
+}
+
+export async function insertTable(
+  tx: Tx,
+  principal: Principal,
+  values: { baseId: string; name: string; viewName: string; fields: readonly NewField[] },
+): Promise<string> {
+  const { baseId, name, fields, viewName } = values
+  const [last] = await tx
+    .select({ position: max(dataTables.position) })
+    .from(dataTables)
+    .where(eq(dataTables.baseId, baseId))
+  const [row] = await tx
+    .insert(dataTables)
+    .values({ baseId, name, position: (last?.position ?? -1) + 1, createdBy: principal.userId })
+    .returning({ id: dataTables.id })
+  if (!row) throw new Error('Không tạo được bảng')
+  await createStore(tx, row.id)
+  for (const field of fields) await insertField(tx, principal, row.id, field)
+  await insertView(tx, { tableId: row.id, name: viewName })
+  return row.id
+}
+
+export const findTables = (tx: Tx, baseIds: readonly string[]) =>
+  baseIds.length === 0
+    ? Promise.resolve([] as TableRow[])
+    : tx
+        .select()
+        .from(dataTables)
+        .where(and(inArray(dataTables.baseId, [...baseIds]), isNull(dataTables.deletedAt)))
+        .orderBy(asc(dataTables.position), asc(dataTables.id))
+
+export async function assertTableName(tx: Tx, baseId: string, name: string, except?: string) {
+  const rows = await findTables(tx, [baseId])
+  if (rows.some((row) => row.id !== except && foldText(row.name) === foldText(name))) {
+    throw new AppError('conflict', `Đã có bảng tên ${name}`)
+  }
+}

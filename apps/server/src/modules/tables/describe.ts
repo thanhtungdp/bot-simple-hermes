@@ -1,0 +1,49 @@
+import type { Base, Table } from '@simple/contracts'
+import type { Tx } from '@simple/db'
+import type { Principal } from '../../kernel/principal'
+import type { BaseRow } from './access'
+import { countRows } from './store'
+import { findTables, findViews, loadTable, publicField } from './tables.repo'
+
+export async function describeBases(
+  tx: Tx,
+  bases: readonly (BaseRow & { level: Base['level'] })[],
+): Promise<Base[]> {
+  const tables = await findTables(
+    tx,
+    bases.map(({ id }) => id),
+  )
+  const counts = await countRows(
+    tx,
+    tables.map(({ id }) => id),
+  )
+  return bases.map(({ id, name, level }) => ({
+    id,
+    name,
+    level,
+    tables: tables
+      .filter(({ baseId }) => baseId === id)
+      .map((table) => ({
+        id: table.id,
+        baseId: id,
+        name: table.name,
+        position: table.position,
+        count: counts.get(table.id) ?? 0,
+      })),
+  }))
+}
+
+export async function describeTable(tx: Tx, principal: Principal, id: string): Promise<Table> {
+  const table = await loadTable(tx, principal, id)
+  const counts = await countRows(tx, [id])
+  return {
+    id,
+    baseId: table.baseId,
+    name: table.name,
+    position: table.position,
+    count: counts.get(id) ?? 0,
+    level: table.level,
+    fields: table.fields.map(publicField),
+    views: await findViews(tx, id),
+  }
+}

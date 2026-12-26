@@ -1,0 +1,100 @@
+/** Đọc và viết giá trị ô, dùng chung cho máy chủ và web. Không cần zod để app tải nhẹ. */
+
+export const FIELD_TYPES = [
+  'text',
+  'number',
+  'money',
+  'select',
+  'person',
+  'date',
+  'link',
+  'check',
+  'phone',
+] as const
+export type FieldType = (typeof FIELD_TYPES)[number]
+
+export const MAX_CELL_LENGTH = 10_000
+export const MAX_RECORDS_PER_CALL = 500
+export const MAX_PAGE = 200
+export const MAX_FIELDS = 200
+export const MAX_CONDITIONS = 20
+export const CHOICE_COLORS = [
+  'gray',
+  'blue',
+  'green',
+  'yellow',
+  'red',
+  'purple',
+  'teal',
+  'pink',
+] as const
+export type ChoiceColor = (typeof CHOICE_COLORS)[number]
+
+/** Bỏ dấu và chữ hoa, để so tên cột, tên lựa chọn mà không phải gõ đúng từng dấu. */
+export const foldText = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replaceAll('đ', 'd')
+
+const UNITS: Record<string, number> = {
+  ty: 1e9,
+  trieu: 1e6,
+  tr: 1e6,
+  nghin: 1e3,
+  ngan: 1e3,
+  k: 1e3,
+}
+
+/** Đổi dấu phân cách về dạng số của máy: `1.250.000,5` và `1,250,000.5` là một. */
+function plainNumber(text: string, whole: boolean): string {
+  const lastDot = text.lastIndexOf('.')
+  const lastComma = text.lastIndexOf(',')
+  if (lastDot >= 0 && lastComma >= 0) {
+    return lastDot > lastComma
+      ? text.replaceAll(',', '')
+      : text.replaceAll('.', '').replace(',', '.')
+  }
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(text)) return text.replaceAll('.', '')
+  if (/^-?\d{1,3}(,\d{3}){2,}$/.test(text)) return text.replaceAll(',', '')
+  if (whole && /^-?\d{1,3},\d{3}$/.test(text)) return text.replace(',', '')
+  return text.replace(',', '.')
+}
+
+/** Hiểu cách viết thường ngày: `12.500.000`, `12,5 triệu`, `90k`, `1.200 đ`. Không đọc được thì `null`. */
+export function parseNumber(text: string, whole = false): number | null {
+  const compact = foldText(text).replace(/\s|₫|vnd|dong|usd|\$/g, '')
+  const [, body = '', unit = ''] = /^(-?[\d.,]+)([a-z]*)$/.exec(compact) ?? []
+  if (!body || (unit && unit !== 'd' && !(unit in UNITS))) return null
+  const scaled = Boolean(unit && unit !== 'd')
+  const value = Number(scaled ? body.replace(',', '.') : plainNumber(body, whole))
+  if (!Number.isFinite(value)) return null
+  return scaled ? Math.round(value * (UNITS[unit] ?? 1)) : value
+}
+
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** Nhận `2026-12-31`, `31/12/2026`, `31-12-26`. Trả về dạng ISO, ngày không có thật thì `null`. */
+export function parseDate(text: string): string | null {
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T ])/.exec(text.trim())
+  const local = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})$/.exec(text.trim())
+  if (!iso && !local) return null
+  const [year, month, day] = iso
+    ? [Number(iso[1]), Number(iso[2]), Number(iso[3])]
+    : [Number(local?.[3]), Number(local?.[2]), Number(local?.[1])]
+  const full = year < 100 ? 2000 + year : year
+  const date = new Date(Date.UTC(full, month - 1, day))
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || full < 1000) return null
+  return `${full}-${pad(month)}-${pad(day)}`
+}
+
+export const parseCheck = (text: string) =>
+  ['1', 'true', 'x', 'co', 'yes', 'y', 'v', '✓', '✔'].includes(foldText(text))
+
+/** `2026-12-31` thành `31/12/2026`. */
+export const formatDate = (iso: string) => iso.split('-').reverse().join('/')
+
+export const formatNumber = (value: number, locale: 'vi' | 'en' = 'vi') =>
+  value.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US', { maximumFractionDigits: 10 })

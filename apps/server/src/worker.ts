@@ -12,6 +12,8 @@ const POLL_MS = 5_000
 const PUSH_MS = 1_000
 /** Nhắc hẹn và tin tự xóa không trễ quá chừng này. */
 const CLOCK_MS = 10_000
+/** Cách xem mới của bảng lớn được tăng tốc sau tối đa chừng này. */
+const TABLES_MS = 60_000
 const CLEANUP_MS = 3_600_000
 const MAINTENANCE_MS = 2_000
 const BEAT_MS = 20_000
@@ -26,6 +28,7 @@ const drain = () => run(jobs.drain)
 const clean = () => {
   run(() => cleanup(services.db, services.config))
   run(() => removeUnsentFiles(services))
+  run(() => jobs.emptyTrash())
 }
 const onError = (error: unknown) =>
   log.warn({ err: error }, 'Mất kết nối nghe sự kiện, đang nối lại')
@@ -39,12 +42,13 @@ const listeners = [
 const poll = setInterval(drain, POLL_MS)
 const pushTimer = setInterval(() => run(jobs.push), PUSH_MS)
 const clockTimer = setInterval(() => run(jobs.onTheClock), CLOCK_MS)
+const tableTimer = setInterval(() => run(jobs.tendTables), TABLES_MS)
 const cleanTimer = setInterval(clean, CLEANUP_MS)
 clean()
 
 /** Nghỉ hết việc nền. Dùng khi tắt Worker và trước khi thay dữ liệu bằng một bản sao lưu. */
 const stopWork = async () => {
-  for (const timer of [poll, pushTimer, clockTimer, cleanTimer]) clearInterval(timer)
+  for (const timer of [poll, pushTimer, clockTimer, tableTimer, cleanTimer]) clearInterval(timer)
   await Promise.all(listeners.map((listener) => listener.close()))
   await jobs.close()
 }

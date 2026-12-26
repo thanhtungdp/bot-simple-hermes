@@ -190,6 +190,13 @@
       "when": 1798264489562,
       "tag": "0026_pin_order",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798267691330,
+      "tag": "0027_data_tables",
+      "breakpoints": true
     }
   ]
 }

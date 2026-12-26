@@ -78,7 +78,7 @@ Want your brand colours? A theme is a short list of values. Start with [`package
 
 ## Every feature
 
-Version 0.17 works end to end, from install to finished file.
+Version 0.26 works end to end, from install to finished file.
 
 <details open>
 <summary><b>Working with bots</b></summary>
@@ -112,6 +112,20 @@ Version 0.17 works end to end, from install to finished file.
 | **Files**                   | Every photo, video, file and link from all your chats in one place. Search, open, and jump back to the message         |
 | **Reactions and search**    | React with an emoji, find any message with or without accents, jump straight to it                                     |
 | **Self-deleting messages**  | Clear a chat after 1, 7 or 90 days. Mute or pin any chat, just for you                                                 |
+
+</details>
+
+<details>
+<summary><b>Data tables</b></summary>
+
+|                            |                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Data tables**            | Bases, tables and nine column types: text, number, money, choice, person, date, link, checkbox, phone |
+| **Fast at a million rows** | Open, sort, filter and scroll a table of one million rows without waiting                             |
+| **Paste from Excel**       | Paste a sheet to create a table, or paste cells into the grid. Undo with Ctrl+Z                       |
+| **History and trash**      | See who changed which cell. Deleted rows, columns and tables stay in the trash for 30 days            |
+| **Who sees what**          | Share each base by permission group, and per bot                                                      |
+| **API and MCP for data**   | Everything above except sharing is open to your software, to Claude, and to your bots through MCP     |
 
 </details>
 
@@ -290,6 +304,8 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Pick a model for each bot
 - [x] Runs, tokens and cost for each bot
 - [x] Hermes setup guide with a prompt your own agent can follow
+- [x] Data tables built for a million rows, with API and MCP
+- [ ] Excel import, kanban, formulas and automations for data tables
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

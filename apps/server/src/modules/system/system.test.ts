@@ -7,6 +7,7 @@ import { runMigrations, users } from '@simple/db'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, expect, inject, it, vi } from 'vitest'
 import { createHarness, type Harness } from '../../../test/harness'
+import { createShop } from '../../../test/tables-kit'
 import { createBackup, listBackups } from './backup/backups'
 import { backupNight, createMaintenance } from './maintenance'
 import { readTask, writeTask } from './state-files'
@@ -66,6 +67,8 @@ it('sao lưu rồi khôi phục: tin, file và tài khoản quay về đúng lú
   const room = (await h.call(token, 'POST', '/v1/conversations', { title: 'Kho' })).body.id
   await send(room, 'trước khi sao lưu')
   await h.services.storage.put('files/giu-lai', Buffer.from('nội dung'), 10, 'text/plain')
+  const shop = await createShop(h, token)
+  await shop.add(shop.orders.id, [{ 'Mã đơn': 'DH-1', 'Giá trị': '2tr' }])
 
   const worker = maintain()
   await worker.tick()
@@ -75,6 +78,7 @@ it('sao lưu rồi khôi phục: tin, file và tài khoản quay về đúng lú
   expect(await listBackups(h.services.config)).toHaveLength(1)
 
   await send(room, 'sau khi sao lưu')
+  await shop.add(shop.orders.id, [{ 'Mã đơn': 'DH-2' }])
   await h.services.storage.delete('files/giu-lai')
   // Bản mới hơn có bảng mà bản sao lưu chưa biết.
   await h.services.db.execute('create table bang_moi (id int)')
@@ -93,6 +97,10 @@ it('sao lưu rồi khôi phục: tin, file và tài khoản quay về đúng lú
   const { items } = (await h.call(token, 'GET', `/v1/conversations/${room}/messages`)).body
   expect(items.map((item: { text: string }) => item.text)).toEqual(['trước khi sao lưu'])
   expect(await h.services.storage.get('files/giu-lai')).toBeDefined()
+  // Bảng người dùng tự tạo nằm ở schema riêng, cũng phải quay về và ghi tiếp được.
+  expect(await shop.names()).toEqual(['DH-1'])
+  await shop.add(shop.orders.id, [{ 'Mã đơn': 'DH-3' }])
+  expect(await shop.names({ search: 'dh-3' })).toEqual(['DH-3'])
   const extra = await h.services.db.execute(`select to_regclass('bang_moi') as found`)
   expect(extra.rows[0]?.found).toBeNull()
   expect((await listBackups(h.services.config)).map(({ reason }) => reason)).toEqual([

@@ -58,7 +58,10 @@ it('nhắn vào nhóm, báo cho cả nhóm, gửi lại cùng mã thì không tr
     { text: '**+5.000.000đ**  \nSố dư: 12.000.000đ', sender: { kind: 'agent', id: agentId } },
   ])
   await h.jobs.drain()
-  const told = (await h.services.db.select().from(pushQueue)).map(({ userId }) => userId)
+  // Việc còn chờ của file kiểm thử khác cũng được chạy ở đây, nên chỉ xét đúng tin này.
+  const [message] = await messagesOf(mai, room)
+  const queued = await h.services.db.select().from(pushQueue)
+  const told = queued.filter(({ refId }) => refId === message?.id).map(({ userId }) => userId)
   expect(new Set(told)).toEqual(new Set([owner.user.id, mai.user.id]))
 })
 

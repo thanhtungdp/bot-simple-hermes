@@ -52,7 +52,7 @@ export async function dumpDatabase(config: Config, file: string) {
 }
 
 /** Dọn sạch trước, vì bản đang chạy có thể có những bảng mà bản sao lưu chưa biết. */
-const BEGIN = `begin; drop schema if exists public, drizzle cascade; create schema public;\n`
+const BEGIN = `begin; drop schema if exists public, drizzle, data cascade; create schema public;\n`
 
 /** Thay toàn bộ dữ liệu trong một giao dịch: hoặc xong hết, hoặc còn nguyên như cũ. */
 export async function replaceDatabase(config: Config, file: string) {

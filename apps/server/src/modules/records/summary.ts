@@ -1,0 +1,91 @@
+import type { RecordSummary, RecordSummaryQuery, SummaryRow } from '@simple/contracts'
+import type { Tx } from '@simple/db'
+import { type SQL, sql } from 'drizzle-orm'
+import { PgDialect } from 'drizzle-orm/pg-core'
+import { AppError } from '../../kernel/errors'
+import type { Principal } from '../../kernel/principal'
+import { columnOf, displayValue, findField, type StoredField, storeOf } from '../tables'
+import { resolveScope } from './records.repo'
+
+const MAX_GROUPS = 200
+/** Nhiều người cùng mở một bảng lớn thì dùng chung một lần đếm. */
+const FRESH_MS = 2_000
+const MAX_CACHED = 500
+
+type Raw = { key: string | null; count: string } & Record<string, string | null>
+const recent = new Map<string, { at: number; rows: Raw[] }>()
+
+async function cached(tx: Tx, statement: SQL): Promise<Raw[]> {
+  const { sql: text, params } = new PgDialect().sqlToQuery(statement)
+  const key = JSON.stringify([text, params])
+  const known = recent.get(key)
+  if (known && Date.now() - known.at < FRESH_MS) return known.rows
+  const started = Date.now()
+  const { rows } = await tx.execute<Raw>(statement)
+  // Đếm nhanh thì không cần nhớ, để người vừa sửa thấy số mới ngay.
+  if (Date.now() - started > 50) {
+    if (recent.size >= MAX_CACHED) recent.clear()
+    recent.set(key, { at: Date.now(), rows })
+  }
+  return rows
+}
+
+const GROUPABLE = ['select', 'person', 'check', 'date']
+
+const groupKey = (field: StoredField, unit: string) =>
+  field.type === 'date'
+    ? sql`date_trunc(${sql.raw(`'${unit}'`)}, ${columnOf(field, 't.')})::date`
+    : columnOf(field, 't.')
+
+export async function summarize(
+  tx: Tx,
+  principal: Principal,
+  input: RecordSummaryQuery,
+): Promise<RecordSummary> {
+  const { table, context, where } = await resolveScope(tx, principal, input)
+  const measures = (input.measures ?? []).map(({ field: ref, fn }, index) => {
+    const field = findField(table.fields, ref)
+    if (field.type !== 'number' && field.type !== 'money') {
+      throw new AppError('bad_request', `Cột ${field.name} không phải số nên không tính được`)
+    }
+    return sql`, ${sql.raw(fn)}(${columnOf(field, 't.')}) as ${sql.raw(`m${index}`)}`
+  })
+  const values = (row: Raw | undefined) =>
+    measures.map((_, index) => {
+      const value = row?.[`m${index}`]
+      return value === null || value === undefined ? null : Number(value)
+    })
+  const from = sql`count(*) as count${sql.join(measures, sql``)} from ${storeOf(table.id)} t`
+
+  const [all] = await cached(tx, sql`select null as key, ${from} where ${where}`)
+  const total: SummaryRow = {
+    key: null,
+    label: '',
+    count: Number(all?.count ?? 0),
+    values: values(all),
+  }
+  if (!input.groupBy) return { total, groups: [] }
+
+  const field = findField(table.fields, input.groupBy)
+  if (!GROUPABLE.includes(field.type)) {
+    throw new AppError('bad_request', `Không gom được theo cột ${field.name}`)
+  }
+  const rows = await cached(
+    tx,
+    sql`select (${groupKey(field, input.unit ?? 'day')})::text as key, ${from}
+      where ${where} group by 1 order by count desc, key limit ${MAX_GROUPS}`,
+  )
+  const labelOf = (key: string | null) => {
+    if (field.type === 'check') return key === 'true' ? 'Có' : 'Không'
+    return displayValue(field, key, context.directory)
+  }
+  return {
+    total,
+    groups: rows.map((row) => ({
+      key: row.key,
+      label: labelOf(row.key),
+      count: Number(row.count),
+      values: values(row),
+    })),
+  }
+}

@@ -1,0 +1,186 @@
+import { ApiError, dataApi, describeError } from '@simple/chat-core'
+import type { Field, FieldType, NewField, Table } from '@simple/contracts'
+import { FIELD_TYPES } from '@simple/contracts/table-values'
+import { Button, cx, Select, Switch, TextField } from '@simple/ui-web'
+import { type FormEvent, useState } from 'react'
+import { useLocale } from '../../../app/locale'
+import { useTask } from '../../../lib/use-task'
+import { FormError } from '../../auth/form-error'
+import { ConfirmDialog } from '../../settings/confirm-dialog'
+import { useData, useDataStore } from '../use-data'
+import { ChoicesEditor, freshChoice } from './choices-editor'
+import { PRIMARY_TYPES, typeLabel } from './field-types'
+import { Panel } from './panel'
+
+function TypePicker(props: {
+  value: FieldType
+  options: readonly FieldType[]
+  onChange: (type: FieldType) => void
+}) {
+  const { t } = useLocale()
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold">{t('data.fieldType')}</legend>
+      <div className="flex flex-wrap gap-2">
+        {props.options.map((type) => (
+          <button
+            key={type}
+            type="button"
+            aria-pressed={type === props.value}
+            onClick={() => props.onChange(type)}
+            className={cx(
+              'h-11 rounded-full border-[1.5px] px-4 text-[14px] font-semibold',
+              type === props.value ? 'border-accent bg-accent text-on-accent' : 'border-line',
+            )}
+          >
+            {t(typeLabel(type))}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Thêm một cột, hoặc sửa cột đang có. */
+export function FieldPanel(props: { table: Table; field: Field | undefined; onClose: () => void }) {
+  const { t } = useLocale()
+  const store = useDataStore()
+  const bases = useData((state) => state.bases) ?? []
+  const { table, field, onClose } = props
+  const isPrimary = field !== undefined && table.fields[0]?.id === field.id
+  const [name, setName] = useState(field?.name ?? '')
+  const [type, setType] = useState<FieldType>(field?.type ?? 'text')
+  const [due, setDue] = useState(field?.due ?? false)
+  const [choices, setChoices] = useState(() =>
+    field?.type === 'select'
+      ? field.choices.map((choice) => ({ ...choice, key: choice.id }))
+      : [freshChoice(0), freshChoice(1)],
+  )
+  const targets = bases.flatMap((base) =>
+    base.tables.map((item) => ({ value: item.id, label: `${base.name}: ${item.name}` })),
+  )
+  const [linkTableId, setLinkTableId] = useState(
+    field?.linkTableId ?? targets.find(({ value }) => value !== table.id)?.value ?? table.id,
+  )
+  const [asking, setAsking] = useState<{ kind: 'loss'; message: string } | { kind: 'delete' }>()
+  const { busy, error, run } = useTask()
+
+  const converting = field !== undefined && type !== field.type
+  const options = isPrimary
+    ? PRIMARY_TYPES
+    : field?.type === 'link'
+      ? (['link'] as const)
+      : field
+        ? FIELD_TYPES.filter((item) => item !== 'link')
+        : FIELD_TYPES
+
+  const save = async (acceptLoss = false) => {
+    const kept = choices
+      .filter((choice) => choice.name.trim())
+      .map(({ key: _, name: label, ...rest }) => ({ ...rest, name: label.trim() }))
+    const body: NewField = { name: name.trim(), type }
+    // Đổi từ chữ sang lựa chọn thì các chữ đang có tự thành lựa chọn.
+    if (type === 'select' && !converting) body.choices = kept
+    if (type === 'date') body.due = due
+    if (type === 'link' && !field) body.linkTableId = linkTableId
+    try {
+      if (field) await dataApi.updateField(field.id, { ...body, acceptLoss })
+      else await dataApi.createField(table.id, body)
+    } catch (failure) {
+      if (converting && !acceptLoss && failure instanceof ApiError && failure.status === 409) {
+        return setAsking({ kind: 'loss', message: failure.message })
+      }
+      throw failure
+    }
+    await store.refreshTable(table.id)
+    onClose()
+  }
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    void run(() => save())
+  }
+  return (
+    <Panel title={field ? t('data.editField') : t('data.addField')} onClose={onClose}>
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <TextField
+          label={t('data.fieldName')}
+          value={name}
+          onChange={setName}
+          maxLength={80}
+          required
+          autoFocus
+        />
+        <TypePicker value={type} options={options} onChange={setType} />
+        {isPrimary && <p className="text-[13px] text-muted">{t('data.primaryHint')}</p>}
+        {type === 'select' && converting && (
+          <p className="text-[13px] text-muted">{t('data.toChoices')}</p>
+        )}
+        {type === 'select' && !converting && (
+          <ChoicesEditor choices={choices} onChange={setChoices} />
+        )}
+        {type === 'link' && !field && (
+          <Select
+            label={t('data.linkTo')}
+            options={targets}
+            value={linkTableId}
+            onChange={setLinkTableId}
+          />
+        )}
+        {type === 'date' && (
+          <Switch
+            label={
+              <span>
+                <span className="block font-semibold">{t('data.due')}</span>
+                <span className="block text-[13px] text-muted">{t('data.dueHint')}</span>
+              </span>
+            }
+            checked={due}
+            onChange={setDue}
+          />
+        )}
+        <FormError message={error ? describeError(t, error) : undefined} />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" loading={busy}>
+            {t('data.saveField')}
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          {field && !isPrimary && (
+            <Button
+              variant="quiet"
+              className="text-danger"
+              onClick={() => setAsking({ kind: 'delete' })}
+            >
+              {t('data.deleteField')}
+            </Button>
+          )}
+        </div>
+      </form>
+      {asking?.kind === 'loss' && (
+        <ConfirmDialog
+          title={t('data.changeType')}
+          body={asking.message}
+          action={t('data.changeAnyway')}
+          danger
+          onConfirm={() => save(true)}
+          onClose={() => setAsking(undefined)}
+        />
+      )}
+      {asking?.kind === 'delete' && field && (
+        <ConfirmDialog
+          title={`${t('data.deleteField')}: ${field.name}`}
+          body={t('data.trashHint')}
+          action={t('data.deleteField')}
+          danger
+          onConfirm={async () => {
+            await dataApi.deleteField(field.id)
+            await store.refreshTable(table.id)
+            onClose()
+          }}
+          onClose={() => setAsking(undefined)}
+        />
+      )}
+    </Panel>
+  )
+}

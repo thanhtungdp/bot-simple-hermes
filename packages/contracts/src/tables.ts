@@ -1,0 +1,295 @@
+import { z } from 'zod'
+import { Id, Timestamp } from './common'
+import {
+  CHOICE_COLORS,
+  FIELD_TYPES,
+  MAX_CONDITIONS,
+  MAX_FIELDS,
+  MAX_PAGE,
+  MAX_RECORDS_PER_CALL,
+} from './table-values'
+
+const Name = z.string().trim().min(1).max(80)
+
+/** Người và nhóm quyền: chỉ xem hoặc được sửa. Không có trong danh sách là không thấy. */
+export const DataLevel = z.enum(['read', 'edit'])
+export type DataLevel = z.infer<typeof DataLevel>
+
+export const FieldKind = z.enum(FIELD_TYPES)
+
+export const Choice = z.object({
+  id: Id,
+  name: Name,
+  color: z.enum(CHOICE_COLORS),
+  done: z.boolean().describe('Chọn mục này nghĩa là việc đã xong'),
+})
+export type Choice = z.infer<typeof Choice>
+export const NewChoice = Choice.partial().required({ name: true })
+export type NewChoice = z.infer<typeof NewChoice>
+
+export const Field = z.object({
+  id: Id,
+  tableId: Id,
+  name: Name,
+  type: FieldKind,
+  /** Chỉ có ở cột chọn một. */
+  choices: z.array(Choice),
+  linkTableId: Id.nullable().describe('Bảng được liên kết tới'),
+  /** Báo quá hạn, chỉ có ở cột ngày. */
+  due: z.boolean(),
+  position: z.number().int().describe('Cột đầu tiên là tên của dòng'),
+})
+export type Field = z.infer<typeof Field>
+
+export const NewField = z.object({
+  name: Name,
+  type: FieldKind,
+  choices: z.array(NewChoice).max(200).optional().describe('Các lựa chọn của cột chọn một'),
+  linkTableId: Id.optional().describe('Bắt buộc với cột liên kết bảng'),
+  due: z.boolean().optional().describe('Cột ngày: báo quá hạn khi việc chưa xong'),
+})
+export type NewField = z.infer<typeof NewField>
+
+export const FILTER_OPS = [
+  'is',
+  'isNot',
+  'contains',
+  'notContains',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'isAny',
+  'isNone',
+  'empty',
+  'notEmpty',
+  'overdue',
+  'today',
+  'next7',
+  'thisMonth',
+] as const
+export const FilterOp = z.enum(FILTER_OPS)
+export type FilterOp = z.infer<typeof FilterOp>
+
+const Scalar = z.union([z.string().max(500), z.number(), z.boolean()])
+export const Condition = z.object({
+  field: z.string().min(1).max(80).describe('Mã cột hoặc tên cột'),
+  op: FilterOp,
+  value: z
+    .union([Scalar, z.array(Scalar).max(200)])
+    .optional()
+    .describe('Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.'),
+})
+export type Condition = z.infer<typeof Condition>
+
+export const Filter = z.object({
+  match: z.enum(['all', 'any']).default('all'),
+  conditions: z.array(Condition).max(MAX_CONDITIONS),
+})
+export type Filter = z.infer<typeof Filter>
+
+export const Sort = z.object({
+  field: z.string().min(1).max(80).describe('Mã cột hoặc tên cột'),
+  desc: z.boolean().default(false),
+})
+export type Sort = z.infer<typeof Sort>
+
+export const ViewConfig = z.object({
+  filter: Filter,
+  sorts: z.array(Sort).max(3),
+  hidden: z.array(Id).max(MAX_FIELDS).describe('Các cột đang ẩn'),
+  widths: z.record(Id, z.number().int().min(60).max(800)),
+})
+export type ViewConfig = z.infer<typeof ViewConfig>
+
+export const View = z.object({
+  id: Id,
+  tableId: Id,
+  name: Name,
+  type: z.enum(['grid']),
+  config: ViewConfig,
+  position: z.number().int(),
+})
+export type View = z.infer<typeof View>
+
+export const TableSummary = z.object({
+  id: Id,
+  baseId: Id,
+  name: Name,
+  position: z.number().int(),
+  count: z.number().int().describe('Bảng lớn thì là số ước lượng'),
+})
+export type TableSummary = z.infer<typeof TableSummary>
+
+export const Base = z.object({
+  id: Id,
+  name: Name,
+  level: DataLevel.describe('Bên đang gọi được làm gì với bộ này'),
+  tables: z.array(TableSummary),
+})
+export type Base = z.infer<typeof Base>
+
+/** Đủ để vẽ một bảng: cột và các cách xem. */
+export const Table = TableSummary.extend({
+  level: DataLevel,
+  fields: z.array(Field),
+  views: z.array(View),
+})
+export type Table = z.infer<typeof Table>
+
+export const BaseAccess = z.object({
+  groups: z.array(z.object({ id: Id, level: DataLevel })).max(200),
+  agents: z.array(z.object({ id: Id, level: DataLevel })).max(200),
+})
+export type BaseAccess = z.infer<typeof BaseAccess>
+
+/** Mọi nhóm quyền và bot, kèm mức đang được cấp. `level` trống là không thấy bộ dữ liệu. */
+export const BaseSharing = z.object({
+  groups: z.array(
+    z.object({ id: Id, name: z.string(), isDefault: z.boolean(), level: DataLevel.nullable() }),
+  ),
+  agents: z.array(z.object({ id: Id, name: z.string(), level: DataLevel.nullable() })),
+})
+export type BaseSharing = z.infer<typeof BaseSharing>
+
+export const LinkedRecord = z.object({
+  id: Id,
+  title: z.string().nullable().describe('Trống khi không có quyền xem bảng được liên kết'),
+})
+export type LinkedRecord = z.infer<typeof LinkedRecord>
+
+export const CellValue = z.union([
+  z.string(),
+  z.number(),
+  z.boolean(),
+  z.array(LinkedRecord),
+  z.null(),
+])
+export type CellValue = z.infer<typeof CellValue>
+
+export const TableRecord = z.object({
+  id: Id,
+  seq: z.number().int().describe('Số thứ tự lúc tạo, không đổi'),
+  fields: z.record(z.string(), CellValue).describe('Ô trống không có mặt'),
+  createdAt: Timestamp,
+  updatedAt: Timestamp,
+})
+export type TableRecord = z.infer<typeof TableRecord>
+
+/** Ô nhận cả mã lẫn chữ thường ngày, để Excel, phần mềm khác và bot đều ghi được. */
+export const CellInput = z.union([
+  z.string().max(10_000),
+  z.number(),
+  z.boolean(),
+  z.array(z.string().max(500)).max(100),
+  z.null(),
+])
+export type CellInput = z.infer<typeof CellInput>
+
+export const RecordFields = z
+  .record(z.string().min(1).max(80), CellInput)
+  .describe(
+    'Khóa là mã cột hoặc tên cột. Số nhận "12,5 triệu", ngày nhận 2026-12-31 hoặc 31/12/2026, ' +
+      'lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng. null để xóa ô.',
+  )
+export type RecordFields = z.infer<typeof RecordFields>
+
+const Search = z.string().trim().max(200).optional().describe('Tìm không cần dấu')
+export const RecordFormat = z
+  .enum(['ids', 'names'])
+  .default('ids')
+  .describe('names: khóa là tên cột, lựa chọn và người hiện bằng tên. Bot nên dùng names.')
+
+export const RecordScope = z.object({
+  tableId: Id,
+  viewId: Id.optional().describe('Dùng bộ lọc và cách sắp xếp đã lưu của một cách xem'),
+  filter: Filter.optional().describe('Thay cho bộ lọc của cách xem'),
+  search: Search,
+  today: z.iso.date().optional().describe('Ngày hôm nay ở nơi người dùng'),
+})
+
+export const RecordQuery = RecordScope.extend({
+  sorts: z.array(Sort).max(3).optional().describe('Bỏ trống thì theo thứ tự tạo'),
+  limit: z.number().int().min(1).max(MAX_PAGE).default(100),
+  offset: z.number().int().min(0).max(100_000_000).optional().describe('Nhảy tới dòng thứ mấy'),
+  cursor: z
+    .string()
+    .max(200)
+    .optional()
+    .describe('nextCursor của trang trước. Muốn lấy hết bảng thì không sắp xếp để không sót dòng.'),
+  fields: z
+    .array(z.string().min(1).max(80))
+    .max(MAX_FIELDS)
+    .optional()
+    .describe('Chỉ lấy các cột này'),
+  format: RecordFormat,
+})
+export type RecordQuery = z.input<typeof RecordQuery>
+
+export const RecordPage = z.object({
+  items: z.array(TableRecord),
+  nextCursor: z.string().nullable(),
+})
+export type RecordPage = z.infer<typeof RecordPage>
+
+export const Measure = z.object({
+  field: z.string().min(1).max(80).describe('Cột số hoặc cột tiền'),
+  fn: z.enum(['sum', 'avg', 'min', 'max']),
+})
+export const RecordSummaryQuery = RecordScope.extend({
+  groupBy: z.string().min(1).max(80).optional().describe('Cột chọn một, người, đánh dấu hoặc ngày'),
+  unit: z.enum(['day', 'month', 'year']).default('day').describe('Cách gom khi groupBy là ngày'),
+  measures: z.array(Measure).max(20).default([]),
+})
+export type RecordSummaryQuery = z.input<typeof RecordSummaryQuery>
+
+export const SummaryRow = z.object({
+  key: z
+    .string()
+    .nullable()
+    .describe('Mã lựa chọn, mã người, true/false hoặc ngày. Trống là ô trống'),
+  label: z.string(),
+  count: z.number().int(),
+  values: z.array(z.number().nullable()).describe('Theo đúng thứ tự của measures'),
+})
+export type SummaryRow = z.infer<typeof SummaryRow>
+
+export const RecordSummary = z.object({
+  total: SummaryRow,
+  groups: z.array(SummaryRow).describe('Nhiều nhất 200 nhóm, đông dòng nhất trước'),
+})
+export type RecordSummary = z.infer<typeof RecordSummary>
+
+export const RecordIds = z.array(Id).min(1).max(MAX_RECORDS_PER_CALL)
+
+export const RecordChange = z.object({
+  id: Id,
+  action: z.enum(['created', 'updated', 'deleted', 'restored']),
+  actorKind: z.enum(['user', 'bot', 'system']),
+  actorId: Id.nullable(),
+  actorName: z.string(),
+  changes: z.array(z.object({ field: z.string(), from: z.string(), to: z.string() })),
+  createdAt: Timestamp,
+})
+export type RecordChange = z.infer<typeof RecordChange>
+
+export const RelatedGroup = z.object({
+  tableId: Id,
+  tableName: z.string(),
+  baseName: z.string(),
+  fieldId: Id.describe('Cột ở bảng kia đang liên kết tới dòng này'),
+  count: z.number().int(),
+  items: z.array(z.object({ id: Id, title: z.string() })),
+})
+export type RelatedGroup = z.infer<typeof RelatedGroup>
+
+export const TrashItem = z.object({
+  kind: z.enum(['base', 'table', 'field', 'record']),
+  id: Id,
+  tableId: Id.nullable(),
+  name: z.string(),
+  /** Bảng hoặc bộ dữ liệu chứa nó. */
+  place: z.string(),
+  deletedAt: Timestamp,
+})
+export type TrashItem = z.infer<typeof TrashItem>

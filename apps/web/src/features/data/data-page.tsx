@@ -1,0 +1,155 @@
+import { describeError } from '@simple/chat-core'
+import { Button, Icon, Spinner } from '@simple/ui-web'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useEngine } from '../../app/chat-provider'
+import { useLocale } from '../../app/locale'
+import { useColumns } from '../../lib/use-media'
+import { MainHeader } from './main-header'
+import { BasePanel } from './panels/base-panel'
+import { NewBaseDialog } from './panels/new-base-dialog'
+import { NewTableDialog } from './panels/new-table-dialog'
+import { Sidebar } from './sidebar'
+import { TableView } from './table-view'
+import { TrashView } from './trash-view'
+import { useCanBuild, useData, useDataStore } from './use-data'
+
+const LAST = 'simple.lastTable'
+
+function OpenTable({ id, onBack }: { id: string; onBack: (() => void) | undefined }) {
+  const { t } = useLocale()
+  const store = useDataStore()
+  const table = useData((state) => state.tables[id])
+  const error = useData((state) => state.error)
+  const [params] = useSearchParams()
+  useEffect(() => {
+    localStorage.setItem(LAST, id)
+    void store.refreshTable(id)
+  }, [store, id])
+  const view = table?.views.find((item) => item.id === params.get('v')) ?? table?.views[0]
+  if (table && view) {
+    return <TableView key={`${id}${view.id}`} table={table} view={view} onBack={onBack} />
+  }
+  return (
+    <>
+      <MainHeader title="" onBack={onBack} />
+      <div className="grid flex-1 place-items-center px-6 text-center text-muted">
+        {table === null ? (
+          <p>{t('data.tableGone')}</p>
+        ) : error ? (
+          <div className="flex flex-col items-center gap-3">
+            <p>{describeError(t, error)}</p>
+            <Button variant="secondary" onClick={() => void store.refreshTable(id)}>
+              {t('common.retry')}
+            </Button>
+          </div>
+        ) : (
+          <Spinner size={32} />
+        )}
+      </div>
+    </>
+  )
+}
+
+function Welcome({ onNewBase }: { onNewBase: () => void }) {
+  const { t } = useLocale()
+  const bases = useData((state) => state.bases)
+  const builds = useCanBuild()
+  if (!bases) return null
+  const empty = bases.length === 0
+  return (
+    <div className="grid flex-1 place-items-center px-6 text-center">
+      <div className="flex max-w-sm flex-col items-center gap-4">
+        <span className="text-accent">
+          <Icon name="table" size={48} />
+        </span>
+        <p className="text-muted">
+          {t(empty ? (builds ? 'data.welcome' : 'data.noAccess') : 'data.pickTable')}
+        </p>
+        {empty && builds && <Button onClick={onNewBase}>{t('data.newBase')}</Button>}
+      </div>
+    </div>
+  )
+}
+
+/** Mục Dữ liệu: danh sách bảng bên trái, bảng đang mở bên phải. */
+export default function DataPage() {
+  const { tableId } = useParams()
+  const navigate = useNavigate()
+  const engine = useEngine()
+  const store = useDataStore()
+  const narrow = useColumns() === 1
+  const bases = useData((state) => state.bases)
+  const [dialog, setDialog] = useState<{ newBase: true } | { newTable: string }>()
+  const [settingsId, setSettingsId] = useState<string>()
+  const settings = bases?.find(({ id }) => id === settingsId)
+
+  useEffect(() => {
+    void store.refreshBases()
+    return engine.onData((event) => {
+      if (event.type !== 'tables' && event.type !== 'resync') return
+      void store.refreshBases()
+      if (tableId && tableId !== 'trash') void store.refreshTable(tableId)
+    })
+  }, [store, engine, tableId])
+
+  // Vào mục Dữ liệu thì mở lại bảng xem gần nhất. Điện thoại thì hiện danh sách trước.
+  useEffect(() => {
+    if (tableId || narrow || !bases) return
+    const tables = bases.flatMap((base) => base.tables)
+    const last = tables.find(({ id }) => id === localStorage.getItem(LAST)) ?? tables[0]
+    if (last) navigate(`/data/${last.id}`, { replace: true })
+  }, [tableId, narrow, bases, navigate])
+
+  const back = narrow ? () => navigate('/data') : undefined
+  const list = (
+    <Sidebar
+      onNewBase={() => setDialog({ newBase: true })}
+      onNewTable={(newTable) => setDialog({ newTable })}
+      onBaseSettings={setSettingsId}
+    />
+  )
+  return (
+    <>
+      {(!narrow || !tableId) && <div className={narrow ? 'w-full' : 'list-column'}>{list}</div>}
+      {(!narrow || tableId) && (
+        <main className="pane relative flex h-full min-w-0 flex-1 flex-col">
+          {tableId === 'trash' ? (
+            <TrashView onBack={back} />
+          ) : tableId ? (
+            <OpenTable key={tableId} id={tableId} onBack={back} />
+          ) : (
+            <Welcome onNewBase={() => setDialog({ newBase: true })} />
+          )}
+        </main>
+      )}
+      {settings && (
+        <BasePanel
+          key={settings.id}
+          base={settings}
+          onClose={() => setSettingsId(undefined)}
+          onDeleted={() => {
+            setSettingsId(undefined)
+            if (settings.tables.some(({ id }) => id === tableId)) navigate('/data')
+          }}
+        />
+      )}
+      {dialog && 'newBase' in dialog && (
+        <NewBaseDialog
+          onClose={() => setDialog(undefined)}
+          onCreated={(newTable) => setDialog({ newTable })}
+        />
+      )}
+      {dialog && 'newTable' in dialog && (
+        <NewTableDialog
+          baseId={dialog.newTable}
+          onClose={() => setDialog(undefined)}
+          onCreated={(id) => {
+            setDialog(undefined)
+            navigate(`/data/${id}`)
+          }}
+        />
+      )}
+    </>
+  )
+}
