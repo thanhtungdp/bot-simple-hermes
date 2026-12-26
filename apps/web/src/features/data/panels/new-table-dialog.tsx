@@ -17,6 +17,7 @@ const PASTED: readonly FieldType[] = ['text', 'number', 'money', 'date', 'check'
 export function NewTableDialog(props: {
   baseId: string
   onClose: () => void
+  onImport: () => void
   onCreated: (tableId: string) => void
 }) {
   const { t, locale } = useLocale()
@@ -68,6 +69,9 @@ export function NewTableDialog(props: {
           required
           autoFocus
         />
+        <Button variant="secondary" icon="upload" onClick={props.onImport} className="self-start">
+          {t('data.importTable')}
+        </Button>
         <TextArea
           label={t('data.pasteTable')}
           hint={t('data.pasteTableHint')}

@@ -14,6 +14,7 @@ import { NewTableDialog } from './panels/new-table-dialog'
 import { Sidebar } from './sidebar'
 import { useSidebarOpen } from './sidebar-store'
 import { TableView } from './table-view'
+import { ImportDialog } from './transfer/import-dialog'
 import { TrashView } from './trash-view'
 import { useCanBuild, useData, useDataStore } from './use-data'
 
@@ -83,7 +84,9 @@ export default function DataPage() {
   const store = useDataStore()
   const narrow = useColumns() === 1
   const bases = useData((state) => state.bases)
-  const [dialog, setDialog] = useState<{ newBase: true } | { newTable: string }>()
+  const [dialog, setDialog] = useState<
+    { newBase: true } | { newTable: string } | { importTo: string }
+  >()
   const [settingsId, setSettingsId] = useState<string>()
   const [doomed, setDoomed] = useState<Doomed>()
   const sidebar = useSidebarOpen()
@@ -111,6 +114,7 @@ export default function DataPage() {
     <Sidebar
       onNewBase={() => setDialog({ newBase: true })}
       onNewTable={(newTable) => setDialog({ newTable })}
+      onImport={(importTo) => setDialog({ importTo })}
       onBaseSettings={setSettingsId}
       onTableSettings={(id) => navigate(`/data/${id}`, { state: { settings: true } })}
       onDelete={setDoomed}
@@ -165,9 +169,20 @@ export default function DataPage() {
           }}
         />
       )}
+      {dialog && 'importTo' in dialog && (
+        <ImportDialog
+          into={{ baseId: dialog.importTo }}
+          onClose={() => setDialog(undefined)}
+          onDone={(id) => {
+            setDialog(undefined)
+            navigate(`/data/${id}`)
+          }}
+        />
+      )}
       {dialog && 'newTable' in dialog && (
         <NewTableDialog
           baseId={dialog.newTable}
+          onImport={() => setDialog({ importTo: dialog.newTable })}
           onClose={() => setDialog(undefined)}
           onCreated={(id) => {
             setDialog(undefined)

@@ -4,11 +4,14 @@ import {
   RecordFields,
   RecordFormat,
   RecordIds,
+  RecordImport,
+  RecordImported,
   TableRecord,
 } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation, type OperationContext } from '../../../kernel/operation'
 import { loadTable } from '../../tables'
+import { importRecords } from '../import'
 import { contextFor, findRows, toRecords } from '../records.repo'
 import { upsertRecords } from '../upsert'
 import { createRecords, moveRecords, type Target, updateRecords } from '../write'
@@ -98,6 +101,22 @@ export const upsertRecordsOp = defineOperation({
     const { ids, ...counts } = await upsertRecords(ctx, target, keyField, records)
     return { items: await show(ctx, target, ids, format), ...counts }
   },
+})
+
+export const importRecordsOp = defineOperation({
+  name: 'records.import',
+  summary:
+    'Nhập dòng từ file, nhiều nhất 500 dòng một lần. Ô không đọc được thì bỏ qua và báo lại, ' +
+    'dòng vẫn được ghi. Có keyField thì sửa dòng trùng khóa',
+  kind: 'mutation',
+  input: RecordImport,
+  output: RecordImported,
+  permission: 'data.write',
+  http: { method: 'POST', path: '/v1/tables/:tableId/import' },
+  mcp: { expose: true },
+  emits: ['records.changed'],
+  handler: async (ctx, { tableId, ...input }) =>
+    importRecords(ctx, await open(ctx, tableId), input),
 })
 
 export const deleteRecordsOp = defineOperation({

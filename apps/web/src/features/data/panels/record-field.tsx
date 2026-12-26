@@ -1,6 +1,6 @@
 import { NOT_READABLE, readTyped } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
-import { isFileType } from '@simple/contracts/table-values'
+import { isComputed, isFileType } from '@simple/contracts/table-values'
 import { cx, Icon, Popup, toast } from '@simple/ui-web'
 import { useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -71,7 +71,8 @@ export function RecordField(props: InputProps) {
     if (isFileType(field.type)) {
       return <FileEditor field={field} value={value} editable={editable} onChange={onChange} />
     }
-    if (!editable) return <div className={cx(BOX, 'flex items-center bg-row py-2')}>{view}</div>
+    if (!editable || isComputed(field.type))
+      return <div className={cx(BOX, 'flex items-center bg-row py-2')}>{view}</div>
     if (!isPicked(field) && field.type !== 'check') return <TextInput {...props} />
     return (
       <>

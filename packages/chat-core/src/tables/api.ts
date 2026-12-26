@@ -1,4 +1,5 @@
 import type {
+  AutoNumber,
   Base,
   BaseAccess,
   BaseSharing,
@@ -11,6 +12,8 @@ import type {
   NewChoice,
   NewField,
   RecordChange,
+  RecordExport,
+  RecordImported,
   RecordPage,
   RecordQuery,
   RecordSummary,
@@ -32,11 +35,13 @@ export interface RecordWrite {
   id: string
   fields: Record<string, CellInput>
 }
+export type ExportQuery = Partial<Omit<RecordExport, 'tableId' | 'as'>>
 export interface FieldChange {
   name?: string
   type?: FieldType
   choices?: NewChoice[]
   due?: boolean
+  auto?: AutoNumber
   position?: number
   acceptLoss?: boolean
 }
@@ -121,6 +126,24 @@ export const dataApi = {
     request<{ ids: string[] }>('POST', `/v1/tables/${tableId}/records/delete`, { ids }),
   restoreRecords: (tableId: string, ids: string[]) =>
     request<{ ids: string[] }>('POST', `/v1/tables/${tableId}/records/restore`, { ids }),
+
+  /** Nhập một phần của file. Gửi lại cùng `idempotencyKey` thì không thêm hai lần. */
+  importRecords: ({
+    tableId,
+    idempotencyKey,
+    ...body
+  }: {
+    tableId: string
+    keyField?: string
+    records: RecordWrite['fields'][]
+    idempotencyKey: string
+  }) =>
+    request<RecordImported>('POST', `/v1/tables/${tableId}/import`, body, 60_000, {
+      'idempotency-key': idempotencyKey,
+    }),
+  /** Đường dẫn tải bảng về. Trình duyệt tự tải nên file lớn không nằm trong bộ nhớ. */
+  exportPath: (tableId: string, as: 'xlsx' | 'csv', query: ExportQuery) =>
+    `/v1/tables/${tableId}/export?as=${as}&query=${encodeURIComponent(JSON.stringify(query))}`,
 
   trash: () => request<List<TrashItem>>('GET', '/v1/data-trash'),
   restore: ({ kind, id, tableId }: TrashItem) => {

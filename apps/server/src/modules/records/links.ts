@@ -14,7 +14,7 @@ import {
   type StoredValue,
   storeOf,
 } from '../tables'
-import { likePattern } from './filters'
+import { autoSeqs, likePattern } from './filters'
 
 export interface OpenTable {
   id: string
@@ -79,6 +79,16 @@ export async function recordsLinkedTo(
   const found: string[] = []
   for (const field of links) {
     const table = tables.get(field.linkTableId ?? '')
+    const auto = table?.primary.auto
+    if (table && auto) {
+      const [seq] = words.length === 1 ? autoSeqs([table.primary], words[0] ?? '') : []
+      if (seq === undefined) continue
+      const { rows } = await tx.execute<{ from_id: string }>(sql`
+        select from_id from data_links where field_id = ${field.id}
+          and to_id = (select id from ${storeOf(table.id)} where seq = ${seq}) limit ${MAX_SOURCES}`)
+      found.push(...rows.map(({ from_id }) => from_id))
+      continue
+    }
     if (!table || !isTextual(table.primary)) continue
     const title = columnOf(table.primary)
     const matches = words.map(likePattern).map(

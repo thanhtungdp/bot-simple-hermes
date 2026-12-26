@@ -14,7 +14,7 @@ import type { Principal } from '../../kernel/principal'
 import type { Logger } from '../../platform/logger'
 import type { Services } from '../../platform/services'
 import { reachableBases } from './access'
-import { sortKey, storeOf } from './columns'
+import { columnOf, storeOf } from './columns'
 import { dropColumn, dropStore } from './store'
 import { findFields, findTables } from './tables.repo'
 
@@ -84,7 +84,7 @@ export async function findTrash(tx: Tx, principal: Principal): Promise<TrashItem
     const primary = fields.find(({ tableId }) => tableId === id)
     if (!primary) return []
     return [
-      sql`(select id, ${id}::text as table_id, ${sortKey(primary)}::text collate "C" as name,
+      sql`(select id, ${id}::text as table_id, left(${columnOf(primary)}::text, 200) collate "C" as name,
         deleted_at from ${storeOf(id)}
         where deleted_at is not null order by deleted_at desc limit ${LIMIT})`,
     ]

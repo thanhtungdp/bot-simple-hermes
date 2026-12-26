@@ -1,4 +1,4 @@
-import { Field, FieldKind, Id, NewChoice, NewField, OK, Ok } from '@simple/contracts'
+import { AutoNumber, Field, FieldKind, Id, NewChoice, NewField, OK, Ok } from '@simple/contracts'
 import { dataFields, type FieldOptions } from '@simple/db'
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
@@ -79,6 +79,7 @@ export const updateField = defineOperation({
       .optional()
       .describe('Thay cho danh sách cũ. Giữ nguyên id của lựa chọn cũ, thiếu id là lựa chọn mới'),
     due: z.boolean().optional(),
+    auto: AutoNumber.optional(),
     position: z.number().int().min(0).optional().describe('0 là cột tên, không đổi được'),
     acceptLoss: z
       .boolean()
@@ -90,7 +91,7 @@ export const updateField = defineOperation({
   http: { method: 'PATCH', path: '/v1/fields/:id' },
   mcp: { expose: true },
   emits: ['table.changed'],
-  handler: async (ctx, { id, name, type, choices, due, position, acceptLoss }) => {
+  handler: async (ctx, { id, name, type, choices, due, auto, position, acceptLoss }) => {
     const { table, field: before } = await openField(ctx, id)
     let field = before
     if (name && name !== field.name) {
@@ -115,6 +116,7 @@ export const updateField = defineOperation({
       )
     }
     if (due !== undefined && field.type === 'date') options.due = due
+    if (auto && field.type === 'auto') options.auto = auto
     if (Object.keys(options).length > 0) {
       await ctx.tx
         .update(dataFields)

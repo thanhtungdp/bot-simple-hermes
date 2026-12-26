@@ -1,10 +1,18 @@
-import { ErrorResponse, EVENT_SCHEMAS, FileInfo, Organization, Timestamp } from '@simple/contracts'
+import {
+  ErrorResponse,
+  EVENT_SCHEMAS,
+  FileInfo,
+  Organization,
+  RecordExport,
+  Timestamp,
+} from '@simple/contracts'
 import { z } from 'zod'
 import type { AnyOperation } from '../kernel/operation'
 import type { Registry } from '../kernel/registry'
 import { describeBotApiPaths } from '../modules/bot-api'
 import { describeFilePaths } from '../modules/files'
 import { describeOrganizationPaths } from '../modules/organization'
+import { describeExportPaths } from '../modules/records'
 
 type Json = Record<string, unknown>
 
@@ -121,6 +129,7 @@ export function buildOpenApi(registry: Registry, version: string): Json {
       ...paths,
       ...describeBotApiPaths(),
       ...describeFilePaths(jsonSchema(FileInfo, 'output')),
+      ...describeExportPaths(jsonSchema(RecordExport.omit({ tableId: true, as: true }), 'input')),
       ...mergeInto(paths, describeOrganizationPaths(jsonSchema(Organization, 'output'))),
     },
     webhooks: describeWebhooks(),

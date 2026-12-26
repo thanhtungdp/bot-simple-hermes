@@ -19,6 +19,7 @@ export {
   ARRAY_TYPES,
   columnOf,
   isJoined,
+  isStored,
   isTextual,
   type StoredField,
   searchText,

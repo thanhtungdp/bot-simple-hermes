@@ -7,7 +7,7 @@ import {
   toClipboard,
 } from '@simple/chat-core'
 import type { CellInput, Field, TableRecord } from '@simple/contracts'
-import { isFileType, maxFilesOf } from '@simple/contracts/table-values'
+import { isComputed, isFileType, maxFilesOf } from '@simple/contracts/table-values'
 import { toast } from '@simple/ui-web'
 import type { ClipboardEvent } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -74,9 +74,9 @@ export function useClipboard(props: {
     const columns = fields.slice(left, left + width)
     const cellsAt = (row: number) =>
       Object.fromEntries(
-        // Chữ dán vào không thành file được, nên các cột file giữ nguyên.
+        // Cột file và cột máy tự tính không nhận chữ dán vào.
         columns.flatMap((field, col): [string, CellInput][] =>
-          isFileType(field.type)
+          isFileType(field.type) || isComputed(field.type)
             ? []
             : [[field.id, (fill ? grid[0]?.[0] : grid[row]?.[col])?.trim() || null]],
         ),

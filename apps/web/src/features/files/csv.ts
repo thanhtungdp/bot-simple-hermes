@@ -11,6 +11,15 @@ function delimiterOf(text: string): string {
   return DELIMITERS.reduce((best, mark) => (count(mark) > count(best) ? mark : best))
 }
 
+/** File cũ từ Excel tiếng Việt thường không phải UTF-8. */
+export function decodeText(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1258').decode(bytes)
+  }
+}
+
 export function parseCsv(text: string, maxRows: number): string[][] {
   const source = text.replace(/^\uFEFF/, '')
   const delimiter = delimiterOf(source)

@@ -18,6 +18,7 @@ export const OPS: Record<FieldType, readonly FilterOp[]> = {
   file: ['notEmpty', 'empty'],
   image: ['notEmpty', 'empty'],
   images: ['notEmpty', 'empty'],
+  auto: ['is', 'gt', 'gte', 'lt', 'lte'],
 }
 
 const DATE_LABELS: Partial<Record<FilterOp, MessageKey>> = {

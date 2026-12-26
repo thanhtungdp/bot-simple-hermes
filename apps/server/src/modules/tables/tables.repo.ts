@@ -7,7 +7,13 @@ import type {
   NewField,
   View,
 } from '@simple/contracts'
-import { CHOICE_COLORS, type ChoiceColor, foldText, MAX_FIELDS } from '@simple/contracts'
+import {
+  AutoNumber,
+  CHOICE_COLORS,
+  type ChoiceColor,
+  foldText,
+  MAX_FIELDS,
+} from '@simple/contracts'
 import { dataFields, dataTables, dataViews, type FieldOptions, type Tx, uuidv7 } from '@simple/db'
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
@@ -27,6 +33,7 @@ export const toField = (row: FieldRow): StoredField => ({
   choices: (row.options.choices ?? []) as Field['choices'],
   linkTableId: row.options.linkTableId ?? null,
   due: row.options.due ?? false,
+  auto: row.options.auto ?? null,
   position: row.position,
   column: row.column,
 })
@@ -128,11 +135,14 @@ export const makeChoices = (choices: readonly NewChoice[], from = 0): Field['cho
 }
 
 /** Loại dùng làm tên dòng được. */
-const PRIMARY_TYPES: readonly FieldType[] = ['text', 'number', 'date', 'phone']
+const PRIMARY_TYPES: readonly FieldType[] = ['text', 'number', 'date', 'phone', 'auto']
 
 export function assertPrimary(type: FieldType) {
   if (PRIMARY_TYPES.includes(type)) return
-  throw new AppError('bad_request', 'Cột đầu tiên phải là chữ, số, ngày hoặc điện thoại')
+  throw new AppError(
+    'bad_request',
+    'Cột đầu tiên phải là chữ, số, ngày, điện thoại hoặc số tự tăng',
+  )
 }
 
 export async function assertFieldName(tx: Tx, tableId: string, name: string, except?: string) {
@@ -147,6 +157,7 @@ export async function optionsFor(tx: Tx, principal: Principal, field: NewField) 
   const options: FieldOptions = {}
   if (field.type === 'select') options.choices = makeChoices(field.choices ?? [])
   if (field.type === 'date') options.due = field.due ?? false
+  if (field.type === 'auto') options.auto = AutoNumber.parse(field.auto ?? {})
   if (field.type === 'link') {
     if (!field.linkTableId) throw new AppError('bad_request', 'Chọn bảng cần liên kết')
     options.linkTableId = (await loadTable(tx, principal, field.linkTableId)).id

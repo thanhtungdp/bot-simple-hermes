@@ -35,6 +35,18 @@ export type Choice = z.infer<typeof Choice>
 export const NewChoice = Choice.partial().required({ name: true })
 export type NewChoice = z.infer<typeof NewChoice>
 
+export const AutoNumber = z.object({
+  prefix: z
+    .string()
+    .max(12)
+    .regex(/^\S*$/, 'Phần đầu không được có dấu cách')
+    .default('')
+    .describe('Phần chữ đứng trước, ví dụ DH-'),
+  digits: z.number().int().min(1).max(10).default(4).describe('Ít hơn thì thêm số 0 ở trước'),
+  start: z.number().int().min(0).max(1_000_000_000).default(1).describe('Số của dòng đầu tiên'),
+})
+export type AutoNumber = z.infer<typeof AutoNumber>
+
 export const Field = z.object({
   id: Id,
   tableId: Id,
@@ -45,6 +57,7 @@ export const Field = z.object({
   linkTableId: Id.nullable().describe('Bảng được liên kết tới'),
   /** Báo quá hạn, chỉ có ở cột ngày. */
   due: z.boolean(),
+  auto: AutoNumber.nullable().describe('Cách viết của cột số tự tăng'),
   position: z.number().int().describe('Cột đầu tiên là tên của dòng'),
 })
 export type Field = z.infer<typeof Field>
@@ -55,6 +68,7 @@ export const NewField = z.object({
   choices: z.array(NewChoice).max(200).optional().describe('Các lựa chọn của cột chọn một'),
   linkTableId: Id.optional().describe('Bắt buộc với cột liên kết bảng'),
   due: z.boolean().optional().describe('Cột ngày: báo quá hạn khi việc chưa xong'),
+  auto: AutoNumber.optional().describe('Cột số tự tăng, máy tự điền cho cả các dòng đang có'),
 })
 export type NewField = z.infer<typeof NewField>
 
@@ -251,6 +265,39 @@ export const RecordQuery = RecordScope.extend({
   format: RecordFormat,
 })
 export type RecordQuery = z.input<typeof RecordQuery>
+
+export const RecordExport = RecordQuery.pick({
+  tableId: true,
+  viewId: true,
+  filter: true,
+  also: true,
+  search: true,
+  today: true,
+  sorts: true,
+  fields: true,
+}).extend({ as: z.enum(['xlsx', 'csv']).default('xlsx') })
+export type RecordExport = z.infer<typeof RecordExport>
+
+/** Nhập từ Excel, CSV: ô sai thì để trống và báo lại, thay vì bỏ cả lần gửi. */
+export const RecordImport = z.object({
+  tableId: Id,
+  keyField: z
+    .string()
+    .min(1)
+    .max(80)
+    .optional()
+    .describe('Có thì dòng cùng giá trị ở cột này được sửa thay vì thêm mới, ví dụ Mã đơn'),
+  records: z.array(RecordFields).min(1).max(MAX_RECORDS_PER_CALL),
+})
+export const RecordImported = z.object({
+  created: z.number().int(),
+  updated: z.number().int(),
+  skipped: z.number().int().describe('Số ô không đọc được nên để nguyên hoặc để trống'),
+  issues: z
+    .array(z.object({ row: z.number().int(), field: z.string(), message: z.string() }))
+    .describe('Nhiều nhất 100 ô đầu tiên không đọc được. row đếm từ 0 trong lần gửi này'),
+})
+export type RecordImported = z.infer<typeof RecordImported>
 
 export const RecordPage = z.object({
   items: z.array(TableRecord),

@@ -1,4 +1,10 @@
-import { type Field, type FieldType, type FileFieldType, isFileType } from '@simple/contracts'
+import {
+  type AutoFormat,
+  type Field,
+  type FieldType,
+  type FileFieldType,
+  isFileType,
+} from '@simple/contracts'
 import { type SQL, sql } from 'drizzle-orm'
 
 /** Chữ được xếp theo thứ tự tiếng Việt: a, ă, â, b… */
@@ -6,8 +12,11 @@ const TEXT = 'text collate "vi-x-icu"'
 
 /** Cột liên kết và các cột file không có cột thật, giá trị nằm ở bảng `data_links`. */
 type Joined = 'link' | FileFieldType
-type Plain = Exclude<FieldType, Joined>
+type Plain = Exclude<FieldType, Joined | 'auto'>
 export const isJoined = (type: FieldType): type is Joined => type === 'link' || isFileType(type)
+
+/** Có cột thật trong bảng. Các loại khác nằm ở `data_links` hoặc được tính ra khi đọc. */
+export const isStored = (type: FieldType): type is Plain => !isJoined(type) && type !== 'auto'
 
 /** Kiểu cột thật của từng loại. */
 const PG_TYPES: Record<Plain, string> = {
@@ -41,7 +50,7 @@ export const newColumnName = () => `c_${hex(crypto.randomUUID()).slice(0, 16)}`
 export const storeOf = (tableId: string): SQL => sql`"data".${sql.identifier(storeName(tableId))}`
 
 export const columnType = (type: FieldType) =>
-  isJoined(type) ? undefined : sql.raw(PG_TYPES[type])
+  isStored(type) ? sql.raw(PG_TYPES[type]) : undefined
 
 /** Cột kèm chỗ lưu thật của nó. */
 export interface StoredField extends Field {
@@ -51,7 +60,14 @@ export interface StoredField extends Field {
 /** Chữ dài thì chỉ xếp theo phần đầu, vì chỉ mục của PostgreSQL không chứa được chữ quá dài. */
 const SORT_LENGTH = 200
 
+/** Số tự tăng tính từ thứ tự tạo, nên thêm cột vào bảng triệu dòng cũng có số ngay. */
+const autoOf = ({ prefix: head, digits, start }: AutoFormat, prefix: string): SQL => {
+  const number = sql`(${sql.raw(prefix)}seq + ${start - 1}::int)::text`
+  return sql`(${head}::text || lpad(${number}, greatest(${digits}::int, length(${number})), '0'))`
+}
+
 export const columnOf = (field: StoredField, prefix = ''): SQL => {
+  if (field.auto) return autoOf(field.auto, prefix)
   if (!field.column) throw new Error(`Cột ${field.id} không có chỗ lưu`)
   return sql`${sql.raw(prefix)}${sql.identifier(field.column)}`
 }
@@ -60,9 +76,11 @@ export const isTextual = ({ type }: Pick<Field, 'type'>) => type === 'text' || t
 
 /** Biểu thức dùng cho cả câu sắp xếp lẫn chỉ mục, nên hai bên luôn khớp nhau. */
 export const sortKey = (field: StoredField, prefix = ''): SQL =>
-  isTextual(field)
-    ? sql`left(${columnOf(field, prefix)}, ${sql.raw(String(SORT_LENGTH))})`
-    : columnOf(field, prefix)
+  field.auto
+    ? sql`${sql.raw(prefix)}seq`
+    : isTextual(field)
+      ? sql`left(${columnOf(field, prefix)}, ${sql.raw(String(SORT_LENGTH))})`
+      : columnOf(field, prefix)
 
 /** Các loại cột được tìm khi gõ vào ô tìm. */
 export const SEARCHED: readonly FieldType[] = ['text', 'phone', 'number', 'money']

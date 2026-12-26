@@ -18035,7 +18035,8 @@
                               "phone",
                               "file",
                               "image",
-                              "images"
+                              "images",
+                              "auto"
                             ]
                           },
                           "choices": {
@@ -18096,6 +18097,46 @@
                           "due": {
                             "type": "boolean"
                           },
+                          "auto": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "prefix": {
+                                    "default": "",
+                                    "description": "Phần chữ đứng trước, ví dụ DH-",
+                                    "type": "string",
+                                    "maxLength": 12,
+                                    "pattern": "^\\S*$"
+                                  },
+                                  "digits": {
+                                    "default": 4,
+                                    "description": "Ít hơn thì thêm số 0 ở trước",
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  },
+                                  "start": {
+                                    "default": 1,
+                                    "description": "Số của dòng đầu tiên",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000000
+                                  }
+                                },
+                                "required": [
+                                  "prefix",
+                                  "digits",
+                                  "start"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Cách viết của cột số tự tăng"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -18111,6 +18152,7 @@
                           "choices",
                           "linkTableId",
                           "due",
+                          "auto",
                           "position"
                         ],
                         "additionalProperties": false
@@ -18680,7 +18722,8 @@
                               "phone",
                               "file",
                               "image",
-                              "images"
+                              "images",
+                              "auto"
                             ]
                           },
                           "choices": {
@@ -18741,6 +18784,46 @@
                           "due": {
                             "type": "boolean"
                           },
+                          "auto": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "prefix": {
+                                    "default": "",
+                                    "description": "Phần chữ đứng trước, ví dụ DH-",
+                                    "type": "string",
+                                    "maxLength": 12,
+                                    "pattern": "^\\S*$"
+                                  },
+                                  "digits": {
+                                    "default": 4,
+                                    "description": "Ít hơn thì thêm số 0 ở trước",
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  },
+                                  "start": {
+                                    "default": 1,
+                                    "description": "Số của dòng đầu tiên",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000000
+                                  }
+                                },
+                                "required": [
+                                  "prefix",
+                                  "digits",
+                                  "start"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Cách viết của cột số tự tăng"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -18756,6 +18839,7 @@
                           "choices",
                           "linkTableId",
                           "due",
+                          "auto",
                           "position"
                         ],
                         "additionalProperties": false
@@ -19279,7 +19363,8 @@
                             "phone",
                             "file",
                             "image",
-                            "images"
+                            "images",
+                            "auto"
                           ]
                         },
                         "choices": {
@@ -19331,6 +19416,33 @@
                         "due": {
                           "description": "Cột ngày: báo quá hạn khi việc chưa xong",
                           "type": "boolean"
+                        },
+                        "auto": {
+                          "description": "Cột số tự tăng, máy tự điền cho cả các dòng đang có",
+                          "type": "object",
+                          "properties": {
+                            "prefix": {
+                              "default": "",
+                              "description": "Phần chữ đứng trước, ví dụ DH-",
+                              "type": "string",
+                              "maxLength": 12,
+                              "pattern": "^\\S*$"
+                            },
+                            "digits": {
+                              "default": 4,
+                              "description": "Ít hơn thì thêm số 0 ở trước",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            },
+                            "start": {
+                              "default": 1,
+                              "description": "Số của dòng đầu tiên",
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          }
                         }
                       },
                       "required": [
@@ -19511,7 +19623,8 @@
                               "phone",
                               "file",
                               "image",
-                              "images"
+                              "images",
+                              "auto"
                             ]
                           },
                           "choices": {
@@ -19572,6 +19685,46 @@
                           "due": {
                             "type": "boolean"
                           },
+                          "auto": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "prefix": {
+                                    "default": "",
+                                    "description": "Phần chữ đứng trước, ví dụ DH-",
+                                    "type": "string",
+                                    "maxLength": 12,
+                                    "pattern": "^\\S*$"
+                                  },
+                                  "digits": {
+                                    "default": 4,
+                                    "description": "Ít hơn thì thêm số 0 ở trước",
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  },
+                                  "start": {
+                                    "default": 1,
+                                    "description": "Số của dòng đầu tiên",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000000
+                                  }
+                                },
+                                "required": [
+                                  "prefix",
+                                  "digits",
+                                  "start"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Cách viết của cột số tự tăng"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -19587,6 +19740,7 @@
                           "choices",
                           "linkTableId",
                           "due",
+                          "auto",
                           "position"
                         ],
                         "additionalProperties": false
@@ -20055,7 +20209,8 @@
                               "phone",
                               "file",
                               "image",
-                              "images"
+                              "images",
+                              "auto"
                             ]
                           },
                           "choices": {
@@ -20116,6 +20271,46 @@
                           "due": {
                             "type": "boolean"
                           },
+                          "auto": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "prefix": {
+                                    "default": "",
+                                    "description": "Phần chữ đứng trước, ví dụ DH-",
+                                    "type": "string",
+                                    "maxLength": 12,
+                                    "pattern": "^\\S*$"
+                                  },
+                                  "digits": {
+                                    "default": 4,
+                                    "description": "Ít hơn thì thêm số 0 ở trước",
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  },
+                                  "start": {
+                                    "default": 1,
+                                    "description": "Số của dòng đầu tiên",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000000
+                                  }
+                                },
+                                "required": [
+                                  "prefix",
+                                  "digits",
+                                  "start"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Cách viết của cột số tự tăng"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -20131,6 +20326,7 @@
                           "choices",
                           "linkTableId",
                           "due",
+                          "auto",
                           "position"
                         ],
                         "additionalProperties": false
@@ -20469,7 +20665,8 @@
                       "phone",
                       "file",
                       "image",
-                      "images"
+                      "images",
+                      "auto"
                     ]
                   },
                   "choices": {
@@ -20521,6 +20718,33 @@
                   "due": {
                     "description": "Cột ngày: báo quá hạn khi việc chưa xong",
                     "type": "boolean"
+                  },
+                  "auto": {
+                    "description": "Cột số tự tăng, máy tự điền cho cả các dòng đang có",
+                    "type": "object",
+                    "properties": {
+                      "prefix": {
+                        "default": "",
+                        "description": "Phần chữ đứng trước, ví dụ DH-",
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^\\S*$"
+                      },
+                      "digits": {
+                        "default": 4,
+                        "description": "Ít hơn thì thêm số 0 ở trước",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                      },
+                      "start": {
+                        "default": 1,
+                        "description": "Số của dòng đầu tiên",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000
+                      }
+                    }
                   }
                 },
                 "required": [
@@ -20569,7 +20793,8 @@
                         "phone",
                         "file",
                         "image",
-                        "images"
+                        "images",
+                        "auto"
                       ]
                     },
                     "choices": {
@@ -20630,6 +20855,46 @@
                     "due": {
                       "type": "boolean"
                     },
+                    "auto": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "prefix": {
+                              "default": "",
+                              "description": "Phần chữ đứng trước, ví dụ DH-",
+                              "type": "string",
+                              "maxLength": 12,
+                              "pattern": "^\\S*$"
+                            },
+                            "digits": {
+                              "default": 4,
+                              "description": "Ít hơn thì thêm số 0 ở trước",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            },
+                            "start": {
+                              "default": 1,
+                              "description": "Số của dòng đầu tiên",
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "required": [
+                            "prefix",
+                            "digits",
+                            "start"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Cách viết của cột số tự tăng"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -20645,6 +20910,7 @@
                     "choices",
                     "linkTableId",
                     "due",
+                    "auto",
                     "position"
                   ],
                   "additionalProperties": false
@@ -20754,7 +21020,8 @@
                       "phone",
                       "file",
                       "image",
-                      "images"
+                      "images",
+                      "auto"
                     ]
                   },
                   "choices": {
@@ -20799,6 +21066,32 @@
                   },
                   "due": {
                     "type": "boolean"
+                  },
+                  "auto": {
+                    "type": "object",
+                    "properties": {
+                      "prefix": {
+                        "default": "",
+                        "description": "Phần chữ đứng trước, ví dụ DH-",
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^\\S*$"
+                      },
+                      "digits": {
+                        "default": 4,
+                        "description": "Ít hơn thì thêm số 0 ở trước",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                      },
+                      "start": {
+                        "default": 1,
+                        "description": "Số của dòng đầu tiên",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000
+                      }
+                    }
                   },
                   "position": {
                     "description": "0 là cột tên, không đổi được",
@@ -20855,7 +21148,8 @@
                         "phone",
                         "file",
                         "image",
-                        "images"
+                        "images",
+                        "auto"
                       ]
                     },
                     "choices": {
@@ -20916,6 +21210,46 @@
                     "due": {
                       "type": "boolean"
                     },
+                    "auto": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "prefix": {
+                              "default": "",
+                              "description": "Phần chữ đứng trước, ví dụ DH-",
+                              "type": "string",
+                              "maxLength": 12,
+                              "pattern": "^\\S*$"
+                            },
+                            "digits": {
+                              "default": 4,
+                              "description": "Ít hơn thì thêm số 0 ở trước",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            },
+                            "start": {
+                              "default": 1,
+                              "description": "Số của dòng đầu tiên",
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "required": [
+                            "prefix",
+                            "digits",
+                            "start"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Cách viết của cột số tự tăng"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -20931,6 +21265,7 @@
                     "choices",
                     "linkTableId",
                     "due",
+                    "auto",
                     "position"
                   ],
                   "additionalProperties": false
@@ -21146,7 +21481,8 @@
                         "phone",
                         "file",
                         "image",
-                        "images"
+                        "images",
+                        "auto"
                       ]
                     },
                     "choices": {
@@ -21207,6 +21543,46 @@
                     "due": {
                       "type": "boolean"
                     },
+                    "auto": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "prefix": {
+                              "default": "",
+                              "description": "Phần chữ đứng trước, ví dụ DH-",
+                              "type": "string",
+                              "maxLength": 12,
+                              "pattern": "^\\S*$"
+                            },
+                            "digits": {
+                              "default": 4,
+                              "description": "Ít hơn thì thêm số 0 ở trước",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            },
+                            "start": {
+                              "default": 1,
+                              "description": "Số của dòng đầu tiên",
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000
+                            }
+                          },
+                          "required": [
+                            "prefix",
+                            "digits",
+                            "start"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Cách viết của cột số tự tăng"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -21222,6 +21598,7 @@
                     "choices",
                     "linkTableId",
                     "due",
+                    "auto",
                     "position"
                   ],
                   "additionalProperties": false
@@ -24898,6 +25275,205 @@
                     "items",
                     "created",
                     "updated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tables/{tableId}/import": {
+      "post": {
+        "operationId": "records.import",
+        "summary": "Nhập dòng từ file, nhiều nhất 500 dòng một lần. Ô không đọc được thì bỏ qua và báo lại, dòng vẫn được ghi. Có keyField thì sửa dòng trùng khóa",
+        "tags": [
+          "records"
+        ],
+        "x-permission": "data.write",
+        "x-emits": [
+          "records.changed"
+        ],
+        "parameters": [
+          {
+            "name": "tableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "keyField": {
+                    "description": "Có thì dòng cùng giá trị ở cột này được sửa thay vì thêm mới, ví dụ Mã đơn",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "records": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 10000
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "maxItems": 100,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 500
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "description": "Khóa là mã cột hoặc tên cột. Số nhận \"12,5 triệu\", ngày nhận 2026-12-31 hoặc 31/12/2026, lựa chọn và người nhận tên hoặc mã, liên kết nhận danh sách mã hoặc tên dòng, file và hình ảnh nhận danh sách mã file đã tải lên bảng này. null để xóa ô."
+                    }
+                  }
+                },
+                "required": [
+                  "records"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "created": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "updated": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "skipped": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Số ô không đọc được nên để nguyên hoặc để trống"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "row": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "field": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "row",
+                          "field",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Nhiều nhất 100 ô đầu tiên không đọc được. row đếm từ 0 trong lần gửi này"
+                    }
+                  },
+                  "required": [
+                    "created",
+                    "updated",
+                    "skipped",
+                    "issues"
                   ],
                   "additionalProperties": false
                 }
@@ -42128,6 +42704,294 @@
             "description": "Nội dung file",
             "content": {
               "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tables/{tableId}/export": {
+      "get": {
+        "operationId": "records.export",
+        "summary": "Tải bảng về thành file Excel hoặc CSV",
+        "description": "Số, tiền và ngày trong file Excel là số thật. Excel nhận nhiều nhất 1.048.575 dòng, nhiều hơn thì dùng CSV.",
+        "tags": [
+          "records"
+        ],
+        "x-permission": "data.read",
+        "parameters": [
+          {
+            "name": "tableId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "as",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "xlsx",
+                "csv"
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Bộ lọc, cách sắp xếp và các cột muốn lấy, viết bằng JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "viewId": {
+                      "description": "Dùng bộ lọc và cách sắp xếp đã lưu của một cách xem",
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "filter": {
+                      "description": "Thay cho bộ lọc của cách xem",
+                      "type": "object",
+                      "properties": {
+                        "match": {
+                          "default": "all",
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "any"
+                          ]
+                        },
+                        "conditions": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "description": "Mã cột hoặc tên cột"
+                              },
+                              "op": {
+                                "type": "string",
+                                "enum": [
+                                  "is",
+                                  "isNot",
+                                  "contains",
+                                  "notContains",
+                                  "gt",
+                                  "gte",
+                                  "lt",
+                                  "lte",
+                                  "isAny",
+                                  "isNone",
+                                  "empty",
+                                  "notEmpty",
+                                  "overdue",
+                                  "today",
+                                  "next7",
+                                  "thisMonth"
+                                ]
+                              },
+                              "value": {
+                                "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                                "anyOf": [
+                                  {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 500
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "maxItems": 200,
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "maxLength": 500
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "op"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "conditions"
+                      ]
+                    },
+                    "also": {
+                      "description": "Điều kiện luôn phải đúng, thêm vào bộ lọc đang dùng",
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "description": "Mã cột hoặc tên cột"
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "is",
+                              "isNot",
+                              "contains",
+                              "notContains",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte",
+                              "isAny",
+                              "isNone",
+                              "empty",
+                              "notEmpty",
+                              "overdue",
+                              "today",
+                              "next7",
+                              "thisMonth"
+                            ]
+                          },
+                          "value": {
+                            "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  }
+                                ]
+                              },
+                              {
+                                "maxItems": 200,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 500
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "op"
+                        ]
+                      }
+                    },
+                    "search": {
+                      "description": "Tìm không cần dấu",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "today": {
+                      "description": "Ngày hôm nay ở nơi người dùng",
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "sorts": {
+                      "description": "Bỏ trống thì theo thứ tự tạo",
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "description": "Mã cột hoặc tên cột"
+                          },
+                          "desc": {
+                            "default": false,
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "field"
+                        ]
+                      }
+                    },
+                    "fields": {
+                      "description": "Chỉ lấy các cột này",
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/csv": {
                 "schema": {
                   "type": "string",
                   "format": "binary"

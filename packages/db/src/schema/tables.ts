@@ -92,6 +92,7 @@ export interface FieldOptions {
   choices?: { id: string; name: string; color: string; done: boolean }[]
   linkTableId?: string
   due?: boolean
+  auto?: { prefix: string; digits: number; start: number }
 }
 
 export const dataFields = pgTable(
