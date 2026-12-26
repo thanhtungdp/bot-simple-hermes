@@ -105,10 +105,18 @@ it('chế độ chen vào: tin mới đi thẳng vào việc đang làm, tin có
   expect((await statuses(id))[3]).toBe('queued')
 })
 
-it('quản trị bật tắt skill', async () => {
+it('quản trị bật tắt skill, người trong nhóm dịch được tin', async () => {
   const bot = await createBot(true, {})
   const path = `/v1/agents/${bot.id}/skills`
   await h.call(owner.token, 'POST', path, { name: 'excel', enabled: false })
   expect((await h.call(owner.token, 'GET', path)).body.items[0]).toMatchObject({ enabled: false })
   expect((await h.call(mai.token, 'GET', path)).status).toBe(403)
+
+  const { id } = await createChannel([bot.id])
+  const message = await say(owner, id, 'Good morning')
+  const translate = (token: string) =>
+    h.call(token, 'POST', `/v1/messages/${message.id}/translate`, { to: 'vi' })
+  expect((await translate(mai.token)).body.text).toBe('[Good morning]')
+  const stranger = await h.createUser('member', ['chat.read'])
+  expect((await translate(stranger.token)).status).toBe(404)
 })
