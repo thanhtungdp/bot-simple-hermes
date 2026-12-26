@@ -39,6 +39,25 @@ export const describeFilePaths = (fileInfo: object) => ({
       },
     },
   },
+  '/v1/tables/{tableId}/files': {
+    post: {
+      operationId: 'tables.upload',
+      summary: 'Tải file lên để đưa vào ô Tệp đính kèm hoặc Hình ảnh',
+      description:
+        'Thân yêu cầu là nội dung file. Đưa `id` trả về vào ô khi tạo hoặc sửa dòng. ' +
+        'File không ô nào giữ thì sau một ngày bị dọn.',
+      tags: ['tables'],
+      'x-permission': 'data.write',
+      parameters: [
+        id('tableId'),
+        { name: 'name', in: 'query', required: true, schema: { type: 'string', maxLength: 200 } },
+      ],
+      requestBody: { required: true, content: raw },
+      responses: {
+        200: { description: 'Thành công', content: { 'application/json': { schema: fileInfo } } },
+      },
+    },
+  },
   '/v1/files/{id}/content': {
     get: {
       operationId: 'files.content',

@@ -1,9 +1,10 @@
-import type { RecordFields } from '@simple/contracts'
+import { isFileType, type RecordFields } from '@simple/contracts'
 import { dataChanges, dataLinks, uuidv7 } from '@simple/db'
 import { and, eq, type SQL, sql } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { notifyLive } from '../../platform/live'
+import { filesOfTable, releaseFiles } from '../files'
 import {
   ARRAY_TYPES,
   columnOf,
@@ -132,10 +133,10 @@ const same = (field: StoredField, a: StoredValue | undefined, b: StoredValue) =>
   return a === b
 }
 
-/** Tên các dòng được nối, để lịch sử ghi chữ chứ không ghi mã. */
+/** Tên các dòng và các file, để lịch sử ghi chữ chứ không ghi mã. */
 async function linkNames(
   ctx: OperationContext,
-  { directory }: Target,
+  { directory, table: { id: tableId } }: Target,
   edits: readonly { field: StoredField; ids: readonly string[] }[],
 ) {
   const tables = await openTables(
@@ -150,6 +151,8 @@ async function linkNames(
       names.set(id, title)
     }
   }
+  const fileIds = edits.flatMap(({ field, ids }) => (isFileType(field.type) ? ids : []))
+  for (const [id, { name }] of await filesOfTable(ctx.tx, tableId, fileIds)) names.set(id, name)
   return (ids: readonly string[]) => ids.map((id) => names.get(id) ?? '…').join(', ')
 }
 
@@ -254,6 +257,10 @@ export async function updateRecords(
       ctx,
       linkEdits.map(({ id, field, after }) => ({ fieldId: field.id, fromId: id, ids: after })),
     )
+    const dropped = linkEdits.flatMap(({ field, before, after }) =>
+      isFileType(field.type) ? before.filter((id) => !after.includes(id)) : [],
+    )
+    if (dropped.length > 0) await releaseFiles(ctx.tx, dropped)
     const onlyLinks = linkEdits.map(({ id }) => id)
     await ctx.tx.execute(sql`update ${storeOf(table.id)} set updated_at = now()
       where id = any(${sql.param(onlyLinks)}::uuid[])`)

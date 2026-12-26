@@ -1,10 +1,12 @@
 import { NOT_READABLE, readTyped } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
+import { isFileType } from '@simple/contracts/table-values'
 import { cx, Icon, Popup, toast } from '@simple/ui-web'
 import { useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { CellPicker, isPicked } from '../cell-picker'
 import { CellView } from '../cell-view'
+import { FileEditor } from '../files/file-editor'
 import { editText } from '../grid/cell-input'
 import { TYPE_ICONS } from './field-types'
 
@@ -66,6 +68,9 @@ export function RecordField(props: InputProps) {
   const [open, setOpen] = useState(false)
   const view = <CellView field={field} value={value} overdue={overdue} />
   const input = () => {
+    if (isFileType(field.type)) {
+      return <FileEditor field={field} value={value} editable={editable} onChange={onChange} />
+    }
     if (!editable) return <div className={cx(BOX, 'flex items-center bg-row py-2')}>{view}</div>
     if (!isPicked(field) && field.type !== 'check') return <TextInput {...props} />
     return (

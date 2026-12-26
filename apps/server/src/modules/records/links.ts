@@ -7,6 +7,7 @@ import {
   type Directory,
   displayValue,
   findFields,
+  isJoined,
   isTextual,
   reachableBases,
   type StoredField,
@@ -95,14 +96,14 @@ export async function recordsLinkedTo(
   return [...new Set(found)]
 }
 
-/** Mã các dòng được nối, theo cột rồi theo dòng. */
+/** Mã các dòng hoặc file được nối, theo cột rồi theo dòng. */
 export async function linkedIds(
   tx: Tx,
   fields: readonly StoredField[],
   recordIds: readonly string[],
 ): Promise<Map<string, Map<string, string[]>>> {
   const found = new Map<string, Map<string, string[]>>()
-  const links = fields.filter(({ type }) => type === 'link')
+  const links = fields.filter(({ type }) => isJoined(type))
   if (links.length === 0 || recordIds.length === 0) return found
   const { rows } = await tx.execute<{ field_id: string; from_id: string; to_id: string }>(sql`
     select field_id, from_id, to_id from data_links
@@ -125,7 +126,11 @@ export async function linkedRecords(
   recordIds: readonly string[],
   directory: Directory,
 ): Promise<Map<string, Map<string, LinkedRecord[]>>> {
-  const ids = await linkedIds(tx, fields, recordIds)
+  const ids = await linkedIds(
+    tx,
+    fields.filter(({ type }) => type === 'link'),
+    recordIds,
+  )
   const found = new Map<string, Map<string, LinkedRecord[]>>()
   if (ids.size === 0) return found
   const links = fields.filter((field) => ids.has(field.id))

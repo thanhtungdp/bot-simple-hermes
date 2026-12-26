@@ -2,7 +2,7 @@ import type { Field } from '@simple/contracts'
 import { cx, Icon, PopupButton, PopupItem } from '@simple/ui-web'
 import { type PointerEvent, useRef } from 'react'
 import { useLocale } from '../../../app/locale'
-import { TYPE_ICONS, typeLabel } from '../panels/field-types'
+import { isSortable, TYPE_ICONS, typeLabel } from '../panels/field-types'
 import { type Columns, HEAD } from './geometry'
 
 export interface HeaderActions {
@@ -64,7 +64,7 @@ function HeadCell({
 }) {
   const { t } = useLocale()
   const width = columns.widths[col] ?? 0
-  const sortable = field.type !== 'link'
+  const sortable = isSortable(field)
   return (
     <div
       role="columnheader"

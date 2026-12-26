@@ -1,11 +1,13 @@
-import type { TableRows } from '@simple/chat-core'
+import { filesOf, type TableRows } from '@simple/chat-core'
 import type { Table, ViewConfig } from '@simple/contracts'
+import { isFileType } from '@simple/contracts/table-values'
 import { Button, type HoldAction, Icon, toast } from '@simple/ui-web'
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useStore } from 'zustand'
 import { useLocale } from '../../../app/locale'
 import { useColumns } from '../../../lib/use-media'
+import { useOpenLoose } from '../../files/use-open-file'
 import { isPicked } from '../cell-picker'
 import { ADD, HEAD, layoutColumns, ROW } from './geometry'
 import { GridFooter } from './grid-footer'
@@ -51,6 +53,7 @@ export function Grid(props: GridProps) {
   const { range, height, place, reveal } = useWindow(scroller, layer, count + 1, columns)
   const [selection, setSelection] = useState<Selection | null>(null)
   const [editing, setEditing] = useState<'open' | 'fresh' | null>(null)
+  const openFile = useOpenLoose()
   const box = selection && boxOf(selection)
 
   useEffect(() => rows.show(range.from, Math.max(range.from, range.to)), [rows, range, count])
@@ -73,6 +76,10 @@ export function Grid(props: GridProps) {
 
   const startEditing = (mode: 'open' | 'fresh') => {
     if (!activeField || !activeRow) return
+    if (isFileType(activeField.type) && !editable) {
+      const files = filesOf(activeRow.fields[activeField.id])
+      if (files[0]) return openFile(files[0].id, files)
+    }
     if (!editable) return toast(t('data.readOnly'))
     if (activeField.type === 'check') {
       const next = activeRow.fields[activeField.id] !== true

@@ -1,10 +1,12 @@
 import { dataApi, linksOf } from '@simple/chat-core'
 import type { CellValue, Field, LinkedRecord } from '@simple/contracts'
+import { isFileType } from '@simple/contracts/table-values'
 import { useEffect, useRef, useState } from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { ChoiceChip } from './choice-chip'
+import { FileEditor } from './files/file-editor'
 import { PersonChip } from './person-chip'
 import { PickList } from './pick-list'
 
@@ -98,11 +100,18 @@ function LinkPicker({ field, value, onChange }: PickerProps) {
   )
 }
 
-/** Bảng chọn cho cột Chọn một, Người và Liên kết. */
+/** Bảng chọn cho cột Chọn một, Người, Liên kết và các cột file. */
 export function CellPicker(props: PickerProps) {
   const { field, value, onChange, onDone } = props
   if (field.type === 'person') return <PersonPicker {...props} />
   if (field.type === 'link') return <LinkPicker {...props} />
+  if (isFileType(field.type)) {
+    return (
+      <div className="max-h-90 w-72 max-w-full overflow-y-auto p-3">
+        <FileEditor field={field} value={value} editable onChange={onChange} />
+      </div>
+    )
+  }
   return (
     <PickList
       label={field.name}
@@ -121,4 +130,4 @@ export function CellPicker(props: PickerProps) {
 }
 
 export const isPicked = ({ type }: Pick<Field, 'type'>) =>
-  type === 'select' || type === 'person' || type === 'link'
+  type === 'select' || type === 'person' || type === 'link' || isFileType(type)

@@ -1,7 +1,7 @@
 import type { Field, Sort } from '@simple/contracts'
 import { Button, IconButton, PopupButton, Select } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
-import { fieldOption } from '../panels/field-types'
+import { fieldOption, isSortable } from '../panels/field-types'
 import { ToolButton } from './tool-button'
 
 const MAX_SORTS = 3
@@ -13,7 +13,7 @@ export function SortMenu(props: {
 }) {
   const { t } = useLocale()
   const { sorts, onChange } = props
-  const fields = props.fields.filter(({ type }) => type !== 'link')
+  const fields = props.fields.filter(isSortable)
   const replace = (index: number, next: Sort) =>
     onChange(sorts.map((item, at) => (at === index ? next : item)))
   const free = fields.find(({ id }) => !sorts.some(({ field }) => field === id))

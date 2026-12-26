@@ -7,7 +7,7 @@ import { type CallMeta, execute } from '../../kernel/execute'
 import type { Services } from '../../platform/services'
 import { fileKey, previewKey, storeFile } from './file-store'
 import { getFile } from './operations/get-file'
-import { reserveFile } from './operations/reserve-file'
+import { reserveFile, reserveTableFile } from './operations/reserve-file'
 
 const MIME = /^[\w.+-]+\/[\w.+-]+$/
 /** Các loại trình duyệt mở được mà không chạy mã bên trong. Loại khác chỉ cho tải về. */
@@ -32,27 +32,26 @@ export async function registerFiles(parent: FastifyInstance, services: Services)
     app.removeAllContentTypeParsers()
     app.addContentTypeParser('*', (_request, payload, done) => done(null, payload))
 
-    app.post<{
-      Params: { conversationId: string }
-      Querystring: { name?: string; duration?: string }
-    }>(
-      '/v1/conversations/:conversationId/files',
-      { bodyLimit: services.config.MAX_FILE_MB * 1024 * 1024 + 1 },
-      async (request): Promise<FileInfo> => {
-        const declared = (request.headers['content-type'] ?? '').split(';')[0]?.trim() ?? ''
-        const mime = MIME.test(declared) ? declared.toLowerCase() : 'application/octet-stream'
-        const size = Number(request.headers['content-length'])
-        if (!Number.isInteger(size)) throw new AppError('bad_request', 'Thiếu Content-Length')
-        const input = { ...request.params, ...request.query, mime, size }
-        const { id } = (await execute(services, reserveFile, input, metaOf(request))) as {
-          id: string
-        }
-        const body = request.body as Readable
-        return FileInfo.parse(
-          await storeFile(services, { id, mime, size }, body, request.log as never),
-        )
-      },
+    const options = { bodyLimit: services.config.MAX_FILE_MB * 1024 * 1024 + 1 }
+    const receive = async (
+      request: FastifyRequest,
+      operation: typeof reserveFile | typeof reserveTableFile,
+    ): Promise<FileInfo> => {
+      const declared = (request.headers['content-type'] ?? '').split(';')[0]?.trim() ?? ''
+      const mime = MIME.test(declared) ? declared.toLowerCase() : 'application/octet-stream'
+      const size = Number(request.headers['content-length'])
+      if (!Number.isInteger(size)) throw new AppError('bad_request', 'Thiếu Content-Length')
+      const input = { ...(request.params as object), ...(request.query as object), mime, size }
+      const { id } = (await execute(services, operation, input, metaOf(request))) as { id: string }
+      const body = request.body as Readable
+      return FileInfo.parse(
+        await storeFile(services, { id, mime, size }, body, request.log as never),
+      )
+    }
+    app.post('/v1/conversations/:conversationId/files', options, (request) =>
+      receive(request, reserveFile),
     )
+    app.post('/v1/tables/:tableId/files', options, (request) => receive(request, reserveTableFile))
   })
 
   parent.get<{ Params: { id: string }; Querystring: { preview?: string; download?: string } }>(

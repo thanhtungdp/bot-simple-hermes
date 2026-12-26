@@ -120,7 +120,7 @@ Version 0.27 works end to end, from install to finished file.
 
 |                            |                                                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Data tables**            | Bases, tables and nine column types: text, number, money, choice, person, date, link, checkbox, phone                |
+| **Data tables**            | Bases, tables and twelve column types, including attachments, one image and multiple images                          |
 | **Fast at a million rows** | Open, sort, filter and scroll a table of one million rows without waiting                                            |
 | **Four views**             | Grid, Kanban, Gallery and Calendar. Drag a card to change its status or its date                                     |
 | **Industry templates**     | Start from B2B services, farm produce, rice milling, bakery, agency, distribution or installation, with tables ready |

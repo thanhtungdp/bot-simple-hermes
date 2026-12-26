@@ -1,11 +1,16 @@
-import type { Field, FieldType } from '@simple/contracts'
+import { type Field, type FieldType, type FileFieldType, isFileType } from '@simple/contracts'
 import { type SQL, sql } from 'drizzle-orm'
 
 /** Chữ được xếp theo thứ tự tiếng Việt: a, ă, â, b… */
 const TEXT = 'text collate "vi-x-icu"'
 
-/** Kiểu cột thật của từng loại. Cột liên kết nằm ở bảng `data_links`. */
-const PG_TYPES: Record<Exclude<FieldType, 'link'>, string> = {
+/** Cột liên kết và các cột file không có cột thật, giá trị nằm ở bảng `data_links`. */
+type Joined = 'link' | FileFieldType
+type Plain = Exclude<FieldType, Joined>
+export const isJoined = (type: FieldType): type is Joined => type === 'link' || isFileType(type)
+
+/** Kiểu cột thật của từng loại. */
+const PG_TYPES: Record<Plain, string> = {
   text: TEXT,
   phone: TEXT,
   number: 'numeric',
@@ -16,7 +21,7 @@ const PG_TYPES: Record<Exclude<FieldType, 'link'>, string> = {
   check: 'boolean not null default false',
 }
 /** Kiểu của mảng tham số khi ghi nhiều dòng một lượt. */
-export const ARRAY_TYPES: Record<Exclude<FieldType, 'link'>, string> = {
+export const ARRAY_TYPES: Record<Plain, string> = {
   text: 'text[]',
   phone: 'text[]',
   number: 'numeric[]',
@@ -36,7 +41,7 @@ export const newColumnName = () => `c_${hex(crypto.randomUUID()).slice(0, 16)}`
 export const storeOf = (tableId: string): SQL => sql`"data".${sql.identifier(storeName(tableId))}`
 
 export const columnType = (type: FieldType) =>
-  type === 'link' ? undefined : sql.raw(PG_TYPES[type])
+  isJoined(type) ? undefined : sql.raw(PG_TYPES[type])
 
 /** Cột kèm chỗ lưu thật của nó. */
 export interface StoredField extends Field {

@@ -120,7 +120,7 @@ Bản 0.27 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 |                              |                                                                                                               |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Bảng dữ liệu**             | Bộ dữ liệu, bảng và chín loại cột: chữ, số, tiền, chọn một, người, ngày, liên kết, đánh dấu, điện thoại       |
+| **Bảng dữ liệu**             | Bộ dữ liệu, bảng và mười hai loại cột, có cả tệp đính kèm, hình ảnh và nhiều hình ảnh                         |
 | **Triệu dòng vẫn nhanh**     | Mở, sắp xếp, lọc và cuộn bảng một triệu dòng mà không phải chờ                                                |
 | **Bốn kiểu xem**             | Lưới, Kanban, Thư viện và Lịch. Kéo thẻ là đổi trạng thái hoặc đổi ngày                                       |
 | **Bộ mẫu theo ngành**        | Dịch vụ B2B, sản xuất nông sản, gạo, bánh mì, agency, thương mại phân phối, thi công lắp đặt, có sẵn các bảng |

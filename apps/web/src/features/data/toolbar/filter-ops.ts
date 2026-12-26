@@ -15,6 +15,9 @@ export const OPS: Record<FieldType, readonly FilterOp[]> = {
   person: ['isAny', 'isNone', ...BLANK],
   link: ['isAny', ...BLANK],
   check: ['is'],
+  file: ['notEmpty', 'empty'],
+  image: ['notEmpty', 'empty'],
+  images: ['notEmpty', 'empty'],
 }
 
 const DATE_LABELS: Partial<Record<FilterOp, MessageKey>> = {

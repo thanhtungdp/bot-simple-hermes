@@ -1,9 +1,10 @@
-import { linksOf } from '@simple/chat-core'
+import { filesOf, linksOf } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
 import { formatDate, formatNumber } from '@simple/contracts/table-values'
 import { cx, Icon } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { ChoiceChip } from './choice-chip'
+import { FileStrip } from './files/file-strip'
 import { PersonChip } from './person-chip'
 
 /** Ô đánh dấu, chỉ để nhìn. Nơi chứa nó lo việc bấm. */
@@ -57,6 +58,10 @@ export function CellView(props: { field: Field; value: CellValue | undefined; ov
           ))}
         </span>
       )
+    case 'file':
+    case 'image':
+    case 'images':
+      return <FileStrip files={filesOf(value)} />
     default:
       return <span className="truncate">{String(value)}</span>
   }

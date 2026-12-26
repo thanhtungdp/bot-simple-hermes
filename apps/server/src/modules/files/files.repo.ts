@@ -1,9 +1,22 @@
 import type { FileInfo } from '@simple/contracts'
-import { type Db, files, members, messages, type Tx } from '@simple/db'
-import { and, asc, eq, exists, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm'
+import { type Db, dataLinks, dataTables, files, members, messages, type Tx } from '@simple/db'
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  notExists,
+  or,
+  sql,
+} from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { stillInside } from '../../platform/base-readers'
+import { reachableBases } from '../tables'
 
 type FileRow = typeof files.$inferSelect
 
@@ -18,8 +31,32 @@ export const toFileInfo = (row: FileRow): FileInfo => ({
   hasPreview: row.hasPreview,
 })
 
+/** File trong mục Dữ liệu: ai xem được bộ chứa bảng thì xem được file. */
+export async function readableInTables({ tx, principal }: OperationContext) {
+  if (!principal.permissions.has('data.read')) return undefined
+  const bases = await reachableBases(tx, principal)
+  if (bases.length === 0) return undefined
+  return exists(
+    tx
+      .select({ id: dataTables.id })
+      .from(dataTables)
+      .where(
+        and(
+          eq(dataTables.id, files.tableId),
+          isNull(dataTables.deletedAt),
+          inArray(
+            dataTables.baseId,
+            bases.map(({ id }) => id),
+          ),
+        ),
+      ),
+  )
+}
+
 /** Người trong cuộc trò chuyện, và người duyệt đối với file đang chờ duyệt. */
-export function readableBy({ tx, userId, principal }: OperationContext) {
+export function readableBy({ tx, principal }: OperationContext) {
+  const { userId } = principal
+  if (!userId) return undefined
   const inside = exists(
     tx
       .select({ id: members.userId })
@@ -90,11 +127,39 @@ export async function attachFiles(tx: Tx, input: Attachment): Promise<FileInfo[]
   return rows.sort((a, b) => (a.id < b.id ? -1 : 1)).map(toFileInfo)
 }
 
+/** Những file đã tải lên đúng bảng này, theo mã. */
+export async function filesOfTable(
+  tx: Tx,
+  tableId: string,
+  ids: readonly string[],
+): Promise<Map<string, FileInfo>> {
+  if (ids.length === 0) return new Map()
+  const rows = await tx
+    .select()
+    .from(files)
+    .where(and(inArray(files.id, [...ids]), eq(files.tableId, tableId), isNotNull(files.readyAt)))
+  return new Map(rows.map((row) => [row.id, toFileInfo(row)]))
+}
+
+export const releaseFiles = (tx: Tx, ids: readonly string[]) =>
+  tx
+    .update(files)
+    .set({ releasedAt: new Date() })
+    .where(inArray(files.id, [...ids]))
+
+/** Đã tải lên mà không tin nào hay ô nào giữ. */
 export async function findUnsentFiles(db: Db, before: Date): Promise<string[]> {
   const rows = await db
     .select({ id: files.id })
     .from(files)
-    .where(and(isNull(files.messageId), lt(files.createdAt, before)))
+    .where(
+      and(
+        isNull(files.messageId),
+        lt(files.createdAt, before),
+        or(isNull(files.releasedAt), lt(files.releasedAt, before)),
+        notExists(db.select({ one: sql`1` }).from(dataLinks).where(eq(dataLinks.toId, files.id))),
+      ),
+    )
     .limit(500)
   return rows.map((row) => row.id)
 }

@@ -59,8 +59,11 @@ export function FileViewer({ conversationId }: { conversationId?: string }) {
   const { id, show, close } = useOpenedFile()
   const opened = useStore(gallery, ({ items }) => items)
   const place = opened.find((item) => item.file.id === id)
-  const near = useSiblings(conversationId, place ? null : id)
-  const files = place ? opened.map((item) => item.file) : near
+  const loose = useStore(gallery, (state) => state.loose)
+  const known = place ? opened.map((item) => item.file) : loose
+  const listed = known.some((item) => item.id === id)
+  const near = useSiblings(conversationId, listed ? null : id)
+  const files = listed ? known : near
   const navigate = useNavigate()
   const zoomer = useRef<Zoomer>(null)
   const [zoom, setZoom] = useState({ id, scale: 1 })

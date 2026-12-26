@@ -12,6 +12,7 @@ import {
   columnOf,
   type Directory,
   findField,
+  isJoined,
   isTextual,
   readValue,
   type StoredField,
@@ -40,6 +41,9 @@ const OPS: Record<FieldType, readonly FilterOp[]> = {
   person: PICK,
   check: ['is', 'isNot'],
   link: [...ALWAYS, 'is', 'isAny', 'contains'],
+  file: ALWAYS,
+  image: ALWAYS,
+  images: ALWAYS,
 }
 
 /** Chữ người dùng gõ có thể chứa `%` hoặc `_`, phải hiểu đúng là chữ. */
@@ -77,7 +81,7 @@ function dateRange(op: FilterOp, column: SQL, { today, fields }: FilterContext):
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
-/** Lọc theo dòng được liên kết: nhận mã dòng. */
+/** Lọc theo dòng được liên kết, nhận mã dòng. Cột file chỉ xét có hay không. */
 function linkCondition(field: StoredField, op: FilterOp, values: readonly unknown[]): SQL {
   const linked = (more: SQL = sql``) =>
     sql`exists (select 1 from data_links l where l.field_id = ${field.id} and l.from_id = t.id ${more})`
@@ -101,7 +105,7 @@ function condition(input: Condition, context: FilterContext): SQL {
     )
   }
   const raw = listOf(input.value)
-  if (field.type === 'link') return linkCondition(field, op, raw)
+  if (isJoined(field.type)) return linkCondition(field, op, raw)
 
   const column = columnOf(field, 't.')
   if (op === 'empty') return sql`${column} is null`
@@ -171,8 +175,8 @@ export function whereOf(
 export function orderOf(context: FilterContext, sorts: readonly Sort[]): SQL {
   const parts = sorts.map(({ field: ref, desc }) => {
     const field = findField(context.fields, ref)
-    if (field.type === 'link') {
-      throw new AppError('bad_request', `Chưa sắp xếp được theo cột liên kết ${field.name}`)
+    if (isJoined(field.type)) {
+      throw new AppError('bad_request', `Không sắp xếp được theo cột ${field.name}`)
     }
     const order = field.type === 'select' ? field.choices.map(({ id }) => id) : undefined
     const ids = field.type === 'person' ? context.directory.sorted : order

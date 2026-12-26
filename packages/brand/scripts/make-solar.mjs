@@ -57,6 +57,7 @@ const NAMES = {
   poll: 'chart',
   camera: 'camera',
   image: 'gallery',
+  images: 'gallery-wide',
   link: 'link',
   translate: 'translate',
   text: 'text',

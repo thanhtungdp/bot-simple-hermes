@@ -1,10 +1,11 @@
-import { cellText, isOverdue } from '@simple/chat-core'
+import { cellText, filesOf, isOverdue } from '@simple/chat-core'
 import type { Field, Table, TableRecord } from '@simple/contracts'
 import { cx, Icon } from '@simple/ui-web'
 import { type DragEvent, memo } from 'react'
 import { Link } from 'react-router'
 import { useLocale } from '../../../app/locale'
 import { CellView } from '../cell-view'
+import { FileThumb } from '../files/file-thumb'
 import { TYPE_ICONS } from '../panels/field-types'
 import { useNameOf } from '../use-data'
 
@@ -24,7 +25,13 @@ export const RecordCard = memo(function RecordCard(props: {
   const { table, record, fields, to, opened, onDragStart, className } = props
   const [primary] = table.fields
   const title = primary && cellText(primary, record.fields[primary.id], nameOf, locale)
+  // Ảnh đầu tiên làm ảnh bìa của thẻ.
+  const cover = fields.find(
+    ({ type, id }) => (type === 'image' || type === 'images') && filesOf(record.fields[id])[0],
+  )
+  const picture = cover && filesOf(record.fields[cover.id])[0]
   const filled = fields.filter(({ id }) => {
+    if (id === cover?.id) return false
     const value = record.fields[id]
     return value !== undefined && value !== null && value !== false
   })
@@ -40,6 +47,7 @@ export const RecordCard = memo(function RecordCard(props: {
         className,
       )}
     >
+      {picture && <FileThumb file={picture} className="mb-1 aspect-[16/10] w-full rounded-xl" />}
       <span className="line-clamp-2 font-semibold wrap-anywhere">{title || t('data.unnamed')}</span>
       {filled.slice(0, MAX_LINES).map((field) => (
         <span key={field.id} className="flex min-w-0 items-center gap-2 text-[14px]">
