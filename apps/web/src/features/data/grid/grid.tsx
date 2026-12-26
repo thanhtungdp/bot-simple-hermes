@@ -238,7 +238,11 @@ export function Grid(props: GridProps) {
           // Ngón tay khó bấm trúng cột số, nên chạm vào tên của dòng cũng mở.
           const byTouch = (event.nativeEvent as globalThis.PointerEvent).pointerType === 'touch'
           const cell = byTouch ? cellAt(event.target) : undefined
-          const row = button ? Number(button.dataset.openRow) : cell?.col === 0 ? cell.row : undefined
+          const row = button
+            ? Number(button.dataset.openRow)
+            : cell?.col === 0
+              ? cell.row
+              : undefined
           const record = row === undefined ? undefined : rows.rowAt(row)
           if (record) onOpen(record.id)
         }}
