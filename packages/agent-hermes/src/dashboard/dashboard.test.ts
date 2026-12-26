@@ -2,6 +2,7 @@ import { text } from 'node:stream/consumers'
 import type { AgentEndpoint, AgentEvent, InputFile } from '@simple/agent-core'
 import { beforeEach, expect, it } from 'vitest'
 import { hermesAdapter } from '.'
+import { SEND_FILES_NOTE } from './media'
 import { MOCK_LOGIN, type MockDashboard, startMockDashboard } from './mock-dashboard'
 
 let hermes: MockDashboard
@@ -172,7 +173,7 @@ it('gửi ảnh cho mô hình nhìn, file khác thành tham chiếu trong tin', 
     data_url: 'data:application/x;base64,YWJj',
   })
   expect(await hermes.called('prompt.submit')).toMatchObject({
-    text: 'Làm báo giá\n[a.png]\n@file:attachments/gia.xlsx',
+    text: `Làm báo giá\n[a.png]\n@file:attachments/gia.xlsx\n${SEND_FILES_NOTE}`,
     surface: 'desktop',
   })
 })
