@@ -1,3 +1,4 @@
+import { TYPE_ICONS } from '@simple/chat-core'
 import type { AutomationAction, Field } from '@simple/contracts'
 import {
   Icon,
@@ -10,7 +11,6 @@ import {
 } from '@simple/ui-web'
 import { useRef } from 'react'
 import { useLocale } from '../../../app/locale'
-import { TYPE_ICONS } from '../panels/field-types'
 import { ACTION_ICONS, actionLabel } from './draft'
 import type { Places } from './use-places'
 

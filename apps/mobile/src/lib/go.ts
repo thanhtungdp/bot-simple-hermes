@@ -1,4 +1,5 @@
 import { type ChatEngine, type GalleryItem, gallery, type Place } from '@simple/chat-core'
+import type { CellInput, FileInfo } from '@simple/contracts'
 import { router, useGlobalSearchParams, useSegments } from 'expo-router'
 import { useEngine } from '../state/chat'
 import { usePanes } from '../state/panes'
@@ -29,14 +30,23 @@ export const useOpenRoom = () => {
   return screen && ROOMS.includes(screen) ? id : undefined
 }
 
+/** Bảng đang mở ở khung bên phải khi có hai cột. */
+export const useOpenTable = () => {
+  const { id, tableId } = useGlobalSearchParams<{ id?: string; tableId?: string }>()
+  const [, screen] = useSegments() as string[]
+  if (screen === 'table') return id
+  return screen === 'row' || screen === 'new-row' ? tableId : undefined
+}
+
 export function useGo() {
   const engine: ChatEngine = useEngine()
   const { wide } = usePanes()
   const room = useOpenRoom()
+  const inData = useOpenTable() !== undefined
   /** Hai cột thì thay khung bên phải, một cột thì đẩy thêm một màn hình. */
   const chat = (spot: Spot, at?: number) => {
     const href = chatHref(spot, at)
-    if (room === undefined) return router.push(href)
+    if (room === undefined && !(wide && inData)) return router.push(href)
     if (wide || at) return router.dismissTo(href)
     router.push(href)
   }
@@ -49,14 +59,33 @@ export function useGo() {
     thread: (conversationId: string, threadId: string, at?: number) =>
       router.push(threadHref(conversationId, threadId, at)),
     message: (spot: Spot, seq: number) =>
-      spot.threadId
-        ? router.push(threadHref(spot.conversationId, spot.threadId, seq))
-        : chat(spot, seq),
+      // Bình luận của dòng đang mở: nhảy tới tin ngay trong trang đó.
+      engine.store.getState().rooms[spot.conversationId]
+        ? router.setParams({ at: `${seq}`, key: stamp() })
+        : spot.threadId
+          ? router.push(threadHref(spot.conversationId, spot.threadId, seq))
+          : chat(spot, seq),
     /** `among` là danh sách đang xem, để lướt sang file bên cạnh và nhảy về đúng tin. */
     file: (id: string, conversationId: string, among: GalleryItem[] = []) => {
-      gallery.setState({ items: among })
+      gallery.setState({ items: among, loose: [] })
       router.push({ pathname: '/file/[id]', params: { id, conversationId } })
     },
+    /** File không nằm trong tin nào, như ảnh trong ô của bảng dữ liệu. */
+    looseFile: (id: string, loose: FileInfo[]) => {
+      gallery.setState({ items: [], loose })
+      router.push({ pathname: '/file/[id]', params: { id } })
+    },
+    /** Hai cột thì bảng thay khung bên phải, vì danh sách bảng vẫn nằm bên trái. */
+    table: (id: string) => {
+      const href = { pathname: '/table/[id]' as const, params: { id } }
+      if (wide) router.dismissTo(href)
+      else router.push(href)
+    },
+    record: ({ tableId, id, tab }: { tableId: string; id: string; tab?: string }) =>
+      router.push({ pathname: '/row/[id]', params: { id, tableId, ...(tab && { tab }) } }),
+    /** Dòng mới chỉ được tạo khi bấm lưu. `preset` là các ô điền sẵn. */
+    newRecord: (tableId: string, preset: Record<string, CellInput> = {}) =>
+      router.push({ pathname: '/new-row', params: { tableId, preset: JSON.stringify(preset) } }),
     /** Đóng khung xem file rồi mở đúng tin đã gửi nó. */
     leaveFile: ({ seq, ...spot }: GalleryItem) =>
       router.dismissTo(

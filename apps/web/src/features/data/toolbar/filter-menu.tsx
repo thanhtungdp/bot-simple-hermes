@@ -1,6 +1,6 @@
+import { isComplete } from '@simple/chat-core'
 import { PopupButton } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
-import { isComplete } from './filter-ops'
 import { FilterRows, type FilterRowsProps } from './filter-rows'
 import { ToolButton } from './tool-button'
 

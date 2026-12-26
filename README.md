@@ -128,6 +128,7 @@ Version 0.27 works end to end, from install to finished file.
 | **Formulas**               | Line totals, receivables or stock, summed across linked tables, with the result shown while you type                 |
 | **Excel and CSV**          | Import a file into a new or existing table, update rows by key, and download any view. A million rows in seconds     |
 | **Paste from Excel**       | Paste a sheet to create a table, or paste cells into the grid. Undo with Ctrl+Z                                      |
+| **On the phone**           | Find, filter and edit rows in the app, add photos from the camera, and ask a bot about a row                         |
 | **History and trash**      | See who changed which cell. Deleted rows, columns and tables stay in the trash for 30 days                           |
 | **Who sees what**          | Share each base by permission group, and per bot                                                                     |
 | **One button for bots**    | Simple installs its data tools into a Hermes bot and tests them, with no config to edit                              |

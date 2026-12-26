@@ -1,3 +1,4 @@
+import { isComplete } from '@simple/chat-core'
 import type {
   Automation,
   AutomationAction,
@@ -9,7 +10,6 @@ import type {
 import { isComputed, kindOf } from '@simple/contracts/table-values'
 import type { MessageKey, Translate } from '@simple/i18n'
 import type { IconName } from '@simple/ui-web'
-import { isComplete } from '../toolbar/filter-ops'
 
 /** Bản đang sửa. Chưa có `id` là chưa lưu. */
 export interface Draft {

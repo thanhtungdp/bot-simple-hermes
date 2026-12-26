@@ -44,7 +44,7 @@ export function Screen(props: {
         props.children
       ) : (
         <KeyboardAwareScrollView
-          bottomOffset={90}
+          bottomOffset={112}
           contentContainerStyle={[
             styles.body,
             { paddingTop: head + 6, paddingBottom: bottom + 24 },

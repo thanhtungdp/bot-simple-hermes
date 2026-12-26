@@ -106,15 +106,18 @@ function useActions({ message, canThread, reply }: Held): HoldAction[] {
     state.board[conversationId]?.find((item) => item.message?.id === id),
   )
   const translated = useChat((state) => state.translations[`${id}:${locale}`] !== undefined)
+  // Bình luận của một dòng dữ liệu: không có luồng riêng và không có thanh ghim.
+  const aside = useChat((state) => state.rooms[conversationId] !== undefined)
   const canWrite = me.permissions.includes('chat.write')
   const run = (task: () => unknown) => () => void act(async () => task())
   const actions: (HoldAction | false)[] = [
     canWrite && { icon: 'reply', label: t('message.reply'), onPress: run(() => reply(message)) },
-    canThread && {
-      icon: 'thread',
-      label: t('message.inThread'),
-      onPress: run(() => go.thread(conversationId, id)),
-    },
+    canThread &&
+      !aside && {
+        icon: 'thread',
+        label: t('message.inThread'),
+        onPress: run(() => go.thread(conversationId, id)),
+      },
     text !== '' && {
       icon: 'copy',
       label: t('message.copy'),
@@ -128,15 +131,16 @@ function useActions({ message, canThread, reply }: Held): HoldAction[] {
       label: t('message.select'),
       onPress: () => select(plainText(text)),
     },
-    canWrite && {
-      icon: 'pin',
-      label: t(pin ? 'board.unpin' : 'board.pin'),
-      onPress: run(async () => {
-        if (pin) await api.removeFromBoard(pin.id)
-        else await api.addToBoard(conversationId, { kind: 'pin', messageId: id })
-        toast(t(pin ? 'board.unpinned' : 'board.pinned'))
-      }),
-    },
+    canWrite &&
+      !aside && {
+        icon: 'pin',
+        label: t(pin ? 'board.unpin' : 'board.pin'),
+        onPress: run(async () => {
+          if (pin) await api.removeFromBoard(pin.id)
+          else await api.addToBoard(conversationId, { kind: 'pin', messageId: id })
+          toast(t(pin ? 'board.unpinned' : 'board.pinned'))
+        }),
+      },
     text !== '' && {
       icon: 'translate',
       label: t(translated ? 'translate.hide' : 'translate.one'),

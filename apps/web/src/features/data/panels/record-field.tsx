@@ -1,4 +1,4 @@
-import { NOT_READABLE, readTyped } from '@simple/chat-core'
+import { editText, NOT_READABLE, readTyped, TYPE_ICONS, typingText } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
 import { isComputed, isFileType } from '@simple/contracts/table-values'
 import { cx, Icon, Popup, toast } from '@simple/ui-web'
@@ -7,14 +7,13 @@ import { useLocale } from '../../../app/locale'
 import { CellPicker, isPicked } from '../cell-picker'
 import { CellView } from '../cell-view'
 import { FileEditor } from '../files/file-editor'
-import { editText } from '../grid/cell-input'
-import { TYPE_ICONS } from './field-types'
 
 const BOX = 'min-h-11 w-full rounded-xl border-[1.5px] border-line bg-surface px-3 text-left'
 
 function TextInput({ field, value, onChange }: InputProps) {
   const { t, locale } = useLocale()
   const before = editText(field, value, locale)
+  const typing = typingText(field, value, locale)
   const [text, setText] = useState(before)
   const [shown, setShown] = useState(before)
   // Người khác vừa đổi ô này thì hiện giá trị mới.
@@ -23,7 +22,7 @@ function TextInput({ field, value, onChange }: InputProps) {
     setText(before)
   }
   const save = () => {
-    if (text === before) return
+    if (text === before || text === typing) return setText(before)
     const next = readTyped(field, text)
     if (next !== NOT_READABLE) return onChange(next)
     toast(t('data.notRead', { name: field.name }))
@@ -36,6 +35,7 @@ function TextInput({ field, value, onChange }: InputProps) {
       placeholder={field.type === 'date' ? t('data.dateFormat') : undefined}
       value={text}
       onChange={(event) => setText(event.target.value)}
+      onFocus={() => text === before && setText(typing)}
       onBlur={save}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return
@@ -45,7 +45,7 @@ function TextInput({ field, value, onChange }: InputProps) {
         }
         if (event.key === 'Escape') {
           event.preventDefault()
-          setText(before)
+          setText(typing)
         }
       }}
       className={cx(BOX, 'block field-sizing-content max-h-60 resize-none py-2 outline-accent')}

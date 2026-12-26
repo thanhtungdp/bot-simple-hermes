@@ -53,12 +53,15 @@ export function Composer({
   conversation,
   place,
   bottom,
+  placeholder,
   onLayout,
 }: {
   conversation: Conversation
   place: Place
   /** Khoảng chừa cho mép dưới của máy. */
   bottom: number
+  /** Lời mời gõ riêng của nơi này. */
+  placeholder?: string | undefined
   /** Chiều cao mà danh sách tin phải chừa. Bảng gọi tên nổi bên trên nên không tính vào. */
   onLayout: (event: LayoutChangeEvent) => void
 }) {
@@ -171,9 +174,10 @@ export function Composer({
               }}
               onSelectionChange={({ nativeEvent }) => setCaret(nativeEvent.selection.end)}
               accessibilityLabel={t('chat.messageLabel')}
-              placeholder={t(
-                conversation.kind === 'channel' ? 'composer.groupHint' : 'composer.hint',
-              )}
+              placeholder={
+                placeholder ??
+                t(conversation.kind === 'channel' ? 'composer.groupHint' : 'composer.hint')
+              }
               placeholderTextColor={look.muted}
               selectionColor={look.accent}
               maxFontSizeMultiplier={MAX_SCALE}

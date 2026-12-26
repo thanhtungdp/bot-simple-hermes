@@ -24,4 +24,13 @@ export const mobile = {
   'files.allowCamera': 'Simple cần quyền dùng máy ảnh. Bật trong Cài đặt của điện thoại nhé.',
   'app.updateReady': 'Có bản mới. Bấm để khởi động lại app.',
   'app.version': 'Phiên bản {version}',
+  'data.findTable': 'Tìm bảng',
+  'data.noneYet':
+    'Bạn chưa thấy bộ dữ liệu nào. Tạo bộ mới trên bản web, hoặc nhờ quản trị cấp quyền xem.',
+  'data.noRows': 'Bảng chưa có dòng nào.',
+  'data.saveRow': 'Lưu dòng',
+  'data.clearDate': 'Bỏ ngày',
+  'data.sortNone': 'Theo thứ tự tạo',
+  'data.resetFilter': 'Trở về như cách xem đã lưu',
+  'data.call': 'Gọi {name}',
 } as const

@@ -1,11 +1,10 @@
-import { dataApi, describeError } from '@simple/chat-core'
+import { dataApi, describeError, fieldOption, groupFields } from '@simple/chat-core'
 import type { Table, View, ViewConfig, ViewType } from '@simple/contracts'
 import { VIEW_TYPES } from '@simple/contracts/table-values'
 import { Button, cx, Dialog, Icon, Select, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useTask } from '../../../lib/use-task'
-import { fieldOption, groupFields } from '../panels/field-types'
 import { useDataStore } from '../use-data'
 import { ViewIcon } from '../view-icon'
 

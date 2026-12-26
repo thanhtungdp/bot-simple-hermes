@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { lookOf } from './look'
+import { tableLook } from './table-look'
 
-const icon = (name: string) => lookOf({ id: 'a', name, look: null }).icon
+const icon = (name: string) => tableLook({ id: 'a', name, look: null }).icon
 
 describe('icon của bảng', () => {
   it('đoán theo tên, có dấu hay không đều được', () => {
@@ -14,7 +14,7 @@ describe('icon của bảng', () => {
 
   it('đã chọn thì giữ đúng, tên lạ thì dùng icon chung', () => {
     const look = { icon: 'star', color: 'pink' } as const
-    expect(lookOf({ id: 'a', name: 'Khách hàng', look })).toBe(look)
+    expect(tableLook({ id: 'a', name: 'Khách hàng', look })).toBe(look)
     expect(icon('Xyz')).toBe('table')
   })
 })

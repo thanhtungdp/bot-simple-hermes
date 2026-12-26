@@ -1,16 +1,8 @@
-import { NOT_READABLE, readTyped } from '@simple/chat-core'
+import { NOT_READABLE, readTyped, typingText } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
-import { formatDate, formatNumber } from '@simple/contracts/table-values'
 import { cx, toast } from '@simple/ui-web'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
-
-/** Chữ để sửa: số có dấu phân cách, ngày theo kiểu ngày/tháng/năm. */
-export function editText(field: Field, value: CellValue | undefined, locale: 'vi' | 'en') {
-  if (value === null || value === undefined) return ''
-  if (field.type === 'number' || field.type === 'money') return formatNumber(Number(value), locale)
-  return field.type === 'date' ? formatDate(String(value)) : String(value)
-}
 
 /** Ô nhập nằm đè lên ô của lưới. Enter xuống dòng dưới, Tab sang cột kế, Esc bỏ. */
 export function CellInput(props: {
@@ -26,7 +18,7 @@ export function CellInput(props: {
   const [bad, setBad] = useState(false)
   const box = useRef<HTMLInputElement>(null)
   const done = useRef(false)
-  const before = editText(field, props.value, locale)
+  const before = typingText(field, props.value, locale)
 
   // Phải kịp trước khi trình duyệt chèn chữ vừa gõ, nên bộ gõ tiếng Việt nhận đủ từ chữ đầu.
   useLayoutEffect(() => {

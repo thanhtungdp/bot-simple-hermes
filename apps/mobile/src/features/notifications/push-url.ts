@@ -12,3 +12,11 @@ export function placeOfUrl(url: string): Place | undefined {
     topicId: kind === 'topic' ? (id ?? null) : null,
   }
 }
+
+const RECORD = /^\/data\/([\w-]+)\/r\/([\w-]+)(?:\?tab=(\w+))?$/
+
+/** Bình luận của một dòng trong bảng thì mở đúng dòng đó. */
+export function recordOfUrl(url: string) {
+  const [, tableId, id, tab] = RECORD.exec(url) ?? []
+  return tableId && id ? { tableId, id, ...(tab && { tab }) } : undefined
+}

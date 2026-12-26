@@ -1,4 +1,4 @@
-import type { Place } from '@simple/chat-core'
+import { findRoom, type Place } from '@simple/chat-core'
 import type { AgentLook, Run } from '@simple/contracts'
 import { useChat } from '../state/chat'
 import { useLocale } from '../state/locale'
@@ -20,7 +20,7 @@ export function useActivity({ conversationId, threadId, topicId }: Scope): strin
       (run: Run) => (run.status === 'queued' || run.status === 'running') && here(run),
     )
     if (working.length === 0) return people.length > 0 ? `t${people.join(', ')}` : ''
-    const room = state.conversations.find(({ id }) => id === conversationId)
+    const room = findRoom(state, conversationId)
     const bots = (room?.agents ?? [])
       .filter(({ id }) => working.some(({ agentId }) => agentId === id))
       .map(({ name }) => name)
@@ -35,7 +35,7 @@ export function useActivity({ conversationId, threadId, topicId }: Scope): strin
 export const useAgentLook = (conversationId: string, agentId: string | null): AgentLook | null =>
   useChat((state) => {
     if (!agentId) return null
-    const here = state.conversations.find((item) => item.id === conversationId)
+    const here = findRoom(state, conversationId)
     const find = (list: AgentLook[] | undefined) => list?.find((item) => item.id === agentId)
     return find(state.agents) ?? find(here?.agents) ?? null
   })

@@ -1,4 +1,14 @@
-import { NOT_READABLE, readTyped, shownAs } from '@simple/chat-core'
+import {
+  fieldOption,
+  freshCondition,
+  NOT_READABLE,
+  needsValue,
+  opLabel,
+  opsOf,
+  readTyped,
+  shownAs,
+  typingText,
+} from '@simple/chat-core'
 import type { Condition, Field, Filter, FilterOp } from '@simple/contracts'
 import { MAX_CONDITIONS } from '@simple/contracts/table-values'
 import { Button, cx, IconButton, PopupButton, Select } from '@simple/ui-web'
@@ -6,10 +16,7 @@ import { useEffect, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useLinkSearch, usePeopleItems } from '../cell-picker'
 import { ChoiceChip } from '../choice-chip'
-import { editText } from '../grid/cell-input'
-import { fieldOption } from '../panels/field-types'
 import { PickList } from '../pick-list'
-import { freshCondition, needsValue, opLabel, opsOf } from './filter-ops'
 
 const listOf = (value: Condition['value']) =>
   (Array.isArray(value) ? value : value === undefined ? [] : [value]).map(String)
@@ -71,7 +78,7 @@ interface ValueProps {
 
 function TypedValue({ field, value, onChange }: ValueProps) {
   const { t, locale } = useLocale()
-  const [text, setText] = useState(() => editText(field, value as string, locale))
+  const [text, setText] = useState(() => typingText(field, value as string, locale))
   const read = readTyped(field, text)
   // Gõ xong một nhịp mới lọc, để không hỏi máy chủ theo từng phím.
   useEffect(() => {

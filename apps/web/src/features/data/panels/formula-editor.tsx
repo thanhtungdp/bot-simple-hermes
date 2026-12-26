@@ -1,4 +1,4 @@
-import { dataApi, describeError } from '@simple/chat-core'
+import { dataApi, describeError, TYPE_ICONS, typeLabel } from '@simple/chat-core'
 import type { Field, FormulaChecked, FormulaColumn, Table } from '@simple/contracts'
 import { MAX_FORMULA } from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
@@ -6,7 +6,6 @@ import { Icon, TextArea } from '@simple/ui-web'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { CellView } from '../cell-view'
-import { TYPE_ICONS, typeLabel } from './field-types'
 import { insertAt, recipesFor, refOf } from './formula-text'
 
 const FUNCTIONS = ['SUM', 'COUNT', 'AVG', 'IF', 'ROUND', 'MIN', 'MAX', 'TODAY', 'ISBLANK'] as const

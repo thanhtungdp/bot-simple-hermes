@@ -1,7 +1,7 @@
+import { fieldOption } from '@simple/chat-core'
 import type { AutomationTrigger, Field } from '@simple/contracts'
 import { Select } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
-import { fieldOption } from '../panels/field-types'
 import { dateFields, dayLabel, TRIGGER_ICONS, triggerLabel, watchable } from './draft'
 
 const DAYS = [-30, -14, -7, -3, -2, -1, 0, 1, 2, 3, 7, 14, 30]

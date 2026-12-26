@@ -1,6 +1,8 @@
-import { ApiError, type ChatEngine, dataApi } from '@simple/chat-core'
 import type { Base, Table } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
+import { ApiError } from '../api'
+import type { ChatEngine } from '../engine'
+import { dataApi } from './api'
 
 export interface DataState {
   /** `null` là chưa tải xong. */

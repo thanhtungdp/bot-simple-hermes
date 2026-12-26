@@ -136,7 +136,7 @@ const ALWAYS_SOLID = ['stop', 'play', 'pause', 'more', 'hangUp']
 /** Có thêm bản tô kín cho mục đang mở. */
 const WHEN_ACTIVE = ['chat', 'table', 'folder', 'shield', 'settings']
 /** Thanh tab của iPhone là thanh gốc, chỉ nhận ảnh. */
-const IPHONE_TABS = ['chat', 'folder', 'settings']
+const IPHONE_TABS = ['chat', 'table', 'folder', 'settings']
 
 const { icons, aliases = {} } = JSON.parse(
   readFileSync(createRequire(import.meta.url).resolve('@iconify-json/solar/icons.json'), 'utf8'),

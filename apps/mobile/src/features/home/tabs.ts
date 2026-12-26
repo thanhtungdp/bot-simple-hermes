@@ -1,24 +1,33 @@
 import type { IconName } from '@simple/brand'
 import { unreadOf } from '@simple/chat-core'
-import type { ComponentType } from 'react'
+import { type ComponentType, useMemo } from 'react'
 import { useChat } from '../../state/chat'
+import { useMe } from '../../state/session'
+import { DataPane } from '../data/data-pane'
 import { FilesPane } from '../library/files-pane'
 import { ListPane } from '../list/list-pane'
 import { SettingsScreen } from '../settings/settings-screen'
 import type { TabId } from './use-tab'
 
-interface Tab {
+export interface Tab {
   id: TabId
-  label: 'nav.chat' | 'nav.files' | 'nav.settings'
+  label: 'nav.chat' | 'nav.data' | 'nav.files' | 'nav.settings'
   icon: IconName
   Pane: ComponentType
 }
 
-export const TABS: Tab[] = [
+const TABS: Tab[] = [
   { id: 'chat', label: 'nav.chat', icon: 'chat', Pane: ListPane },
+  { id: 'data', label: 'nav.data', icon: 'table', Pane: DataPane },
   { id: 'files', label: 'nav.files', icon: 'folder', Pane: FilesPane },
   { id: 'settings', label: 'nav.settings', icon: 'settings', Pane: SettingsScreen },
 ]
+
+/** Không có quyền đọc dữ liệu thì không hiện mục đó, giống trên web. */
+export function useTabs() {
+  const reads = useMe().permissions.includes('data.read')
+  return useMemo(() => TABS.filter(({ id }) => reads || id !== 'data'), [reads])
+}
 
 const MOST = 99
 

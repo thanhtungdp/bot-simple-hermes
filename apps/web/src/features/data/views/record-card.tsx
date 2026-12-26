@@ -1,4 +1,4 @@
-import { cellText, filesOf, isOverdue } from '@simple/chat-core'
+import { cellText, filesOf, isOverdue, TYPE_ICONS } from '@simple/chat-core'
 import type { Field, Table, TableRecord } from '@simple/contracts'
 import { kindOf } from '@simple/contracts/table-values'
 import { cx, Icon } from '@simple/ui-web'
@@ -7,7 +7,6 @@ import { Link } from 'react-router'
 import { useLocale } from '../../../app/locale'
 import { CellView } from '../cell-view'
 import { FileThumb } from '../files/file-thumb'
-import { TYPE_ICONS } from '../panels/field-types'
 import { useNameOf } from '../use-data'
 
 const MAX_LINES = 6

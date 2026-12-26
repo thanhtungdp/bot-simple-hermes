@@ -65,6 +65,35 @@ export function cellText(
   }
 }
 
+/** Chữ trong ô nhập lúc chưa bấm vào: số có dấu phân cách, ngày theo kiểu ngày/tháng/năm. */
+export function editText(
+  field: Pick<Field, 'type'>,
+  value: CellValue | undefined,
+  locale: 'vi' | 'en',
+) {
+  if (value === null || value === undefined) return ''
+  if (field.type === 'number' || field.type === 'money') return formatNumber(Number(value), locale)
+  return field.type === 'date' ? formatDate(String(value)) : String(value)
+}
+
+/**
+ * Chữ lúc đang sửa. Số bỏ dấu phân cách: thêm một số 0 vào `1.400` mà còn dấu chấm thì thành
+ * `1.4000`, đọc ra 1,4.
+ */
+export function typingText(
+  field: Pick<Field, 'type'>,
+  value: CellValue | undefined,
+  locale: 'vi' | 'en',
+) {
+  if (typeof value !== 'number') return editText(field, value, locale)
+  const text = value.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US', {
+    useGrouping: false,
+    maximumFractionDigits: 10,
+  })
+  // Đúng ba số lẻ thì dễ bị đọc nhầm thành hàng nghìn.
+  return /[.,]\d{3}$/.test(text) ? `${text}0` : text
+}
+
 export const NOT_READABLE = Symbol('không đọc được')
 
 /** Đọc chữ người dùng gõ vào một ô. Các cột chọn từ danh sách không đi qua đây. */

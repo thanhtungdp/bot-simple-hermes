@@ -32,7 +32,7 @@ const GUESSES: [RegExp, Look['icon'], Look['color']][] = [
 const COLORS = ['blue', 'green', 'purple', 'teal', 'yellow', 'pink'] as const
 
 /** Icon của bộ dữ liệu hoặc bảng. Chưa ai chọn thì đoán theo tên, để bảng cũ cũng có ngay. */
-export function lookOf(
+export function tableLook(
   item: { id: string; name: string; look: Look | null },
   fallback: Look['icon'] = 'table',
 ): Look {

@@ -10,27 +10,14 @@ import {
 import { useDeferredValue, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { useLocale } from '../../state/locale'
-import { makeStyles, OnSelected } from '../../state/theme'
+import { makeStyles } from '../../state/theme'
 import { Picker } from '../../ui/picker'
-import { Press } from '../../ui/press'
 import { SearchBox } from '../../ui/search-box'
+import { Segments } from '../../ui/segments'
 import { Txt } from '../../ui/text'
 import { LibraryList } from './library-list'
 
-const useStyles = makeStyles((look) => ({
-  tabs: {
-    flexDirection: 'row',
-    marginHorizontal: 12,
-    marginTop: 4,
-    borderRadius: 18,
-    padding: 3,
-    backgroundColor: look.secondary,
-  },
-  tab: { borderRadius: 15 },
-  fit: { flexGrow: 1 },
-  inner: { minHeight: 38, borderRadius: 15, paddingHorizontal: 10, justifyContent: 'center' },
-  on: { backgroundColor: look.selected },
-  word: { textAlign: 'center' },
+const useStyles = makeStyles(() => ({
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   below: { paddingHorizontal: 12 },
   head: {
@@ -132,31 +119,11 @@ export function Library(props: {
           {filters}
         </View>
       )}
-      <View accessibilityRole="tablist" style={styles.tabs}>
-        {LIBRARY_TABS.map(({ id, label }) => (
-          <View key={id} style={styles.fit}>
-            <Press
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === id }}
-              onPress={() => change({ tab: id })}
-              style={styles.tab}
-            >
-              <View style={[styles.inner, tab === id && styles.on]}>
-                <OnSelected when={tab === id}>
-                  <Txt
-                    size={14}
-                    weight={600}
-                    tone={tab === id ? 'accent' : 'muted'}
-                    style={styles.word}
-                  >
-                    {t(label)}
-                  </Txt>
-                </OnSelected>
-              </View>
-            </Press>
-          </View>
-        ))}
-      </View>
+      <Segments
+        value={tab}
+        items={LIBRARY_TABS.map(({ id, label }) => ({ value: id, label: t(label) }))}
+        onChange={(next) => change({ tab: next })}
+      />
       <SearchBox
         label={t(LIBRARY_TABS.find(({ id }) => id === tab)?.search ?? 'storage.searchFiles')}
         value={search}
