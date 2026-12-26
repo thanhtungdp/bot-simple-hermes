@@ -3,6 +3,8 @@
 App Expo (React Native) cho Android và iPhone, chia hai cột trên máy gập. Phần chat dùng chung với
 web nằm ở `packages/chat-core`, màu sắc ở `packages/brand`, chữ ở `packages/i18n`.
 
+Sửa khung chat thì đọc [bài học về trải nghiệm nhắn tin](../../docs/message-ux.md) trước.
+
 App có phần native riêng (`modules/fold`, `modules/pdf`) nên không chạy được bằng Expo Go.
 
 ## Đóng bản cài Android

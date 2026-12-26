@@ -19,3 +19,5 @@
 8. Đổi API thì chạy `pnpm openapi` và commit `apps/server/openapi.json`.
 9. Đổi bảng dữ liệu thì sửa `packages/db/src/schema` rồi chạy `pnpm --filter @simple/db generate`.
    Không sửa file trong `migrations` đã phát hành.
+10. **Khung chat, danh sách tin, ô nhập và chuyển động**: đọc `docs/message-ux.md` trước khi sửa. Rút ra bài học mới
+    thì ghi thêm vào đó.
