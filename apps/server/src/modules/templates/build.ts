@@ -1,5 +1,6 @@
 import type { CellInput, RecordFields } from '@simple/contracts'
 import type { OperationContext } from '../../kernel/operation'
+import { buildDashboard } from '../dashboards'
 import { contextFor, createRecords } from '../records'
 import { insertBase, insertField, insertTable, insertView, loadTable, viewConfig } from '../tables'
 import { ME, type Sample, type Template, type TemplateTable, type Words } from './template'
@@ -97,5 +98,6 @@ export async function build(
       formula: say(formula),
     })
   }
+  await buildDashboard(ctx, baseId, options.locale)
   return baseId
 }

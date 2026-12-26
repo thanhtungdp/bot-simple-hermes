@@ -9,7 +9,15 @@ import { type SQL, sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import { AppError } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
-import { columnOf, displayValue, findField, type StoredField, storeOf } from '../tables'
+import {
+  columnOf,
+  type Directory,
+  displayValue,
+  findField,
+  type StoredField,
+  storeOf,
+} from '../tables'
+import { openTables, titlesOf } from './links'
 import { resolveScope } from './records.repo'
 
 const MAX_GROUPS = 200
@@ -38,12 +46,29 @@ async function cached(tx: Tx, statement: SQL): Promise<Raw[]> {
   return rows
 }
 
-const GROUPABLE = ['select', 'person', 'check', 'date']
+const GROUPABLE = ['select', 'person', 'check', 'date', 'link']
+const ORDER = { count: 'count desc', value: 'm0 desc nulls last', key: 'key desc nulls last' }
 
-const groupKey = (field: StoredField, unit: string) =>
-  kindOf(field) === 'date'
+const groupKey = (field: StoredField, unit: string) => {
+  if (field.type === 'link') return sql`g.to_id`
+  return kindOf(field) === 'date'
     ? sql`date_trunc(${sql.raw(`'${unit}'`)}, ${columnOf(field, 't.')})::date`
     : columnOf(field, 't.')
+}
+
+/** Tên các dòng được nối. Bảng kia không xem được thì không lộ tên. */
+async function linkTitles(
+  tx: Tx,
+  principal: Principal,
+  field: StoredField,
+  rows: readonly Raw[],
+  directory: Directory,
+) {
+  if (field.type !== 'link' || !field.linkTableId) return undefined
+  const table = (await openTables(tx, principal, [field.linkTableId])).get(field.linkTableId)
+  const ids = rows.flatMap(({ key }) => key ?? [])
+  return table && titlesOf(tx, table, ids, directory)
+}
 
 export async function summarize(
   tx: Tx,
@@ -63,9 +88,10 @@ export async function summarize(
       const value = row?.[`m${index}`]
       return value === null || value === undefined ? null : Number(value)
     })
-  const from = sql`count(*) as count${sql.join(measures, sql``)} from ${storeOf(table.id)} t`
+  const figures = sql`count(*) as count${sql.join(measures, sql``)}`
+  const store = storeOf(table.id)
 
-  const [all] = await cached(tx, sql`select null as key, ${from} where ${where}`)
+  const [all] = await cached(tx, sql`select null as key, ${figures} from ${store} t where ${where}`)
   const total: SummaryRow = {
     key: null,
     label: '',
@@ -78,13 +104,24 @@ export async function summarize(
   if (!GROUPABLE.includes(kindOf(field))) {
     throw new AppError('bad_request', `Không gom được theo cột ${field.name}`)
   }
+  if (input.order === 'value' && measures.length === 0) {
+    throw new AppError('bad_request', 'Xếp theo value cần ít nhất một measures')
+  }
+  // Dòng nối tới nhiều dòng khác thì được tính vào từng nhóm.
+  const links =
+    field.type === 'link'
+      ? sql`left join data_links g on g.field_id = ${field.id} and g.from_id = t.id`
+      : sql``
   const rows = await cached(
     tx,
-    sql`select (${groupKey(field, input.unit ?? 'day')})::text as key, ${from}
-      where ${where} group by 1 order by count desc, key limit ${MAX_GROUPS}`,
+    sql`select (${groupKey(field, input.unit ?? 'day')})::text as key, ${figures}
+      from ${store} t ${links} where ${where} group by 1
+      order by ${sql.raw(ORDER[input.order ?? 'count'])}, key limit ${input.top ?? MAX_GROUPS}`,
   )
+  const titles = await linkTitles(tx, principal, field, rows, context.directory)
   const labelOf = (key: string | null) => {
     if (kindOf(field) === 'check') return key === 'true' ? 'Có' : 'Không'
+    if (field.type === 'link') return key ? (titles?.get(key) ?? '…') : ''
     return displayValue(field, key, context.directory)
   }
   return {

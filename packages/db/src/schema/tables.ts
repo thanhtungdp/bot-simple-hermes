@@ -133,6 +133,25 @@ export const dataViews = pgTable(
   (t) => [index('data_views_table_idx').on(t.tableId)],
 )
 
+/** Các ô trên trang tổng quan của một bộ dữ liệu. */
+export const dataWidgets = pgTable(
+  'data_widgets',
+  {
+    id: id(),
+    baseId: baseId(),
+    tableId: tableId(),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    config: jsonb('config').notNull(),
+    position: integer('position').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('data_widgets_base_idx').on(t.baseId),
+    index('data_widgets_table_idx').on(t.tableId),
+  ],
+)
+
 /** Các dòng được nối với nhau. Tra được cả hai chiều. */
 export const dataLinks = pgTable(
   'data_links',

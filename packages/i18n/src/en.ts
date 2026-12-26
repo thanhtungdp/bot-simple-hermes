@@ -3,6 +3,7 @@ import { admin } from './en/admin'
 import { automation } from './en/automation'
 import { chat } from './en/chat'
 import { connect } from './en/connect'
+import { dashboard } from './en/dashboard'
 import { data } from './en/data'
 import { log } from './en/log'
 import { mobile } from './en/mobile'
@@ -17,6 +18,7 @@ export const en: Record<MessageKey, string> = {
   ...setup,
   ...accounts,
   ...data,
+  ...dashboard,
   ...automation,
   ...log,
   ...signIn,

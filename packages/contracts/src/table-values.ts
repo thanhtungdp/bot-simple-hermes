@@ -31,6 +31,23 @@ export const IMAGE_MIME = /^image\/(png|jpeg|gif|webp|avif|bmp)$/
 export const VIEW_TYPES = ['grid', 'kanban', 'gallery', 'calendar'] as const
 export type ViewType = (typeof VIEW_TYPES)[number]
 
+/** Các loại ô trên trang tổng quan. */
+export const WIDGET_TYPES = ['number', 'time', 'bar', 'list'] as const
+export type WidgetType = (typeof WIDGET_TYPES)[number]
+export const DATE_UNITS = ['day', 'week', 'month', 'year'] as const
+export type DateUnit = (typeof DATE_UNITS)[number]
+/** Kỳ đang xem trên trang tổng quan, luôn tính tới hôm nay. */
+export const PERIODS = [
+  'last30',
+  'thisMonth',
+  'lastMonth',
+  'last90',
+  'thisYear',
+  'last12',
+  'all',
+] as const
+export type Period = (typeof PERIODS)[number]
+
 /** Kiểu cột dùng được để chia nhóm Kanban và xếp lên Lịch. */
 export const GROUP_TYPES: Record<'kanban' | 'calendar', readonly FieldType[]> = {
   kanban: ['select', 'person'],

@@ -14,7 +14,7 @@ import { createTable, deleteTable, restoreTable, updateTable } from './operation
 import { listTrash } from './operations/trash'
 import { createView, deleteView, updateView } from './operations/views'
 
-export { reachableBases, readersAmong } from './access'
+export { reachableBases, readersAmong, requireBase } from './access'
 export { announce } from './announce'
 export {
   ARRAY_TYPES,
@@ -32,12 +32,14 @@ export { createSweeper } from './sweep'
 export {
   findField,
   findFields,
+  findTables,
   findViews,
   insertField,
   insertTable,
   insertView,
   type LoadedTable,
   loadTable,
+  publicField,
 } from './tables.repo'
 export { createPurger } from './trash.repo'
 export { createTuner } from './tuner'

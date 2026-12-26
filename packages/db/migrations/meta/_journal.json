@@ -225,6 +225,13 @@
       "when": 1798280624288,
       "tag": "0031_clammy_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798285131810,
+      "tag": "0032_chunky_shatterstar",
+      "breakpoints": true
     }
   ]
 }
