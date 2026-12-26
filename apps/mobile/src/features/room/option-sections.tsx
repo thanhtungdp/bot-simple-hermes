@@ -3,7 +3,6 @@ import { api, canManageChannel } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { MESSAGE_TTLS } from '@simple/contracts/limits'
 import { View } from 'react-native'
-import { SvgXml } from 'react-native-svg'
 import { useAct } from '../../lib/act'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
@@ -13,6 +12,7 @@ import { Choices } from '../../ui/choices'
 import { Picker } from '../../ui/picker'
 import { Txt } from '../../ui/text'
 import { Toggle } from '../../ui/toggle'
+import { Pattern } from '../../ui/wall'
 import { Section } from './section'
 
 const DAY = 24
@@ -36,7 +36,7 @@ function Sample({ wallpaper }: { wallpaper: string | null | undefined }) {
     <View
       style={[styles.sample, { backgroundColor: wall }, backdrop && { backgroundImage: backdrop }]}
     >
-      {sheet && <SvgXml xml={sheet} width="100%" height="100%" />}
+      {sheet && <Pattern {...sheet} />}
     </View>
   )
 }

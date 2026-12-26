@@ -111,14 +111,13 @@ export function patternLayer(pattern: Pattern, color: string, opacity: number, s
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / ${size}`
 }
 
-/** Cả tấm nền vẽ bằng SVG, cho nơi không có nền lặp của CSS. */
-export function patternSheet(pattern: Pattern, color: string, opacity: number): string {
+/** Một ô của hình lặp, nét trắng trên nền trong suốt. App tô màu lúc hiện. */
+export function patternTile(pattern: Pattern): string {
   const { width, height, body } = TILES[pattern]
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs>` +
-    `<pattern id="p" width="${width}" height="${height}" patternUnits="userSpaceOnUse">` +
-    `<g fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.6" ` +
-    `stroke-linecap="round" stroke-linejoin="round">${body}</g></pattern></defs>` +
-    `<rect width="100%" height="100%" fill="url(#p)"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" fill="none" ` +
+    `stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
   )
 }
+
+export const PATTERNS = Object.keys(TILES) as Pattern[]

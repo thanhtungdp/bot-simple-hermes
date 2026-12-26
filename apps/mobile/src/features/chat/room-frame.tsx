@@ -1,8 +1,7 @@
-import { useKeyboardChatComposerInset } from '@legendapp/list/keyboard'
 import type { LegendListRef } from '@legendapp/list/react-native'
 import { type Place, placeKey, quoteOf, topicSide } from '@simple/chat-core'
 import type { Conversation, Message } from '@simple/contracts'
-import { type ComponentRef, type ReactNode, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useMemo, useRef, useState } from 'react'
 import { type LayoutChangeEvent, View } from 'react-native'
 import { KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -18,7 +17,8 @@ import { Composer } from './composer'
 import { GesturesProvider } from './hold-menu'
 import { type Jump, MessageList } from './message-list'
 
-const COMPOSER_HEIGHT = 64
+/** Ô nhập một dòng. Đoán đúng thì mở phòng không phải dàn lại. */
+const COMPOSER_HEIGHT = 66
 
 const useStyles = makeStyles(() => ({
   fill: { flex: 1 },
@@ -57,13 +57,7 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
   const link = useChat((state) => state.link)
   const top = useStore(topicSide, (state) => state.top)
   const list = useRef<LegendListRef>(null)
-  const composer = useRef<ComponentRef<typeof View>>(null)
   const [height, setHeight] = useState(COMPOSER_HEIGHT + bottom)
-  const { contentInsetEndAdjustment, onComposerLayout } = useKeyboardChatComposerInset(
-    list,
-    composer,
-    COMPOSER_HEIGHT + bottom,
-  )
   // Đầu trang nổi trên danh sách. Đo thật để biết tin đầu tiên và thanh topic bắt đầu từ đâu.
   const { sky } = useLook()
   const [head, setHead] = useState(useFloatHeight())
@@ -77,10 +71,7 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
     }),
     [engine, key],
   )
-  const onLayout = (event: LayoutChangeEvent) => {
-    onComposerLayout(event)
-    setHeight(event.nativeEvent.layout.height)
-  }
+  const onLayout = ({ nativeEvent }: LayoutChangeEvent) => setHeight(nativeEvent.layout.height)
   return (
     <GesturesProvider value={gestures}>
       <ChatWall>
@@ -94,13 +85,12 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
               jump={props.jump}
               empty={props.empty}
               list={list}
-              inset={contentInsetEndAdjustment}
               head={head}
               composer={height}
               bottom={bottom}
             />
             <KeyboardStickyView offset={{ closed: 0, opened: bottom }} style={styles.bottom}>
-              <View ref={composer} onLayout={onLayout} style={{ paddingBottom: bottom }}>
+              <View onLayout={onLayout} style={{ paddingBottom: bottom }}>
                 {locked ? (
                   <Txt tone="muted" style={styles.locked}>
                     {locked}

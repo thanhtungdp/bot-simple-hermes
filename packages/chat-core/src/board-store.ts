@@ -1,6 +1,7 @@
 import type { BoardItem } from '@simple/contracts'
 import type { Api } from './api'
 import type { ChatStore } from './chat-store'
+import { withEntry } from './merge'
 
 /** Mục nằm ở đầu khung chat: bình chọn mà mình chưa bỏ phiếu, rồi tới tin ghim mới nhất. */
 export const boardHighlight = (items: BoardItem[], userId: string) =>
@@ -18,7 +19,7 @@ export class BoardStore {
 
   async load(id: string) {
     const { items } = await this.api.board(id)
-    this.store.setState(({ board }) => ({ board: { ...board, [id]: items } }))
+    this.store.setState(({ board }) => ({ board: withEntry(board, id, items) }))
   }
 
   /** Cuộc trò chuyện chưa mở thì sẽ tải khi mở. */

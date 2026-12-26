@@ -4,6 +4,7 @@ import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo
 import { useCallback, useEffect, useMemo } from 'react'
 import { AppState, View } from 'react-native'
 import { useActivity } from '../../lib/use-activity'
+import { useSettled } from '../../lib/use-settled'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { usePanes } from '../../state/panes'
@@ -31,9 +32,10 @@ const useStyles = makeStyles(() => ({
 function useMarkRead({ id, lastSeq }: Conversation, topicId: string | undefined, unread: number) {
   const engine = useEngine()
   const focused = useIsFocused()
+  const settled = useSettled()
   // biome-ignore lint/correctness/useExhaustiveDependencies: chạy lại khi có tin mới
   useEffect(() => {
-    if (!focused) return
+    if (!focused || !settled) return
     const mark = () => {
       if (AppState.currentState !== 'active') return
       if (topicId) engine.markTopicRead(id, topicId)
@@ -42,7 +44,7 @@ function useMarkRead({ id, lastSeq }: Conversation, topicId: string | undefined,
     mark()
     const watch = AppState.addEventListener('change', mark)
     return () => watch.remove()
-  }, [engine, id, lastSeq, topicId, unread, focused])
+  }, [engine, id, lastSeq, topicId, unread, focused, settled])
 }
 
 function Empty({ conversation }: { conversation: Conversation }) {

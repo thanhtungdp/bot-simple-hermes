@@ -1,8 +1,4 @@
-import {
-  KeyboardAwareLegendList,
-  type useKeyboardChatComposerInset,
-} from '@legendapp/list/keyboard'
-import type { LegendListRef } from '@legendapp/list/react-native'
+import { LegendList, type LegendListRef } from '@legendapp/list/react-native'
 import { covers, type Place, placeKey, type TimelineItem } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import {
@@ -15,8 +11,10 @@ import {
   useState,
 } from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+import { KeyboardAvoidingView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import { useKeyboardHeight } from '../../lib/use-keyboard-height'
+import { useSettled } from '../../lib/use-settled'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
@@ -31,6 +29,10 @@ import { useItems } from './use-items'
 /** Ít hơn mức này thì màn hình chưa đầy, không cuộn được để tải thêm. */
 const MIN_ROWS = 25
 const FLASH_MS = 1_800
+/** Vẽ sẵn chừng này điểm ngoài màn hình để cuộn nhanh vẫn thấy tin. */
+const AHEAD = 500
+/** Lúc trang đang trượt vào chỉ vẽ phần nhìn thấy. */
+const AHEAD_AT_FIRST = 50
 const END = { on: { dataChange: true, itemLayout: true, layout: true, footerLayout: true } }
 
 /** Có tin mới thì cả danh sách trượt lên cùng nhịp với tin đó. */
@@ -85,10 +87,9 @@ interface Props {
   jump: Jump | undefined
   empty?: ReactNode
   list: RefObject<LegendListRef | null>
-  inset: ReturnType<typeof useKeyboardChatComposerInset>['contentInsetEndAdjustment']
   /** Phần bị đầu trang nổi che. */
   head: number
-  /** Chiều cao ô nhập, để nút về cuối nằm ngay trên nó. */
+  /** Chiều cao ô nhập đang nổi trên cuối danh sách. */
   composer: number
   bottom: number
 }
@@ -142,7 +143,6 @@ function Rows({
   jump,
   first,
   list,
-  inset,
   head,
   composer,
   bottom,
@@ -172,6 +172,10 @@ function Rows({
     if (!start || index < 0) return undefined
     return first ? { index, viewPosition: 0.3 } : { index, viewOffset: -start.shift }
   })
+  const settled = useSettled()
+  // Bàn phím lên thì cả danh sách được nâng lên nguyên khối, nên phần đầu cần thêm đúng chừng đó chỗ
+  // trống để vẫn cuộn tới được tin cũ nhất.
+  const lift = Math.max(0, useKeyboardHeight() - bottom)
   const arrivals = useArrivals(items)
   const day = useRef<DayHandle>(null)
   const dragged = useRef(false)
@@ -267,65 +271,66 @@ function Rows({
   )
   return (
     <View style={styles.fill}>
-      <KeyboardAwareLegendList
-        ref={list}
-        data={items}
-        keyExtractor={(item) => item.key}
-        getItemType={typeOf}
-        renderItem={renderItem}
-        extraData={flash}
-        estimatedItemSize={76}
-        recycleItems
-        drawDistance={500}
-        {...(origin ? { initialScrollIndex: origin } : { initialScrollAtEnd: true })}
-        alignItemsAtEnd
-        maintainScrollAtEnd={partial ? false : talking ? END : SMOOTH_END}
-        maintainScrollAtEndThreshold={0.12}
-        maintainVisibleContentPosition
-        onStartReached={() => void engine.history.older(place)}
-        onStartReachedThreshold={1.5}
-        onEndReached={() => void engine.history.newer(place)}
-        onEndReachedThreshold={1}
-        onScroll={onScroll}
-        onScrollBeginDrag={() => {
-          dragged.current = true
-        }}
-        onScrollEndDrag={({ nativeEvent }) => {
-          // Thả tay khi danh sách đứng yên thì không có đoạn trôi tiếp để chờ.
-          if (!nativeEvent.velocity?.y) dragged.current = false
-        }}
-        onMomentumScrollEnd={() => {
-          dragged.current = false
-        }}
-        scrollEventThrottle={32}
-        contentInsetEndAdjustment={inset}
-        keyboardOffset={bottom}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        contentContainerStyle={{ paddingTop: head, paddingBottom: 8 }}
-        style={styles.fill}
-      />
+      <KeyboardStickyView offset={{ closed: 0, opened: bottom }} style={styles.fill}>
+        <LegendList
+          ref={list}
+          data={items}
+          keyExtractor={(item) => item.key}
+          getItemType={typeOf}
+          renderItem={renderItem}
+          extraData={flash}
+          estimatedItemSize={76}
+          recycleItems
+          drawDistance={settled ? AHEAD : AHEAD_AT_FIRST}
+          {...(origin ? { initialScrollIndex: origin } : { initialScrollAtEnd: true })}
+          alignItemsAtEnd
+          maintainScrollAtEnd={partial ? false : talking ? END : SMOOTH_END}
+          maintainScrollAtEndThreshold={0.12}
+          maintainVisibleContentPosition
+          onStartReached={() => void engine.history.older(place)}
+          onStartReachedThreshold={1.5}
+          onEndReached={() => void engine.history.newer(place)}
+          onEndReachedThreshold={1}
+          onScroll={onScroll}
+          onScrollBeginDrag={() => {
+            dragged.current = true
+          }}
+          onScrollEndDrag={({ nativeEvent }) => {
+            // Thả tay khi danh sách đứng yên thì không có đoạn trôi tiếp để chờ.
+            if (!nativeEvent.velocity?.y) dragged.current = false
+          }}
+          onMomentumScrollEnd={() => {
+            dragged.current = false
+          }}
+          scrollEventThrottle={32}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          ListHeaderComponent={<View style={{ height: head + lift }} />}
+          ListFooterComponent={<View style={{ height: composer + 8 }} />}
+          style={styles.fill}
+        />
+        {away && (
+          <Animated.View
+            entering={FadeIn.duration(120)}
+            exiting={FadeOut.duration(120)}
+            style={[styles.down, { bottom: composer + 10 }]}
+          >
+            <IconButton
+              icon="chevronDown"
+              label={unseen > 0 ? t('chat.unseen', { count: unseen }) : t('chat.newMessages')}
+              onPress={toLatest}
+            />
+            {unseen > 0 && (
+              <View style={[styles.badge, StyleSheet.flatten({ pointerEvents: 'none' })]}>
+                <Txt size={11} weight={700} tone="onAccent">
+                  {unseen > 99 ? '99+' : unseen}
+                </Txt>
+              </View>
+            )}
+          </Animated.View>
+        )}
+      </KeyboardStickyView>
       <DayFloat ref={day} top={head + 4} />
-      {away && (
-        <Animated.View
-          entering={FadeIn.duration(120)}
-          exiting={FadeOut.duration(120)}
-          style={[styles.down, { bottom: composer + 10 }]}
-        >
-          <IconButton
-            icon="chevronDown"
-            label={unseen > 0 ? t('chat.unseen', { count: unseen }) : t('chat.newMessages')}
-            onPress={toLatest}
-          />
-          {unseen > 0 && (
-            <View style={[styles.badge, StyleSheet.flatten({ pointerEvents: 'none' })]}>
-              <Txt size={11} weight={700} tone="onAccent">
-                {unseen > 99 ? '99+' : unseen}
-              </Txt>
-            </View>
-          )}
-        </Animated.View>
-      )}
     </View>
   )
 }

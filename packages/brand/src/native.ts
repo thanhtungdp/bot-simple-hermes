@@ -1,4 +1,4 @@
-import { patternSheet } from './patterns'
+import type { Pattern } from './patterns'
 import { type ReadingStyle, readingVariables } from './reading'
 import type { Theme, ThemeTokens } from './theme-tokens'
 import { paperOf, type Wallpaper } from './wallpapers'
@@ -17,8 +17,8 @@ export interface NativeTheme extends Omit<ThemeTokens, 'bubbleRadius'> {
   dockFade: string | undefined
   /** Màu ở mép trên khung chat, để tin nhắn tan dần vào đó khi trôi dưới đầu trang. */
   sky: string
-  /** Nét vẽ phía sau tin nhắn, dạng SVG. */
-  sheet: string | undefined
+  /** Nét vẽ phía sau tin nhắn. Hình là ảnh PNG lặp lại, màu tô lúc hiện. */
+  sheet: { pattern: Pattern; color: string } | undefined
 }
 
 const SHEET_OPACITY = 0.09
@@ -75,7 +75,7 @@ export function nativeTheme(theme: Theme, reading: ReadingStyle, paper: Wallpape
       baseOf(clear.wall ?? (reading.clear ? undefined : chosen) ?? tokens.wall) ?? tokens.surface,
     sheet:
       shape && !reading.clear
-        ? patternSheet(shape, wallpaper.ink ?? tokens.accent, SHEET_OPACITY)
+        ? { pattern: shape, color: alpha(wallpaper.ink ?? tokens.accent, SHEET_OPACITY) }
         : undefined,
   }
   return native

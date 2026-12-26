@@ -11,6 +11,13 @@ export function mergeMessages(current: Message[], incoming: Message[]): Message[
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq)
 }
 
+/** Tải lại mà không có gì mới thì giữ nguyên bản cũ, để màn hình không vẽ lại vô ích. */
+export function withEntry<T>(record: Record<string, T>, id: string, value: T): Record<string, T> {
+  const old = record[id]
+  if (old !== undefined && JSON.stringify(old) === JSON.stringify(value)) return record
+  return { ...record, [id]: value }
+}
+
 const activity = ({ lastMessage, createdAt }: Conversation) => lastMessage?.createdAt ?? createdAt
 
 export function withLastMessage(

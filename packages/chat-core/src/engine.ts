@@ -6,7 +6,7 @@ import { Drafts } from './drafts'
 import { concealIn } from './expiry'
 import { History, PAGE } from './history'
 import type { LocalDb } from './local-db'
-import { appendLive, mergeMessages, mergeRun, withLastMessage } from './merge'
+import { appendLive, mergeMessages, mergeRun, withEntry, withLastMessage } from './merge'
 import { MessageReactions } from './message-reactions'
 import { isTransient, Outbox } from './outbox'
 import { OutgoingFiles } from './outgoing-files'
@@ -46,6 +46,7 @@ export class ChatEngine {
   private readonly queues = new Map<string, Promise<void>>()
   private retryTimer: ReturnType<typeof setTimeout> | undefined
   private failures = 0
+  private readonly opening = new Map<string, Promise<void>>()
   /** Mở gần nhất nằm cuối. */
   private recent: string[] = []
   readonly history: History
@@ -202,7 +203,18 @@ export class ChatEngine {
     return conversation.id
   }
 
-  open(id: string) {
+  /** Chạm vào hàng là gọi, khung chat mở ra lại gọi lần nữa, nên lần đang tải dở được dùng chung. */
+  open(id: string): Promise<void> {
+    const running = this.opening.get(id)
+    if (running && this.recent.at(-1) === id) return running
+    const next = this.load(id).finally(() => {
+      if (this.opening.get(id) === next) this.opening.delete(id)
+    })
+    this.opening.set(id, next)
+    return next
+  }
+
+  private load(id: string) {
     this.recent = [...this.recent.filter((item) => item !== id), id]
     this.forget(this.recent.splice(0, this.recent.length - KEEP_ROOMS))
     return this.guard(async () => {
@@ -257,9 +269,11 @@ export class ChatEngine {
       }
       for (let after = last; ; ) {
         const { items } = await this.api.messages(id, { afterSeq: after, limit: CATCH_UP_PAGE })
-        this.patchMessages(id, (current) => mergeMessages(current, items))
-        this.outbox.settle(items)
-        await this.db.saveMessages(items)
+        if (items.length > 0) {
+          this.patchMessages(id, (current) => mergeMessages(current, items))
+          this.outbox.settle(items)
+          await this.db.saveMessages(items)
+        }
         after = items.at(-1)?.seq ?? after
         if (items.length < CATCH_UP_PAGE) break
       }
@@ -287,7 +301,7 @@ export class ChatEngine {
 
   private async loadMembers(id: string) {
     const { items } = await this.api.members(id)
-    this.store.setState(({ members }) => ({ members: { ...members, [id]: items } }))
+    this.store.setState(({ members }) => ({ members: withEntry(members, id, items) }))
   }
 
   /** Có kênh mới hoặc đổi thành viên. */
@@ -301,7 +315,7 @@ export class ChatEngine {
 
   private async loadRuns(id: string) {
     const { items } = await this.api.runs(id)
-    this.store.setState(({ runs }) => ({ runs: { ...runs, [id]: items } }))
+    this.store.setState(({ runs }) => ({ runs: withEntry(runs, id, items) }))
   }
 
   receive = (event: LiveMessage) => {

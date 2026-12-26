@@ -1,9 +1,34 @@
+import type { NativeTheme } from '@simple/brand'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
-import { SvgXml } from 'react-native-svg'
+import { Image, StyleSheet, View } from 'react-native'
 import { useLook } from '../state/theme'
 
-const styles = StyleSheet.create({ fill: { flex: 1 } })
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  sheet: { position: 'absolute', width: '100%', height: '100%', pointerEvents: 'none' },
+})
+
+/** Vẽ sẵn bằng `pnpm --filter @simple/brand patterns`. Vẽ SVG lúc mở phòng làm khựng cả màn hình. */
+const TILES = {
+  doodle: require('../../assets/patterns/doodle.png'),
+  hearts: require('../../assets/patterns/hearts.png'),
+  leaves: require('../../assets/patterns/leaves.png'),
+  dots: require('../../assets/patterns/dots.png'),
+  waves: require('../../assets/patterns/waves.png'),
+  grid: require('../../assets/patterns/grid.png'),
+}
+
+export function Pattern({ pattern, color }: NonNullable<NativeTheme['sheet']>) {
+  return (
+    <Image
+      source={TILES[pattern]}
+      resizeMode="repeat"
+      tintColor={color}
+      fadeDuration={0}
+      style={styles.sheet}
+    />
+  )
+}
 
 /** Nền chuyển màu của theme Liquid. Theme phẳng thì chỉ là một màu. */
 export function Backdrop({ children }: { children: ReactNode }) {
@@ -23,11 +48,7 @@ export function ChatWall({ children }: { children: ReactNode }) {
         backdrop !== undefined && { backgroundImage: backdrop },
       ]}
     >
-      {sheet && (
-        <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
-          <SvgXml xml={sheet} width="100%" height="100%" />
-        </View>
-      )}
+      {sheet && <Pattern {...sheet} />}
       {children}
     </View>
   )
