@@ -1,6 +1,7 @@
 import type { Field, Sort } from '@simple/contracts'
 import { Button, IconButton, PopupButton, Select } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
+import { fieldOption } from '../panels/field-types'
 import { ToolButton } from './tool-button'
 
 const MAX_SORTS = 3
@@ -35,7 +36,7 @@ export function SortMenu(props: {
               <Select
                 compact
                 label={t('data.field')}
-                options={fields.map(({ id, name }) => ({ value: id, label: name }))}
+                options={fields.map(fieldOption)}
                 value={sort.field}
                 onChange={(field) => replace(index, { ...sort, field })}
               />

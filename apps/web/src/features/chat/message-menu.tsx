@@ -57,6 +57,8 @@ export function MessageMenu({
   const pinned = useChat((state) =>
     state.board[conversationId]?.find((item) => item.message?.id === id),
   )
+  // Bình luận của một dòng dữ liệu không có bảng tin để ghim vào.
+  const pins = useChat((state) => !state.rooms[conversationId])
   const translated = useChat((state) => state.translations[`${id}:${locale}`] !== undefined)
   // Mã luồng dùng để nhắn tự động bằng token của bot.
   const postable = useChat((state) =>
@@ -84,15 +86,16 @@ export function MessageMenu({
       label: t('message.copy'),
       onClick: act(() => copyText(t, text, t('message.copied'))),
     },
-    canWrite && {
-      icon: 'pin',
-      label: t(pinned ? 'board.unpin' : 'board.pin'),
-      onClick: act(() =>
-        pinned
-          ? api.removeFromBoard(pinned.id)
-          : api.addToBoard(conversationId, { kind: 'pin', messageId: id }),
-      ),
-    },
+    canWrite &&
+      pins && {
+        icon: 'pin',
+        label: t(pinned ? 'board.unpin' : 'board.pin'),
+        onClick: act(() =>
+          pinned
+            ? api.removeFromBoard(pinned.id)
+            : api.addToBoard(conversationId, { kind: 'pin', messageId: id }),
+        ),
+      },
     text !== '' && {
       icon: 'translate',
       label: t(translated ? 'translate.hide' : 'translate.one'),

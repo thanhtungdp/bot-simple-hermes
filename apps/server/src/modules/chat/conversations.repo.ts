@@ -2,7 +2,7 @@ import { type Conversation, MessageTtl, type Person } from '@simple/contracts'
 import { agents, conversations, members, messages, type Tx, users } from '@simple/db'
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
-import { addAgents, addMembers, agentsOfChannels, countMembers } from './channel.repo'
+import { addAgents, addMembers, agentsHere, agentsOfChannels, countMembers } from './channel.repo'
 import { toMessages } from './chat.repo'
 import { topicsOf } from './topics.repo'
 
@@ -47,7 +47,7 @@ export async function findConversations(
     .where(
       and(
         eq(members.userId, userId),
-        conversationId ? eq(conversations.id, conversationId) : undefined,
+        conversationId ? eq(conversations.id, conversationId) : eq(members.hidden, false),
       ),
     )
     .orderBy(newestFirst, desc(conversations.id))
@@ -60,6 +60,9 @@ export async function findConversations(
     conversation.kind === 'channel' ? conversation.id : [],
   )
   const bots = await agentsOfChannels(tx, channels)
+  for (const { conversation } of rows) {
+    if (conversation.recordId) bots.set(conversation.id, await agentsHere(tx, conversation.id))
+  }
   const counts = await countMembers(tx, channels)
   const topics = await topicsOf(
     tx,
@@ -91,6 +94,10 @@ export async function findConversations(
     avatar: conversation.avatar,
     topicsEnabled: conversation.topicsEnabled,
     topics: topics.get(conversation.id) ?? [],
+    record:
+      conversation.tableId && conversation.recordId
+        ? { tableId: conversation.tableId, id: conversation.recordId }
+        : null,
     createdAt: conversation.createdAt.toISOString(),
   }))
 }
@@ -113,6 +120,26 @@ export async function insertChannel(
   await addMembers(tx, row.id, [input.userId, ...input.memberIds])
   await addAgents(tx, { ...input, conversationId: row.id })
   return getConversation(tx, input.userId, row.id)
+}
+
+/** Phần bình luận của một dòng, tạo khi có người mở lần đầu. Người mở được theo dõi từ lúc đó. */
+export async function openRecordRoom(
+  tx: Tx,
+  input: { tableId: string; recordId: string; title: string; userId: string | null },
+) {
+  const { tableId, recordId, title, userId } = input
+  await tx
+    .insert(conversations)
+    .values({ kind: 'channel', title, tableId, recordId, createdBy: userId })
+    .onConflictDoNothing()
+  const [row] = await tx
+    .update(conversations)
+    .set({ title })
+    .where(and(eq(conversations.tableId, tableId), eq(conversations.recordId, recordId)))
+    .returning({ id: conversations.id })
+  if (!row) throw new Error('Không mở được phần bình luận')
+  if (userId) await addMembers(tx, row.id, [userId], { hidden: true })
+  return row.id
 }
 
 /** Mỗi người có đúng một cuộc nhắn riêng với mỗi bot, mở lại vẫn là cuộc cũ. */

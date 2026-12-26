@@ -1,0 +1,66 @@
+import { cellText, isOverdue } from '@simple/chat-core'
+import type { Field, Table, TableRecord } from '@simple/contracts'
+import { cx, Icon } from '@simple/ui-web'
+import { type DragEvent, memo } from 'react'
+import { Link } from 'react-router'
+import { useLocale } from '../../../app/locale'
+import { CellView } from '../cell-view'
+import { TYPE_ICONS } from '../panels/field-types'
+import { useNameOf } from '../use-data'
+
+const MAX_LINES = 6
+
+export const RecordCard = memo(function RecordCard(props: {
+  table: Table
+  record: TableRecord
+  fields: readonly Field[]
+  to: string
+  opened: boolean
+  onDragStart?: ((event: DragEvent) => void) | undefined
+  className?: string
+}) {
+  const { t, locale } = useLocale()
+  const nameOf = useNameOf()
+  const { table, record, fields, to, opened, onDragStart, className } = props
+  const [primary] = table.fields
+  const title = primary && cellText(primary, record.fields[primary.id], nameOf, locale)
+  const filled = fields.filter(({ id }) => {
+    const value = record.fields[id]
+    return value !== undefined && value !== null && value !== false
+  })
+  return (
+    <Link
+      to={to}
+      draggable={Boolean(onDragStart)}
+      onDragStart={onDragStart}
+      className={cx(
+        'flex flex-col gap-1.5 rounded-2xl border-[1.5px] bg-surface p-3 hover:border-accent',
+        opened ? 'border-accent' : 'border-line',
+        className,
+      )}
+    >
+      <span className="line-clamp-2 font-semibold wrap-anywhere">{title || t('data.unnamed')}</span>
+      {filled.slice(0, MAX_LINES).map((field) => (
+        <span key={field.id} className="flex min-w-0 items-center gap-2 text-[14px]">
+          <span className="text-muted" title={field.name}>
+            <Icon name={TYPE_ICONS[field.type]} size={16} />
+          </span>
+          <span className={cx('flex min-w-0', field.type !== 'number' && 'flex-1')}>
+            {field.type === 'check' ? (
+              <span className="truncate">{field.name}</span>
+            ) : (
+              <CellView
+                field={field}
+                value={record.fields[field.id]}
+                overdue={isOverdue(field, record, table.fields)}
+              />
+            )}
+          </span>
+          {field.type === 'number' && (
+            <span className="max-w-1/2 truncate text-[13px] text-muted">{field.name}</span>
+          )}
+        </span>
+      ))}
+    </Link>
+  )
+})

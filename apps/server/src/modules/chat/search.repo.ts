@@ -77,7 +77,7 @@ const roomsOf = (tx: Tx, { userId, conversationId }: SearchInput) =>
     .where(
       and(
         eq(members.userId, userId),
-        conversationId ? eq(members.conversationId, conversationId) : undefined,
+        conversationId ? eq(members.conversationId, conversationId) : eq(members.hidden, false),
       ),
     )
 

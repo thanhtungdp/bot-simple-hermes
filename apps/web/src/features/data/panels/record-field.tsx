@@ -1,11 +1,12 @@
 import { NOT_READABLE, readTyped } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
-import { cx, Popup, toast } from '@simple/ui-web'
+import { cx, Icon, Popup, toast } from '@simple/ui-web'
 import { useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { CellPicker, isPicked } from '../cell-picker'
 import { CellView } from '../cell-view'
 import { editText } from '../grid/cell-input'
+import { TYPE_ICONS } from './field-types'
 
 const BOX = 'min-h-11 w-full rounded-xl border-[1.5px] border-line bg-surface px-3 text-left'
 
@@ -96,9 +97,12 @@ export function RecordField(props: InputProps) {
     )
   }
   return (
-    <div className="grid grid-cols-[112px_minmax(0,1fr)] items-start gap-3">
-      <span className="truncate pt-2.5 text-[14px] text-muted" title={field.name}>
-        {field.name}
+    <div className="grid grid-cols-[128px_minmax(0,1fr)] items-start gap-3">
+      <span className="flex min-w-0 gap-2 pt-2.5 text-[14px] text-muted" title={field.name}>
+        <span className="pt-0.5">
+          <Icon name={TYPE_ICONS[field.type]} size={16} />
+        </span>
+        <span className="truncate">{field.name}</span>
       </span>
       <div className="min-w-0">{input()}</div>
     </div>

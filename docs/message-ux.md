@@ -109,6 +109,15 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 - Android: `Pressable` có gợn sóng che mất màu nền của chính nó. Đặt màu nền ở `View` bên trong.
 - Từ 600 điểm trở lên thì chia hai cột, đúng tại bản lề. Gập lại không mất chỗ đang đọc.
 
+## Khung chat đặt ở nơi khác
+
+- Bình luận của một dòng dữ liệu là một cuộc trò chuyện thật, dùng lại `DropZone`, `MessageList` và `Composer`. Nó
+  nằm trong `rooms` của kho chat, không nằm trong `conversations`, nên danh sách chat không vẽ lại khi có bình luận.
+- Tìm một cuộc trò chuyện theo mã thì dùng `findRoom`, đừng tìm thẳng trong `conversations`.
+- Nơi này không có luồng trả lời, ghim và ghi chú. Đóng lại thì gọi `engine.leave`, để có mạng trở lại không phải đồng
+  bộ một nơi không ai xem.
+- Mở cạnh phần đang sửa thì ô nhập không tự lấy con trỏ (`quiet`).
+
 ## Cách kiểm tra
 
 Chuyển động có thể đủ khung hình mà vẫn giật, vì tin nằm sai chỗ trong một hai khung hình. Số đo khung hình rớt

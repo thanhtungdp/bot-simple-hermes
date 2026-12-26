@@ -165,6 +165,11 @@ export const Conversation = z.object({
   ttlHours: MessageTtl.nullable(),
   topicsEnabled: z.boolean().default(false),
   topics: z.array(Topic).default([]).describe('Rỗng khi kênh không chia topic.'),
+  record: z
+    .object({ tableId: Id, id: Id })
+    .nullable()
+    .default(null)
+    .describe('Có khi đây là phần bình luận của một dòng trong mục Dữ liệu.'),
   createdAt: Timestamp,
 })
 export type Conversation = z.infer<typeof Conversation>

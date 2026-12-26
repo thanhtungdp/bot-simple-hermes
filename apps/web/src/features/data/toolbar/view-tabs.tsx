@@ -1,9 +1,11 @@
 import { dataApi, describeError } from '@simple/chat-core'
-import type { Table, View } from '@simple/contracts'
+import type { Table, View, ViewConfig } from '@simple/contracts'
 import { cx, Icon, PopupButton, PopupItem, toast } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useDataStore } from '../use-data'
+import { ViewIcon } from '../view-icon'
+import { NewViewDialog } from './new-view-dialog'
 
 function NameForm(props: { label: string; value: string; onSave: (name: string) => void }) {
   const { t } = useLocale()
@@ -30,10 +32,16 @@ function NameForm(props: { label: string; value: string; onSave: (name: string) 
 }
 
 /** Các cách xem đã lưu. Bấm vào cách xem đang mở để đổi tên hoặc xóa. */
-export function ViewTabs(props: { table: Table; view: View; onPick: (id: string) => void }) {
+export function ViewTabs(props: {
+  table: Table
+  view: View
+  config: ViewConfig
+  onPick: (id: string) => void
+}) {
   const { t } = useLocale()
   const store = useDataStore()
-  const { table, view, onPick } = props
+  const { table, view, config, onPick } = props
+  const [adding, setAdding] = useState(false)
   const editable = table.level === 'edit'
   const run = async (task: () => Promise<void>) => {
     try {
@@ -54,7 +62,7 @@ export function ViewTabs(props: { table: Table; view: View; onPick: (id: string)
         item.id === view.id ? 'row-selected' : 'hover:bg-hover',
       )}
     >
-      <Icon name="table" size={18} />
+      <ViewIcon type={item.type} />
       <span className="max-w-48 truncate">{item.name}</span>
     </button>
   )
@@ -96,36 +104,26 @@ export function ViewTabs(props: { table: Table; view: View; onPick: (id: string)
         ),
       )}
       {editable && (
-        <PopupButton
-          label={t('data.newView')}
-          className="w-72"
-          trigger={
-            <button
-              type="button"
-              aria-label={t('data.newView')}
-              title={t('data.newView')}
-              className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-hover"
-            >
-              <Icon name="plus" size={18} />
-            </button>
-          }
+        <button
+          type="button"
+          aria-label={t('data.newView')}
+          title={t('data.newView')}
+          onClick={() => setAdding(true)}
+          className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-hover"
         >
-          {(close) => (
-            <NameForm
-              label={t('data.viewName')}
-              value=""
-              onSave={(name) => {
-                close()
-                void run(async () => {
-                  const { config } = view
-                  const created = await dataApi.createView(table.id, name, config)
-                  await store.refreshTable(table.id)
-                  onPick(created.id)
-                })
-              }}
-            />
-          )}
-        </PopupButton>
+          <Icon name="plus" size={18} />
+        </button>
+      )}
+      {adding && (
+        <NewViewDialog
+          table={table}
+          config={config}
+          onClose={() => setAdding(false)}
+          onCreated={({ id }) => {
+            setAdding(false)
+            onPick(id)
+          }}
+        />
       )}
     </div>
   )

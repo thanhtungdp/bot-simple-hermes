@@ -68,6 +68,8 @@ export interface ChatState {
   search: string
   ready: boolean
   conversations: Conversation[]
+  /** Phần bình luận của các dòng dữ liệu đã mở, theo mã. */
+  rooms: Record<string, Conversation>
   agents: Agent[]
   messages: Record<string, Message[]>
   /** Phần cuối liền mạch của từng cuộc trò chuyện đã mở. */
@@ -112,6 +114,7 @@ export const createChatStore = () =>
     search: '',
     ready: false,
     conversations: [],
+    rooms: {},
     agents: [],
     messages: {},
     tails: {},

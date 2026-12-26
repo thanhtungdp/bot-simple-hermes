@@ -1,3 +1,4 @@
+import { findRoom } from '@simple/chat-core'
 import type { AgentLook } from '@simple/contracts'
 import { useChat } from '../../app/chat-provider'
 
@@ -5,7 +6,7 @@ import { useChat } from '../../app/chat-provider'
 export const useAgentLook = (conversationId: string, agentId: string | null): AgentLook | null =>
   useChat((state) => {
     if (!agentId) return null
-    const here = state.conversations.find((item) => item.id === conversationId)
+    const here = findRoom(state, conversationId)
     const find = (list: AgentLook[] | undefined) => list?.find((item) => item.id === agentId)
     return find(state.agents) ?? find(here?.agents) ?? null
   })

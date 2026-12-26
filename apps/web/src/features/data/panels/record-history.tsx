@@ -31,21 +31,22 @@ export function RecordHistory(props: { tableId: string; id: string; updatedAt: s
   const { t } = useLocale()
   const { tableId, id, updatedAt } = props
   const [items, setItems] = useState<RecordChange[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [more, setMore] = useState(false)
   const load = async (before?: string) => {
     const page = await dataApi.history(tableId, id, before)
     setItems((current) => (before ? [...current, ...page.items] : page.items))
+    setLoaded(true)
     setMore(page.items.length === PAGE)
   }
   // Dòng vừa đổi thì lịch sử cũng dài thêm.
   useEffect(() => {
     load().catch(() => {})
   }, [tableId, id, updatedAt])
-  if (items.length === 0) return null
   return (
-    <section>
-      <h3 className="mb-1.5 font-semibold">{t('data.history')}</h3>
-      <ul>
+    <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-8">
+      {loaded && items.length === 0 && <p className="py-4 text-muted">{t('data.noHistory')}</p>}
+      <ul className="[&>li:first-child]:border-t-0">
         {items.map((item) => (
           <Entry key={item.id} item={item} />
         ))}
@@ -55,6 +56,6 @@ export function RecordHistory(props: { tableId: string; id: string; updatedAt: s
           {t('common.more')}
         </Button>
       )}
-    </section>
+    </div>
   )
 }

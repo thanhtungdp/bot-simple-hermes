@@ -1,9 +1,10 @@
 import { type LiveMessage, Message } from '@simple/contracts'
-import { listen, members, messages, outbox } from '@simple/db'
-import { eq } from 'drizzle-orm'
+import { conversations, listen, members, messages, outbox } from '@simple/db'
+import { and, eq } from 'drizzle-orm'
 import { findApprovers, findRun } from '../modules/agents'
 import { reactionsOf, toMessages } from '../modules/chat'
 import { readersAmong } from '../modules/tables'
+import { stillInside } from '../platform/base-readers'
 import { LIVE_CHANNEL, type LiveNotice } from '../platform/live'
 import type { Logger } from '../platform/logger'
 import { EVENTS_CHANNEL } from '../platform/outbox'
@@ -18,7 +19,7 @@ export function startBridge(services: Services, hub: Hub, log: Logger) {
     const rows = await db
       .select({ userId: members.userId })
       .from(members)
-      .where(eq(members.conversationId, conversationId))
+      .where(and(eq(members.conversationId, conversationId), stillInside(db)))
     hub.publish(
       rows.map((row) => row.userId),
       message,
@@ -30,7 +31,12 @@ export function startBridge(services: Services, hub: Hub, log: Logger) {
     const [event] = await db.select().from(outbox).where(eq(outbox.id, id))
     if (event?.type !== 'message.created') return
     const message = Message.parse(event.payload)
-    await publish(message.conversationId, { type: 'message', message })
+    const [room] = await db
+      .select({ recordId: conversations.recordId })
+      .from(conversations)
+      .where(eq(conversations.id, message.conversationId))
+    const aside = room?.recordId ? { aside: true } : {}
+    await publish(message.conversationId, { type: 'message', message, ...aside })
   }
 
   const onLive = async (payload: string) => {

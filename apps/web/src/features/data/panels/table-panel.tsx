@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { ConfirmDialog } from '../../settings/confirm-dialog'
 import { useDataStore } from '../use-data'
-import { typeLabel } from './field-types'
+import { TYPE_ICONS, typeLabel } from './field-types'
 import { NameSection } from './name-section'
 import { Panel } from './panel'
 
@@ -51,6 +51,9 @@ export function TablePanel(props: {
                 onClick={() => props.onField(field)}
                 className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left hover:bg-hover"
               >
+                <span className="text-muted">
+                  <Icon name={TYPE_ICONS[field.type]} size={18} />
+                </span>
                 <span className="min-w-0 flex-1 truncate">{field.name}</span>
                 <span className="text-[13px] text-muted">{t(typeLabel(field.type))}</span>
               </button>

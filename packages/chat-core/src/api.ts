@@ -412,6 +412,12 @@ export const api = {
   issueBotToken: (agentId: string) =>
     request<{ token: BotToken }>('POST', `/v1/agents/${agentId}/token`, {}),
   revokeBotToken: (agentId: string) => request('DELETE', `/v1/agents/${agentId}/token`),
+  dataTools: (agentId: string) =>
+    request<{ supported: boolean; connected: boolean }>('GET', `/v1/agents/${agentId}/data-tools`),
+  /** Hermes nối ngược lại Simple để thử nên có thể mất gần một phút. */
+  connectDataTools: (agentId: string) =>
+    request<{ tools: number }>('POST', `/v1/agents/${agentId}/data-tools`, {}, 90_000),
+  disconnectDataTools: (agentId: string) => request('DELETE', `/v1/agents/${agentId}/data-tools`),
   botChats: (agentId: string) => request<List<BotChat>>('GET', `/v1/agents/${agentId}/chats`),
   openAgent: (id: string) => request<Conversation>('POST', `/v1/agents/${id}/conversation`, {}),
   servers: () => request<List<AgentServer>>('GET', '/v1/agent-servers'),

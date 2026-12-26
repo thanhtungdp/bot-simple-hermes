@@ -78,7 +78,7 @@ Muốn màu thương hiệu của công ty? Một theme chỉ là một danh sá
 
 ## Tất cả tính năng
 
-Bản 0.26 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.27 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 <details open>
 <summary><b>Làm việc cùng bot</b></summary>
@@ -118,14 +118,18 @@ Bản 0.26 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 <details>
 <summary><b>Bảng dữ liệu</b></summary>
 
-|                            |                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Bảng dữ liệu**           | Bộ dữ liệu, bảng và chín loại cột: chữ, số, tiền, chọn một, người, ngày, liên kết, đánh dấu, điện thoại |
-| **Triệu dòng vẫn nhanh**   | Mở, sắp xếp, lọc và cuộn bảng một triệu dòng mà không phải chờ                                          |
-| **Dán từ Excel**           | Dán cả bảng để tạo bảng mới, hoặc dán vào lưới. Bấm Ctrl+Z để hoàn tác                                  |
-| **Lịch sử và thùng rác**   | Biết ai sửa ô nào. Dòng, cột và bảng đã xóa nằm trong thùng rác 30 ngày                                 |
-| **Ai được xem gì**         | Chia sẻ từng bộ dữ liệu theo nhóm quyền và theo từng bot                                                |
-| **API và MCP cho dữ liệu** | Trừ việc chia sẻ, mọi thao tác trên đều mở cho phần mềm của bạn, cho Claude và cho bot qua MCP          |
+|                              |                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Bảng dữ liệu**             | Bộ dữ liệu, bảng và chín loại cột: chữ, số, tiền, chọn một, người, ngày, liên kết, đánh dấu, điện thoại |
+| **Triệu dòng vẫn nhanh**     | Mở, sắp xếp, lọc và cuộn bảng một triệu dòng mà không phải chờ                                          |
+| **Bốn kiểu xem**             | Lưới, Kanban, Thư viện và Lịch. Kéo thẻ là đổi trạng thái hoặc đổi ngày                                 |
+| **Bộ mẫu theo ngành**        | Dịch vụ B2B, sản xuất nông sản, agency, thương mại phân phối, thi công lắp đặt, có sẵn các bảng         |
+| **Bình luận trên từng dòng** | Gọi tên đồng nghiệp hoặc bot. Bot đọc dòng đó rồi trả lời ngay tại chỗ                                  |
+| **Dán từ Excel**             | Dán cả bảng để tạo bảng mới, hoặc dán vào lưới. Bấm Ctrl+Z để hoàn tác                                  |
+| **Lịch sử và thùng rác**     | Biết ai sửa ô nào. Dòng, cột và bảng đã xóa nằm trong thùng rác 30 ngày                                 |
+| **Ai được xem gì**           | Chia sẻ từng bộ dữ liệu theo nhóm quyền và theo từng bot                                                |
+| **Nối bot bằng một nút**     | Simple tự cài công cụ dữ liệu vào bot Hermes rồi gọi thử, không phải sửa cấu hình                       |
+| **API và MCP cho dữ liệu**   | Trừ việc chia sẻ, mọi thao tác trên đều mở cho phần mềm của bạn, cho Claude và cho bot qua MCP          |
 
 </details>
 
@@ -305,7 +309,8 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Thống kê lượt làm việc, token và chi phí của từng bot
 - [x] Hướng dẫn cài Hermes kèm lời nhờ để agent tự cài
 - [x] Bảng dữ liệu chạy tốt với một triệu dòng, có API và MCP
-- [ ] Nhập file Excel, bảng kanban, công thức và tự động hóa cho bảng dữ liệu
+- [x] Kiểu xem Kanban, thư viện, lịch, bình luận có bot trên từng dòng, bộ mẫu theo ngành
+- [ ] Nhập file Excel, công thức và tự động hóa cho bảng dữ liệu
 - [ ] Mini app và sơ đồ trách nhiệm
 - [ ] Ứng dụng Android và iOS bằng React Native (Android đang chạy thử)
 - [ ] Nối thêm agent khác ngoài Hermes

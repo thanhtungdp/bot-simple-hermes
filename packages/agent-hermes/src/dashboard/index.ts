@@ -13,6 +13,7 @@ import { parseRef, Receipt, type RunRef, streamRun } from './run-stream'
 import { screen } from './screen'
 import { downloadFile, listSkills, setSkill, signIn, transcribe } from './session'
 import { type HermesSocket, openSocket } from './socket'
+import { tools } from './tools'
 import { countBefore, usageSince } from './usage'
 import { voice } from './voice'
 
@@ -189,6 +190,7 @@ export const hermesAdapter: AgentAdapter = {
   voice,
   screen,
 
+  tools,
   profiles,
   models,
 

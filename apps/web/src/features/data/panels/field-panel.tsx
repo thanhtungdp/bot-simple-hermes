@@ -1,7 +1,7 @@
 import { ApiError, dataApi, describeError } from '@simple/chat-core'
 import type { Field, FieldType, NewField, Table } from '@simple/contracts'
 import { FIELD_TYPES } from '@simple/contracts/table-values'
-import { Button, cx, Select, Switch, TextField } from '@simple/ui-web'
+import { Button, cx, Icon, Select, Switch, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useTask } from '../../../lib/use-task'
@@ -9,7 +9,7 @@ import { FormError } from '../../auth/form-error'
 import { ConfirmDialog } from '../../settings/confirm-dialog'
 import { useData, useDataStore } from '../use-data'
 import { ChoicesEditor, freshChoice } from './choices-editor'
-import { PRIMARY_TYPES, typeLabel } from './field-types'
+import { PRIMARY_TYPES, TYPE_ICONS, typeLabel } from './field-types'
 import { Panel } from './panel'
 
 function TypePicker(props: {
@@ -29,10 +29,11 @@ function TypePicker(props: {
             aria-pressed={type === props.value}
             onClick={() => props.onChange(type)}
             className={cx(
-              'h-11 rounded-full border-[1.5px] px-4 text-[14px] font-semibold',
+              'flex h-11 items-center gap-2 rounded-full border-[1.5px] px-4 text-[14px] font-semibold',
               type === props.value ? 'border-accent bg-accent text-on-accent' : 'border-line',
             )}
           >
+            <Icon name={TYPE_ICONS[type]} size={18} />
             {t(typeLabel(type))}
           </button>
         ))}

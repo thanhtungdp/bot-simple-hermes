@@ -1,11 +1,15 @@
 import { cellText, dataApi, describeError, isOverdue, type TableRows } from '@simple/chat-core'
 import type { CellValue, Field, Table, TableRecord } from '@simple/contracts'
-import { Button, Spinner, toast } from '@simple/ui-web'
+import { Button, Dialog, IconButton, Spinner, Tabs, toast } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
 import { useLocale } from '../../../app/locale'
+import { useMedia } from '../../../lib/use-media'
+import { setRecordMode, useRecordMode } from '../record-mode'
 import { useNameOf } from '../use-data'
 import { Panel } from './panel'
+import { RecordComments, useCommentCount } from './record-comments'
 import { RecordField } from './record-field'
 import { RecordHistory } from './record-history'
 import { RelatedRecords } from './related-records'
@@ -31,6 +35,10 @@ function useRecord(table: Table, rows: TableRows, id: string) {
   return { record: known ?? (own?.id === id ? own : undefined), setOwn, error }
 }
 
+type Tab = 'details' | 'comments' | 'history'
+const TABS: readonly Tab[] = ['details', 'comments', 'history']
+
+/** Thông tin, bình luận và lịch sử của một dòng. Mở bên phải hoặc giữa màn hình tùy người dùng. */
 export function RecordPanel(props: {
   table: Table
   rows: TableRows
@@ -41,16 +49,24 @@ export function RecordPanel(props: {
   const nameOf = useNameOf()
   const { table, rows, id, onClose } = props
   const { record, setOwn, error } = useRecord(table, rows, id)
+  const comments = useCommentCount({ tableId: table.id, id })
+  const mode = useRecordMode()
+  const roomy = useMedia('(min-width: 600px)')
+  const split = useMedia('(min-width: 900px)') && mode === 'center'
+  const centered = roomy && mode === 'center'
+  const [params] = useSearchParams()
+  const asked = TABS.find((item) => item === params.get('tab')) ?? 'details'
+  const [tab, setTab] = useState<Tab>(asked)
+  // Bấm vào thông báo của chính dòng đang mở.
+  useEffect(() => setTab(asked), [asked])
+
   const editable = table.level === 'edit'
   const [primary] = table.fields
-  if (!record || !primary) {
-    return (
-      <Panel title={table.name} onClose={onClose}>
-        {error ? <p className="text-danger">{describeError(t, error)}</p> : <Spinner />}
-      </Panel>
-    )
-  }
+  const name =
+    record && primary ? cellText(primary, record.fields[primary.id], nameOf, locale) : table.name
+
   const change = async (field: Field, value: CellValue) => {
+    if (!record) return
     setOwn({ ...record, fields: { ...record.fields, [field.id]: value } })
     if (!(await rows.edit(record, { [field.id]: value }))) setOwn(record)
   }
@@ -59,9 +75,8 @@ export function RecordPanel(props: {
     toast(t('data.rowDeleted'))
     onClose()
   }
-  const title = cellText(primary, record.fields[primary.id], nameOf, locale) || t('data.unnamed')
-  return (
-    <Panel title={title} onClose={onClose}>
+  const details = record && (
+    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-1 pb-8">
       <div className="flex flex-col gap-2">
         {table.fields.map((field) => (
           <RecordField
@@ -75,12 +90,64 @@ export function RecordPanel(props: {
         ))}
       </div>
       <RelatedRecords tableId={table.id} id={id} />
-      <RecordHistory tableId={table.id} id={id} updatedAt={record.updatedAt} />
       {editable && (
         <Button variant="quiet" className="self-start text-danger" onClick={() => void remove()}>
           {t('data.deleteRow')}
         </Button>
       )}
+    </div>
+  )
+  const contents = {
+    details,
+    comments: <RecordComments tableId={table.id} id={id} quiet={split} />,
+    history: record && <RecordHistory tableId={table.id} id={id} updatedAt={record.updatedAt} />,
+  }
+  const labels = {
+    details: t('data.tab.details'),
+    comments: `${t('data.tab.comments')}${comments > 0 ? ` ${comments}` : ''}`,
+    history: t('data.tab.history'),
+  }
+  const shown = split ? TABS.slice(1) : TABS
+  const tabs = (
+    <Tabs
+      fill
+      label={name}
+      value={split && tab === 'details' ? 'comments' : tab}
+      onChange={setTab}
+      items={shown.map((value) => ({ value, label: labels[value], content: contents[value] }))}
+    />
+  )
+  const body = !record ? (
+    <div className="grid flex-1 place-items-center px-5">
+      {error ? <p className="text-danger">{describeError(t, error)}</p> : <Spinner size={28} />}
+    </div>
+  ) : split ? (
+    <div className="flex min-h-0 flex-1">
+      {details}
+      <div className="flex w-105 shrink-0 flex-col divider-l">{tabs}</div>
+    </div>
+  ) : (
+    tabs
+  )
+  const frame = {
+    title: name || t('data.unnamed'),
+    onClose,
+    actions: roomy && (
+      <IconButton
+        icon={centered ? 'panel' : 'window'}
+        label={t(centered ? 'data.openAs.side' : 'data.openAs.center')}
+        onClick={() => setRecordMode(centered ? 'side' : 'center')}
+        className="text-muted"
+      />
+    ),
+  }
+  return centered ? (
+    <Dialog open full closeLabel={t('common.close')} {...frame}>
+      {body}
+    </Dialog>
+  ) : (
+    <Panel bare {...frame}>
+      {body}
     </Panel>
   )
 }

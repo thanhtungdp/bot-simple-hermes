@@ -77,6 +77,20 @@ const NAMES = {
   filter: 'filter',
   sort: 'sort-vertical',
   undo: 'undo-left',
+  history: 'history',
+  window: 'window-frame',
+  number: 'hashtag',
+  money: 'banknote-2',
+  tag: 'tag',
+  calendar: 'calendar',
+  checkbox: 'check-square',
+  kanban: 'kanban',
+  gallery: 'widget',
+  briefcase: 'case',
+  leaf: 'leaf',
+  megaphone: 'megaphone',
+  shop: 'shop',
+  tools: 'ruler-pen',
 }
 /** Chuông tắt của Solar là chữ z nhỏ, ở cỡ 14 không đọc được, nên gạch chéo như các icon tắt khác. */
 const SLASHED = ['bellOff']

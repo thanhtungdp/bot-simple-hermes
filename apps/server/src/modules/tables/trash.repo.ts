@@ -1,5 +1,6 @@
 import type { TrashItem } from '@simple/contracts'
 import {
+  conversations,
   type Db,
   dataBases,
   dataChanges,
@@ -153,6 +154,11 @@ async function purgeRecords(db: Db, tableId: string, before: Date) {
           ),
         )
       await tx.delete(dataChanges).where(sql`${dataChanges.recordId} = ${gone}`)
+      // Phần bình luận mất chủ, việc nền của bình luận sẽ xóa cùng file đính kèm.
+      await tx
+        .update(conversations)
+        .set({ tableId: null })
+        .where(sql`${conversations.recordId} = ${gone}`)
       return ids.length
     })
     if (count < PURGE_BATCH) return

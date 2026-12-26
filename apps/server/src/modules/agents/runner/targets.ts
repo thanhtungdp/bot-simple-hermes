@@ -2,7 +2,7 @@ import type { Message } from '@simple/contracts'
 import { agentRuns, conversations, messages, type Tx } from '@simple/db'
 import { and, eq, isNull, or } from 'drizzle-orm'
 import { usableAgents } from '../../../platform/agent-access'
-import { agentsOfChannels } from '../../chat'
+import { agentsHere } from '../../chat'
 
 /**
  * Cả chủ đề hoặc cả topic chỉ có một người nói chuyện với một bot thì tin tiếp theo không cần @ nữa.
@@ -42,14 +42,16 @@ export async function findTargets(tx: Tx, message: Message) {
   } else {
     // Bot trả lời trong chủ đề, để luồng chính của kênh vẫn là chỗ mọi người nói chuyện. Trong topic
     // thì trả lời thẳng, vì topic đã là một chỗ riêng cho việc đó.
-    threadId = message.threadId ?? (message.topicId ? null : message.id)
+    // Bình luận của một dòng cũng vậy.
+    const own = message.topicId || conversation.recordId
+    threadId = message.threadId ?? (own ? null : message.id)
     const called = message.mentions.filter(({ kind }) => kind === 'agent').map(({ id }) => id)
     const quoted = message.replyTo?.sender
     if (called.length > 0 || message.mentions.length > 0) wanted = called
     // Trích dẫn tin của bot tức là đang nói với bot đó.
     else if (quoted) wanted = quoted.kind === 'agent' && quoted.id ? [quoted.id] : []
     else wanted = await onlyBotOf(tx, message)
-    const present = (await agentsOfChannels(tx, [conversation.id])).get(conversation.id) ?? []
+    const present = await agentsHere(tx, conversation.id)
     wanted = wanted.filter((id) => present.some((agent) => agent.id === id))
   }
   if (wanted.length === 0 || !message.sender.id) return { bots: [], threadId }

@@ -10,11 +10,14 @@ const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files'
 export function DropZone({
   place,
   wallpaper,
+  inside,
   children,
 }: {
   place: Place
   /** Hình nền chọn riêng cho nơi này. */
   wallpaper: string | null
+  /** Nằm trong một trang khác, không phải phần chính của trang. */
+  inside?: boolean
   children: ReactNode
 }) {
   const { t } = useLocale()
@@ -27,8 +30,9 @@ export function DropZone({
     depth.current += step
     setOver(depth.current > 0)
   }
+  const Tag = inside ? 'section' : 'main'
   return (
-    <main
+    <Tag
       className="relative flex h-full min-w-0 flex-1 flex-col chat-wall"
       style={useRoomWallpaper(wallpaper)}
       onDragEnter={move(1)}
@@ -48,6 +52,6 @@ export function DropZone({
           {t('files.dropHere')}
         </div>
       )}
-    </main>
+    </Tag>
   )
 }

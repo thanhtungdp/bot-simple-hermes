@@ -13,6 +13,15 @@ export const FIELD_TYPES = [
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
 
+export const VIEW_TYPES = ['grid', 'kanban', 'gallery', 'calendar'] as const
+export type ViewType = (typeof VIEW_TYPES)[number]
+
+/** Kiểu cột dùng được để chia nhóm Kanban và xếp lên Lịch. */
+export const GROUP_TYPES: Record<'kanban' | 'calendar', readonly FieldType[]> = {
+  kanban: ['select', 'person'],
+  calendar: ['date'],
+}
+
 export const MAX_CELL_LENGTH = 10_000
 export const MAX_RECORDS_PER_CALL = 500
 export const MAX_PAGE = 200

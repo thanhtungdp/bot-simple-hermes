@@ -7,6 +7,10 @@ import { useColumns } from '../../../lib/use-media'
 export function Panel(props: {
   title: string
   over?: boolean
+  /** Nút đứng trước nút đóng. */
+  actions?: ReactNode
+  /** Nội dung tự lo phần cuộn và lề. */
+  bare?: boolean
   onClose: () => void
   children: ReactNode
 }) {
@@ -27,6 +31,7 @@ export function Panel(props: {
     >
       <header className="flex items-center gap-2 py-3 pr-3 pl-5">
         <h2 className="min-w-0 flex-1 truncate text-xl font-bold">{props.title}</h2>
+        {props.actions}
         <IconButton
           icon="close"
           label={t('common.close')}
@@ -34,9 +39,13 @@ export function Panel(props: {
           className="text-muted"
         />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-1 pb-8">
-        {props.children}
-      </div>
+      {props.bare ? (
+        props.children
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-1 pb-8">
+          {props.children}
+        </div>
+      )}
     </aside>
   )
 }

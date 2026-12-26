@@ -7,6 +7,7 @@ import { useLocale } from '../../../app/locale'
 import { useLinkSearch, usePeopleItems } from '../cell-picker'
 import { ChoiceChip } from '../choice-chip'
 import { editText } from '../grid/cell-input'
+import { fieldOption } from '../panels/field-types'
 import { PickList } from '../pick-list'
 import { freshCondition, isComplete, needsValue, OPS, opLabel } from './filter-ops'
 import { ToolButton } from './tool-button'
@@ -160,7 +161,7 @@ export function FilterMenu(props: {
                 <Select
                   compact
                   label={t('data.field')}
-                  options={fields.map(({ id, name }) => ({ value: id, label: name }))}
+                  options={fields.map(fieldOption)}
                   value={field.id}
                   onChange={(id) => {
                     const next = fields.find((item) => item.id === id)

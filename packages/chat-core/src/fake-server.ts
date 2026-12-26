@@ -17,6 +17,7 @@ export function createServer() {
     calls: 0,
     history: null as string | null,
     topicsEnabled: false,
+    record: null,
   }
   const post = (
     text: string,
@@ -68,6 +69,7 @@ export function createServer() {
     look: null,
     topicsEnabled: state.topicsEnabled,
     topics: [],
+    record: null,
     createdAt: new Date(0).toISOString(),
   })
   const reach = () => {

@@ -1,3 +1,4 @@
+import { connectDataTools, disconnectDataTools, getDataTools } from './operations/data-tools'
 import { getBotToken, issueBotToken, listBotChats, revokeBotToken } from './operations/manage-token'
 import { openBotChat, postBotMessage } from './operations/post-message'
 
@@ -9,6 +10,9 @@ export const botApiOperations = [
   issueBotToken,
   revokeBotToken,
   listBotChats,
+  getDataTools,
+  connectDataTools,
+  disconnectDataTools,
   openBotChat,
   postBotMessage,
 ]

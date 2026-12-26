@@ -1,10 +1,9 @@
-import { dataApi, describeError, type RowsQuery, TableRows } from '@simple/chat-core'
+import type { RowsQuery } from '@simple/chat-core'
 import type { Field, Table, View } from '@simple/contracts'
-import { Button, Icon, IconButton, toast } from '@simple/ui-web'
+import { Button, Icon, IconButton } from '@simple/ui-web'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
-import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { Grid } from './grid/grid'
 import type { HeaderActions } from './grid/grid-header'
@@ -12,35 +11,19 @@ import { MainHeader } from './main-header'
 import { FieldPanel } from './panels/field-panel'
 import { RecordPanel } from './panels/record-panel'
 import { TablePanel } from './panels/table-panel'
+import { DisplayMenu } from './toolbar/display-menu'
 import { FilterMenu } from './toolbar/filter-menu'
 import { freshCondition, isComplete } from './toolbar/filter-ops'
-import { HideMenu } from './toolbar/hide-menu'
 import { SortMenu } from './toolbar/sort-menu'
 import { ViewTabs } from './toolbar/view-tabs'
 import { useCanBuild, useData } from './use-data'
+import { useRows } from './use-rows'
 import { useViewConfig } from './use-view-config'
+import { Calendar } from './views/calendar'
+import { Gallery } from './views/gallery'
+import { Kanban } from './views/kanban'
 
-/** Giữ các dòng của bảng đang mở, nghe thay đổi của người khác. */
-function useRows(table: Table, query: RowsQuery) {
-  const { t } = useLocale()
-  const engine = useEngine()
-  const [rows] = useState(
-    () => new TableRows(table.id, dataApi, (error) => toast(describeError(t, error))),
-  )
-  const key = JSON.stringify(query)
-  // Chỉ hỏi lại máy chủ khi nội dung câu hỏi thật sự đổi.
-  useEffect(() => rows.open(JSON.parse(key), table.count), [rows, key])
-  useEffect(
-    () =>
-      engine.onData((event) => {
-        if (event.type === 'resync') rows.refresh()
-        if (event.type === 'records' && event.tableId === table.id) rows.refresh()
-      }),
-    [engine, rows, table.id],
-  )
-  useEffect(() => () => rows.close(), [rows])
-  return rows
-}
+const CARD_VIEWS = { kanban: Kanban, gallery: Gallery, calendar: Calendar }
 
 type Side = { kind: 'table' } | { kind: 'field'; field: Field | undefined }
 
@@ -92,8 +75,8 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
     setSide(next)
     if (recordId) keepView(path)
   }
-  const add = async () => {
-    const id = await rows.add()
+  const add = async (fields?: Record<string, string>) => {
+    const id = await rows.add(fields)
     if (id) open(id)
   }
 
@@ -113,6 +96,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
       onAdd: () => show({ kind: 'field', field: undefined }),
     }),
   }
+  const CardView = CARD_VIEWS[view.type === 'grid' ? 'gallery' : view.type]
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
@@ -136,6 +120,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           <ViewTabs
             table={table}
             view={view}
+            config={config}
             onPick={(id) => setParams({ v: id }, { replace: true })}
           />
           <div className="ml-auto flex flex-wrap items-center">
@@ -149,11 +134,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
               sorts={config.sorts}
               onChange={(sorts) => change({ sorts })}
             />
-            <HideMenu
-              fields={table.fields}
-              hidden={config.hidden}
-              onChange={(hidden) => change({ hidden })}
-            />
+            <DisplayMenu view={view} fields={table.fields} config={config} onChange={change} />
             <label className="ml-2 flex h-10 w-48 items-center gap-2 rounded-xl border-[1.5px] border-field-line px-3 text-muted focus-within:border-accent">
               <Icon name="search" size={18} />
               <input
@@ -167,16 +148,29 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
             </label>
           </div>
         </div>
-        <Grid
-          table={table}
-          rows={rows}
-          config={config}
-          editable={editable}
-          openedId={recordId}
-          onOpen={open}
-          onAddRow={() => void add()}
-          header={header}
-        />
+        {view.type === 'grid' ? (
+          <Grid
+            table={table}
+            rows={rows}
+            config={config}
+            editable={editable}
+            openedId={recordId}
+            onOpen={open}
+            onAddRow={() => void add()}
+            header={header}
+          />
+        ) : (
+          <CardView
+            table={table}
+            rows={rows}
+            query={query}
+            config={config}
+            editable={editable}
+            openedId={recordId}
+            pathOf={(id) => `${path}/r/${id}?v=${view.id}`}
+            onAdd={(fields) => void add(fields)}
+          />
+        )}
       </div>
       {recordId && (
         <RecordPanel

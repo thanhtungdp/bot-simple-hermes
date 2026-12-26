@@ -7,7 +7,7 @@ import { useLocale } from '../../../app/locale'
 import { useTask } from '../../../lib/use-task'
 import { FormError } from '../../auth/form-error'
 import { useDataStore } from '../use-data'
-import { PRIMARY_TYPES, typeLabel } from './field-types'
+import { PRIMARY_TYPES, TYPE_ICONS, typeLabel } from './field-types'
 
 const BATCH = 500
 /** Loại đọc được từ chữ dán vào. Cột chọn một thì đổi sau khi tạo, để tự lấy các chữ làm lựa chọn. */
@@ -94,6 +94,7 @@ export function NewTableDialog(props: {
                   options={(index === 0 ? PRIMARY_TYPES : PASTED).map((type) => ({
                     value: type,
                     label: t(typeLabel(type)),
+                    icon: TYPE_ICONS[type],
                   }))}
                   value={field.type}
                   onChange={(type) => setTypes({ ...types, [index]: type })}

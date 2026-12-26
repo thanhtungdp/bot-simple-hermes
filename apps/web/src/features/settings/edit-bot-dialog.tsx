@@ -11,6 +11,7 @@ import { Section } from '../room/section'
 import { BotUsageView } from '../usage/bot-usage'
 import { BotLookFields, trimmed } from './bot-look-fields'
 import { BotTokenCard } from './bot-token'
+import { DataToolsCard } from './data-tools'
 import { ImageField } from './image-field'
 import { InstructionsField } from './instructions-field'
 import { ModelField } from './model-field'
@@ -176,6 +177,9 @@ export function EditBotDialog({
         </Section>
         <Section title={t('screen.title')} icon="screen">
           <ScreenField agentId={agent.id} />
+        </Section>
+        <Section title={t('dataTools.title')} icon="table">
+          <DataToolsCard agentId={agent.id} />
         </Section>
         <Section title={t('token.title')} icon="key">
           <BotTokenCard agentId={agent.id} />

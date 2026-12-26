@@ -1,5 +1,12 @@
 import { getBaseAccess, setBaseAccess } from './operations/access'
-import { createBase, deleteBase, restoreBase, updateBase } from './operations/bases'
+import {
+  createBase,
+  deleteBase,
+  insertBase,
+  restoreBase,
+  showBase,
+  updateBase,
+} from './operations/bases'
 import { createField, deleteField, restoreField, updateField } from './operations/fields'
 import { getTable, listBases } from './operations/read'
 import { createTable, deleteTable, restoreTable, updateTable } from './operations/tables'
@@ -7,6 +14,7 @@ import { listTrash } from './operations/trash'
 import { createView, deleteView, updateView } from './operations/views'
 
 export { reachableBases, readersAmong } from './access'
+export { announce } from './announce'
 export {
   ARRAY_TYPES,
   columnOf,
@@ -17,7 +25,15 @@ export {
   storeOf,
 } from './columns'
 export { createSweeper } from './sweep'
-export { findField, findFields, findViews, type LoadedTable, loadTable } from './tables.repo'
+export {
+  findField,
+  findFields,
+  findViews,
+  insertTable,
+  insertView,
+  type LoadedTable,
+  loadTable,
+} from './tables.repo'
 export { createPurger } from './trash.repo'
 export { createTuner } from './tuner'
 export {
@@ -28,6 +44,8 @@ export {
   readValue,
   type StoredValue,
 } from './values'
+export { viewConfig } from './view-config'
+export { insertBase, showBase }
 export const tableOperations = [
   listBases,
   createBase,

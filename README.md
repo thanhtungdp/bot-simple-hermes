@@ -78,7 +78,7 @@ Want your brand colours? A theme is a short list of values. Start with [`package
 
 ## Every feature
 
-Version 0.26 works end to end, from install to finished file.
+Version 0.27 works end to end, from install to finished file.
 
 <details open>
 <summary><b>Working with bots</b></summary>
@@ -122,9 +122,13 @@ Version 0.26 works end to end, from install to finished file.
 | -------------------------- | ----------------------------------------------------------------------------------------------------- |
 | **Data tables**            | Bases, tables and nine column types: text, number, money, choice, person, date, link, checkbox, phone |
 | **Fast at a million rows** | Open, sort, filter and scroll a table of one million rows without waiting                             |
+| **Four views**             | Grid, Kanban, Gallery and Calendar. Drag a card to change its status or its date                      |
+| **Industry templates**     | Start from B2B services, farm produce, agency, distribution or installation, with tables ready        |
+| **Comments on a row**      | Tag colleagues or a bot. The bot reads the row and replies right there                                |
 | **Paste from Excel**       | Paste a sheet to create a table, or paste cells into the grid. Undo with Ctrl+Z                       |
 | **History and trash**      | See who changed which cell. Deleted rows, columns and tables stay in the trash for 30 days            |
 | **Who sees what**          | Share each base by permission group, and per bot                                                      |
+| **One button for bots**    | Simple installs its data tools into a Hermes bot and tests them, with no config to edit               |
 | **API and MCP for data**   | Everything above except sharing is open to your software, to Claude, and to your bots through MCP     |
 
 </details>
@@ -305,7 +309,8 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Runs, tokens and cost for each bot
 - [x] Hermes setup guide with a prompt your own agent can follow
 - [x] Data tables built for a million rows, with API and MCP
-- [ ] Excel import, kanban, formulas and automations for data tables
+- [x] Kanban, gallery and calendar views, row comments with bots, industry templates
+- [ ] Excel import, formulas and automations for data tables
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

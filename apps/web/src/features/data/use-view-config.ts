@@ -1,11 +1,23 @@
 import { dataApi, describeError } from '@simple/chat-core'
-import type { Table, View, ViewConfig } from '@simple/contracts'
+import type { Field, Table, View, ViewConfig } from '@simple/contracts'
 import { toast } from '@simple/ui-web'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useDataStore } from './use-data'
 
 const SAVE_MS = 700
+
+/** Bỏ các chỗ còn nhắc tới cột vừa bị xóa, nếu không thì máy chủ không nhận cả lần lưu. */
+function alive(config: ViewConfig, fields: readonly Field[]): ViewConfig {
+  const has = (id: string) => fields.some((field) => field.id === id)
+  const { filter, sorts, by } = config
+  return {
+    ...config,
+    filter: { ...filter, conditions: filter.conditions.filter(({ field }) => has(field)) },
+    sorts: sorts.filter(({ field }) => has(field)),
+    by: by && has(by) ? by : undefined,
+  }
+}
 
 /**
  * Bộ lọc, cách sắp xếp và độ rộng cột của cách xem đang mở. Người được sửa thì lưu cho mọi người,
@@ -17,6 +29,8 @@ export function useViewConfig(table: Table, view: View) {
   const [config, setConfig] = useState(view.config)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const unsaved = useRef<ViewConfig>(undefined)
+  const fields = useRef(table.fields)
+  fields.current = table.fields
   const shared = table.level === 'edit'
 
   const save = useCallback(async () => {
@@ -25,7 +39,7 @@ export function useViewConfig(table: Table, view: View) {
     if (!next) return
     unsaved.current = undefined
     try {
-      const saved = await dataApi.updateView(view.id, { config: next })
+      const saved = await dataApi.updateView(view.id, { config: alive(next, fields.current) })
       const current = store.store.getState().tables[table.id]
       if (current) {
         store.keep({
