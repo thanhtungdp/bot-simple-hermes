@@ -24228,7 +24228,7 @@
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                   },
                   "groupBy": {
-                    "description": "Cột chọn một, người, đánh dấu hoặc ngày",
+                    "description": "Cột chọn một, người, liên kết, đánh dấu hoặc ngày",
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 80
@@ -24239,6 +24239,7 @@
                     "type": "string",
                     "enum": [
                       "day",
+                      "week",
                       "month",
                       "year"
                     ]
@@ -24271,6 +24272,23 @@
                         "fn"
                       ]
                     }
+                  },
+                  "order": {
+                    "default": "count",
+                    "description": "Nhóm nào trước: đông dòng nhất, measures đầu tiên lớn nhất, hoặc mới nhất",
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "value",
+                      "key"
+                    ]
+                  },
+                  "top": {
+                    "default": 200,
+                    "description": "Nhiều nhất bao nhiêu nhóm",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
                   }
                 },
                 "required": [],
@@ -24291,7 +24309,7 @@
                       "type": "object",
                       "properties": {
                         "key": {
-                          "description": "Mã lựa chọn, mã người, true/false hoặc ngày. Trống là ô trống",
+                          "description": "Mã lựa chọn, mã người, mã dòng được liên kết, true/false hoặc ngày. Trống là ô trống",
                           "type": [
                             "string",
                             "null"
@@ -24330,7 +24348,7 @@
                         "type": "object",
                         "properties": {
                           "key": {
-                            "description": "Mã lựa chọn, mã người, true/false hoặc ngày. Trống là ô trống",
+                            "description": "Mã lựa chọn, mã người, mã dòng được liên kết, true/false hoặc ngày. Trống là ô trống",
                             "type": [
                               "string",
                               "null"
@@ -24363,7 +24381,7 @@
                         ],
                         "additionalProperties": false
                       },
-                      "description": "Nhiều nhất 200 nhóm, đông dòng nhất trước"
+                      "description": "Theo thứ tự đã chọn ở order"
                     }
                   },
                   "required": [
@@ -30981,6 +30999,2705 @@
                   },
                   "required": [
                     "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bases/{baseId}/widgets": {
+      "get": {
+        "operationId": "widgets.list",
+        "summary": "Các ô trên trang tổng quan của một bộ dữ liệu, theo thứ tự hiện",
+        "tags": [
+          "widgets"
+        ],
+        "x-permission": "data.read",
+        "parameters": [
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tableId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "Bảng lấy số liệu, phải nằm trong cùng bộ dữ liệu"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "number",
+                              "time",
+                              "bar",
+                              "list"
+                            ],
+                            "description": "number: một con số lớn, kèm so với kỳ trước. time: biểu đồ theo thời gian, cần dateField. bar: so các nhóm với nhau, cần by. list: các dòng đứng đầu theo cột by"
+                          },
+                          "measure": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "field": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "description": "Cột số hoặc cột tiền"
+                                  },
+                                  "fn": {
+                                    "type": "string",
+                                    "enum": [
+                                      "sum",
+                                      "avg",
+                                      "min",
+                                      "max"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "field",
+                                  "fn"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Tính gì trên cột số hoặc cột tiền. Trống là đếm dòng. list không dùng"
+                          },
+                          "by": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "bar: cột chọn một, người, liên kết hoặc đánh dấu. list: cột để xếp thứ tự và hiện"
+                          },
+                          "dateField": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Cột ngày để tính theo kỳ đang xem. Trống thì luôn tính trên mọi dòng"
+                          },
+                          "unit": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "day",
+                              "week",
+                              "month",
+                              "year"
+                            ],
+                            "description": "time: mỗi cột là một ngày, tuần…"
+                          },
+                          "filter": {
+                            "type": "object",
+                            "properties": {
+                              "match": {
+                                "default": "all",
+                                "type": "string",
+                                "enum": [
+                                  "all",
+                                  "any"
+                                ]
+                              },
+                              "conditions": {
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "field": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 80,
+                                      "description": "Mã cột hoặc tên cột"
+                                    },
+                                    "op": {
+                                      "type": "string",
+                                      "enum": [
+                                        "is",
+                                        "isNot",
+                                        "contains",
+                                        "notContains",
+                                        "gt",
+                                        "gte",
+                                        "lt",
+                                        "lte",
+                                        "isAny",
+                                        "isNone",
+                                        "empty",
+                                        "notEmpty",
+                                        "overdue",
+                                        "today",
+                                        "next7",
+                                        "thisMonth"
+                                      ]
+                                    },
+                                    "value": {
+                                      "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                                      "anyOf": [
+                                        {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "maxLength": 500
+                                            },
+                                            {
+                                              "type": "number"
+                                            },
+                                            {
+                                              "type": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "maxItems": 200,
+                                          "type": "array",
+                                          "items": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "maxLength": 500
+                                              },
+                                              {
+                                                "type": "number"
+                                              },
+                                              {
+                                                "type": "boolean"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "field",
+                                    "op"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "match",
+                              "conditions"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "desc": {
+                            "type": "boolean",
+                            "description": "list: lớn nhất trước. Tắt để xem thấp nhất trước"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "baseId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "tableId",
+                          "name",
+                          "type",
+                          "measure",
+                          "by",
+                          "dateField",
+                          "unit",
+                          "filter",
+                          "desc",
+                          "id",
+                          "baseId",
+                          "position"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "widgets.create",
+        "summary": "Thêm một ô vào trang tổng quan: con số, biểu đồ hoặc danh sách. Ai xem được bộ đều thấy",
+        "tags": [
+          "widgets"
+        ],
+        "x-permission": "data.build",
+        "x-emits": [
+          "table.changed"
+        ],
+        "parameters": [
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tableId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Bảng lấy số liệu, phải nằm trong cùng bộ dữ liệu"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "number",
+                      "time",
+                      "bar",
+                      "list"
+                    ],
+                    "description": "number: một con số lớn, kèm so với kỳ trước. time: biểu đồ theo thời gian, cần dateField. bar: so các nhóm với nhau, cần by. list: các dòng đứng đầu theo cột by"
+                  },
+                  "measure": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "description": "Cột số hoặc cột tiền"
+                          },
+                          "fn": {
+                            "type": "string",
+                            "enum": [
+                              "sum",
+                              "avg",
+                              "min",
+                              "max"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "fn"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Tính gì trên cột số hoặc cột tiền. Trống là đếm dòng. list không dùng"
+                  },
+                  "by": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "bar: cột chọn một, người, liên kết hoặc đánh dấu. list: cột để xếp thứ tự và hiện"
+                  },
+                  "dateField": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Cột ngày để tính theo kỳ đang xem. Trống thì luôn tính trên mọi dòng"
+                  },
+                  "unit": {
+                    "default": "auto",
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "day",
+                      "week",
+                      "month",
+                      "year"
+                    ],
+                    "description": "time: mỗi cột là một ngày, tuần…"
+                  },
+                  "filter": {
+                    "default": {
+                      "match": "all",
+                      "conditions": []
+                    },
+                    "type": "object",
+                    "properties": {
+                      "match": {
+                        "default": "all",
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "any"
+                        ]
+                      },
+                      "conditions": {
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "description": "Mã cột hoặc tên cột"
+                            },
+                            "op": {
+                              "type": "string",
+                              "enum": [
+                                "is",
+                                "isNot",
+                                "contains",
+                                "notContains",
+                                "gt",
+                                "gte",
+                                "lt",
+                                "lte",
+                                "isAny",
+                                "isNone",
+                                "empty",
+                                "notEmpty",
+                                "overdue",
+                                "today",
+                                "next7",
+                                "thisMonth"
+                              ]
+                            },
+                            "value": {
+                              "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 500
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "maxItems": 200,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 500
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "op"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "conditions"
+                    ]
+                  },
+                  "desc": {
+                    "default": true,
+                    "type": "boolean",
+                    "description": "list: lớn nhất trước. Tắt để xem thấp nhất trước"
+                  }
+                },
+                "required": [
+                  "tableId",
+                  "name",
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tableId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "Bảng lấy số liệu, phải nằm trong cùng bộ dữ liệu"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "number",
+                        "time",
+                        "bar",
+                        "list"
+                      ],
+                      "description": "number: một con số lớn, kèm so với kỳ trước. time: biểu đồ theo thời gian, cần dateField. bar: so các nhóm với nhau, cần by. list: các dòng đứng đầu theo cột by"
+                    },
+                    "measure": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "description": "Cột số hoặc cột tiền"
+                            },
+                            "fn": {
+                              "type": "string",
+                              "enum": [
+                                "sum",
+                                "avg",
+                                "min",
+                                "max"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "fn"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Tính gì trên cột số hoặc cột tiền. Trống là đếm dòng. list không dùng"
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "bar: cột chọn một, người, liên kết hoặc đánh dấu. list: cột để xếp thứ tự và hiện"
+                    },
+                    "dateField": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Cột ngày để tính theo kỳ đang xem. Trống thì luôn tính trên mọi dòng"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "day",
+                        "week",
+                        "month",
+                        "year"
+                      ],
+                      "description": "time: mỗi cột là một ngày, tuần…"
+                    },
+                    "filter": {
+                      "type": "object",
+                      "properties": {
+                        "match": {
+                          "default": "all",
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "any"
+                          ]
+                        },
+                        "conditions": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "description": "Mã cột hoặc tên cột"
+                              },
+                              "op": {
+                                "type": "string",
+                                "enum": [
+                                  "is",
+                                  "isNot",
+                                  "contains",
+                                  "notContains",
+                                  "gt",
+                                  "gte",
+                                  "lt",
+                                  "lte",
+                                  "isAny",
+                                  "isNone",
+                                  "empty",
+                                  "notEmpty",
+                                  "overdue",
+                                  "today",
+                                  "next7",
+                                  "thisMonth"
+                                ]
+                              },
+                              "value": {
+                                "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                                "anyOf": [
+                                  {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 500
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "maxItems": 200,
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "maxLength": 500
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "op"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "match",
+                        "conditions"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desc": {
+                      "type": "boolean",
+                      "description": "list: lớn nhất trước. Tắt để xem thấp nhất trước"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "baseId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "position": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "tableId",
+                    "name",
+                    "type",
+                    "measure",
+                    "by",
+                    "dateField",
+                    "unit",
+                    "filter",
+                    "desc",
+                    "id",
+                    "baseId",
+                    "position"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bases/{baseId}/widgets/suggest": {
+      "post": {
+        "operationId": "widgets.suggest",
+        "summary": "Tự dựng trang tổng quan theo các bảng đang có: doanh số, công nợ, tồn kho, việc quá hạn. Trang đã có ô thì để nguyên",
+        "tags": [
+          "widgets"
+        ],
+        "x-permission": "data.build",
+        "x-emits": [
+          "table.changed"
+        ],
+        "parameters": [
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "locale": {
+                    "default": "vi",
+                    "type": "string",
+                    "enum": [
+                      "vi",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tableId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "Bảng lấy số liệu, phải nằm trong cùng bộ dữ liệu"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "number",
+                              "time",
+                              "bar",
+                              "list"
+                            ],
+                            "description": "number: một con số lớn, kèm so với kỳ trước. time: biểu đồ theo thời gian, cần dateField. bar: so các nhóm với nhau, cần by. list: các dòng đứng đầu theo cột by"
+                          },
+                          "measure": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "field": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "description": "Cột số hoặc cột tiền"
+                                  },
+                                  "fn": {
+                                    "type": "string",
+                                    "enum": [
+                                      "sum",
+                                      "avg",
+                                      "min",
+                                      "max"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "field",
+                                  "fn"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Tính gì trên cột số hoặc cột tiền. Trống là đếm dòng. list không dùng"
+                          },
+                          "by": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "bar: cột chọn một, người, liên kết hoặc đánh dấu. list: cột để xếp thứ tự và hiện"
+                          },
+                          "dateField": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Cột ngày để tính theo kỳ đang xem. Trống thì luôn tính trên mọi dòng"
+                          },
+                          "unit": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "day",
+                              "week",
+                              "month",
+                              "year"
+                            ],
+                            "description": "time: mỗi cột là một ngày, tuần…"
+                          },
+                          "filter": {
+                            "type": "object",
+                            "properties": {
+                              "match": {
+                                "default": "all",
+                                "type": "string",
+                                "enum": [
+                                  "all",
+                                  "any"
+                                ]
+                              },
+                              "conditions": {
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "field": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 80,
+                                      "description": "Mã cột hoặc tên cột"
+                                    },
+                                    "op": {
+                                      "type": "string",
+                                      "enum": [
+                                        "is",
+                                        "isNot",
+                                        "contains",
+                                        "notContains",
+                                        "gt",
+                                        "gte",
+                                        "lt",
+                                        "lte",
+                                        "isAny",
+                                        "isNone",
+                                        "empty",
+                                        "notEmpty",
+                                        "overdue",
+                                        "today",
+                                        "next7",
+                                        "thisMonth"
+                                      ]
+                                    },
+                                    "value": {
+                                      "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                                      "anyOf": [
+                                        {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "maxLength": 500
+                                            },
+                                            {
+                                              "type": "number"
+                                            },
+                                            {
+                                              "type": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "maxItems": 200,
+                                          "type": "array",
+                                          "items": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "maxLength": 500
+                                              },
+                                              {
+                                                "type": "number"
+                                              },
+                                              {
+                                                "type": "boolean"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "field",
+                                    "op"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "match",
+                              "conditions"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "desc": {
+                            "type": "boolean",
+                            "description": "list: lớn nhất trước. Tắt để xem thấp nhất trước"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "baseId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "tableId",
+                          "name",
+                          "type",
+                          "measure",
+                          "by",
+                          "dateField",
+                          "unit",
+                          "filter",
+                          "desc",
+                          "id",
+                          "baseId",
+                          "position"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/widgets/{id}": {
+      "patch": {
+        "operationId": "widgets.update",
+        "summary": "Sửa một ô hoặc đổi chỗ của nó",
+        "tags": [
+          "widgets"
+        ],
+        "x-permission": "data.build",
+        "x-emits": [
+          "table.changed"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tableId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Bảng lấy số liệu, phải nằm trong cùng bộ dữ liệu"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "number",
+                      "time",
+                      "bar",
+                      "list"
+                    ],
+                    "description": "number: một con số lớn, kèm so với kỳ trước. time: biểu đồ theo thời gian, cần dateField. bar: so các nhóm với nhau, cần by. list: các dòng đứng đầu theo cột by"
+                  },
+                  "measure": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "description": "Cột số hoặc cột tiền"
+                          },
+                          "fn": {
+                            "type": "string",
+                            "enum": [
+                              "sum",
+                              "avg",
+                              "min",
+                              "max"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "fn"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Tính gì trên cột số hoặc cột tiền. Trống là đếm dòng. list không dùng"
+                  },
+                  "by": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "bar: cột chọn một, người, liên kết hoặc đánh dấu. list: cột để xếp thứ tự và hiện"
+                  },
+                  "dateField": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Cột ngày để tính theo kỳ đang xem. Trống thì luôn tính trên mọi dòng"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "day",
+                      "week",
+                      "month",
+                      "year"
+                    ],
+                    "description": "time: mỗi cột là một ngày, tuần…"
+                  },
+                  "filter": {
+                    "type": "object",
+                    "properties": {
+                      "match": {
+                        "default": "all",
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "any"
+                        ]
+                      },
+                      "conditions": {
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "description": "Mã cột hoặc tên cột"
+                            },
+                            "op": {
+                              "type": "string",
+                              "enum": [
+                                "is",
+                                "isNot",
+                                "contains",
+                                "notContains",
+                                "gt",
+                                "gte",
+                                "lt",
+                                "lte",
+                                "isAny",
+                                "isNone",
+                                "empty",
+                                "notEmpty",
+                                "overdue",
+                                "today",
+                                "next7",
+                                "thisMonth"
+                              ]
+                            },
+                            "value": {
+                              "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 500
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "maxItems": 200,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 500
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "op"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "conditions"
+                    ]
+                  },
+                  "desc": {
+                    "type": "boolean",
+                    "description": "list: lớn nhất trước. Tắt để xem thấp nhất trước"
+                  },
+                  "position": {
+                    "description": "Chỗ mới, đếm từ 0",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 30
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tableId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "Bảng lấy số liệu, phải nằm trong cùng bộ dữ liệu"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "number",
+                        "time",
+                        "bar",
+                        "list"
+                      ],
+                      "description": "number: một con số lớn, kèm so với kỳ trước. time: biểu đồ theo thời gian, cần dateField. bar: so các nhóm với nhau, cần by. list: các dòng đứng đầu theo cột by"
+                    },
+                    "measure": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "description": "Cột số hoặc cột tiền"
+                            },
+                            "fn": {
+                              "type": "string",
+                              "enum": [
+                                "sum",
+                                "avg",
+                                "min",
+                                "max"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "fn"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Tính gì trên cột số hoặc cột tiền. Trống là đếm dòng. list không dùng"
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "bar: cột chọn một, người, liên kết hoặc đánh dấu. list: cột để xếp thứ tự và hiện"
+                    },
+                    "dateField": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Cột ngày để tính theo kỳ đang xem. Trống thì luôn tính trên mọi dòng"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "day",
+                        "week",
+                        "month",
+                        "year"
+                      ],
+                      "description": "time: mỗi cột là một ngày, tuần…"
+                    },
+                    "filter": {
+                      "type": "object",
+                      "properties": {
+                        "match": {
+                          "default": "all",
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "any"
+                          ]
+                        },
+                        "conditions": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "description": "Mã cột hoặc tên cột"
+                              },
+                              "op": {
+                                "type": "string",
+                                "enum": [
+                                  "is",
+                                  "isNot",
+                                  "contains",
+                                  "notContains",
+                                  "gt",
+                                  "gte",
+                                  "lt",
+                                  "lte",
+                                  "isAny",
+                                  "isNone",
+                                  "empty",
+                                  "notEmpty",
+                                  "overdue",
+                                  "today",
+                                  "next7",
+                                  "thisMonth"
+                                ]
+                              },
+                              "value": {
+                                "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                                "anyOf": [
+                                  {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 500
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "maxItems": 200,
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "maxLength": 500
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "op"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "match",
+                        "conditions"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desc": {
+                      "type": "boolean",
+                      "description": "list: lớn nhất trước. Tắt để xem thấp nhất trước"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "baseId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "position": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "tableId",
+                    "name",
+                    "type",
+                    "measure",
+                    "by",
+                    "dateField",
+                    "unit",
+                    "filter",
+                    "desc",
+                    "id",
+                    "baseId",
+                    "position"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "widgets.delete",
+        "summary": "Bỏ một ô khỏi trang tổng quan. Dữ liệu không bị ảnh hưởng",
+        "tags": [
+          "widgets"
+        ],
+        "x-permission": "data.build",
+        "x-emits": [
+          "table.changed"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/widgets/{id}/data": {
+      "post": {
+        "operationId": "widgets.data",
+        "summary": "Số liệu của một ô trong kỳ đang xem, kèm con số của kỳ trước để so",
+        "tags": [
+          "widgets"
+        ],
+        "x-permission": "data.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "default": "last30",
+                    "description": "Kỳ đang xem, tính tới hôm nay",
+                    "type": "string",
+                    "enum": [
+                      "last30",
+                      "thisMonth",
+                      "lastMonth",
+                      "last90",
+                      "thisYear",
+                      "last12",
+                      "all"
+                    ]
+                  },
+                  "today": {
+                    "description": "Ngày hôm nay ở nơi người dùng",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "description": "Kỳ đang tính. Trống là mọi thời gian",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "money": {
+                      "type": "boolean",
+                      "description": "Các con số là tiền"
+                    },
+                    "value": {
+                      "description": "Con số của cả kỳ. list: số dòng khớp",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "previous": {
+                      "description": "Cùng con số ở kỳ ngay trước. Trống là không so được",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "unit": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month",
+                            "year"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "description": "Ngày đầu của khoảng, hoặc mã của nhóm",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "value",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "time: đủ mọi khoảng, theo thời gian. bar: lớn nhất trước"
+                    },
+                    "rest": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "bar: số dòng thuộc các nhóm không hiện"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "title": {
+                                      "description": "Trống khi không có quyền xem bảng được liên kết",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "mime": {
+                                      "type": "string"
+                                    },
+                                    "size": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "width": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "height": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "duration": {
+                                      "default": null,
+                                      "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "hasPreview": {
+                                      "type": "boolean",
+                                      "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "mime",
+                                    "size",
+                                    "width",
+                                    "height",
+                                    "duration",
+                                    "hasPreview"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "money",
+                    "value",
+                    "previous",
+                    "unit",
+                    "points",
+                    "rest",
+                    "rows"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bases/{baseId}/widgets/preview": {
+      "post": {
+        "operationId": "widgets.preview",
+        "summary": "Tính thử một ô chưa lưu",
+        "tags": [
+          "widgets"
+        ],
+        "x-permission": "data.read",
+        "parameters": [
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "default": "last30",
+                    "description": "Kỳ đang xem, tính tới hôm nay",
+                    "type": "string",
+                    "enum": [
+                      "last30",
+                      "thisMonth",
+                      "lastMonth",
+                      "last90",
+                      "thisYear",
+                      "last12",
+                      "all"
+                    ]
+                  },
+                  "today": {
+                    "description": "Ngày hôm nay ở nơi người dùng",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "widget": {
+                    "type": "object",
+                    "properties": {
+                      "tableId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Bảng lấy số liệu, phải nằm trong cùng bộ dữ liệu"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "number",
+                          "time",
+                          "bar",
+                          "list"
+                        ],
+                        "description": "number: một con số lớn, kèm so với kỳ trước. time: biểu đồ theo thời gian, cần dateField. bar: so các nhóm với nhau, cần by. list: các dòng đứng đầu theo cột by"
+                      },
+                      "measure": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "description": "Cột số hoặc cột tiền"
+                              },
+                              "fn": {
+                                "type": "string",
+                                "enum": [
+                                  "sum",
+                                  "avg",
+                                  "min",
+                                  "max"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "fn"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Tính gì trên cột số hoặc cột tiền. Trống là đếm dòng. list không dùng"
+                      },
+                      "by": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "bar: cột chọn một, người, liên kết hoặc đánh dấu. list: cột để xếp thứ tự và hiện"
+                      },
+                      "dateField": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Cột ngày để tính theo kỳ đang xem. Trống thì luôn tính trên mọi dòng"
+                      },
+                      "unit": {
+                        "default": "auto",
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "day",
+                          "week",
+                          "month",
+                          "year"
+                        ],
+                        "description": "time: mỗi cột là một ngày, tuần…"
+                      },
+                      "filter": {
+                        "default": {
+                          "match": "all",
+                          "conditions": []
+                        },
+                        "type": "object",
+                        "properties": {
+                          "match": {
+                            "default": "all",
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "any"
+                            ]
+                          },
+                          "conditions": {
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "description": "Mã cột hoặc tên cột"
+                                },
+                                "op": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is",
+                                    "isNot",
+                                    "contains",
+                                    "notContains",
+                                    "gt",
+                                    "gte",
+                                    "lt",
+                                    "lte",
+                                    "isAny",
+                                    "isNone",
+                                    "empty",
+                                    "notEmpty",
+                                    "overdue",
+                                    "today",
+                                    "next7",
+                                    "thisMonth"
+                                  ]
+                                },
+                                "value": {
+                                  "description": "Lựa chọn và người nhận mã hoặc tên. isAny và isNone nhận danh sách.",
+                                  "anyOf": [
+                                    {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "maxLength": 500
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "maxItems": 200,
+                                      "type": "array",
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "maxLength": 500
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "boolean"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "field",
+                                "op"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "conditions"
+                        ]
+                      },
+                      "desc": {
+                        "default": true,
+                        "type": "boolean",
+                        "description": "list: lớn nhất trước. Tắt để xem thấp nhất trước"
+                      }
+                    },
+                    "required": [
+                      "tableId",
+                      "name",
+                      "type"
+                    ]
+                  }
+                },
+                "required": [
+                  "widget"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "description": "Kỳ đang tính. Trống là mọi thời gian",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "money": {
+                      "type": "boolean",
+                      "description": "Các con số là tiền"
+                    },
+                    "value": {
+                      "description": "Con số của cả kỳ. list: số dòng khớp",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "previous": {
+                      "description": "Cùng con số ở kỳ ngay trước. Trống là không so được",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "unit": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month",
+                            "year"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "description": "Ngày đầu của khoảng, hoặc mã của nhóm",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "value",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "time: đủ mọi khoảng, theo thời gian. bar: lớn nhất trước"
+                    },
+                    "rest": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "bar: số dòng thuộc các nhóm không hiện"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "title": {
+                                      "description": "Trống khi không có quyền xem bảng được liên kết",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "mime": {
+                                      "type": "string"
+                                    },
+                                    "size": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "width": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "height": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "duration": {
+                                      "default": null,
+                                      "description": "Số giây, chỉ có với tin thoại thu trong app.",
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "hasPreview": {
+                                      "type": "boolean",
+                                      "description": "Có ảnh thu nhỏ, lấy bằng ?preview=true"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "mime",
+                                    "size",
+                                    "width",
+                                    "height",
+                                    "duration",
+                                    "hasPreview"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "money",
+                    "value",
+                    "previous",
+                    "unit",
+                    "points",
+                    "rest",
+                    "rows"
                   ],
                   "additionalProperties": false
                 }

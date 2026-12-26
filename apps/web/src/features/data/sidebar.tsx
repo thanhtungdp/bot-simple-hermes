@@ -80,6 +80,19 @@ function BaseSection(props: {
           </>
         )}
       </div>
+      {!folded && base.tables.length > 0 && (
+        <NavLink
+          to={`/data/b/${base.id}`}
+          className={({ isActive }) =>
+            cx(ROW, 'pl-3.5', isActive ? 'row-selected font-semibold' : 'hover:bg-hover')
+          }
+        >
+          <span className="text-muted">
+            <Icon name="chart" size={18} />
+          </span>
+          {t('dash.title')}
+        </NavLink>
+      )}
       {!folded && base.tables.map((table) => <TableRow key={table.id} table={table} />)}
       {!folded && builds && base.tables.length === 0 && (
         <button

@@ -128,6 +128,7 @@ Version 0.27 works end to end, from install to finished file.
 | **Formulas**               | Line totals, receivables or stock, summed across linked tables, with the result shown while you type                 |
 | **Excel and CSV**          | Import a file into a new or existing table, update rows by key, and download any view. A million rows in seconds     |
 | **Paste from Excel**       | Paste a sheet to create a table, or paste cells into the grid. Undo with Ctrl+Z                                      |
+| **Overview**               | Sales by month, receivables, low stock and more, built from your tables in one click and compared with last period   |
 | **On the phone**           | Find, filter and edit rows in the app, add photos from the camera, and ask a bot about a row                         |
 | **History and trash**      | See who changed which cell. Deleted rows, columns and tables stay in the trash for 30 days                           |
 | **Who sees what**          | Share each base by permission group, and per bot                                                                     |
@@ -315,7 +316,8 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Data tables built for a million rows, with API and MCP
 - [x] Kanban, gallery and calendar views, row comments with bots, industry templates
 - [x] Formulas across linked tables, Excel and CSV import and export
-- [ ] Automations for data tables
+- [x] Automations for data tables
+- [x] Overview pages with charts
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

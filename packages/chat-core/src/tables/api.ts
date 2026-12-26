@@ -16,6 +16,8 @@ import type {
   NewAutomation,
   NewChoice,
   NewField,
+  NewWidget,
+  Period,
   RecordChange,
   RecordExport,
   RecordImported,
@@ -31,6 +33,9 @@ import type {
   View,
   ViewConfig,
   ViewType,
+  Widget,
+  WidgetChange,
+  WidgetData,
 } from '@simple/contracts'
 import { request, upload } from '../api'
 import type { FileSource } from '../transport'
@@ -115,6 +120,19 @@ export const dataApi = {
   testAutomation: (id: string) => request('POST', `/v1/automations/${id}/test`, {}),
   automationRuns: (id: string) =>
     request<List<AutomationRun>>('GET', `/v1/automations/${id}/runs?limit=20`),
+
+  widgets: (baseId: string) => request<List<Widget>>('GET', `/v1/bases/${baseId}/widgets`),
+  suggestWidgets: (baseId: string, locale: string) =>
+    request<List<Widget>>('POST', `/v1/bases/${baseId}/widgets/suggest`, { locale }),
+  createWidget: (baseId: string, widget: NewWidget) =>
+    request<Widget>('POST', `/v1/bases/${baseId}/widgets`, widget),
+  updateWidget: (id: string, change: WidgetChange & { position?: number }) =>
+    request<Widget>('PATCH', `/v1/widgets/${id}`, change),
+  deleteWidget: (id: string) => request('DELETE', `/v1/widgets/${id}`),
+  widgetData: (id: string, when: { period: Period; today: string }) =>
+    request<WidgetData>('POST', `/v1/widgets/${id}/data`, when, 60_000),
+  previewWidget: (baseId: string, body: { widget: NewWidget; period: Period; today: string }) =>
+    request<WidgetData>('POST', `/v1/bases/${baseId}/widgets/preview`, body, 60_000),
 
   query: ({ tableId, ...body }: RecordQuery) =>
     request<RecordPage>('POST', `/v1/tables/${tableId}/query`, body),

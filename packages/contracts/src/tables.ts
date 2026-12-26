@@ -3,6 +3,7 @@ import { Id, Timestamp } from './common'
 import { FileInfo } from './files'
 import {
   CHOICE_COLORS,
+  DATE_UNITS,
   FIELD_TYPES,
   FORMULA_RESULTS,
   LOOK_ICONS,
@@ -352,10 +353,21 @@ export const Measure = z.object({
   field: z.string().min(1).max(80).describe('Cột số hoặc cột tiền'),
   fn: z.enum(['sum', 'avg', 'min', 'max']),
 })
+export type Measure = z.infer<typeof Measure>
 export const RecordSummaryQuery = RecordScope.extend({
-  groupBy: z.string().min(1).max(80).optional().describe('Cột chọn một, người, đánh dấu hoặc ngày'),
-  unit: z.enum(['day', 'month', 'year']).default('day').describe('Cách gom khi groupBy là ngày'),
+  groupBy: z
+    .string()
+    .min(1)
+    .max(80)
+    .optional()
+    .describe('Cột chọn một, người, liên kết, đánh dấu hoặc ngày'),
+  unit: z.enum(DATE_UNITS).default('day').describe('Cách gom khi groupBy là ngày'),
   measures: z.array(Measure).max(20).default([]),
+  order: z
+    .enum(['count', 'value', 'key'])
+    .default('count')
+    .describe('Nhóm nào trước: đông dòng nhất, measures đầu tiên lớn nhất, hoặc mới nhất'),
+  top: z.number().int().min(1).max(200).default(200).describe('Nhiều nhất bao nhiêu nhóm'),
 })
 export type RecordSummaryQuery = z.input<typeof RecordSummaryQuery>
 
@@ -363,7 +375,9 @@ export const SummaryRow = z.object({
   key: z
     .string()
     .nullable()
-    .describe('Mã lựa chọn, mã người, true/false hoặc ngày. Trống là ô trống'),
+    .describe(
+      'Mã lựa chọn, mã người, mã dòng được liên kết, true/false hoặc ngày. Trống là ô trống',
+    ),
   label: z.string(),
   count: z.number().int(),
   values: z.array(z.number().nullable()).describe('Theo đúng thứ tự của measures'),
@@ -372,7 +386,7 @@ export type SummaryRow = z.infer<typeof SummaryRow>
 
 export const RecordSummary = z.object({
   total: SummaryRow,
-  groups: z.array(SummaryRow).describe('Nhiều nhất 200 nhóm, đông dòng nhất trước'),
+  groups: z.array(SummaryRow).describe('Theo thứ tự đã chọn ở order'),
 })
 export type RecordSummary = z.infer<typeof RecordSummary>
 

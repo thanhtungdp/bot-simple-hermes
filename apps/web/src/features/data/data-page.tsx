@@ -6,6 +6,7 @@ import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
 import { FileViewer } from '../files/file-viewer'
+import { DashboardView } from './dashboard/dashboard-view'
 import { MainHeader } from './main-header'
 import { BasePanel } from './panels/base-panel'
 import { DeleteDialog, type Doomed } from './panels/delete-dialog'
@@ -78,7 +79,8 @@ function Welcome({ onNewBase }: { onNewBase: () => void }) {
 
 /** Mục Dữ liệu: danh sách bảng bên trái, bảng đang mở bên phải. */
 export default function DataPage() {
-  const { tableId } = useParams()
+  const { tableId, baseId } = useParams()
+  const opened = tableId ?? baseId
   const navigate = useNavigate()
   const engine = useEngine()
   const store = useDataStore()
@@ -103,11 +105,11 @@ export default function DataPage() {
 
   // Vào mục Dữ liệu thì mở lại bảng xem gần nhất. Điện thoại thì hiện danh sách trước.
   useEffect(() => {
-    if (tableId || narrow || !bases) return
+    if (opened || narrow || !bases) return
     const tables = bases.flatMap((base) => base.tables)
     const last = tables.find(({ id }) => id === localStorage.getItem(LAST)) ?? tables[0]
     if (last) navigate(`/data/${last.id}`, { replace: true })
-  }, [tableId, narrow, bases, navigate])
+  }, [opened, narrow, bases, navigate])
 
   const back = narrow ? () => navigate('/data') : undefined
   const list = (
@@ -121,16 +123,19 @@ export default function DataPage() {
     />
   )
   // Chưa mở bảng nào thì không có nút mở lại thanh bên, nên không gập.
-  const shown = narrow ? !tableId : sidebar || !tableId
+  const shown = narrow ? !opened : sidebar || !opened
+  const base = bases?.find(({ id }) => id === baseId)
   return (
     <>
       {shown && <div className={narrow ? 'w-full' : 'list-column shrink-0'}>{list}</div>}
-      {(!narrow || tableId) && (
+      {(!narrow || opened) && (
         <main className="pane relative flex h-full min-w-0 flex-1 flex-col">
           {tableId === 'trash' ? (
             <TrashView onBack={back} />
           ) : tableId ? (
             <OpenTable key={tableId} id={tableId} onBack={back} />
+          ) : base ? (
+            <DashboardView key={base.id} base={base} onBack={back} />
           ) : (
             <Welcome onNewBase={() => setDialog({ newBase: true })} />
           )}
@@ -144,7 +149,8 @@ export default function DataPage() {
           onClose={() => setSettingsId(undefined)}
           onDeleted={() => {
             setSettingsId(undefined)
-            if (settings.tables.some(({ id }) => id === tableId)) navigate('/data')
+            if (settings.id === baseId || settings.tables.some(({ id }) => id === tableId))
+              navigate('/data')
           }}
         />
       )}
@@ -155,7 +161,7 @@ export default function DataPage() {
           onDeleted={() => {
             setDoomed(undefined)
             const owner = bases?.find(({ tables }) => tables.some(({ id }) => id === tableId))
-            if (doomed.id === tableId || doomed.id === owner?.id) navigate('/data')
+            if ([tableId, baseId, owner?.id].includes(doomed.id)) navigate('/data')
           }}
         />
       )}

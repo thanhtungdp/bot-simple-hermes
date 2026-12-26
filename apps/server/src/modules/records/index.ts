@@ -15,7 +15,8 @@ import {
 } from './operations/write'
 
 export { matchingRecords } from './matching'
-export { contextFor, readRecord } from './records.repo'
+export { contextFor, findPage, readRecord } from './records.repo'
+export { summarize } from './summary'
 export { createRecords } from './write'
 export const recordOperations = [
   queryRecords,

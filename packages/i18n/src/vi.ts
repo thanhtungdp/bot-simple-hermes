@@ -3,6 +3,7 @@ import { admin } from './vi/admin'
 import { automation } from './vi/automation'
 import { chat } from './vi/chat'
 import { connect } from './vi/connect'
+import { dashboard } from './vi/dashboard'
 import { data } from './vi/data'
 import { log } from './vi/log'
 import { mobile } from './vi/mobile'
@@ -17,6 +18,7 @@ export const vi = {
   ...setup,
   ...accounts,
   ...data,
+  ...dashboard,
   ...automation,
   ...log,
   ...signIn,
