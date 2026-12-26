@@ -13,7 +13,6 @@ import {
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { KeyboardAvoidingView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
-import { useKeyboardHeight } from '../../lib/use-keyboard-height'
 import { useSettled } from '../../lib/use-settled'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
@@ -25,6 +24,7 @@ import { Arrive, useArrivals } from './arrive'
 import { DayFloat, type DayHandle } from './day-float'
 import { TimelineRow } from './timeline-row'
 import { useItems } from './use-items'
+import { useKeyboardRoom } from './use-keyboard-room'
 
 /** Ít hơn mức này thì màn hình chưa đầy, không cuộn được để tải thêm. */
 const MIN_ROWS = 25
@@ -173,9 +173,7 @@ function Rows({
     return first ? { index, viewPosition: 0.3 } : { index, viewOffset: -start.shift }
   })
   const settled = useSettled()
-  // Bàn phím lên thì cả danh sách được nâng lên nguyên khối, nên phần đầu cần thêm đúng chừng đó chỗ
-  // trống để vẫn cuộn tới được tin cũ nhất.
-  const lift = Math.max(0, useKeyboardHeight() - bottom)
+  const room = useKeyboardRoom(list, bottom)
   const arrivals = useArrivals(items)
   const day = useRef<DayHandle>(null)
   const dragged = useRef(false)
@@ -305,9 +303,10 @@ function Rows({
           scrollEventThrottle={32}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
-          ListHeaderComponent={<View style={{ height: head + lift }} />}
+          ListHeaderComponent={<View style={{ height: head }} />}
           ListFooterComponent={<View style={{ height: composer + 8 }} />}
           style={styles.fill}
+          {...room}
         />
         {away && (
           <Animated.View
