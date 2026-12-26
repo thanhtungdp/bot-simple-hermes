@@ -34,7 +34,12 @@ function Time(props: { at: string; spoken?: boolean | undefined; state?: 'clock'
   return (
     <time dateTime={at} className="float-right mt-1.5 ml-3 text-[0.74em] opacity-65 select-none">
       {spoken && (
-        <span role="img" aria-label={t('call.spoken')} className="mr-1 inline-block align-[-2px]">
+        <span
+          role="img"
+          aria-label={t('call.spoken')}
+          title={t('call.spoken')}
+          className="mr-1 inline-block align-[-2px]"
+        >
           <Icon name="phone" size={12} />
         </span>
       )}
@@ -44,6 +49,7 @@ function Time(props: { at: string; spoken?: boolean | undefined; state?: 'clock'
           role="img"
           aria-label={state === 'clock' ? t('message.sending') : undefined}
           aria-hidden={state === 'check'}
+          title={t(state === 'clock' ? 'message.sending' : 'message.sent')}
           className="ml-1 inline-block align-[-2px]"
         >
           <Icon name={state} size={13} />

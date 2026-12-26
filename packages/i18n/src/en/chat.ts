@@ -64,6 +64,7 @@ export const chat = {
   'files.sheetEmpty': 'This sheet is empty.',
 
   'message.sending': 'Sending',
+  'message.sent': 'Sent',
   'message.waiting': 'Waiting for a connection',
   'message.failed': 'Not sent',
 
@@ -141,10 +142,6 @@ export const chat = {
   'topic.toLeft': 'Move topics to the left',
   'topic.section': 'Topics',
   'topic.enable': 'Split this channel into topics',
-  'topic.enableHint':
-    'Each topic is its own stream, and anyone in the channel can start one. Turn it off and all messages go back to one stream.',
-  'topic.enableBotHint':
-    'Each topic is its own chat, and the bot remembers each one separately. Turn it off to bring all messages back together.',
   'topic.new': 'New topic',
   'topic.create': 'Create topic',
   'topic.edit': 'Edit topic',
@@ -188,7 +185,6 @@ export const chat = {
   'appearance.hint':
     'Applies to this device only. Each theme below has both a light and a dark version.',
   'channel.photo': 'Group photo',
-  'channel.photoHint': 'Shown instead of the icon everywhere. Remove it to go back to the icon.',
   'bots.photo': 'Photo',
   'bots.photoHint':
     'Shown instead of the drawn face. A small bot face still appears in the corner while it works.',
@@ -260,7 +256,6 @@ export const chat = {
   'room.noLinks': 'No links yet.',
   'room.safety': 'Privacy',
   'board.title': 'Board',
-  'board.empty': 'Nothing here yet. Pin an important message or set a reminder for everyone.',
   'board.reminder': 'Reminder',
   'board.note': 'Note',
   'board.poll': 'Poll',

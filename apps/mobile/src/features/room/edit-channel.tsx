@@ -82,7 +82,6 @@ export function EditChannel({
     <Sheet title={t('channel.rename')} onClose={onClose}>
       <View style={styles.page}>
         <PhotoField
-          hint={t('channel.photoHint')}
           preview={<ChannelFace name={title} look={look} avatar={avatar} size={76} />}
           hasPhoto={Boolean(avatar)}
           onSave={(image) => api.updateChannel(conversation.id, { avatar: image })}

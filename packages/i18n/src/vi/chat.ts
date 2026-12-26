@@ -63,6 +63,7 @@ export const chat = {
   'files.sheetEmpty': 'Trang tính này trống.',
 
   'message.sending': 'Đang gửi',
+  'message.sent': 'Đã gửi',
   'message.waiting': 'Chờ có mạng để gửi',
   'message.failed': 'Chưa gửi được',
 
@@ -140,10 +141,6 @@ export const chat = {
   'topic.toLeft': 'Đưa thanh topic sang trái',
   'topic.section': 'Topic',
   'topic.enable': 'Chia kênh thành các topic',
-  'topic.enableHint':
-    'Mỗi topic là một luồng tin riêng, ai trong kênh cũng mở được. Tắt đi thì mọi tin về lại một luồng.',
-  'topic.enableBotHint':
-    'Mỗi topic là một cuộc trò chuyện riêng, bot nhớ riêng từng topic. Tắt đi thì mọi tin về lại một luồng.',
   'topic.new': 'Topic mới',
   'topic.create': 'Tạo topic',
   'topic.edit': 'Sửa topic',
@@ -187,7 +184,6 @@ export const chat = {
   'appearance.hint':
     'Chỉ áp dụng cho máy này. Theme bên dưới giữ nguyên, mỗi theme có cả bản sáng và bản tối.',
   'channel.photo': 'Ảnh nhóm',
-  'channel.photoHint': 'Hiện thay cho icon ở mọi nơi. Bỏ ảnh thì về lại icon.',
   'bots.photo': 'Ảnh đại diện',
   'bots.photoHint':
     'Hiện thay cho hình khối. Khi bot đang làm việc, mặt bot nhỏ vẫn hiện ở góc ảnh.',
@@ -259,7 +255,6 @@ export const chat = {
   'room.noLinks': 'Chưa có link nào.',
   'room.safety': 'Bảo mật',
   'board.title': 'Bảng tin',
-  'board.empty': 'Chưa có gì. Ghim một tin quan trọng, hoặc hẹn giờ nhắc cả nhóm.',
   'board.reminder': 'Nhắc hẹn',
   'board.note': 'Ghi chú',
   'board.poll': 'Bình chọn',

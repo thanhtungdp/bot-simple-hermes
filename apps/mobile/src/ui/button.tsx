@@ -16,6 +16,7 @@ const useStyles = makeStyles((look) => ({
     gap: 8,
   },
   small: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14 },
+  share: { flex: 1, paddingHorizontal: 6, gap: 6 },
   primary: { backgroundColor: look.accent },
   secondary: { backgroundColor: look.secondary },
   quiet: {},
@@ -35,10 +36,12 @@ export function Button(props: {
   variant?: 'primary' | 'secondary' | 'quiet'
   icon?: IconName
   small?: boolean
+  /** Đứng cùng hàng với vài nút khác và chia đều bề ngang. */
+  share?: boolean
   loading?: boolean
   disabled?: boolean
 }) {
-  const { variant = 'primary', icon, loading, disabled, small } = props
+  const { variant = 'primary', icon, loading, disabled, small, share } = props
   const look = useLook()
   const styles = useStyles()
   const color = variant === 'primary' ? look.onAccent : look.accent
@@ -47,14 +50,14 @@ export function Button(props: {
       accessibilityState={{ busy: loading, disabled }}
       disabled={loading || disabled}
       onPress={props.onPress}
-      style={[styles.button, small && styles.small, styles[variant]]}
+      style={[styles.button, small && styles.small, share && styles.share, styles[variant]]}
     >
       {loading ? (
         <ActivityIndicator color={color} />
       ) : (
-        icon && <Icon name={icon} size={18} color={color} />
+        icon && <Icon name={icon} size={share ? 16 : 18} color={color} />
       )}
-      <Txt weight={600} size={small ? 15 : 16} style={{ color }}>
+      <Txt weight={600} size={share ? 14 : small ? 15 : 16} style={{ color }}>
         {props.children}
       </Txt>
     </Press>

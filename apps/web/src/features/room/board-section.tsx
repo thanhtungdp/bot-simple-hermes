@@ -145,13 +145,13 @@ export function BoardSection({ conversationId }: { conversationId: string }) {
   return (
     <Section title={t('board.title')} icon="pin" count={items.length} startOpen>
       {canWrite && (
-        <div className="mb-3 flex flex-wrap gap-1.5">
+        <div className="mb-3 grid grid-cols-3 gap-1.5">
           {KINDS.map((kind) => (
             <Button
               key={kind}
               variant="secondary"
               icon={BOARD_ICONS[kind]}
-              className="px-3.5 text-sm"
+              className="gap-1.5 px-1.5 text-[13px] whitespace-nowrap"
               onClick={() => setAdding(kind)}
             >
               {t(`board.${kind}`)}
@@ -159,7 +159,6 @@ export function BoardSection({ conversationId }: { conversationId: string }) {
           ))}
         </div>
       )}
-      {items.length === 0 && <p className="text-sm text-muted">{t('board.empty')}</p>}
       <ul className="flex flex-col gap-1.5">
         {items.map((item) => {
           const mine = item.kind === 'pin' || item.createdBy?.id === me.id || isAdmin

@@ -26,9 +26,6 @@ export function TopicSwitch({ conversation }: { conversation: Conversation }) {
         disabled={!canManageChannel(me, conversation)}
         onChange={change}
       />
-      <p className="text-[13px] text-muted">
-        {t(conversation.agent ? 'topic.enableBotHint' : 'topic.enableHint')}
-      </p>
     </div>
   )
 }
