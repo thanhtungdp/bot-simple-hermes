@@ -2,7 +2,13 @@ import type { Base, Table } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 import { ApiError } from '../api'
 import type { ChatEngine } from '../engine'
+import type { Snapshots } from '../local-db'
 import { dataApi } from './api'
+import { reuse } from './reuse'
+import { type RowShelf, rowShelf, rowsPrefix } from './shelf'
+
+const BASES = 'bases'
+const VERSION = 'version'
 
 export interface DataState {
   /** `null` là chưa tải xong. */
@@ -16,10 +22,57 @@ export interface DataState {
 export class DataStore {
   readonly store = createStore<DataState>(() => ({ bases: null, tables: {}, error: undefined }))
 
+  /** Có khi app muốn nhớ xuống máy. Web thì chỉ nhớ trong lúc trang còn mở. */
+  private ready: Promise<void> | undefined
+
+  constructor(private readonly snapshots: Snapshots) {}
+
+  /** Lấy lại những gì đã xem lần trước. App đổi phiên bản thì bỏ, vì cấu trúc có thể đã khác. */
+  hydrate(version: string): Promise<void> {
+    this.ready ??= this.restore(version).catch(() => {})
+    return this.ready
+  }
+
+  private async restore(version: string) {
+    const { snapshots } = this
+    if ((await snapshots.snapshots(VERSION)).get(VERSION) !== version) {
+      await Promise.all(['rows/', 'table/', BASES].map((prefix) => snapshots.dropSnapshots(prefix)))
+      await snapshots.saveSnapshot(VERSION, version)
+      return
+    }
+    const [kept, tables] = await Promise.all([
+      snapshots.snapshots(BASES),
+      snapshots.snapshots('table/'),
+    ])
+    const body = kept.get(BASES)
+    const known = [...tables.values()].map((item) => JSON.parse(item) as Table)
+    this.store.setState((state) => ({
+      bases: state.bases ?? (body ? (JSON.parse(body) as Base[]) : null),
+      // Phần vừa tải về trong lúc chờ thì mới hơn.
+      tables: { ...Object.fromEntries(known.map((table) => [table.id, table])), ...state.tables },
+    }))
+  }
+
+  private remember(key: string, value: unknown) {
+    if (this.ready) void this.snapshots.saveSnapshot(key, JSON.stringify(value)).catch(() => {})
+  }
+
+  shelfOf(tableId: string): RowShelf | undefined {
+    const { ready } = this
+    return ready && rowShelf(this.snapshots, tableId, () => ready)
+  }
+
   refreshBases = async () => {
     try {
       const { items } = await dataApi.bases()
-      this.store.setState({ bases: items, error: undefined })
+      const before = this.store.getState().bases
+      const bases = reuse(before, items)
+      const left = new Set(bases.flatMap(({ tables }) => tables.map(({ id }) => id)))
+      for (const { id } of before?.flatMap(({ tables }) => tables) ?? []) {
+        if (!left.has(id)) this.drop(id)
+      }
+      if (bases !== before) this.remember(BASES, bases)
+      this.store.setState({ bases, error: undefined })
     } catch (error) {
       this.store.setState({ error })
     }
@@ -34,21 +87,32 @@ export class DataStore {
     }
   }
 
-  keep(table: Table) {
+  keep(next: Table) {
+    const before = this.store.getState().tables[next.id]
+    const table = reuse(before, next)
+    if (table !== before) this.remember(`table/${table.id}`, table)
     this.store.setState(({ tables }) => ({
-      tables: { ...tables, [table.id]: table },
+      tables: table === before ? tables : { ...tables, [table.id]: table },
       error: undefined,
     }))
   }
 
+  /** Không còn được xem thì không để lại gì trên máy. */
+  private drop(id: string) {
+    if (!this.ready) return
+    void this.snapshots.dropSnapshots(`table/${id}`).catch(() => {})
+    void this.snapshots.dropSnapshots(rowsPrefix(id)).catch(() => {})
+  }
+
   forget(id: string) {
+    this.drop(id)
     this.store.setState(({ tables }) => ({ tables: { ...tables, [id]: null } }))
   }
 }
 
 const stores = new WeakMap<ChatEngine, DataStore>()
 export function dataStoreOf(engine: ChatEngine): DataStore {
-  const known = stores.get(engine) ?? new DataStore()
+  const known = stores.get(engine) ?? new DataStore(engine.snapshots)
   stores.set(engine, known)
   return known
 }

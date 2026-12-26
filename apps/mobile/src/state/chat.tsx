@@ -1,8 +1,16 @@
-import { api, ChatEngine, type ChatState, connect, createChatStore } from '@simple/chat-core'
+import {
+  api,
+  ChatEngine,
+  type ChatState,
+  connect,
+  createChatStore,
+  dataStoreOf,
+} from '@simple/chat-core'
 import { addNetworkStateListener } from 'expo-network'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
 import { AppState } from 'react-native'
 import { useStore } from 'zustand'
+import { version } from '../../package.json'
 import { openLocalDb } from '../lib/local-db'
 import { openSocket } from '../lib/server'
 import { useMe, useSession } from './session'
@@ -28,6 +36,7 @@ export function ChatProvider({ onReady, children }: { onReady: () => void; child
       if (disposed) return db.close()
       const store = createChatStore()
       const next = new ChatEngine(api, db, store, userId, expire)
+      void dataStoreOf(next).hydrate(version)
       await next.hydrate()
       if (disposed) return db.close()
       const link = () =>

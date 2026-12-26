@@ -5,7 +5,7 @@ import type { ChatStore } from './chat-store'
 import { Drafts } from './drafts'
 import { concealIn } from './expiry'
 import { History, PAGE } from './history'
-import type { LocalDb } from './local-db'
+import type { LocalDb, Snapshots } from './local-db'
 import { appendLive, mergeMessages, mergeRun, withEntry, withLastMessage } from './merge'
 import { MessageReactions } from './message-reactions'
 import { isTransient, Outbox } from './outbox'
@@ -93,6 +93,10 @@ export class ChatEngine {
       syncLater: () => this.syncLater(),
       onSignedOut,
     })
+  }
+
+  get snapshots(): Snapshots {
+    return this.db
   }
 
   async hydrate() {

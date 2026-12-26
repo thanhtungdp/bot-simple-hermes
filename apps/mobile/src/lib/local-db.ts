@@ -18,9 +18,15 @@ const SCHEMA = `
   CREATE TABLE meta (id TEXT PRIMARY KEY, body TEXT);
 `
 
+/** Thêm sau bản đầu tiên. Không tăng VERSION, vì tăng là xóa cả tin chưa gửi. */
+const SNAPSHOTS = `
+  CREATE TABLE IF NOT EXISTS snapshots (id TEXT PRIMARY KEY, at INTEGER NOT NULL, body TEXT NOT NULL);
+`
+
 interface Row {
   body: string
 }
+const startingWith = (prefix: string): [string, string] => [prefix, `${prefix}\uffff`]
 const read = <T>(rows: Row[]) => rows.map(({ body }) => JSON.parse(body) as T)
 
 /** Bản sao trên máy, nằm trong SQLite. Đọc năm mươi tin chỉ mất vài mili giây. */
@@ -35,6 +41,7 @@ export async function openLocalDb(userId: string): Promise<LocalDb> {
       ${SCHEMA} PRAGMA user_version = ${VERSION};
     `)
   }
+  await db.execAsync(SNAPSHOTS)
   /** Mọi lần ghi xếp hàng, vì hai giao dịch không được lồng nhau. */
   let queue: Promise<unknown> = Promise.resolve()
   const write = <T>(task: () => Promise<T>): Promise<T> => {
@@ -99,6 +106,7 @@ export async function openLocalDb(userId: string): Promise<LocalDb> {
         if ((known?.body ?? null) === history) return false
         await db.withTransactionAsync(async () => {
           await db.runAsync('DELETE FROM messages')
+          await db.runAsync('DELETE FROM snapshots')
           await db.runAsync("INSERT OR REPLACE INTO meta VALUES ('history', ?)", history)
         })
         return true
@@ -144,6 +152,30 @@ export async function openLocalDb(userId: string): Promise<LocalDb> {
       dropFile(key)
       await write(() => db.runAsync('DELETE FROM files WHERE id = ?', key))
     },
+    async snapshots(prefix) {
+      const rows = await db.getAllAsync<Row & { id: string }>(
+        'SELECT id, body FROM snapshots WHERE id >= ? AND id < ?',
+        ...startingWith(prefix),
+      )
+      return new Map(rows.map(({ id, body }) => [id, body]))
+    },
+    saveSnapshot: (key, body) =>
+      write(() =>
+        db.runAsync('INSERT OR REPLACE INTO snapshots VALUES (?, ?, ?)', key, Date.now(), body),
+      ),
+    dropSnapshots: (prefix) =>
+      write(() =>
+        db.runAsync('DELETE FROM snapshots WHERE id >= ? AND id < ?', ...startingWith(prefix)),
+      ),
+    trimSnapshots: (prefix, keep) =>
+      write(() =>
+        db.runAsync(
+          `DELETE FROM snapshots WHERE id IN (SELECT id FROM snapshots
+             WHERE id >= ? AND id < ? ORDER BY at DESC LIMIT -1 OFFSET ?)`,
+          ...startingWith(prefix),
+          keep,
+        ),
+      ),
     close: () => void write(() => db.closeAsync()),
   }
 }

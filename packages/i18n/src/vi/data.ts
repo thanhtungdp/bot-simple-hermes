@@ -35,6 +35,7 @@ export const data = {
   'data.rowDeleted': 'Đã bỏ dòng vào thùng rác',
   'data.rowsDeleted': 'Đã bỏ {count} dòng vào thùng rác',
   'data.rowsPicked': '{count} dòng đang chọn',
+  'data.scrub': 'Kéo để tới nhanh chỗ khác',
   'data.count': '{count} dòng',
   'data.overdue': ', quá hạn',
   'data.hiddenRow': 'Không được xem',

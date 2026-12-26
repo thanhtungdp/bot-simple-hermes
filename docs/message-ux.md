@@ -118,6 +118,15 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
   bộ một nơi không ai xem.
 - Mở cạnh phần đang sửa thì ô nhập không tự lấy con trỏ (`quiet`).
 
+## Danh sách dòng dữ liệu trong app
+
+- Mở lại bảng thì hiện ngay dòng đã xem, rồi mới tải bản mới đè lên. Bản nhớ nằm trong bộ nhớ (`RowMemory`) và trên
+  máy (`rowShelf`), mỗi danh sách chỉ giữ 100 dòng đầu. Không còn quyền xem, đăng xuất hoặc app lên bản mới thì xóa.
+- Dữ liệu tải về đi qua `reuse`: dòng nào không đổi thì giữ đúng bản cũ, thẻ của nó không vẽ lại.
+- Danh sách chỉ dựng một đoạn quanh chỗ đang xem (`Span`), dài ra ở cả hai đầu khi cuộn tới. Kéo tay cầm bên phải
+  thì dựng đoạn mới ở chỗ đó, nên tới dòng thứ 900.000 cũng nhanh như dòng đầu.
+- Dòng chưa tải thì vẽ khung xám cao gần bằng thẻ thật, không để trắng.
+
 ## Cách kiểm tra
 
 Chuyển động có thể đủ khung hình mà vẫn giật, vì tin nằm sai chỗ trong một hai khung hình. Số đo khung hình rớt

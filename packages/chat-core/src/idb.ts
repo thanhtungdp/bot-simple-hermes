@@ -11,20 +11,24 @@ interface Schema extends DBSchema {
   pending: { key: string; value: PendingMessage }
   blobs: { key: string; value: FileSource }
   meta: { key: string; value: string | null }
+  snapshots: { key: string; value: { body: string; at: number } }
 }
 
 const nameFor = (userId: string) => `simple-${userId}`
 const rangeOf = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER])
+
+const startingWith = (prefix: string) => IDBKeyRange.bound(prefix, `${prefix}\uffff`)
 
 const isNext = (later: Message | undefined, message: Message) =>
   !later || later.seq === message.seq + 1
 
 /** Bản sao trên máy của trình duyệt, nằm trong IndexedDB. */
 export async function openLocalDb(userId: string): Promise<LocalDb> {
-  const db = await openDB<Schema>(nameFor(userId), 4, {
+  const db = await openDB<Schema>(nameFor(userId), 5, {
     upgrade(next, from, _to, tx) {
-      if (from === 3) {
-        tx.objectStore('messages').createIndex('expiresAt', 'expiresAt')
+      if (from === 3) tx.objectStore('messages').createIndex('expiresAt', 'expiresAt')
+      if (from >= 3) {
+        next.createObjectStore('snapshots')
         return
       }
       // Đổi cấu trúc thì xóa bản sao cũ, dữ liệu sẽ được tải lại từ máy chủ.
@@ -36,6 +40,7 @@ export async function openLocalDb(userId: string): Promise<LocalDb> {
       next.createObjectStore('pending', { keyPath: 'clientId' })
       next.createObjectStore('blobs')
       next.createObjectStore('meta')
+      next.createObjectStore('snapshots')
     },
   })
   return {
@@ -74,11 +79,15 @@ export async function openLocalDb(userId: string): Promise<LocalDb> {
     },
     /** Máy chủ vừa khôi phục dữ liệu cũ thì tin đã lưu trên máy không còn đúng. */
     async forgetIfRestored(history: string | null) {
-      const tx = db.transaction(['messages', 'meta'], 'readwrite')
+      const tx = db.transaction(['messages', 'meta', 'snapshots'], 'readwrite')
       const meta = tx.objectStore('meta')
       const restored = ((await meta.get('history')) ?? null) !== history
       if (restored) {
-        await Promise.all([tx.objectStore('messages').clear(), meta.put(history, 'history')])
+        await Promise.all([
+          tx.objectStore('messages').clear(),
+          tx.objectStore('snapshots').clear(),
+          meta.put(history, 'history'),
+        ])
       }
       await tx.done
       return restored
@@ -101,6 +110,28 @@ export async function openLocalDb(userId: string): Promise<LocalDb> {
     blob: (key: string) => db.get('blobs', key),
     saveBlob: (key: string, blob: FileSource) => db.put('blobs', blob, key),
     deleteBlob: (key: string) => db.delete('blobs', key),
+    async snapshots(prefix) {
+      const store = db.transaction('snapshots').store
+      const [keys, values] = await Promise.all([
+        store.getAllKeys(startingWith(prefix)),
+        store.getAll(startingWith(prefix)),
+      ])
+      return new Map(keys.map((key, index) => [key, values[index]?.body ?? '']))
+    },
+    saveSnapshot: (key, body) => db.put('snapshots', { body, at: Date.now() }, key),
+    dropSnapshots: (prefix) => db.delete('snapshots', startingWith(prefix)),
+    async trimSnapshots(prefix, keep) {
+      const tx = db.transaction('snapshots', 'readwrite')
+      const [keys, values] = await Promise.all([
+        tx.store.getAllKeys(startingWith(prefix)),
+        tx.store.getAll(startingWith(prefix)),
+      ])
+      const old = keys
+        .map((key, index) => ({ key, at: values[index]?.at ?? 0 }))
+        .sort((a, b) => b.at - a.at)
+        .slice(keep)
+      await Promise.all([...old.map(({ key }) => tx.store.delete(key)), tx.done])
+    },
     close: () => db.close(),
   }
 }
