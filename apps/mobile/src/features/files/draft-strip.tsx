@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native'
 import { useLocale } from '../../state/locale'
 import { makeStyles } from '../../state/theme'
 import { IconButton } from '../../ui/button'
+import { SideScroll } from '../swipe-back/swipe-back'
 import { FileSummary } from './file-summary'
 import { LocalImage } from './message-files'
 import type { DraftFiles } from './use-draft-files'
@@ -29,30 +30,32 @@ export function DraftStrip({ draft }: { draft: DraftFiles }) {
   const styles = useStyles()
   if (draft.files.length === 0) return null
   return (
-    <ScrollView
-      horizontal
-      keyboardShouldPersistTaps="always"
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.strip}
-    >
-      {draft.files.map((file) => (
-        <View key={file.key} style={styles.item}>
-          {kindOf(file) === 'image' ? (
-            <View style={styles.picture}>
-              <LocalImage file={file} />
-            </View>
-          ) : (
-            <View style={styles.file}>
-              <FileSummary file={file} />
-            </View>
-          )}
-          <IconButton
-            icon="close"
-            label={t('files.remove', { name: file.name })}
-            onPress={() => draft.remove(file)}
-          />
-        </View>
-      ))}
-    </ScrollView>
+    <SideScroll>
+      <ScrollView
+        horizontal
+        keyboardShouldPersistTaps="always"
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.strip}
+      >
+        {draft.files.map((file) => (
+          <View key={file.key} style={styles.item}>
+            {kindOf(file) === 'image' ? (
+              <View style={styles.picture}>
+                <LocalImage file={file} />
+              </View>
+            ) : (
+              <View style={styles.file}>
+                <FileSummary file={file} />
+              </View>
+            )}
+            <IconButton
+              icon="close"
+              label={t('files.remove', { name: file.name })}
+              onPress={() => draft.remove(file)}
+            />
+          </View>
+        ))}
+      </ScrollView>
+    </SideScroll>
   )
 }

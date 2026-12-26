@@ -11,6 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
 import { Icon } from '../../ui/icon'
+import { SideScroll } from '../swipe-back/swipe-back'
 import { buzz, useGestures, useHeld } from './hold-menu'
 import { useToggleReaction } from './reactions'
 
@@ -57,6 +58,7 @@ export function MessageGestures({
   const canReply = useMe().permissions.includes('chat.write')
   const look = useLook()
   const styles = useStyles()
+  const sideways = scrollsSideways(message.text)
   const shift = useSharedValue(0)
   const passed = useSharedValue(false)
 
@@ -82,7 +84,7 @@ export function MessageGestures({
       if (done) scheduleOnRN(love)
     })
   const swipe = Gesture.Pan()
-    .enabled(canReply && !scrollsSideways(message.text))
+    .enabled(canReply && !sideways)
     .activeOffsetX(-14)
     .failOffsetX(8)
     .failOffsetY([-10, 10])
@@ -104,7 +106,7 @@ export function MessageGestures({
     const part = Math.min(1, -shift.value / SWIPE_AT)
     return { opacity: part, transform: [{ scale: interpolate(part, [0, 1], [0.6, 1]) }] }
   })
-  return (
+  const row = (
     <GestureDetector gesture={Gesture.Race(swipe, press, twice)}>
       <Animated.View style={slide}>
         {children}
@@ -114,4 +116,5 @@ export function MessageGestures({
       </Animated.View>
     </GestureDetector>
   )
+  return sideways ? <SideScroll>{row}</SideScroll> : row
 }

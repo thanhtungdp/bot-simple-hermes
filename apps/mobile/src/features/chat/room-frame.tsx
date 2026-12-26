@@ -67,7 +67,6 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
   // Đầu trang nổi trên danh sách. Đo thật để biết tin đầu tiên và thanh topic bắt đầu từ đâu.
   const { sky } = useLook()
   const [head, setHead] = useState(useFloatHeight())
-  const [pinned, setPinned] = useState(0)
   const key = placeKey(place)
   const gestures = useMemo(
     () => ({
@@ -96,18 +95,10 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
               empty={props.empty}
               list={list}
               inset={contentInsetEndAdjustment}
-              head={head + pinned}
+              head={head}
               composer={height}
               bottom={bottom}
             />
-            {!place.threadId && (
-              <View
-                style={[styles.over, { top: head }]}
-                onLayout={({ nativeEvent }) => setPinned(nativeEvent.layout.height)}
-              >
-                <PinnedBar conversationId={conversation.id} />
-              </View>
-            )}
             <KeyboardStickyView offset={{ closed: 0, opened: bottom }} style={styles.bottom}>
               <View ref={composer} onLayout={onLayout} style={{ paddingBottom: bottom }}>
                 {locked ? (
@@ -121,13 +112,14 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
             </KeyboardStickyView>
           </View>
         </View>
-        <TopFade color={sky} height={head + pinned + 10} />
+        <TopFade color={sky} height={head + 10} />
         <View
           style={styles.over}
           onLayout={({ nativeEvent }) => setHead(nativeEvent.layout.height)}
         >
           {header}
           {top && props.rail}
+          {!place.threadId && <PinnedBar conversationId={conversation.id} />}
           {link === 'offline' && (
             <Capsule style={styles.link}>
               <Txt size={13} accessibilityLiveRegion="polite">

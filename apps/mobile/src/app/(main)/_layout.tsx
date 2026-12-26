@@ -9,6 +9,7 @@ import { Home } from '../../features/home/home'
 import { showTab } from '../../features/home/use-tab'
 import { NewMenu } from '../../features/list/new-menu'
 import { usePushBridge } from '../../features/notifications/use-push-bridge'
+import { SwipePage, SwipeStack } from '../../features/swipe-back/swipe-back'
 import { ChatProvider } from '../../state/chat'
 import { usePanes } from '../../state/panes'
 import { makeStyles } from '../../state/theme'
@@ -20,8 +21,17 @@ export const unstable_settings = { initialRouteName: 'index' }
 const useStyles = makeStyles((look) => ({
   row: { flex: 1, flexDirection: 'row' },
   list: { borderRightWidth: StyleSheet.hairlineWidth, borderColor: look.line },
-  content: { backgroundColor: look.liquid ? undefined : look.surface },
+  /** Mỗi trang tự tô nền, để lúc vuốt thấy được trang bên dưới. */
+  content: {
+    backgroundColor:
+      process.env.EXPO_OS === 'android' ? 'transparent' : look.liquid ? undefined : look.surface,
+  },
 }))
+
+/** Android mặc định phóng to rồi mờ dần, trông giật khi trang có nhiều tin. */
+const SLIDE = process.env.EXPO_OS === 'android' ? 'ios_from_right' : 'default'
+/** Ngón tay đã đưa trang đi rồi thì không chạy hiệu ứng nữa. */
+const slide = (still: boolean) => (still ? 'none' : SLIDE)
 
 /**
  * Khung chat luôn nằm trong cùng một ngăn xếp, kể cả khi mở hay gập máy. Mở ra thì danh sách hiện
@@ -39,29 +49,39 @@ function Panes() {
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            // Android mặc định phóng to rồi mờ dần, trông giật khi trang có nhiều tin.
-            animation: wide
-              ? 'none'
-              : process.env.EXPO_OS === 'android'
-                ? 'ios_from_right'
-                : 'default',
-            contentStyle: styles.content,
-            freezeOnBlur: true,
-          }}
-        >
-          <Stack.Screen name="index" />
-          <Stack.Screen name="c/[id]" />
-          <Stack.Screen name="t/[id]/[threadId]" options={{ animation: 'default' }} />
-          <Stack.Screen name="add/[id]" options={{ animation: 'default' }} />
-          <Stack.Screen name="members/[id]" options={{ animation: 'default' }} />
-          <Stack.Screen
-            name="file/[id]"
-            options={{ presentation: 'fullScreenModal', animation: 'fade' }}
-          />
-        </Stack>
+        <SwipeStack>
+          {({ still, nativeProps }) => (
+            <Stack
+              unstable_nativeProps={nativeProps}
+              screenLayout={({ route, children }) => (
+                <SwipePage
+                  id={route.key}
+                  root={route.name === 'index'}
+                  able={route.name !== 'file/[id]' && !(wide && route.name === 'c/[id]')}
+                >
+                  {children}
+                </SwipePage>
+              )}
+              screenOptions={{
+                headerShown: false,
+                animation: wide ? 'none' : slide(still),
+                fullScreenGestureEnabled: true,
+                contentStyle: styles.content,
+                freezeOnBlur: true,
+              }}
+            >
+              <Stack.Screen name="index" />
+              <Stack.Screen name="c/[id]" />
+              <Stack.Screen name="t/[id]/[threadId]" options={{ animation: slide(still) }} />
+              <Stack.Screen name="add/[id]" options={{ animation: slide(still) }} />
+              <Stack.Screen name="members/[id]" options={{ animation: slide(still) }} />
+              <Stack.Screen
+                name="file/[id]"
+                options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+              />
+            </Stack>
+          )}
+        </SwipeStack>
       </View>
     </View>
   )

@@ -6,6 +6,7 @@ import { makeStyles, useLook } from '../../state/theme'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
+import { SideScroll } from '../swipe-back/swipe-back'
 import { Face } from './contact-list'
 import type { Contact } from './use-contacts'
 
@@ -40,42 +41,44 @@ export function PickedStrip(props: {
   const count = useRef(0)
   if (props.picked.length === 0) return null
   return (
-    <ScrollView
-      ref={strip}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      style={styles.strip}
-      contentContainerStyle={styles.inside}
-      onContentSizeChange={(width) => {
-        if (width > count.current) strip.current?.scrollToEnd()
-        count.current = width
-      }}
-    >
-      {props.picked.map((item) => (
-        <Animated.View
-          key={item.id}
-          entering={ZoomIn.duration(150)}
-          exiting={FadeOut.duration(100)}
-          layout={LinearTransition.duration(150)}
-        >
-          <Press
-            accessibilityLabel={t('channel.unpick', { name: item.name })}
-            onPress={() => props.onRemove(item)}
-            style={styles.item}
+    <SideScroll>
+      <ScrollView
+        ref={strip}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={styles.strip}
+        contentContainerStyle={styles.inside}
+        onContentSizeChange={(width) => {
+          if (width > count.current) strip.current?.scrollToEnd()
+          count.current = width
+        }}
+      >
+        {props.picked.map((item) => (
+          <Animated.View
+            key={item.id}
+            entering={ZoomIn.duration(150)}
+            exiting={FadeOut.duration(100)}
+            layout={LinearTransition.duration(150)}
           >
-            <View>
-              <Face item={item} size={46} />
-              <View style={styles.cross}>
-                <Icon name="close" size={11} color={look.surface} />
+            <Press
+              accessibilityLabel={t('channel.unpick', { name: item.name })}
+              onPress={() => props.onRemove(item)}
+              style={styles.item}
+            >
+              <View>
+                <Face item={item} size={46} />
+                <View style={styles.cross}>
+                  <Icon name="close" size={11} color={look.surface} />
+                </View>
               </View>
-            </View>
-            <Txt size={12} numberOfLines={1}>
-              {item.name}
-            </Txt>
-          </Press>
-        </Animated.View>
-      ))}
-    </ScrollView>
+              <Txt size={12} numberOfLines={1}>
+                {item.name}
+              </Txt>
+            </Press>
+          </Animated.View>
+        ))}
+      </ScrollView>
+    </SideScroll>
   )
 }

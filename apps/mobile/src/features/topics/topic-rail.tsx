@@ -16,6 +16,7 @@ import { Capsule, FLOAT_GAP } from '../../ui/float'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
+import { SideScroll } from '../swipe-back/swipe-back'
 import { TopicForm } from './topic-form'
 import { TopicMenu } from './topic-menu'
 
@@ -181,40 +182,42 @@ export function TopicRail({
           label={t(top ? 'topic.toLeft' : 'topic.toTop')}
           onPress={flipTopicSide}
         />
-        <ScrollView
-          key={String(top)}
-          ref={scroll}
-          horizontal={top}
-          accessibilityLabel={t('topic.list')}
-          showsVerticalScrollIndicator={false}
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          style={styles.scroll}
-          contentContainerStyle={top ? styles.line : styles.list}
-        >
-          {topics.map((item) => (
-            <Item
-              key={item.id}
-              conversation={conversation}
-              topic={item}
-              active={item.id === current.id}
-              top={top}
-              onPlace={(box) => {
-                boxes.current[item.id] = box
-                if (item.id === current.id) show(box)
-              }}
-              onHold={() => setHeld(item.id)}
-            />
-          ))}
-          {canWrite && (
-            <Press onPress={() => setAdding(true)} style={top ? styles.flat : styles.item}>
-              <Icon name="plus" size={top ? 18 : 22} color={muted} />
-              <Txt size={top ? 14 : 11} weight={600} tone="muted" style={styles.name}>
-                {t('topic.new')}
-              </Txt>
-            </Press>
-          )}
-        </ScrollView>
+        <SideScroll on={top} style={styles.scroll}>
+          <ScrollView
+            key={String(top)}
+            ref={scroll}
+            horizontal={top}
+            accessibilityLabel={t('topic.list')}
+            showsVerticalScrollIndicator={false}
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            style={styles.scroll}
+            contentContainerStyle={top ? styles.line : styles.list}
+          >
+            {topics.map((item) => (
+              <Item
+                key={item.id}
+                conversation={conversation}
+                topic={item}
+                active={item.id === current.id}
+                top={top}
+                onPlace={(box) => {
+                  boxes.current[item.id] = box
+                  if (item.id === current.id) show(box)
+                }}
+                onHold={() => setHeld(item.id)}
+              />
+            ))}
+            {canWrite && (
+              <Press onPress={() => setAdding(true)} style={top ? styles.flat : styles.item}>
+                <Icon name="plus" size={top ? 18 : 22} color={muted} />
+                <Txt size={top ? 14 : 11} weight={600} tone="muted" style={styles.name}>
+                  {t('topic.new')}
+                </Txt>
+              </Press>
+            )}
+          </ScrollView>
+        </SideScroll>
       </Capsule>
       {adding && (
         <TopicForm
