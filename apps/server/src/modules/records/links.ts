@@ -2,6 +2,7 @@ import type { LinkedRecord } from '@simple/contracts'
 import { dataTables, type Tx } from '@simple/db'
 import { and, inArray, isNull, sql } from 'drizzle-orm'
 import type { Principal } from '../../kernel/principal'
+import { aliveRows } from '../../platform/row-scope'
 import {
   columnOf,
   type Directory,
@@ -154,14 +155,18 @@ export async function linkedRecords(
     const table = tables.get(field.linkTableId ?? '')
     const wanted = [...new Set([...byRecord.values()].flat())]
     const titles = table && (await titlesOf(tx, table, wanted, directory))
+    // Không ra tên thì hoặc đã xóa, hoặc là dòng người này không được xem.
+    const nameless = titles ? wanted.filter((id) => !titles.has(id)) : []
+    const hidden = table && (await aliveRows(tx, table.id, nameless))
     const records = new Map<string, LinkedRecord[]>()
     for (const [recordId, linked] of byRecord) {
       records.set(
         recordId,
         titles
-          ? linked.flatMap((id) => {
+          ? linked.flatMap((id): LinkedRecord[] => {
               const title = titles.get(id)
-              return title === undefined ? [] : [{ id, title }]
+              if (title !== undefined) return [{ id, title }]
+              return hidden?.has(id) ? [{ id, title: null }] : []
             })
           : linked.map((id) => ({ id, title: null })),
       )

@@ -4,7 +4,7 @@ import { useLocale } from '../../app/locale'
 import { copyText } from '../../lib/copy'
 import type { Doomed } from './panels/delete-dialog'
 import { toggleFolded } from './sidebar-store'
-import { useCanBuild, useData, useDataStore } from './use-data'
+import { isBuildable, useCanBuild, useData, useDataStore } from './use-data'
 
 export interface SidebarActions {
   onNewTable: (baseId: string) => void
@@ -47,7 +47,7 @@ export function useSidebarMenu(on: SidebarActions) {
       danger: true,
       onClick: () => on.onDelete({ kind: 'base', id, name: base.name }),
     }
-    const builds = canBuild && base.level === 'edit'
+    const builds = canBuild && isBuildable(base)
     return {
       label: base.name,
       actions: [
@@ -72,7 +72,7 @@ export function useSidebarMenu(on: SidebarActions) {
       },
       { icon: 'openTab', label: t('data.openTab'), onClick: () => openTab(path) },
     ]
-    if (canBuild && base.level === 'edit') {
+    if (canBuild && isBuildable(base)) {
       actions.push({
         icon: 'tune',
         label: t('data.tableSettings'),

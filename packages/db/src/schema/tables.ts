@@ -120,6 +120,30 @@ export const dataFields = pgTable(
   ],
 )
 
+/**
+ * Nhóm này chỉ xem được những dòng có cột bằng một giá trị. Trống giá trị là chính người đang xem.
+ * Không có dòng nào ở đây thì nhóm thấy mọi dòng của bảng. Xóa cột đang dùng phải bị chặn, nên khóa
+ * ngoại tới cột cố ý không tự xóa theo.
+ */
+export const dataRowRules = pgTable(
+  'data_row_rules',
+  {
+    tableId: tableId(),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => permissionGroups.id, { onDelete: 'cascade' }),
+    fieldId: uuid('field_id')
+      .notNull()
+      .references(() => dataFields.id),
+    value: uuid('value'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tableId, t.groupId] }),
+    index('data_row_rules_group_idx').on(t.groupId),
+    index('data_row_rules_field_idx').on(t.fieldId),
+  ],
+)
+
 export const dataViews = pgTable(
   'data_views',
   {

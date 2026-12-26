@@ -15,7 +15,7 @@ import { z } from 'zod'
 import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { loadTable } from '../../tables'
-import { findPage, findRows, readRecord } from '../records.repo'
+import { findPage, findRows, isVisible, readRecord } from '../records.repo'
 import { findRelated } from '../related'
 import { summarize } from '../summary'
 
@@ -74,6 +74,8 @@ export const recordHistory = defineOperation({
   mcp: { expose: true },
   handler: async ({ tx, principal }, { tableId, id, before, limit }) => {
     await loadTable(tx, principal, tableId)
+    // Dòng ngoài phần được xem thì lịch sử của nó cũng vậy. Dòng trong thùng rác vẫn đọc được.
+    if (principal.userId && !(await isVisible(tx, tableId, id))) throw notFound('dòng')
     const rows = await tx
       .select()
       .from(dataChanges)

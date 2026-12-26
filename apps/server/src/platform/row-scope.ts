@@ -1,0 +1,31 @@
+import type { Db, Tx } from '@simple/db'
+import { type SQLWrapper, sql } from 'drizzle-orm'
+import type { Principal } from '../kernel/principal'
+
+/**
+ * Từ đây tới hết giao dịch, PostgreSQL tự bỏ những dòng người này không được xem, kể cả ở câu truy
+ * vấn quên lọc. Ai không vướng quy tắc nào thì giao dịch chạy như thường. Việc nền và bot không đi
+ * qua đây.
+ */
+export async function enterRowScope(tx: Tx, { userId }: Principal) {
+  if (userId) await tx.execute(sql`select public.simple_enter(${userId}::uuid)`)
+}
+
+/**
+ * Điều kiện: người này thấy được dòng này. Dùng ở nơi phải xét nhiều người một lượt, như gửi bình
+ * luận. Chưa xét quyền trên bộ dữ liệu.
+ */
+export const seesRow = (
+  userId: SQLWrapper | string,
+  tableId: SQLWrapper | string,
+  recordId: SQLWrapper | string,
+) => sql<boolean>`public.simple_sees_row(${userId}::uuid, ${tableId}::uuid, ${recordId}::uuid)`
+
+/** Trong những dòng này, dòng nào còn đó, kể cả khi người gọi không được xem. */
+export async function aliveRows(tx: Db | Tx, tableId: string, ids: readonly string[]) {
+  if (ids.length === 0) return new Set<string>()
+  const { rows } = await tx.execute<{ id: string }>(
+    sql`select public.simple_alive(${tableId}::uuid, ${sql.param([...ids])}::uuid[]) as id`,
+  )
+  return new Set(rows.map(({ id }) => id))
+}

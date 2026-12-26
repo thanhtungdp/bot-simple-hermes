@@ -13,7 +13,7 @@ const shown = (ctx: OperationContext, row: Parameters<typeof toForm>[0]) =>
   toForm(row, ctx.services.config.PUBLIC_URL)
 
 const openTable = (ctx: OperationContext, id: string) =>
-  loadTable(ctx.tx, ctx.principal, id, { need: 'edit' })
+  loadTable(ctx.tx, ctx.principal, id, { need: 'build' })
 
 /** Người không xem được bảng thì không biết là có biểu mẫu này. */
 async function openForm(ctx: OperationContext, id: string) {

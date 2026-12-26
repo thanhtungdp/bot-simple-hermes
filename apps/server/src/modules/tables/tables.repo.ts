@@ -26,7 +26,7 @@ import {
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
-import { requireBase } from './access'
+import { type Need, requireBase } from './access'
 import type { StoredField } from './columns'
 import type { Node } from './formula/ast'
 import { attachFormulas, readFieldRows } from './formula/load'
@@ -103,6 +103,7 @@ export const lockTable = (tx: Tx, tableId: string, mode: 'write' | 'alter') =>
 
 export interface LoadedTable extends TableRow {
   level: DataLevel
+  partial: boolean
   baseName: string
   fields: StoredField[]
   /** Cột đầu tiên, dùng làm tên của dòng. */
@@ -114,7 +115,7 @@ export async function loadTable(
   tx: Tx,
   principal: Principal,
   id: string,
-  { need = 'read', lock }: { need?: DataLevel; lock?: 'write' | 'alter' } = {},
+  { need = 'read', lock }: { need?: Need; lock?: 'write' | 'alter' } = {},
 ): Promise<LoadedTable> {
   if (lock) await lockTable(tx, id, lock)
   const [row] = await tx
@@ -128,11 +129,15 @@ export async function loadTable(
   return withFields(tx, row, base)
 }
 
-async function withFields(tx: Tx, row: TableRow, base: { name: string; level: DataLevel }) {
+async function withFields(
+  tx: Tx,
+  row: TableRow,
+  base: Pick<LoadedTable, 'name' | 'level' | 'partial'>,
+) {
   const fields = await findFields(tx, [row.id])
   const [primary] = fields
   if (!primary) throw new Error(`Bảng ${row.id} không có cột nào`)
-  return { ...row, level: base.level, baseName: base.name, fields, primary }
+  return { ...row, level: base.level, partial: base.partial, baseName: base.name, fields, primary }
 }
 
 /** KHÔNG kiểm tra quyền. Chỉ dùng khi nơi gọi đã kiểm tra cách khác, như mã của biểu mẫu công khai. */
@@ -144,7 +149,7 @@ export async function loadTableUnchecked(tx: Tx, id: string): Promise<LoadedTabl
     .innerJoin(dataBases, eq(dataBases.id, dataTables.baseId))
     .where(and(eq(dataTables.id, id), isNull(dataTables.deletedAt), isNull(dataBases.deletedAt)))
   if (!found) throw notFound('bảng')
-  return withFields(tx, found.table, { name: found.base, level: 'edit' })
+  return withFields(tx, found.table, { name: found.base, level: 'edit', partial: false })
 }
 
 /** Tìm cột theo mã hoặc theo tên, không phân biệt hoa thường và dấu khi chỉ có một cột khớp. */

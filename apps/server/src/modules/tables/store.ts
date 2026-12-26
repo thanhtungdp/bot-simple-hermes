@@ -69,8 +69,12 @@ export const dropStore = (tx: Tx, tableId: string) =>
 /** Từ mức này trở lên thì dùng số ước lượng của PostgreSQL thay cho đếm từng dòng. */
 const COUNT_EXACT_UNDER = 50_000
 
-/** Số dòng của từng bảng. */
-export async function countRows(tx: Tx, tableIds: readonly string[]): Promise<Map<string, number>> {
+/** Số dòng của từng bảng. Bảng chỉ thấy một phần thì đếm thật, vì ước lượng là của cả bảng. */
+export async function countRows(
+  tx: Tx,
+  tableIds: readonly string[],
+  partial: ReadonlySet<string> = new Set(),
+): Promise<Map<string, number>> {
   const counts = new Map<string, number>()
   if (tableIds.length === 0) return counts
   const idOf = new Map(tableIds.map((id) => [storeName(id), id]))
@@ -82,7 +86,7 @@ export async function countRows(tx: Tx, tableIds: readonly string[]): Promise<Ma
   for (const { name, estimate } of rows) {
     const id = idOf.get(name)
     if (!id) continue
-    if (estimate >= COUNT_EXACT_UNDER) counts.set(id, Math.round(estimate))
+    if (estimate >= COUNT_EXACT_UNDER && !partial.has(id)) counts.set(id, Math.round(estimate))
     else small.push(id)
   }
   if (small.length === 0) return counts

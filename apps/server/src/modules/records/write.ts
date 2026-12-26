@@ -7,10 +7,14 @@ import { notifyLive } from '../../platform/live'
 import { filesOfTable, releaseFiles } from '../files'
 import {
   ARRAY_TYPES,
+  assertReadOnly,
   columnOf,
   type Directory,
   displayValue,
+  keepInside,
   type LoadedTable,
+  type OwnValue,
+  ownValues,
   type StoredField,
   type StoredValue,
   searchText,
@@ -107,6 +111,21 @@ async function insertLinks(
   }
 }
 
+/** Dòng mới chưa ghi ai phụ trách thì ghi là của người thêm, để họ còn thấy nó. */
+function fillOwn(table: LoadedTable, cells: readonly Cells[], own: readonly OwnValue[]) {
+  const [first] = own
+  const fields = new Map(table.fields.map((field) => [field.id, field]))
+  const field = first && fields.get(first.fieldId)
+  if (!field) return
+  for (const { values } of cells) {
+    const inside = own.some(({ fieldId, value }) => {
+      const known = fields.get(fieldId)
+      return known && values.get(known) === value
+    })
+    if (!inside && (values.get(field) ?? null) === null) values.set(field, first.value)
+  }
+}
+
 export async function createRecords(
   ctx: OperationContext,
   target: Target,
@@ -115,6 +134,7 @@ export async function createRecords(
 ): Promise<string[]> {
   const { table } = target
   const cells = await readCells(ctx.tx, ctx.principal, target, inputs, skipped)
+  fillOwn(table, cells, await ownValues(ctx.tx, ctx.principal, table.id))
   const ids = cells.map(() => uuidv7())
   const fields = table.fields.filter(({ column }) => column)
   const columns = fields.map(({ column }) => sql.identifier(column ?? ''))
@@ -125,11 +145,13 @@ export async function createRecords(
     ),
   )
   const names = sql.join([sql`id`, ...columns], sql`, `)
-  await ctx.tx.execute(sql`
+  await keepInside(
+    ctx.tx.execute(sql`
     insert into ${storeOf(table.id)} (${names}, search)
     select ${names}, ${searchText(fields)}
     from unnest(${sql.join([sql`${sql.param(ids)}::uuid[]`, ...arrays], sql`, `)})
-      with ordinality as v(${names}, place) order by v.place`)
+      with ordinality as v(${names}, place) order by v.place`),
+  )
   await insertLinks(
     ctx,
     cells.flatMap(({ links }, index) =>
@@ -203,12 +225,14 @@ async function writeValues(
     const sets = names.map((name) => sql`${name} = v.${name}`)
     const partOf = (field: StoredField): SQL =>
       columnOf(field, fields.includes(field) ? 'v.' : 't.')
-    await ctx.tx.execute(sql`
+    await keepInside(
+      ctx.tx.execute(sql`
       update ${storeOf(table.id)} t set ${sql.join(sets, sql`, `)}, updated_at = now(),
         search = ${searchText(table.fields, partOf)}
       from unnest(${sql.join([sql`${sql.param(rows.map(({ id }) => id))}::uuid[]`, ...arrays], sql`, `)})
         as v(${sql.join([sql`id`, ...names], sql`, `)})
-      where t.id = v.id`)
+      where t.id = v.id`),
+    )
   }
 }
 
@@ -240,6 +264,7 @@ export async function updateRecords(
   )
   const missing = ids.filter((id) => !rows.has(id))
   if (missing.length > 0) {
+    await assertReadOnly(ctx.tx, table.id, missing)
     throw new AppError('not_found', `Không tìm thấy ${missing.length} dòng: ${missing[0]}`)
   }
   const touched = new Set(cells.flatMap(({ links }) => [...links.keys()]))

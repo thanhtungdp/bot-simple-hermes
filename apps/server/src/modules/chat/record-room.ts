@@ -10,23 +10,30 @@ import {
 } from '@simple/db'
 import { and, asc, eq } from 'drizzle-orm'
 import { readsBase } from '../../platform/base-readers'
+import { seesRow } from '../../platform/row-scope'
 
-/** Bộ dữ liệu chứa dòng đang được bình luận. Trống khi đây là một cuộc trò chuyện thường. */
-export async function baseOfRoom(tx: Db | Tx, conversationId: string) {
+/** Dòng đang được bình luận và bộ dữ liệu chứa nó. Trống khi đây là một cuộc trò chuyện thường. */
+export async function recordOfRoom(tx: Db | Tx, conversationId: string) {
   const [row] = await tx
-    .select({ baseId: dataTables.baseId })
+    .select({
+      baseId: dataTables.baseId,
+      tableId: dataTables.id,
+      recordId: conversations.recordId,
+    })
     .from(conversations)
     .innerJoin(dataTables, eq(dataTables.id, conversations.tableId))
     .where(eq(conversations.id, conversationId))
-  return row?.baseId
+  return row
 }
 
-export const readersOfBase = (tx: Tx, baseId: string) =>
+type RoomRecord = NonNullable<Awaited<ReturnType<typeof recordOfRoom>>>
+
+export const readersOfRecord = (tx: Tx, { baseId, tableId, recordId }: RoomRecord) =>
   tx
     .select({ id: users.id, name: users.name })
     .from(users)
     .innerJoin(dataBases, eq(dataBases.id, baseId))
-    .where(readsBase(tx))
+    .where(and(readsBase(tx), recordId ? seesRow(users.id, tableId, recordId) : undefined))
     .orderBy(asc(users.name))
 
 export async function agentsOfBase(tx: Db | Tx, baseId: string) {

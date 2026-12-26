@@ -26,6 +26,7 @@ import type {
   RecordSummary,
   RecordSummaryQuery,
   RelatedGroup,
+  RowRule,
   Table,
   TableRecord,
   TemplateInfo,
@@ -66,6 +67,8 @@ export const dataApi = {
   baseAccess: (id: string) => request<BaseSharing>('GET', `/v1/bases/${id}/access`),
   setBaseAccess: (id: string, access: Partial<BaseAccess>) =>
     request<BaseSharing>('PATCH', `/v1/bases/${id}/access`, access),
+  setRowRules: (id: string, groupId: string, rules: readonly RowRule[]) =>
+    request<BaseSharing>('PATCH', `/v1/bases/${id}/groups/${groupId}/rules`, { rules }),
 
   table: (id: string) => request<Table>('GET', `/v1/tables/${id}`),
   createTable: (baseId: string, body: { name: string; fields?: NewField[]; viewName: string }) =>

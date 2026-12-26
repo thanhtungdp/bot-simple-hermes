@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.35.0"
+    "version": "0.36.0"
   },
   "security": [
     {
@@ -16049,6 +16049,10 @@
                             ],
                             "description": "Bên đang gọi được làm gì với bộ này"
                           },
+                          "partial": {
+                            "type": "boolean",
+                            "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                          },
                           "tables": {
                             "type": "array",
                             "items": {
@@ -16179,6 +16183,7 @@
                           "name",
                           "look",
                           "level",
+                          "partial",
                           "tables"
                         ],
                         "additionalProperties": false
@@ -16457,6 +16462,10 @@
                       ],
                       "description": "Bên đang gọi được làm gì với bộ này"
                     },
+                    "partial": {
+                      "type": "boolean",
+                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                    },
                     "tables": {
                       "type": "array",
                       "items": {
@@ -16587,6 +16596,7 @@
                     "name",
                     "look",
                     "level",
+                    "partial",
                     "tables"
                   ],
                   "additionalProperties": false
@@ -16875,6 +16885,10 @@
                       ],
                       "description": "Bên đang gọi được làm gì với bộ này"
                     },
+                    "partial": {
+                      "type": "boolean",
+                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                    },
                     "tables": {
                       "type": "array",
                       "items": {
@@ -17005,6 +17019,7 @@
                     "name",
                     "look",
                     "level",
+                    "partial",
                     "tables"
                   ],
                   "additionalProperties": false
@@ -17290,6 +17305,10 @@
                       ],
                       "description": "Bên đang gọi được làm gì với bộ này"
                     },
+                    "partial": {
+                      "type": "boolean",
+                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                    },
                     "tables": {
                       "type": "array",
                       "items": {
@@ -17420,6 +17439,7 @@
                     "name",
                     "look",
                     "level",
+                    "partial",
                     "tables"
                   ],
                   "additionalProperties": false
@@ -17527,13 +17547,53 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "rules": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "tableId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "fieldId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "Cột người hoặc cột lựa chọn"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Mã lựa chọn. Trống với cột người: chính người đang xem"
+                                }
+                              },
+                              "required": [
+                                "tableId",
+                                "fieldId",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Bảng không có mặt ở đây thì nhóm thấy mọi dòng"
                           }
                         },
                         "required": [
                           "id",
                           "name",
                           "isDefault",
-                          "level"
+                          "level",
+                          "rules"
                         ],
                         "additionalProperties": false
                       }
@@ -17759,13 +17819,327 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "rules": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "tableId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "fieldId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "Cột người hoặc cột lựa chọn"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Mã lựa chọn. Trống với cột người: chính người đang xem"
+                                }
+                              },
+                              "required": [
+                                "tableId",
+                                "fieldId",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Bảng không có mặt ở đây thì nhóm thấy mọi dòng"
                           }
                         },
                         "required": [
                           "id",
                           "name",
                           "isDefault",
+                          "level",
+                          "rules"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "agents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "read",
+                                  "edit"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
                           "level"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "groups",
+                    "agents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bases/{id}/groups/{groupId}/rules": {
+      "patch": {
+        "operationId": "bases.setRowRules",
+        "summary": "Đặt nhóm này thấy những dòng nào ở từng bảng. Danh sách gửi lên thay cho danh sách cũ, bảng không có quy tắc thì thấy mọi dòng. Ở nhiều nhóm thì thấy phần gộp lại",
+        "tags": [
+          "bases"
+        ],
+        "x-permission": "data.build",
+        "x-emits": [
+          "table.changed"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "tableId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "fieldId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "description": "Cột người hoặc cột lựa chọn"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Mã lựa chọn. Trống với cột người: chính người đang xem"
+                        }
+                      },
+                      "required": [
+                        "tableId",
+                        "fieldId",
+                        "value"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "rules"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "isDefault": {
+                            "type": "boolean"
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "read",
+                                  "edit"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rules": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "tableId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "fieldId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "Cột người hoặc cột lựa chọn"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Mã lựa chọn. Trống với cột người: chính người đang xem"
+                                }
+                              },
+                              "required": [
+                                "tableId",
+                                "fieldId",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Bảng không có mặt ở đây thì nhóm thấy mọi dòng"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "isDefault",
+                          "level",
+                          "rules"
                         ],
                         "additionalProperties": false
                       }
@@ -18000,6 +18374,9 @@
                         "read",
                         "edit"
                       ]
+                    },
+                    "partial": {
+                      "type": "boolean"
                     },
                     "fields": {
                       "type": "array",
@@ -18433,6 +18810,7 @@
                     "position",
                     "count",
                     "level",
+                    "partial",
                     "fields",
                     "views"
                   ],
@@ -18740,6 +19118,9 @@
                         "edit"
                       ]
                     },
+                    "partial": {
+                      "type": "boolean"
+                    },
                     "fields": {
                       "type": "array",
                       "items": {
@@ -19172,6 +19553,7 @@
                     "position",
                     "count",
                     "level",
+                    "partial",
                     "fields",
                     "views"
                   ],
@@ -19700,6 +20082,9 @@
                         "edit"
                       ]
                     },
+                    "partial": {
+                      "type": "boolean"
+                    },
                     "fields": {
                       "type": "array",
                       "items": {
@@ -20132,6 +20517,7 @@
                     "position",
                     "count",
                     "level",
+                    "partial",
                     "fields",
                     "views"
                   ],
@@ -20338,6 +20724,9 @@
                         "edit"
                       ]
                     },
+                    "partial": {
+                      "type": "boolean"
+                    },
                     "fields": {
                       "type": "array",
                       "items": {
@@ -20770,6 +21159,7 @@
                     "position",
                     "count",
                     "level",
+                    "partial",
                     "fields",
                     "views"
                   ],
@@ -34900,6 +35290,10 @@
                       ],
                       "description": "Bên đang gọi được làm gì với bộ này"
                     },
+                    "partial": {
+                      "type": "boolean",
+                      "description": "Chỉ thấy một phần dòng, nên không đổi được cấu trúc"
+                    },
                     "tables": {
                       "type": "array",
                       "items": {
@@ -35030,6 +35424,7 @@
                     "name",
                     "look",
                     "level",
+                    "partial",
                     "tables"
                   ],
                   "additionalProperties": false

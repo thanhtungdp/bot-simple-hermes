@@ -14,7 +14,7 @@ import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { usableAgents } from '../../platform/agent-access'
 import { assertMember } from '../../platform/membership'
-import { agentsOfBase, baseOfRoom, readersOfBase } from './record-room'
+import { agentsOfBase, readersOfRecord, recordOfRoom } from './record-room'
 
 export async function agentsOfChannels(db: Db | Tx, ids: string[]) {
   const found = new Map<string, AgentLook[]>()
@@ -33,8 +33,8 @@ export async function agentsOfChannels(db: Db | Tx, ids: string[]) {
 
 /** Bot gọi được ở nơi này: bot của kênh, hoặc mọi bot xem được bộ dữ liệu khi đây là bình luận. */
 export async function agentsHere(tx: Db | Tx, conversationId: string): Promise<AgentLook[]> {
-  const baseId = await baseOfRoom(tx, conversationId)
-  if (baseId) return agentsOfBase(tx, baseId)
+  const record = await recordOfRoom(tx, conversationId)
+  if (record) return agentsOfBase(tx, record.baseId)
   return (await agentsOfChannels(tx, [conversationId])).get(conversationId) ?? []
 }
 
@@ -48,10 +48,10 @@ export async function countMembers(tx: Tx, ids: string[]) {
   return new Map(rows.map((row) => [row.id, row.count]))
 }
 
-/** Người gọi tên được ở nơi này. Bình luận của một dòng thì là mọi người xem được bộ dữ liệu. */
+/** Người gọi tên được ở nơi này. Bình luận của một dòng thì là mọi người xem được dòng đó. */
 export async function findMembers(tx: Tx, conversationId: string) {
-  const baseId = await baseOfRoom(tx, conversationId)
-  if (baseId) return readersOfBase(tx, baseId)
+  const record = await recordOfRoom(tx, conversationId)
+  if (record) return readersOfRecord(tx, record)
   return tx
     .select({ id: users.id, name: users.name })
     .from(members)

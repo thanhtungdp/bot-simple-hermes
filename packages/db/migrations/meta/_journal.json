@@ -239,6 +239,13 @@
       "when": 1798286807034,
       "tag": "0033_remarkable_moondragon",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798288820946,
+      "tag": "0034_simple_yellow_claw",
+      "breakpoints": true
     }
   ]
 }

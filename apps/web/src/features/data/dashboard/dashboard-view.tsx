@@ -17,7 +17,7 @@ import { useLocale } from '../../../app/locale'
 import { useColumns } from '../../../lib/use-media'
 import { useTask } from '../../../lib/use-task'
 import { MainHeader } from '../main-header'
-import { useCanBuild } from '../use-data'
+import { isBuildable, useCanBuild } from '../use-data'
 import { useWidgets } from './use-widgets'
 import { WidgetCard } from './widget-card'
 import { blankWidget, WidgetPanel } from './widget-panel'
@@ -71,7 +71,7 @@ export function DashboardView({ base, onBack }: { base: Base; onBack: (() => voi
   const { t } = useLocale()
   const navigate = useNavigate()
   const compact = useColumns() === 1
-  const builds = useCanBuild() && base.level === 'edit'
+  const builds = useCanBuild() && isBuildable(base)
   const { items, error, stamp, put, reload } = useWidgets(base.id)
   const [period, setPeriod] = useState(savedPeriod)
   const [editing, setEditing] = useState<WidgetConfig & { id?: string }>()

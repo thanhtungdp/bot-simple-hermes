@@ -14,7 +14,7 @@ export const checkFormulaOp = defineOperation({
   http: { method: 'POST', path: '/v1/tables/:tableId/formula/check' },
   mcp: { expose: true },
   handler: async ({ tx, principal }, { tableId, fieldId, text }) => {
-    const table = await loadTable(tx, principal, tableId, { need: 'edit' })
+    const table = await loadTable(tx, principal, tableId, { need: 'build' })
     return tryFormula(tx, principal, table, text, fieldId)
   },
 })
@@ -29,7 +29,7 @@ export const listFormulaColumns = defineOperation({
   http: { method: 'GET', path: '/v1/tables/:tableId/formula/columns' },
   mcp: { expose: true },
   handler: async ({ tx, principal }, { tableId, fieldId }) => {
-    const table = await loadTable(tx, principal, tableId, { need: 'edit' })
+    const table = await loadTable(tx, principal, tableId, { need: 'build' })
     return { items: await formulaColumns(tx, principal, table, fieldId) }
   },
 })
