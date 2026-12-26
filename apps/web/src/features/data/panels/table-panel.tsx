@@ -3,8 +3,8 @@ import type { Field, Table } from '@simple/contracts'
 import { Button, Icon } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../../app/locale'
-import { ConfirmDialog } from '../../settings/confirm-dialog'
 import { useDataStore } from '../use-data'
+import { DeleteDialog } from './delete-dialog'
 import { TYPE_ICONS, typeLabel } from './field-types'
 import { NameSection } from './name-section'
 import { Panel } from './panel'
@@ -35,10 +35,10 @@ export function TablePanel(props: {
       <NameSection
         key={table.name}
         label={t('data.tableName')}
-        name={table.name}
-        onSave={async (name) => {
-          await dataApi.updateTable(table.id, { name })
-          await store.refreshTable(table.id)
+        item={table}
+        onSave={async (change) => {
+          await dataApi.updateTable(table.id, change)
+          await Promise.all([store.refreshTable(table.id), store.refreshBases()])
         }}
       />
       <section>
@@ -93,16 +93,9 @@ export function TablePanel(props: {
         {t('data.deleteTable')}
       </Button>
       {deleting && (
-        <ConfirmDialog
-          title={`${t('data.deleteTable')}: ${table.name}`}
-          body={t('data.trashHint')}
-          action={t('data.deleteTable')}
-          danger
-          onConfirm={async () => {
-            await dataApi.deleteTable(table.id)
-            await store.refreshBases()
-            props.onDeleted()
-          }}
+        <DeleteDialog
+          item={{ kind: 'table', id: table.id, name: table.name }}
+          onDeleted={props.onDeleted}
           onClose={() => setDeleting(false)}
         />
       )}

@@ -2,11 +2,12 @@ import type { RowsQuery } from '@simple/chat-core'
 import type { Field, Table, View } from '@simple/contracts'
 import { Button, Icon, IconButton } from '@simple/ui-web'
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
 import { Grid } from './grid/grid'
 import type { HeaderActions } from './grid/grid-header'
+import { lookOf } from './look'
 import { MainHeader } from './main-header'
 import { FieldPanel } from './panels/field-panel'
 import { RecordPanel } from './panels/record-panel'
@@ -17,9 +18,11 @@ import { freshCondition, isComplete } from './toolbar/filter-ops'
 import { SortMenu } from './toolbar/sort-menu'
 import { ViewTabs } from './toolbar/view-tabs'
 import { useCanBuild, useData } from './use-data'
+import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
 import { useViewConfig } from './use-view-config'
 import { Calendar } from './views/calendar'
+import { CardArea } from './views/card-area'
 import { Gallery } from './views/gallery'
 import { Kanban } from './views/kanban'
 
@@ -40,6 +43,13 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   const [search, setSearch] = useState('')
   const [typed, setTyped] = useState('')
   const [side, setSide] = useState<Side>()
+  // Bấm Cài đặt bảng từ thanh bên. Đọc xong thì xóa, để tải lại trang không tự mở ra nữa.
+  const { state: asked, pathname, search: params } = useLocation()
+  useEffect(() => {
+    if (!asked?.settings) return
+    setSide({ kind: 'table' })
+    navigate(pathname + params, { replace: true, state: null })
+  }, [asked, pathname, params, navigate])
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(typed.trim()), 200)
@@ -80,6 +90,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
     if (id) open(id)
   }
 
+  const actions = useRecordActions({ table, rows, viewId: view.id, onOpen: open })
   const header: HeaderActions = {
     onSort: (field, desc) => change({ sorts: [{ field: field.id, desc }] }),
     onFilter: (field) =>
@@ -102,6 +113,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
       <div className="flex min-w-0 flex-1 flex-col">
         <MainHeader
           title={table.name}
+          look={lookOf(table)}
           above={base?.name}
           onBack={onBack}
           onSettings={builds ? () => show({ kind: 'table' }) : undefined}
@@ -157,19 +169,22 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
             openedId={recordId}
             onOpen={open}
             onAddRow={() => void add()}
+            actionsOf={actions.menu}
             header={header}
           />
         ) : (
-          <CardView
-            table={table}
-            rows={rows}
-            query={query}
-            config={config}
-            editable={editable}
-            openedId={recordId}
-            pathOf={(id) => `${path}/r/${id}?v=${view.id}`}
-            onAdd={(fields) => void add(fields)}
-          />
+          <CardArea actionsOf={actions.menu}>
+            <CardView
+              table={table}
+              rows={rows}
+              query={query}
+              config={config}
+              editable={editable}
+              openedId={recordId}
+              pathOf={(id) => `${path}/r/${id}?v=${view.id}`}
+              onAdd={(fields) => void add(fields)}
+            />
+          </CardArea>
         )}
       </div>
       {recordId && (
@@ -178,6 +193,8 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           table={table}
           rows={rows}
           id={recordId}
+          viewId={view.id}
+          onOpen={open}
           onClose={() => keepView(path)}
         />
       )}

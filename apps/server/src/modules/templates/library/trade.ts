@@ -22,6 +22,7 @@ export const trade: Template = {
   name: 'Thương mại phân phối|Trade and distribution',
   description:
     'Sản phẩm, đại lý, đơn hàng, công nợ và nhập kho|Products, dealers, orders, receivables and stock-in',
+  look: { icon: 'shop', color: 'yellow' },
   tables: [
     {
       name: 'Đại lý|Dealers',

@@ -69,6 +69,10 @@ function HeadCell({
     <div
       role="columnheader"
       aria-colindex={col + 2}
+      onContextMenu={(event) => {
+        event.preventDefault()
+        event.currentTarget.querySelector('button')?.click()
+      }}
       style={{ width, ...(col === 0 && { left: NUMBER }) }}
       className={cx(
         'relative flex h-full shrink-0 border-r border-b border-line solid-row',

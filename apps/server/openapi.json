@@ -15960,6 +15960,87 @@
                             "minLength": 1,
                             "maxLength": 80
                           },
+                          "look": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "icon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "table",
+                                      "folder",
+                                      "briefcase",
+                                      "users",
+                                      "user",
+                                      "idCard",
+                                      "hands",
+                                      "building",
+                                      "shop",
+                                      "cart",
+                                      "bag",
+                                      "box",
+                                      "garage",
+                                      "truck",
+                                      "bill",
+                                      "wallet",
+                                      "money",
+                                      "chart",
+                                      "factory",
+                                      "tools",
+                                      "layers",
+                                      "scale",
+                                      "leaf",
+                                      "water",
+                                      "sun",
+                                      "bread",
+                                      "chef",
+                                      "recipe",
+                                      "checklist",
+                                      "calendar",
+                                      "target",
+                                      "flag",
+                                      "megaphone",
+                                      "phone",
+                                      "mail",
+                                      "map",
+                                      "home",
+                                      "health",
+                                      "bulb",
+                                      "rocket",
+                                      "bolt",
+                                      "medal",
+                                      "gift",
+                                      "star",
+                                      "heart"
+                                    ]
+                                  },
+                                  "color": {
+                                    "type": "string",
+                                    "enum": [
+                                      "gray",
+                                      "blue",
+                                      "green",
+                                      "yellow",
+                                      "red",
+                                      "purple",
+                                      "teal",
+                                      "pink"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "icon",
+                                  "color"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Trống thì app tự chọn theo tên"
+                          },
                           "level": {
                             "type": "string",
                             "enum": [
@@ -15988,6 +16069,87 @@
                                   "minLength": 1,
                                   "maxLength": 80
                                 },
+                                "look": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "icon": {
+                                          "type": "string",
+                                          "enum": [
+                                            "table",
+                                            "folder",
+                                            "briefcase",
+                                            "users",
+                                            "user",
+                                            "idCard",
+                                            "hands",
+                                            "building",
+                                            "shop",
+                                            "cart",
+                                            "bag",
+                                            "box",
+                                            "garage",
+                                            "truck",
+                                            "bill",
+                                            "wallet",
+                                            "money",
+                                            "chart",
+                                            "factory",
+                                            "tools",
+                                            "layers",
+                                            "scale",
+                                            "leaf",
+                                            "water",
+                                            "sun",
+                                            "bread",
+                                            "chef",
+                                            "recipe",
+                                            "checklist",
+                                            "calendar",
+                                            "target",
+                                            "flag",
+                                            "megaphone",
+                                            "phone",
+                                            "mail",
+                                            "map",
+                                            "home",
+                                            "health",
+                                            "bulb",
+                                            "rocket",
+                                            "bolt",
+                                            "medal",
+                                            "gift",
+                                            "star",
+                                            "heart"
+                                          ]
+                                        },
+                                        "color": {
+                                          "type": "string",
+                                          "enum": [
+                                            "gray",
+                                            "blue",
+                                            "green",
+                                            "yellow",
+                                            "red",
+                                            "purple",
+                                            "teal",
+                                            "pink"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "icon",
+                                        "color"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Trống thì app tự chọn theo tên"
+                                },
                                 "position": {
                                   "type": "integer",
                                   "minimum": -9007199254740991,
@@ -16004,6 +16166,7 @@
                                 "id",
                                 "baseId",
                                 "name",
+                                "look",
                                 "position",
                                 "count"
                               ],
@@ -16014,6 +16177,7 @@
                         "required": [
                           "id",
                           "name",
+                          "look",
                           "level",
                           "tables"
                         ],
@@ -16104,6 +16268,78 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 80
+                  },
+                  "look": {
+                    "type": "object",
+                    "properties": {
+                      "icon": {
+                        "type": "string",
+                        "enum": [
+                          "table",
+                          "folder",
+                          "briefcase",
+                          "users",
+                          "user",
+                          "idCard",
+                          "hands",
+                          "building",
+                          "shop",
+                          "cart",
+                          "bag",
+                          "box",
+                          "garage",
+                          "truck",
+                          "bill",
+                          "wallet",
+                          "money",
+                          "chart",
+                          "factory",
+                          "tools",
+                          "layers",
+                          "scale",
+                          "leaf",
+                          "water",
+                          "sun",
+                          "bread",
+                          "chef",
+                          "recipe",
+                          "checklist",
+                          "calendar",
+                          "target",
+                          "flag",
+                          "megaphone",
+                          "phone",
+                          "mail",
+                          "map",
+                          "home",
+                          "health",
+                          "bulb",
+                          "rocket",
+                          "bolt",
+                          "medal",
+                          "gift",
+                          "star",
+                          "heart"
+                        ]
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "gray",
+                          "blue",
+                          "green",
+                          "yellow",
+                          "red",
+                          "purple",
+                          "teal",
+                          "pink"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "icon",
+                      "color"
+                    ]
                   }
                 },
                 "required": [
@@ -16131,6 +16367,87 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 80
+                    },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
                     },
                     "level": {
                       "type": "string",
@@ -16160,6 +16477,87 @@
                             "minLength": 1,
                             "maxLength": 80
                           },
+                          "look": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "icon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "table",
+                                      "folder",
+                                      "briefcase",
+                                      "users",
+                                      "user",
+                                      "idCard",
+                                      "hands",
+                                      "building",
+                                      "shop",
+                                      "cart",
+                                      "bag",
+                                      "box",
+                                      "garage",
+                                      "truck",
+                                      "bill",
+                                      "wallet",
+                                      "money",
+                                      "chart",
+                                      "factory",
+                                      "tools",
+                                      "layers",
+                                      "scale",
+                                      "leaf",
+                                      "water",
+                                      "sun",
+                                      "bread",
+                                      "chef",
+                                      "recipe",
+                                      "checklist",
+                                      "calendar",
+                                      "target",
+                                      "flag",
+                                      "megaphone",
+                                      "phone",
+                                      "mail",
+                                      "map",
+                                      "home",
+                                      "health",
+                                      "bulb",
+                                      "rocket",
+                                      "bolt",
+                                      "medal",
+                                      "gift",
+                                      "star",
+                                      "heart"
+                                    ]
+                                  },
+                                  "color": {
+                                    "type": "string",
+                                    "enum": [
+                                      "gray",
+                                      "blue",
+                                      "green",
+                                      "yellow",
+                                      "red",
+                                      "purple",
+                                      "teal",
+                                      "pink"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "icon",
+                                  "color"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Trống thì app tự chọn theo tên"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -16176,6 +16574,7 @@
                           "id",
                           "baseId",
                           "name",
+                          "look",
                           "position",
                           "count"
                         ],
@@ -16186,6 +16585,7 @@
                   "required": [
                     "id",
                     "name",
+                    "look",
                     "level",
                     "tables"
                   ],
@@ -16240,7 +16640,7 @@
     "/v1/bases/{id}": {
       "patch": {
         "operationId": "bases.update",
-        "summary": "Đổi tên bộ dữ liệu",
+        "summary": "Đổi tên hoặc icon của bộ dữ liệu",
         "tags": [
           "bases"
         ],
@@ -16271,7 +16671,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -16281,11 +16681,88 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 80
+                  },
+                  "look": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "icon": {
+                            "type": "string",
+                            "enum": [
+                              "table",
+                              "folder",
+                              "briefcase",
+                              "users",
+                              "user",
+                              "idCard",
+                              "hands",
+                              "building",
+                              "shop",
+                              "cart",
+                              "bag",
+                              "box",
+                              "garage",
+                              "truck",
+                              "bill",
+                              "wallet",
+                              "money",
+                              "chart",
+                              "factory",
+                              "tools",
+                              "layers",
+                              "scale",
+                              "leaf",
+                              "water",
+                              "sun",
+                              "bread",
+                              "chef",
+                              "recipe",
+                              "checklist",
+                              "calendar",
+                              "target",
+                              "flag",
+                              "megaphone",
+                              "phone",
+                              "mail",
+                              "map",
+                              "home",
+                              "health",
+                              "bulb",
+                              "rocket",
+                              "bolt",
+                              "medal",
+                              "gift",
+                              "star",
+                              "heart"
+                            ]
+                          },
+                          "color": {
+                            "type": "string",
+                            "enum": [
+                              "gray",
+                              "blue",
+                              "green",
+                              "yellow",
+                              "red",
+                              "purple",
+                              "teal",
+                              "pink"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "icon",
+                          "color"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
-                "required": [
-                  "name"
-                ],
+                "required": [],
                 "additionalProperties": false
               }
             }
@@ -16308,6 +16785,87 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 80
+                    },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
                     },
                     "level": {
                       "type": "string",
@@ -16337,6 +16895,87 @@
                             "minLength": 1,
                             "maxLength": 80
                           },
+                          "look": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "icon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "table",
+                                      "folder",
+                                      "briefcase",
+                                      "users",
+                                      "user",
+                                      "idCard",
+                                      "hands",
+                                      "building",
+                                      "shop",
+                                      "cart",
+                                      "bag",
+                                      "box",
+                                      "garage",
+                                      "truck",
+                                      "bill",
+                                      "wallet",
+                                      "money",
+                                      "chart",
+                                      "factory",
+                                      "tools",
+                                      "layers",
+                                      "scale",
+                                      "leaf",
+                                      "water",
+                                      "sun",
+                                      "bread",
+                                      "chef",
+                                      "recipe",
+                                      "checklist",
+                                      "calendar",
+                                      "target",
+                                      "flag",
+                                      "megaphone",
+                                      "phone",
+                                      "mail",
+                                      "map",
+                                      "home",
+                                      "health",
+                                      "bulb",
+                                      "rocket",
+                                      "bolt",
+                                      "medal",
+                                      "gift",
+                                      "star",
+                                      "heart"
+                                    ]
+                                  },
+                                  "color": {
+                                    "type": "string",
+                                    "enum": [
+                                      "gray",
+                                      "blue",
+                                      "green",
+                                      "yellow",
+                                      "red",
+                                      "purple",
+                                      "teal",
+                                      "pink"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "icon",
+                                  "color"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Trống thì app tự chọn theo tên"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -16353,6 +16992,7 @@
                           "id",
                           "baseId",
                           "name",
+                          "look",
                           "position",
                           "count"
                         ],
@@ -16363,6 +17003,7 @@
                   "required": [
                     "id",
                     "name",
+                    "look",
                     "level",
                     "tables"
                   ],
@@ -16560,6 +17201,87 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
+                    },
                     "level": {
                       "type": "string",
                       "enum": [
@@ -16588,6 +17310,87 @@
                             "minLength": 1,
                             "maxLength": 80
                           },
+                          "look": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "icon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "table",
+                                      "folder",
+                                      "briefcase",
+                                      "users",
+                                      "user",
+                                      "idCard",
+                                      "hands",
+                                      "building",
+                                      "shop",
+                                      "cart",
+                                      "bag",
+                                      "box",
+                                      "garage",
+                                      "truck",
+                                      "bill",
+                                      "wallet",
+                                      "money",
+                                      "chart",
+                                      "factory",
+                                      "tools",
+                                      "layers",
+                                      "scale",
+                                      "leaf",
+                                      "water",
+                                      "sun",
+                                      "bread",
+                                      "chef",
+                                      "recipe",
+                                      "checklist",
+                                      "calendar",
+                                      "target",
+                                      "flag",
+                                      "megaphone",
+                                      "phone",
+                                      "mail",
+                                      "map",
+                                      "home",
+                                      "health",
+                                      "bulb",
+                                      "rocket",
+                                      "bolt",
+                                      "medal",
+                                      "gift",
+                                      "star",
+                                      "heart"
+                                    ]
+                                  },
+                                  "color": {
+                                    "type": "string",
+                                    "enum": [
+                                      "gray",
+                                      "blue",
+                                      "green",
+                                      "yellow",
+                                      "red",
+                                      "purple",
+                                      "teal",
+                                      "pink"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "icon",
+                                  "color"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Trống thì app tự chọn theo tên"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -16604,6 +17407,7 @@
                           "id",
                           "baseId",
                           "name",
+                          "look",
                           "position",
                           "count"
                         ],
@@ -16614,6 +17418,7 @@
                   "required": [
                     "id",
                     "name",
+                    "look",
                     "level",
                     "tables"
                   ],
@@ -17097,6 +17902,87 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -17446,6 +18332,7 @@
                     "id",
                     "baseId",
                     "name",
+                    "look",
                     "position",
                     "count",
                     "level",
@@ -17501,7 +18388,7 @@
       },
       "patch": {
         "operationId": "tables.update",
-        "summary": "Đổi tên hoặc vị trí của bảng",
+        "summary": "Đổi tên, icon hoặc vị trí của bảng",
         "tags": [
           "tables"
         ],
@@ -17543,6 +18430,85 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
+                  "look": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "icon": {
+                            "type": "string",
+                            "enum": [
+                              "table",
+                              "folder",
+                              "briefcase",
+                              "users",
+                              "user",
+                              "idCard",
+                              "hands",
+                              "building",
+                              "shop",
+                              "cart",
+                              "bag",
+                              "box",
+                              "garage",
+                              "truck",
+                              "bill",
+                              "wallet",
+                              "money",
+                              "chart",
+                              "factory",
+                              "tools",
+                              "layers",
+                              "scale",
+                              "leaf",
+                              "water",
+                              "sun",
+                              "bread",
+                              "chef",
+                              "recipe",
+                              "checklist",
+                              "calendar",
+                              "target",
+                              "flag",
+                              "megaphone",
+                              "phone",
+                              "mail",
+                              "map",
+                              "home",
+                              "health",
+                              "bulb",
+                              "rocket",
+                              "bolt",
+                              "medal",
+                              "gift",
+                              "star",
+                              "heart"
+                            ]
+                          },
+                          "color": {
+                            "type": "string",
+                            "enum": [
+                              "gray",
+                              "blue",
+                              "green",
+                              "yellow",
+                              "red",
+                              "purple",
+                              "teal",
+                              "pink"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "icon",
+                          "color"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "position": {
                     "type": "integer",
                     "minimum": 0,
@@ -17577,6 +18543,87 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 80
+                    },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
                     },
                     "position": {
                       "type": "integer",
@@ -17927,6 +18974,7 @@
                     "id",
                     "baseId",
                     "name",
+                    "look",
                     "position",
                     "count",
                     "level",
@@ -18121,6 +19169,78 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
+                  "look": {
+                    "type": "object",
+                    "properties": {
+                      "icon": {
+                        "type": "string",
+                        "enum": [
+                          "table",
+                          "folder",
+                          "briefcase",
+                          "users",
+                          "user",
+                          "idCard",
+                          "hands",
+                          "building",
+                          "shop",
+                          "cart",
+                          "bag",
+                          "box",
+                          "garage",
+                          "truck",
+                          "bill",
+                          "wallet",
+                          "money",
+                          "chart",
+                          "factory",
+                          "tools",
+                          "layers",
+                          "scale",
+                          "leaf",
+                          "water",
+                          "sun",
+                          "bread",
+                          "chef",
+                          "recipe",
+                          "checklist",
+                          "calendar",
+                          "target",
+                          "flag",
+                          "megaphone",
+                          "phone",
+                          "mail",
+                          "map",
+                          "home",
+                          "health",
+                          "bulb",
+                          "rocket",
+                          "bolt",
+                          "medal",
+                          "gift",
+                          "star",
+                          "heart"
+                        ]
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "gray",
+                          "blue",
+                          "green",
+                          "yellow",
+                          "red",
+                          "purple",
+                          "teal",
+                          "pink"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "icon",
+                      "color"
+                    ]
+                  },
                   "fields": {
                     "default": [
                       {
@@ -18249,6 +19369,87 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -18598,6 +19799,7 @@
                     "id",
                     "baseId",
                     "name",
+                    "look",
                     "position",
                     "count",
                     "level",
@@ -18708,6 +19910,87 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
+                    },
                     "position": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -19057,6 +20340,7 @@
                     "id",
                     "baseId",
                     "name",
+                    "look",
                     "position",
                     "count",
                     "level",
@@ -25916,6 +27200,79 @@
                           "description": {
                             "type": "string"
                           },
+                          "look": {
+                            "type": "object",
+                            "properties": {
+                              "icon": {
+                                "type": "string",
+                                "enum": [
+                                  "table",
+                                  "folder",
+                                  "briefcase",
+                                  "users",
+                                  "user",
+                                  "idCard",
+                                  "hands",
+                                  "building",
+                                  "shop",
+                                  "cart",
+                                  "bag",
+                                  "box",
+                                  "garage",
+                                  "truck",
+                                  "bill",
+                                  "wallet",
+                                  "money",
+                                  "chart",
+                                  "factory",
+                                  "tools",
+                                  "layers",
+                                  "scale",
+                                  "leaf",
+                                  "water",
+                                  "sun",
+                                  "bread",
+                                  "chef",
+                                  "recipe",
+                                  "checklist",
+                                  "calendar",
+                                  "target",
+                                  "flag",
+                                  "megaphone",
+                                  "phone",
+                                  "mail",
+                                  "map",
+                                  "home",
+                                  "health",
+                                  "bulb",
+                                  "rocket",
+                                  "bolt",
+                                  "medal",
+                                  "gift",
+                                  "star",
+                                  "heart"
+                                ]
+                              },
+                              "color": {
+                                "type": "string",
+                                "enum": [
+                                  "gray",
+                                  "blue",
+                                  "green",
+                                  "yellow",
+                                  "red",
+                                  "purple",
+                                  "teal",
+                                  "pink"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "icon",
+                              "color"
+                            ],
+                            "additionalProperties": false
+                          },
                           "tables": {
                             "type": "array",
                             "items": {
@@ -25949,6 +27306,7 @@
                           "id",
                           "name",
                           "description",
+                          "look",
                           "tables"
                         ],
                         "additionalProperties": false
@@ -26092,6 +27450,87 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "icon": {
+                              "type": "string",
+                              "enum": [
+                                "table",
+                                "folder",
+                                "briefcase",
+                                "users",
+                                "user",
+                                "idCard",
+                                "hands",
+                                "building",
+                                "shop",
+                                "cart",
+                                "bag",
+                                "box",
+                                "garage",
+                                "truck",
+                                "bill",
+                                "wallet",
+                                "money",
+                                "chart",
+                                "factory",
+                                "tools",
+                                "layers",
+                                "scale",
+                                "leaf",
+                                "water",
+                                "sun",
+                                "bread",
+                                "chef",
+                                "recipe",
+                                "checklist",
+                                "calendar",
+                                "target",
+                                "flag",
+                                "megaphone",
+                                "phone",
+                                "mail",
+                                "map",
+                                "home",
+                                "health",
+                                "bulb",
+                                "rocket",
+                                "bolt",
+                                "medal",
+                                "gift",
+                                "star",
+                                "heart"
+                              ]
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "gray",
+                                "blue",
+                                "green",
+                                "yellow",
+                                "red",
+                                "purple",
+                                "teal",
+                                "pink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "icon",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Trống thì app tự chọn theo tên"
+                    },
                     "level": {
                       "type": "string",
                       "enum": [
@@ -26120,6 +27559,87 @@
                             "minLength": 1,
                             "maxLength": 80
                           },
+                          "look": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "icon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "table",
+                                      "folder",
+                                      "briefcase",
+                                      "users",
+                                      "user",
+                                      "idCard",
+                                      "hands",
+                                      "building",
+                                      "shop",
+                                      "cart",
+                                      "bag",
+                                      "box",
+                                      "garage",
+                                      "truck",
+                                      "bill",
+                                      "wallet",
+                                      "money",
+                                      "chart",
+                                      "factory",
+                                      "tools",
+                                      "layers",
+                                      "scale",
+                                      "leaf",
+                                      "water",
+                                      "sun",
+                                      "bread",
+                                      "chef",
+                                      "recipe",
+                                      "checklist",
+                                      "calendar",
+                                      "target",
+                                      "flag",
+                                      "megaphone",
+                                      "phone",
+                                      "mail",
+                                      "map",
+                                      "home",
+                                      "health",
+                                      "bulb",
+                                      "rocket",
+                                      "bolt",
+                                      "medal",
+                                      "gift",
+                                      "star",
+                                      "heart"
+                                    ]
+                                  },
+                                  "color": {
+                                    "type": "string",
+                                    "enum": [
+                                      "gray",
+                                      "blue",
+                                      "green",
+                                      "yellow",
+                                      "red",
+                                      "purple",
+                                      "teal",
+                                      "pink"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "icon",
+                                  "color"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Trống thì app tự chọn theo tên"
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -26136,6 +27656,7 @@
                           "id",
                           "baseId",
                           "name",
+                          "look",
                           "position",
                           "count"
                         ],
@@ -26146,6 +27667,7 @@
                   "required": [
                     "id",
                     "name",
+                    "look",
                     "level",
                     "tables"
                   ],

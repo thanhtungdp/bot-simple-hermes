@@ -20,10 +20,11 @@ export const listTemplates = defineOperation({
   handler: async (_, { locale }) => {
     const say = inLocale(locale)
     return {
-      items: TEMPLATES.map(({ id, name, description, tables }) => ({
+      items: TEMPLATES.map(({ id, name, description, look, tables }) => ({
         id,
         name: say(name),
         description: say(description),
+        look,
         tables: tables.map((table) => ({
           name: say(table.name),
           views: ['grid' as const, ...(table.views ?? []).map(({ type }) => type)],

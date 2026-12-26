@@ -24,6 +24,7 @@ export const install: Template = {
   name: 'Thi công lắp đặt|Field installation',
   description:
     'Khách hàng, công trình, lịch của đội thợ, vật tư và bảo hành|Customers, jobs, crew schedule, materials and warranty',
+  look: { icon: 'tools', color: 'purple' },
   tables: [
     {
       name: 'Khách hàng|Customers',

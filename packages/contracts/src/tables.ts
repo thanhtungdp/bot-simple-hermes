@@ -3,6 +3,7 @@ import { Id, Timestamp } from './common'
 import {
   CHOICE_COLORS,
   FIELD_TYPES,
+  LOOK_ICONS,
   MAX_CONDITIONS,
   MAX_FIELDS,
   MAX_PAGE,
@@ -15,6 +16,11 @@ const Name = z.string().trim().min(1).max(80)
 /** Người và nhóm quyền: chỉ xem hoặc được sửa. Không có trong danh sách là không thấy. */
 export const DataLevel = z.enum(['read', 'edit'])
 export type DataLevel = z.infer<typeof DataLevel>
+
+/** Icon và màu của bộ dữ liệu hoặc bảng. */
+export const Look = z.object({ icon: z.enum(LOOK_ICONS), color: z.enum(CHOICE_COLORS) })
+export type Look = z.infer<typeof Look>
+const OwnLook = Look.nullable().describe('Trống thì app tự chọn theo tên')
 
 export const FieldKind = z.enum(FIELD_TYPES)
 
@@ -126,6 +132,7 @@ export const TableSummary = z.object({
   id: Id,
   baseId: Id,
   name: Name,
+  look: OwnLook,
   position: z.number().int(),
   count: z.number().int().describe('Bảng lớn thì là số ước lượng'),
 })
@@ -134,6 +141,7 @@ export type TableSummary = z.infer<typeof TableSummary>
 export const Base = z.object({
   id: Id,
   name: Name,
+  look: OwnLook,
   level: DataLevel.describe('Bên đang gọi được làm gì với bộ này'),
   tables: z.array(TableSummary),
 })
@@ -313,6 +321,7 @@ export const TemplateInfo = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
+  look: Look,
   tables: z.array(z.object({ name: z.string(), views: z.array(ViewKind) })),
 })
 export type TemplateInfo = z.infer<typeof TemplateInfo>

@@ -26,6 +26,7 @@ function Entry(props: ViewProps & { record: TableRecord; day: string }) {
   return (
     <Link
       to={pathOf(record.id)}
+      data-record={record.id}
       title={title}
       draggable={editable}
       onDragStart={(event) => startDrag(event, record, day)}

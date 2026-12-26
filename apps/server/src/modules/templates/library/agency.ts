@@ -24,6 +24,7 @@ export const agency: Template = {
   name: 'Agency',
   description:
     'Dự án của khách, việc của nhóm, lịch đăng nội dung và báo giá|Client projects, team tasks, content calendar and quotes',
+  look: { icon: 'megaphone', color: 'pink' },
   tables: [
     {
       name: 'Khách hàng|Clients',

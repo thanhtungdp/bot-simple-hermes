@@ -1,27 +1,19 @@
 import { dataApi, describeError } from '@simple/chat-core'
-import type { Base, TemplateInfo } from '@simple/contracts'
-import { Button, cx, Dialog, Icon, type IconName, Switch, TextField } from '@simple/ui-web'
+import type { Base, Look, TemplateInfo } from '@simple/contracts'
+import { Button, cx, Dialog, Switch, TextField } from '@simple/ui-web'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useTask } from '../../../lib/use-task'
+import { LookIcon } from '../look-icon'
 import { useDataStore } from '../use-data'
-
-const LOOKS: Record<string, { icon: IconName; color: string }> = {
-  b2b: { icon: 'briefcase', color: 'blue' },
-  farm: { icon: 'leaf', color: 'green' },
-  agency: { icon: 'megaphone', color: 'pink' },
-  trade: { icon: 'shop', color: 'yellow' },
-  install: { icon: 'tools', color: 'purple' },
-}
 
 function StartCard(props: {
   picked: boolean
-  look: { icon: IconName; color: string } | undefined
+  look: Look
   name: string
   hint: string
   onPick: () => void
 }) {
-  const { icon, color } = props.look ?? { icon: 'table', color: 'gray' }
   return (
     <button
       type="button"
@@ -32,15 +24,7 @@ function StartCard(props: {
         props.picked ? 'border-accent' : 'border-line',
       )}
     >
-      <span
-        style={{
-          background: `var(--s-choice-${color})`,
-          color: `var(--s-choice-${color}-ink)`,
-        }}
-        className="grid size-11 shrink-0 place-items-center rounded-xl"
-      >
-        <Icon name={icon} />
-      </span>
+      <LookIcon look={props.look} size="large" />
       <span className="min-w-0">
         <span className="block font-semibold">{props.name}</span>
         <span className="block text-[13px] text-muted">{props.hint}</span>
@@ -96,7 +80,7 @@ export function NewBaseDialog(props: { onClose: () => void; onCreated: (base: Ba
           <div className="grid gap-2 min-[600px]:grid-cols-2">
             <StartCard
               picked={!template}
-              look={undefined}
+              look={{ icon: 'table', color: 'gray' }}
               name={t('data.blankBase')}
               hint={t('data.blankBaseHint')}
               onPick={() => setPicked(undefined)}
@@ -105,7 +89,7 @@ export function NewBaseDialog(props: { onClose: () => void; onCreated: (base: Ba
               <StartCard
                 key={item.id}
                 picked={item.id === picked}
-                look={LOOKS[item.id]}
+                look={item.look}
                 name={item.name}
                 hint={item.tables.map((table) => table.name).join(', ')}
                 onPick={() => setPicked(item.id)}

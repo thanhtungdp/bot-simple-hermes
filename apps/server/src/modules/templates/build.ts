@@ -42,7 +42,10 @@ export async function build(
 ) {
   const { tx, principal } = ctx
   const say = inLocale(options.locale)
-  const baseId = await insertBase(ctx, options.name ?? say(template.name))
+  const baseId = await insertBase(ctx, {
+    name: options.name ?? say(template.name),
+    look: template.look,
+  })
   const made = new Map<Words, string>()
   for (const item of template.tables) {
     const tableId = await insertTable(tx, principal, {

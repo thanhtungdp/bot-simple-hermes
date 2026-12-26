@@ -1,4 +1,4 @@
-import { Base, Id, OK, Ok } from '@simple/contracts'
+import { Base, Id, Look, OK, Ok } from '@simple/contracts'
 import { dataBases, type Tx } from '@simple/db'
 import { and, eq, isNotNull } from 'drizzle-orm'
 import { z } from 'zod'
@@ -17,10 +17,13 @@ export const showBase = async (tx: Tx, principal: Principal, id: string) => {
   return base
 }
 
-export async function insertBase(ctx: OperationContext, name: string) {
+export async function insertBase(
+  ctx: OperationContext,
+  values: { name: string; look?: Look | undefined },
+) {
   const [row] = await ctx.tx
     .insert(dataBases)
-    .values({ name, createdBy: ctx.userId })
+    .values({ ...values, createdBy: ctx.userId })
     .returning({ id: dataBases.id })
   if (!row) throw new Error('Không tạo được bộ dữ liệu')
   await announce(ctx, { baseId: row.id }, 'created')
@@ -31,31 +34,32 @@ export const createBase = defineOperation({
   name: 'bases.create',
   summary: 'Tạo bộ dữ liệu để chứa các bảng liên quan. Lúc đầu chỉ người tạo và quản trị thấy',
   kind: 'mutation',
-  input: z.object({ name: Name }),
+  input: z.object({ name: Name, look: Look.optional() }),
   output: Base,
   permission: 'data.build',
   http: { method: 'POST', path: '/v1/bases' },
   mcp: { expose: true },
   emits: ['table.changed'],
-  handler: async (ctx, { name }) => {
-    const id = await insertBase(ctx, name)
+  handler: async (ctx, values) => {
+    const id = await insertBase(ctx, values)
     return showBase(ctx.tx, ctx.principal, id)
   },
 })
 
 export const updateBase = defineOperation({
   name: 'bases.update',
-  summary: 'Đổi tên bộ dữ liệu',
+  summary: 'Đổi tên hoặc icon của bộ dữ liệu',
   kind: 'mutation',
-  input: z.object({ id: Id, name: Name }),
+  input: z.object({ id: Id, name: Name.optional(), look: Look.nullable().optional() }),
   output: Base,
   permission: 'data.build',
   http: { method: 'PATCH', path: '/v1/bases/:id' },
   mcp: { expose: true },
   emits: ['table.changed'],
-  handler: async (ctx, { id, name }) => {
+  handler: async (ctx, { id, ...change }) => {
     await requireBase(ctx.tx, ctx.principal, id, 'edit')
-    await ctx.tx.update(dataBases).set({ name }).where(eq(dataBases.id, id))
+    if (Object.keys(change).length > 0)
+      await ctx.tx.update(dataBases).set(change).where(eq(dataBases.id, id))
     await announce(ctx, { baseId: id }, 'updated')
     return showBase(ctx.tx, ctx.principal, id)
   },

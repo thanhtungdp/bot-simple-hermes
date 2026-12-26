@@ -7,9 +7,11 @@ import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
 import { MainHeader } from './main-header'
 import { BasePanel } from './panels/base-panel'
+import { DeleteDialog, type Doomed } from './panels/delete-dialog'
 import { NewBaseDialog } from './panels/new-base-dialog'
 import { NewTableDialog } from './panels/new-table-dialog'
 import { Sidebar } from './sidebar'
+import { useSidebarOpen } from './sidebar-store'
 import { TableView } from './table-view'
 import { TrashView } from './trash-view'
 import { useCanBuild, useData, useDataStore } from './use-data'
@@ -82,6 +84,8 @@ export default function DataPage() {
   const bases = useData((state) => state.bases)
   const [dialog, setDialog] = useState<{ newBase: true } | { newTable: string }>()
   const [settingsId, setSettingsId] = useState<string>()
+  const [doomed, setDoomed] = useState<Doomed>()
+  const sidebar = useSidebarOpen()
   const settings = bases?.find(({ id }) => id === settingsId)
 
   useEffect(() => {
@@ -107,11 +111,15 @@ export default function DataPage() {
       onNewBase={() => setDialog({ newBase: true })}
       onNewTable={(newTable) => setDialog({ newTable })}
       onBaseSettings={setSettingsId}
+      onTableSettings={(id) => navigate(`/data/${id}`, { state: { settings: true } })}
+      onDelete={setDoomed}
     />
   )
+  // Chưa mở bảng nào thì không có nút mở lại thanh bên, nên không gập.
+  const shown = narrow ? !tableId : sidebar || !tableId
   return (
     <>
-      {(!narrow || !tableId) && <div className={narrow ? 'w-full' : 'list-column'}>{list}</div>}
+      {shown && <div className={narrow ? 'w-full' : 'list-column shrink-0'}>{list}</div>}
       {(!narrow || tableId) && (
         <main className="pane relative flex h-full min-w-0 flex-1 flex-col">
           {tableId === 'trash' ? (
@@ -131,6 +139,17 @@ export default function DataPage() {
           onDeleted={() => {
             setSettingsId(undefined)
             if (settings.tables.some(({ id }) => id === tableId)) navigate('/data')
+          }}
+        />
+      )}
+      {doomed && (
+        <DeleteDialog
+          item={doomed}
+          onClose={() => setDoomed(undefined)}
+          onDeleted={() => {
+            setDoomed(undefined)
+            const owner = bases?.find(({ tables }) => tables.some(({ id }) => id === tableId))
+            if (doomed.id === tableId || doomed.id === owner?.id) navigate('/data')
           }}
         />
       )}

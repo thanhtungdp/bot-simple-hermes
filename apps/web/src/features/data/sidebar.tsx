@@ -1,51 +1,87 @@
-import type { Base } from '@simple/contracts'
+import type { Base, TableSummary } from '@simple/contracts'
 import { formatNumber } from '@simple/contracts/table-values'
-import { Button, cx, Icon, IconButton, Spinner } from '@simple/ui-web'
+import { Button, cx, Icon, IconButton, Spinner, useContextMenu } from '@simple/ui-web'
 import { NavLink } from 'react-router'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
+import { useColumns } from '../../lib/use-media'
+import { lookOf } from './look'
+import { LookIcon } from './look-icon'
+import { setSidebarOpen, toggleFolded, useFolded } from './sidebar-store'
 import { useCanBuild, useData } from './use-data'
+import { type SidebarActions, useSidebarMenu } from './use-sidebar-menu'
 
-const ROW = 'flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left'
+const ROW = 'flex min-h-11 w-full items-center gap-2.5 rounded-xl pr-3 pl-2 text-left'
 
-function BaseSection(props: { base: Base; onSettings: () => void; onNewTable: () => void }) {
-  const { t, locale } = useLocale()
+function TableRow({ table }: { table: TableSummary }) {
+  const { locale } = useLocale()
+  return (
+    <NavLink
+      to={`/data/${table.id}`}
+      data-table={table.id}
+      draggable={false}
+      className={({ isActive }) =>
+        cx(ROW, isActive ? 'row-selected font-semibold' : 'hover:bg-hover')
+      }
+    >
+      <LookIcon look={lookOf(table)} size="small" />
+      <span className="min-w-0 flex-1 truncate">{table.name}</span>
+      <span className="text-[13px] text-muted tabular-nums">
+        {formatNumber(table.count, locale)}
+      </span>
+    </NavLink>
+  )
+}
+
+function BaseSection(props: {
+  base: Base
+  onNewTable: () => void
+  onMore: (button: HTMLElement) => void
+}) {
+  const { t } = useLocale()
   const { base } = props
+  const folded = useFolded(base.id)
   const builds = useCanBuild() && base.level === 'edit'
   return (
-    <section className="mb-4">
-      <div className="flex min-h-10 items-center pl-3">
-        <h2 className="min-w-0 flex-1 truncate text-[14px] font-semibold text-muted">
-          {base.name}
+    <section className="mb-3">
+      <div data-base={base.id} className="flex min-h-11 items-center">
+        <h2 className="min-w-0 flex-1">
+          <button
+            type="button"
+            aria-expanded={!folded}
+            onClick={() => toggleFolded(base.id)}
+            className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-xl px-2 text-left text-[14px] font-semibold hover:bg-hover"
+          >
+            <LookIcon look={lookOf(base, 'folder')} size="small" />
+            <span className="truncate">{base.name}</span>
+            <span className="text-muted">
+              <Icon name={folded ? 'next' : 'chevronDown'} size={14} />
+            </span>
+          </button>
         </h2>
         {builds && (
-          <IconButton
-            icon="tune"
-            label={t('data.baseSettings', { name: base.name })}
-            onClick={props.onSettings}
-            className="size-10 text-muted"
-          />
+          <>
+            <IconButton
+              icon="plus"
+              label={t('data.addTableTo', { name: base.name })}
+              onClick={props.onNewTable}
+              className="size-10 text-muted"
+            />
+            <IconButton
+              icon="more"
+              label={t('data.moreFor', { name: base.name })}
+              onClick={(event) => props.onMore(event.currentTarget)}
+              className="size-10 text-muted"
+            />
+          </>
         )}
       </div>
-      {base.tables.map((table) => (
-        <NavLink
-          key={table.id}
-          to={`/data/${table.id}`}
-          className={({ isActive }) =>
-            cx(ROW, isActive ? 'row-selected font-semibold' : 'hover:bg-hover')
-          }
-        >
-          <span className="min-w-0 flex-1 truncate">{table.name}</span>
-          <span className="text-[13px] text-muted tabular-nums">
-            {formatNumber(table.count, locale)}
-          </span>
-        </NavLink>
-      ))}
-      {builds && (
+      {!folded && base.tables.map((table) => <TableRow key={table.id} table={table} />)}
+      {!folded && builds && base.tables.length === 0 && (
         <button
           type="button"
           onClick={props.onNewTable}
-          className={cx(ROW, 'text-muted hover:bg-hover')}
+          className={cx(ROW, 'pl-3 text-muted hover:bg-hover')}
         >
           <Icon name="plus" size={18} />
           {t('data.addTable')}
@@ -56,15 +92,21 @@ function BaseSection(props: { base: Base; onSettings: () => void; onNewTable: ()
 }
 
 /** Các bộ dữ liệu và bảng mà mình xem được. */
-export function Sidebar(props: {
-  onNewBase: () => void
-  onNewTable: (baseId: string) => void
-  onBaseSettings: (baseId: string) => void
-}) {
+export function Sidebar(props: { onNewBase: () => void } & SidebarActions) {
   const { t } = useLocale()
   const bases = useData((state) => state.bases)
   const builds = useCanBuild()
   const writes = useMe().permissions.includes('data.write')
+  const narrow = useColumns() === 1
+  const { baseMenu, tableMenu } = useSidebarMenu(props)
+  const { area, menu, openAt } = useContextMenu({
+    moreLabel: t('common.more'),
+    build: (target) => {
+      const { table, base } =
+        target.closest<HTMLElement>('[data-table], [data-base]')?.dataset ?? {}
+      return table ? tableMenu(table) : base ? baseMenu(base) : undefined
+    },
+  })
   return (
     <section
       aria-label={t('nav.data')}
@@ -73,8 +115,16 @@ export function Sidebar(props: {
       <div className="flex items-center pt-3 pr-3 pb-2 pl-5">
         <h1 className="flex-1 text-2xl font-bold">{t('nav.data')}</h1>
         {builds && <IconButton icon="plus" label={t('data.newBase')} onClick={props.onNewBase} />}
+        {!narrow && (
+          <IconButton
+            icon="barLeft"
+            label={t('data.hideSidebar')}
+            onClick={() => setSidebarOpen(false)}
+            className="text-muted"
+          />
+        )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+      <div {...area} className="min-h-0 flex-1 overflow-y-auto px-2 pb-4 select-none">
         {!bases && (
           <span className="grid h-24 place-items-center text-accent">
             <Spinner />
@@ -87,11 +137,11 @@ export function Sidebar(props: {
           <BaseSection
             key={base.id}
             base={base}
-            onSettings={() => props.onBaseSettings(base.id)}
             onNewTable={() => props.onNewTable(base.id)}
+            onMore={(button) => openAt(button, baseMenu(base.id))}
           />
         ))}
-        {builds && (
+        {builds && bases?.length === 0 && (
           <Button variant="secondary" className="w-full" onClick={props.onNewBase}>
             {t('data.newBase')}
           </Button>
@@ -100,7 +150,7 @@ export function Sidebar(props: {
           <NavLink
             to="/data/trash"
             className={({ isActive }) =>
-              cx(ROW, 'mt-4 text-muted', isActive ? 'row-selected' : 'hover:bg-hover')
+              cx(ROW, 'mt-2 pl-3.5 text-muted', isActive ? 'row-selected' : 'hover:bg-hover')
             }
           >
             <Icon name="trash" size={18} />
@@ -108,6 +158,7 @@ export function Sidebar(props: {
           </NavLink>
         )}
       </div>
+      {menu}
     </section>
   )
 }

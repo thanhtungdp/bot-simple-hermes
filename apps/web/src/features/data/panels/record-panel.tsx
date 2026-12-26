@@ -1,17 +1,19 @@
 import { cellText, dataApi, describeError, isOverdue, type TableRows } from '@simple/chat-core'
 import type { CellValue, Field, Table, TableRecord } from '@simple/contracts'
-import { Button, Dialog, IconButton, Spinner, Tabs, toast } from '@simple/ui-web'
+import { Dialog, Spinner, Tabs, useContextMenu } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
 import { useLocale } from '../../../app/locale'
 import { useMedia } from '../../../lib/use-media'
-import { setRecordMode, useRecordMode } from '../record-mode'
+import { useRecordMode } from '../record-mode'
 import { useNameOf } from '../use-data'
+import { useRecordActions } from '../use-record-actions'
 import { Panel } from './panel'
 import { RecordComments, useCommentCount } from './record-comments'
 import { RecordField } from './record-field'
 import { RecordHistory } from './record-history'
+import { RecordTools } from './record-tools'
 import { RelatedRecords } from './related-records'
 
 /** Dòng nằm trong phần lưới đã tải thì dùng luôn, không thì đọc riêng. */
@@ -43,6 +45,8 @@ export function RecordPanel(props: {
   table: Table
   rows: TableRows
   id: string
+  viewId: string
+  onOpen: (id: string) => void
   onClose: () => void
 }) {
   const { t, locale } = useLocale()
@@ -70,11 +74,14 @@ export function RecordPanel(props: {
     setOwn({ ...record, fields: { ...record.fields, [field.id]: value } })
     if (!(await rows.edit(record, { [field.id]: value }))) setOwn(record)
   }
-  const remove = async () => {
-    if (!(await rows.remove([id]))) return
-    toast(t('data.rowDeleted'))
-    onClose()
-  }
+  const actions = useRecordActions({
+    table,
+    rows,
+    viewId: props.viewId,
+    onOpen: props.onOpen,
+    onDeleted: onClose,
+  })
+  const { menu, openAt } = useContextMenu({ moreLabel: t('common.more'), build: () => undefined })
   const details = record && (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-1 pb-8">
       <div className="flex flex-col gap-2">
@@ -90,11 +97,6 @@ export function RecordPanel(props: {
         ))}
       </div>
       <RelatedRecords tableId={table.id} id={id} />
-      {editable && (
-        <Button variant="quiet" className="self-start text-danger" onClick={() => void remove()}>
-          {t('data.deleteRow')}
-        </Button>
-      )}
     </div>
   )
   const contents = {
@@ -129,25 +131,32 @@ export function RecordPanel(props: {
   ) : (
     tabs
   )
+  const copyLink = actions.copyLink(id)
+  const more = actions.inside(id)
   const frame = {
     title: name || t('data.unnamed'),
     onClose,
-    actions: roomy && (
-      <IconButton
-        icon={centered ? 'panel' : 'window'}
-        label={t(centered ? 'data.openAs.side' : 'data.openAs.center')}
-        onClick={() => setRecordMode(centered ? 'side' : 'center')}
-        className="text-muted"
+    actions: (
+      <RecordTools
+        quick={record && centered ? [copyLink, ...more] : [copyLink]}
+        onMore={
+          record && !centered
+            ? (button) => openAt(button, { label: t('data.moreRow'), actions: more })
+            : undefined
+        }
+        mode={roomy ? mode : undefined}
       />
     ),
   }
   return centered ? (
     <Dialog open full closeLabel={t('common.close')} {...frame}>
       {body}
+      {menu}
     </Dialog>
   ) : (
     <Panel bare {...frame}>
       {body}
+      {menu}
     </Panel>
   )
 }
