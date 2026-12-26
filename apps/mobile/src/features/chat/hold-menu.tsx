@@ -9,7 +9,7 @@ import { Text, View } from 'react-native'
 import { create } from 'zustand'
 import { useAct } from '../../lib/act'
 import { useGo } from '../../lib/go'
-import { useChat, useEngine } from '../../state/chat'
+import { useChat } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
@@ -96,16 +96,14 @@ function EmojiRow({ message, close }: { message: Message; close: (then: () => vo
 }
 
 function useActions({ message, canThread, reply }: Held): HoldAction[] {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const me = useMe()
-  const engine = useEngine()
   const act = useAct()
   const go = useGo()
   const { id, conversationId, text } = message
   const pin = useChat((state) =>
     state.board[conversationId]?.find((item) => item.message?.id === id),
   )
-  const translated = useChat((state) => state.translations[`${id}:${locale}`] !== undefined)
   // Bình luận của một dòng dữ liệu: không có luồng riêng và không có thanh ghim.
   const aside = useChat((state) => state.rooms[conversationId] !== undefined)
   const canWrite = me.permissions.includes('chat.write')
@@ -141,15 +139,6 @@ function useActions({ message, canThread, reply }: Held): HoldAction[] {
           toast(t(pin ? 'board.unpinned' : 'board.pinned'))
         }),
       },
-    text !== '' && {
-      icon: 'translate',
-      label: t(translated ? 'translate.hide' : 'translate.one'),
-      onPress: run(() =>
-        translated
-          ? engine.translator.hide(id, locale)
-          : engine.translator.translate(message, locale),
-      ),
-    },
   ]
   return actions.filter((action) => action !== false)
 }

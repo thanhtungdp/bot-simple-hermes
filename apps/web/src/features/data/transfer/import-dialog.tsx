@@ -84,8 +84,9 @@ export function ImportDialog(props: {
   const sheet = loaded?.sheets[loaded.at]
   const used = loaded?.columns.filter((column) => column.target) ?? []
   const keys = (table?.fields ?? []).filter(
-    ({ id, type }) =>
+    ({ id, type, locked }) =>
       KEY_TYPES.includes(type) &&
+      !locked &&
       used.some(
         (column) => column.target && 'field' in column.target && column.target.field === id,
       ),

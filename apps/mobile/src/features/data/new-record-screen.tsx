@@ -1,6 +1,6 @@
 import { toInput } from '@simple/chat-core'
 import type { CellInput, CellValue, Table } from '@simple/contracts'
-import { isComputed } from '@simple/contracts/table-values'
+import { isFixed } from '@simple/contracts/table-values'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
@@ -27,12 +27,14 @@ function Draft({ table, preset }: { table: Table; preset: Record<string, CellInp
   const [cells, setCells] = useState(preset as Record<string, CellValue>)
   const [bad, setBad] = useState<Record<string, boolean>>({})
   const { busy, run } = useTask()
-  const fields = table.fields.filter(({ type }) => !isComputed(type))
+  const fields = table.fields.filter((field) => !isFixed(field))
   const save = () =>
     run(async () => {
       const wrong = fields.find(({ id }) => bad[id])
       if (wrong) return toast(t('data.notRead', { name: wrong.name }))
-      const filled = Object.entries(cells).map(([id, value]) => [id, toInput(value)])
+      const filled = Object.entries(cells).flatMap(([id, value]) =>
+        fields.some((field) => field.id === id) ? [[id, toInput(value)]] : [],
+      )
       const id = await rows.add(Object.fromEntries(filled))
       // Mở luôn dòng vừa tạo, để thấy số tự tăng và gọi bot được ngay.
       if (id) router.replace({ pathname: '/row/[id]', params: { id, tableId: table.id } })

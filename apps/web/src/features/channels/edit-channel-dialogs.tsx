@@ -1,4 +1,4 @@
-import { api, describeError } from '@simple/chat-core'
+import { api, type Contact, describeError, idsOf } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { Button, ChannelFace, Dialog, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
@@ -7,7 +7,7 @@ import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
 import { ImageField } from '../settings/image-field'
 import { ChannelLookFields } from './channel-look-fields'
-import { NOBODY, PeoplePicker } from './people-picker'
+import { PeoplePicker } from './people-picker'
 
 const AVATAR_PX = 512
 
@@ -22,28 +22,24 @@ export function AddToChannelDialog({
   onClose,
 }: Props & { present: ReadonlySet<string> }) {
   const { t } = useLocale()
-  const [picked, setPicked] = useState(NOBODY)
+  const [picked, setPicked] = useState<readonly Contact[]>([])
   const { busy, error, run } = useTask()
   const add = () =>
     run(async () => {
       await api.changeMembers(conversation.id, {
-        addUsers: picked.users,
-        addAgents: picked.agents,
+        addUsers: idsOf(picked, 'person'),
+        addAgents: idsOf(picked, 'agent'),
       })
       onClose()
     })
   return (
-    <Dialog open onClose={onClose} title={t('channel.add')} closeLabel={t('common.close')}>
-      <div className="flex flex-col gap-4">
-        <p className="text-muted">{t('channel.addHint')}</p>
-        <PeoplePicker value={picked} onChange={setPicked} present={present} />
+    <Dialog open tall onClose={onClose} title={t('channel.add')} closeLabel={t('common.close')}>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 px-6 pb-6">
+        <p className="text-muted text-sm">{t('channel.addHint')}</p>
+        <PeoplePicker picked={picked} onChange={setPicked} present={present} />
         <FormError message={error ? describeError(t, error) : undefined} />
-        <Button
-          loading={busy}
-          disabled={picked.users.length + picked.agents.length === 0}
-          onClick={add}
-        >
-          {t('channel.add')}
+        <Button loading={busy} disabled={picked.length === 0} onClick={add}>
+          {picked.length > 0 ? `${t('channel.add')} (${picked.length})` : t('channel.add')}
         </Button>
       </div>
     </Dialog>

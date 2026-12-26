@@ -1,3 +1,4 @@
+import type { Contact } from '@simple/chat-core'
 import { type ComponentRef, useRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import Animated, { FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated'
@@ -8,7 +9,6 @@ import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
 import { SideScroll } from '../swipe-back/swipe-back'
 import { Face } from './contact-list'
-import type { Contact } from './use-contacts'
 
 const useStyles = makeStyles((look) => ({
   strip: { flexGrow: 0, marginTop: -10, marginHorizontal: -14 },

@@ -7,7 +7,7 @@ import {
   typingText,
 } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
-import { isComputed, isFileType } from '@simple/contracts/table-values'
+import { isFileType, isFixed } from '@simple/contracts/table-values'
 import * as Linking from 'expo-linking'
 import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
@@ -178,11 +178,12 @@ function DateField({ field, value, overdue, onChange }: InputProps) {
   )
 }
 
-function Input(props: InputProps) {
+function Input(given: InputProps) {
   const styles = useStyles()
+  const props = { ...given, editable: given.editable && !isFixed(given.field) }
   const { field, value, editable, overdue, onChange } = props
   if (isFileType(field.type)) return <FileField {...props} />
-  if (!editable || isComputed(field.type)) {
+  if (!editable) {
     return (
       <View style={styles.still}>
         {value === undefined || value === null ? (

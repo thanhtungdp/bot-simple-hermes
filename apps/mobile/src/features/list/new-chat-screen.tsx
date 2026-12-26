@@ -1,4 +1,4 @@
-import { api } from '@simple/chat-core'
+import { api, type Contact, idsOf, toggledContact } from '@simple/chat-core'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { BackHandler, ScrollView, View } from 'react-native'
@@ -15,8 +15,7 @@ import { BottomBar, Screen } from '../../ui/screen'
 import { Txt } from '../../ui/text'
 import { ContactList, Face } from '../people/contact-list'
 import { PickedStrip } from '../people/picked-strip'
-import { toggled } from '../people/toggled'
-import { type Contact, idsOf, useContacts } from '../people/use-contacts'
+import { useContacts } from '../people/use-contacts'
 
 type Step = 'one' | 'pick' | 'name'
 
@@ -119,7 +118,7 @@ export function NewChatScreen() {
       }),
     )
   const choose = (item: Contact) => {
-    if (step === 'pick') return setPicked(toggled(item))
+    if (step === 'pick') return setPicked(toggledContact(item))
     const { id, kind } = item
     void open(() => (kind === 'agent' ? engine.openAgent(id) : engine.openPerson(id)))
   }

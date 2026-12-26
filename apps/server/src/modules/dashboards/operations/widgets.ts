@@ -18,7 +18,7 @@ import { announce, requireBase } from '../../tables'
 import { buildDashboard } from '../build'
 import { findWidgets, getWidget, insertWidgets, placeWidgets, saveWidget } from '../dashboards.repo'
 import { figuresOf } from '../figures'
-import { assertAlive, openSource, readWidget } from '../prepare'
+import { assertAlive, openSource, readWidget, seenWidgets } from '../prepare'
 
 const path = '/v1/bases/:baseId/widgets'
 const Many = z.object({ items: z.array(Widget) })
@@ -47,8 +47,9 @@ export const listWidgets = defineOperation({
   http: { method: 'GET', path },
   mcp: { expose: true },
   handler: async (ctx, { baseId }) => {
-    await requireBase(ctx.tx, ctx.principal, baseId, 'read')
-    return { items: await findWidgets(ctx.tx, baseId) }
+    const base = await requireBase(ctx.tx, ctx.principal, baseId, 'read')
+    const items = await findWidgets(ctx.tx, baseId)
+    return { items: base.narrowed ? await seenWidgets(ctx, items) : items }
   },
 })
 

@@ -13,7 +13,7 @@ import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-
 import type { Principal } from '../../kernel/principal'
 import type { Logger } from '../../platform/logger'
 import type { Services } from '../../platform/services'
-import { reachableBases } from './access'
+import { levelIn, reachableBases } from './access'
 import { columnOf, storeOf } from './columns'
 import { dropColumn, dropStore } from './store'
 import { findFields, findTables } from './tables.repo'
@@ -28,6 +28,11 @@ export async function findTrash(tx: Tx, principal: Principal): Promise<TrashItem
   const items: TrashItem[] = []
   const bases = (await reachableBases(tx, principal)).filter(({ level }) => level === 'edit')
   const nameOfBase = new Map(bases.map(({ id, name }) => [id, name]))
+  const byId = new Map(bases.map((base) => [base.id, base]))
+  const canEdit = ({ id, baseId }: { id: string; baseId: string }) => {
+    const base = byId.get(baseId)
+    return base !== undefined && levelIn(base, id) === 'edit'
+  }
   const baseIds = [...nameOfBase.keys()]
 
   if (principal.userId && principal.permissions.has('data.build')) {
@@ -55,17 +60,19 @@ export async function findTrash(tx: Tx, principal: Principal): Promise<TrashItem
   }
   if (baseIds.length === 0) return items
 
-  const goneTables = await tx
-    .select()
-    .from(dataTables)
-    .where(and(inArray(dataTables.baseId, baseIds), isNotNull(dataTables.deletedAt)))
+  const goneTables = (
+    await tx
+      .select()
+      .from(dataTables)
+      .where(and(inArray(dataTables.baseId, baseIds), isNotNull(dataTables.deletedAt)))
+  ).filter(canEdit)
   for (const { id, name, baseId, deletedAt } of goneTables) {
     if (!deletedAt) continue
     const place = nameOfBase.get(baseId) ?? ''
     items.push({ kind: 'table', id, tableId: id, name, place, deletedAt: deletedAt.toISOString() })
   }
 
-  const tables = await findTables(tx, baseIds)
+  const tables = (await findTables(tx, baseIds)).filter(canEdit)
   const nameOfTable = new Map(tables.map(({ id, name }) => [id, name]))
   const goneFields = await tx
     .select()
@@ -74,7 +81,7 @@ export async function findTrash(tx: Tx, principal: Principal): Promise<TrashItem
       and(inArray(dataFields.tableId, [...nameOfTable.keys()]), isNotNull(dataFields.deletedAt)),
     )
   for (const { id, name, tableId, deletedAt } of goneFields) {
-    if (!deletedAt) continue
+    if (!deletedAt || bases[0]?.veil.fields.get(id) === 'none') continue
     const place = nameOfTable.get(tableId) ?? ''
     items.push({ kind: 'field', id, tableId, name, place, deletedAt: deletedAt.toISOString() })
   }

@@ -1,4 +1,4 @@
-import { api, describeError } from '@simple/chat-core'
+import { api, type Contact, describeError, idsOf } from '@simple/chat-core'
 import { Button, Dialog, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -6,14 +6,14 @@ import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
-import { NOBODY, PeoplePicker } from './people-picker'
+import { PeoplePicker } from './people-picker'
 
 export function CreateChannelDialog({ onClose }: { onClose: () => void }) {
   const { t } = useLocale()
   const engine = useEngine()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
-  const [picked, setPicked] = useState(NOBODY)
+  const [picked, setPicked] = useState<readonly Contact[]>([])
   const { busy, error, run } = useTask()
 
   const submit = (event: FormEvent) => {
@@ -21,8 +21,8 @@ export function CreateChannelDialog({ onClose }: { onClose: () => void }) {
     void run(async () => {
       const { id } = await api.createChannel({
         title: title.trim(),
-        memberIds: picked.users,
-        agentIds: picked.agents,
+        memberIds: idsOf(picked, 'person'),
+        agentIds: idsOf(picked, 'agent'),
       })
       await engine.refreshConversations()
       navigate(`/c/${id}`)
@@ -30,8 +30,8 @@ export function CreateChannelDialog({ onClose }: { onClose: () => void }) {
     })
   }
   return (
-    <Dialog open onClose={onClose} title={t('channel.create')} closeLabel={t('common.close')}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
+    <Dialog open tall onClose={onClose} title={t('channel.create')} closeLabel={t('common.close')}>
+      <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-3 px-6 pb-6">
         <TextField
           label={t('channel.name')}
           placeholder={t('channel.nameExample')}
@@ -40,7 +40,15 @@ export function CreateChannelDialog({ onClose }: { onClose: () => void }) {
           value={title}
           onChange={setTitle}
         />
-        <PeoplePicker value={picked} onChange={setPicked} />
+        <h3 className="flex items-center gap-2 pt-1 font-semibold text-sm">
+          <span className="flex-1">{t('channel.members')}</span>
+          {picked.length > 0 && (
+            <span className="font-normal text-muted">
+              {t('channel.picked', { count: picked.length })}
+            </span>
+          )}
+        </h3>
+        <PeoplePicker picked={picked} onChange={setPicked} />
         <FormError message={error ? describeError(t, error) : undefined} />
         <Button type="submit" loading={busy}>
           {t('channel.create')}

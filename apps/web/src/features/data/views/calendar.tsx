@@ -95,7 +95,8 @@ function Day(props: ViewProps & { by: string; day: string; inside: boolean; chil
   )
 }
 
-function Month(props: ViewProps & { by: Field }) {
+function Month(given: ViewProps & { by: Field }) {
+  const props = { ...given, editable: given.editable && !given.by.locked }
   const { t, locale } = useLocale()
   const { table, rows, query, by, editable } = props
   const [month, setMonth] = useState(() => localToday().slice(0, 7))

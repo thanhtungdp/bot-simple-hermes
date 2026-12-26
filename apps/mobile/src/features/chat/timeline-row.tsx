@@ -19,7 +19,6 @@ import { ReactionChips } from './reactions'
 import { ReviewBar } from './review-bar'
 import { RunRow, RunSteps } from './run-row'
 import { ActivityRow, ThreadLink } from './thread-link'
-import { Translation } from './translation'
 
 const useStyles = makeStyles((look) => ({
   day: {
@@ -101,7 +100,6 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
             tail={inline ? (mine ? MY_TAIL : TAIL) : ''}
           />
         ))}
-      <Translation message={message} color={color} />
       {!mine && files.length > 0 && (
         <View style={text ? { marginTop: 8 } : undefined}>
           <MessageFiles message={message} mine={false} />

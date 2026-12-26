@@ -3,7 +3,7 @@ import type { Message } from '@simple/contracts'
 import { REACTIONS } from '@simple/contracts/limits'
 import { type HoldAction, HoldMenu, toast } from '@simple/ui-web'
 import { useNavigate } from 'react-router'
-import { useChat, useEngine } from '../../app/chat-provider'
+import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { copyText } from '../../lib/copy'
@@ -49,9 +49,8 @@ export function MessageMenu({
   onReply: () => void
   onClose: () => void
 }) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const me = useMe()
-  const engine = useEngine()
   const navigate = useNavigate()
   const { id, conversationId, text, seq } = message
   const pinned = useChat((state) =>
@@ -59,7 +58,6 @@ export function MessageMenu({
   )
   // Bình luận của một dòng dữ liệu không có bảng tin để ghim vào.
   const pins = useChat((state) => !state.rooms[conversationId])
-  const translated = useChat((state) => state.translations[`${id}:${locale}`] !== undefined)
   // Mã luồng dùng để nhắn tự động bằng token của bot.
   const postable = useChat((state) =>
     state.conversations.some(({ id, agents }) => id === conversationId && agents.length > 0),
@@ -96,15 +94,6 @@ export function MessageMenu({
             : api.addToBoard(conversationId, { kind: 'pin', messageId: id }),
         ),
       },
-    text !== '' && {
-      icon: 'translate',
-      label: t(translated ? 'translate.hide' : 'translate.one'),
-      onClick: act(() =>
-        translated
-          ? engine.translator.hide(id, locale)
-          : engine.translator.translate(message, locale),
-      ),
-    },
     canThread &&
       postable &&
       me.permissions.includes('agents.manage') && {

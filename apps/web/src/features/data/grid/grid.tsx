@@ -1,6 +1,6 @@
 import { filesOf, type TableRows } from '@simple/chat-core'
 import type { Table, ViewConfig } from '@simple/contracts'
-import { isComputed, isFileType } from '@simple/contracts/table-values'
+import { isComputed, isFileType, isFixed } from '@simple/contracts/table-values'
 import { Button, type HoldAction, Icon, toast } from '@simple/ui-web'
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -76,12 +76,13 @@ export function Grid(props: GridProps) {
 
   const startEditing = (mode: 'open' | 'fresh') => {
     if (!activeField || !activeRow) return
-    if (isFileType(activeField.type) && !editable) {
+    if (isFileType(activeField.type) && !(editable && !activeField.locked)) {
       const files = filesOf(activeRow.fields[activeField.id])
       if (files[0]) return openFile(files[0].id, files)
     }
     if (!editable) return toast(t('data.readOnly'))
     if (isComputed(activeField.type)) return toast(t('data.computed'))
+    if (activeField.locked) return toast(t('data.fieldLocked'))
     if (activeField.type === 'check') {
       const next = activeRow.fields[activeField.id] !== true
       return void rows.edit(activeRow, { [activeField.id]: next })
@@ -95,7 +96,7 @@ export function Grid(props: GridProps) {
     const fields = columns.fields.slice(box.left, box.right + 1)
     const empty = Object.fromEntries(
       fields
-        .filter(({ type }) => !isComputed(type))
+        .filter((field) => !isFixed(field))
         .map(({ id, type }) => [id, type === 'check' ? false : null]),
     )
     if (box.top === box.bottom && activeRow) return void rows.edit(activeRow, empty)

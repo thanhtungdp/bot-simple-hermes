@@ -1,6 +1,6 @@
 import { type TableRows, toInput } from '@simple/chat-core'
 import type { Table, TableRecord } from '@simple/contracts'
-import { isComputed } from '@simple/contracts/table-values'
+import { isFixed } from '@simple/contracts/table-values'
 import * as Clipboard from 'expo-clipboard'
 import { router } from 'expo-router'
 import { useState } from 'react'
@@ -28,11 +28,11 @@ export function RecordMenu(props: { table: Table; rows: TableRows; record: Table
   const duplicate = async () => {
     const copy = Object.fromEntries(
       table.fields
-        .filter(({ type }) => !isComputed(type))
+        .filter((field) => !isFixed(field))
         .map((field) => [field.id, toInput(record.fields[field.id])]),
     )
     const [primary] = table.fields
-    const name = primary?.type === 'text' ? record.fields[primary.id] : undefined
+    const name = primary?.type === 'text' && !primary.locked ? record.fields[primary.id] : undefined
     if (primary && typeof name === 'string' && name) copy[primary.id] = t('data.copyOf', { name })
     const id = await rows.add(copy)
     if (id) router.replace({ pathname: '/row/[id]', params: { id, tableId: table.id } })

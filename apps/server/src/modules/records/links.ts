@@ -10,6 +10,8 @@ import {
   findFields,
   isJoined,
   isTextual,
+  isVeiled,
+  levelIn,
   reachableBases,
   type StoredField,
   type StoredValue,
@@ -22,6 +24,8 @@ export interface OpenTable {
   name: string
   baseName: string
   primary: StoredField
+  /** Cột này của bảng bị che với người gọi. */
+  hides: (field: Pick<StoredField, 'id' | 'tableId'>) => boolean
 }
 
 /** Trong những bảng này, bảng nào còn đó và người gọi xem được. */
@@ -40,7 +44,14 @@ export async function openTables(tx: Tx, principal: Principal, tableIds: readonl
   for (const { id, name, baseId } of rows) {
     const base = bases.get(baseId)
     const primary = fields.find(({ tableId }) => tableId === id)
-    if (base && primary) found.set(id, { id, name, baseName: base.name, primary })
+    if (!base || !primary || levelIn(base, id) === 'none') continue
+    found.set(id, {
+      id,
+      name,
+      baseName: base.name,
+      primary,
+      hides: (field) => isVeiled(base.veil, field),
+    })
   }
   return found
 }

@@ -1,4 +1,4 @@
-import { getBaseAccess, setBaseAccess, setRowRules } from './operations/access'
+import { getBaseAccess, setBaseAccess, setGroupLimits, setRowRules } from './operations/access'
 import {
   createBase,
   deleteBase,
@@ -14,7 +14,7 @@ import { createTable, deleteTable, restoreTable, updateTable } from './operation
 import { listTrash } from './operations/trash'
 import { createView, deleteView, updateView } from './operations/views'
 
-export { reachableBases, readersAmong, requireBase } from './access'
+export { levelIn, reachableBases, readersAmong, requireBase } from './access'
 export { announce } from './announce'
 export {
   ARRAY_TYPES,
@@ -53,6 +53,7 @@ export {
   readValue,
   type StoredValue,
 } from './values'
+export { isVeiled, type Veil } from './veil'
 export { viewConfig } from './view-config'
 export { insertBase, showBase }
 export const tableOperations = [
@@ -64,6 +65,7 @@ export const tableOperations = [
   getBaseAccess,
   setBaseAccess,
   setRowRules,
+  setGroupLimits,
   getTable,
   createTable,
   updateTable,

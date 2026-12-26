@@ -15,7 +15,6 @@ import { findRoom, forgetRooms, receiveComment, upgraded } from './rooms'
 import { EMPTY, firstSpan, type Span } from './span'
 import { losingTopics } from './topics'
 import { Trail } from './trail'
-import { Translator } from './translator'
 import { Typing } from './typing'
 
 const CATCH_UP_PAGE = 200
@@ -37,7 +36,6 @@ export class ChatEngine {
   readonly files: OutgoingFiles
   readonly reactions: MessageReactions
   readonly board: BoardStore
-  readonly translator: Translator
   readonly drafts: Drafts
   readonly typing: Typing
   readonly trail: Trail
@@ -60,7 +58,6 @@ export class ChatEngine {
       guard: (task) => this.guard(task),
     })
     this.board = new BoardStore(api, store)
-    this.translator = new Translator(api, store)
     this.drafts = new Drafts(store)
     this.typing = new Typing(api, store, userId)
     this.trail = new Trail(userId)

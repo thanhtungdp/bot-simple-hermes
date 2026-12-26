@@ -28,7 +28,7 @@ export async function findRelated(
   const groups: RelatedGroup[] = []
   for (const field of fields) {
     const table = tables.get(field.tableId)
-    if (!table) continue
+    if (!table || table.hides(field)) continue
     const { rows } = await tx.execute<{ id: string; total: string }>(sql`
       select r.id, count(*) over () as total from data_links l
       join ${storeOf(table.id)} r on r.id = l.from_id and r.deleted_at is null

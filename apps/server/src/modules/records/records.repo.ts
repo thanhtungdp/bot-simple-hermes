@@ -47,6 +47,7 @@ export const contextFor = async (
   fields: table.fields,
   directory: await loadDirectory(tx),
   today,
+  veiled: table.all.length > table.fields.length,
 })
 
 /**
@@ -56,7 +57,7 @@ export const contextFor = async (
 async function hintOf(tx: Tx, principal: Principal, table: LoadedTable) {
   const own = table.partial ? await ownValues(tx, principal, table.id) : []
   const parts = own.flatMap(({ fieldId, value }) => {
-    const field = table.fields.find(({ id }) => id === fieldId)
+    const field = table.all.find(({ id }) => id === fieldId)
     return field ? [sql`${columnOf(field, 't.')} = ${value}`] : []
   })
   return parts.length > 0 ? sql` and (${sql.join(parts, sql` or `)})` : sql``

@@ -1,31 +1,30 @@
 import type { Base, Look, Table } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import type { Principal } from '../../kernel/principal'
-import type { BaseRow } from './access'
+import { type BaseRow, levelIn, type Reach } from './access'
 import { describeFormulas } from './formula/load'
 import { countRows } from './store'
 import { findTables, findViews, loadTable, publicField, readFields } from './tables.repo'
+import { viewFor } from './view-config'
 
-export async function describeBases(
-  tx: Tx,
-  bases: readonly (BaseRow & Pick<Base, 'level' | 'partial'>)[],
-): Promise<Base[]> {
-  const tables = await findTables(
-    tx,
-    bases.map(({ id }) => id),
-  )
+export async function describeBases(tx: Tx, bases: readonly (BaseRow & Reach)[]): Promise<Base[]> {
+  const byId = new Map(bases.map((base) => [base.id, base]))
+  const tables = (await findTables(tx, [...byId.keys()])).filter(({ id, baseId }) => {
+    const base = byId.get(baseId)
+    return base && levelIn(base, id) !== 'none'
+  })
   const partial = new Set(bases.flatMap(({ id, partial: some }) => (some ? [id] : [])))
   const counts = await countRows(
     tx,
     tables.map(({ id }) => id),
     new Set(tables.flatMap(({ id, baseId }) => (partial.has(baseId) ? [id] : []))),
   )
-  return bases.map(({ id, name, look, level, partial }) => ({
+  return bases.map(({ id, name, look, level, partial, narrowed }) => ({
     id,
     name,
     look: look as Look | null,
     level,
-    partial,
+    partial: partial || narrowed,
     tables: tables
       .filter(({ baseId }) => baseId === id)
       .map((table) => ({
@@ -51,8 +50,8 @@ export async function describeTable(tx: Tx, principal: Principal, id: string): P
     position: table.position,
     count: counts.get(id) ?? 0,
     level: table.level,
-    partial: table.partial,
+    partial: table.partial || table.all.length > table.fields.length,
     fields: table.fields.map(publicField),
-    views: await findViews(tx, id),
+    views: (await findViews(tx, id)).map((view) => viewFor(table, view)),
   }
 }

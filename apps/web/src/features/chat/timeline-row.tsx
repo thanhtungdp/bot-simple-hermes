@@ -25,7 +25,6 @@ import { PendingQuote, QuoteBlock } from './quote'
 import { ReviewBar } from './review-bar'
 import { RunSteps } from './run-steps'
 import { ActivityRow, ThreadLink } from './thread-link'
-import { Translation } from './translation'
 import { useAgentLook } from './use-agent-look'
 
 /** Tin của mình có thêm dấu đang gửi hoặc đã gửi, rộng y nhau nên lúc gửi xong không bị nhích chỗ. */
@@ -214,7 +213,6 @@ function MessageRow({
         {files.length > 0 && <MessageFiles files={files} mine />}
         {message.erased && <Erased />}
         <MentionText text={text} mentions={message.mentions} />
-        <Translation message={message} />
         <Time at={message.createdAt} spoken={message.spoken} state="check" />
       </MyRow>
     ) : (
@@ -239,7 +237,6 @@ function MessageRow({
             <MentionText text={text} mentions={message.mentions} />
           </span>
         )}
-        <Translation message={message} />
         {files.length > 0 && (
           <div className={text ? 'mt-2' : undefined}>
             <MessageFiles files={files} mine={false} />

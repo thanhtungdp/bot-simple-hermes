@@ -20,7 +20,6 @@ import { retryRun } from './operations/retry-run'
 import { reviewFiles } from './operations/review-files'
 import { setSkill } from './operations/set-skill'
 import { stopRun } from './operations/stop-run'
-import { translate } from './operations/translate'
 import { updateAgent } from './operations/update-agent'
 import { getUsage, listUsage } from './operations/usage'
 import { voiceClose } from './operations/voice-close'
@@ -67,7 +66,6 @@ export const agentOperations = [
   getVoice,
   setVoice,
   setUpVoice,
-  translate,
   voiceStatus,
   voiceHear,
   voiceSpeak,

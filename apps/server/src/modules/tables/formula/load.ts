@@ -35,6 +35,19 @@ async function closureOf(
   return known
 }
 
+/** Mọi cột mà các công thức này đụng tới, đi qua cả công thức khác. */
+function usedBy(known: ReadonlyMap<string, StoredField>, node: Node) {
+  const used = new Map<string, StoredField>()
+  const visit = (id: string) => {
+    const field = known.get(id)
+    if (!field || used.has(id)) return
+    used.set(id, field)
+    if (field.node) fieldsIn(field.node).forEach(visit)
+  }
+  fieldsIn(node).forEach(visit)
+  return [...used.values()].map(({ id, tableId }) => ({ id, tableId }))
+}
+
 function compileWith(known: ReadonlyMap<string, StoredField>) {
   const running = new Set<string>()
   const resolve = (id: string): StoredField | undefined => {
@@ -61,10 +74,12 @@ function compileWith(known: ReadonlyMap<string, StoredField>) {
 export async function attachFormulas(tx: Tx, read: ReadFields, fields: StoredField[]) {
   const roots = fields.flatMap(({ node }) => node ?? [])
   if (roots.length === 0) return fields
-  const { resolve } = compileWith(await closureOf(tx, read, fields, roots))
+  const known = await closureOf(tx, read, fields, roots)
+  const { resolve } = compileWith(known)
   for (const field of fields) {
     if (!field.node) continue
     resolve(field.id)
+    field.uses = usedBy(known, field.node)
     field.formula = {
       text: '',
       result: field.compiled?.result ?? 'text',
@@ -75,13 +90,20 @@ export async function attachFormulas(tx: Tx, read: ReadFields, fields: StoredFie
   return fields
 }
 
-/** Kiểm tra một công thức sắp lưu. `selfId` là cột đang sửa, để không cho đi vòng tròn. */
+type Used = Pick<StoredField, 'id' | 'tableId'>
+interface Checking {
+  /** Cột đang sửa, để không cho đi vòng tròn. */
+  selfId?: string | undefined
+  canUse?: (field: Used) => boolean
+}
+
+/** Kiểm tra một công thức sắp lưu. */
 export async function checkFormula(
   tx: Tx,
   read: ReadFields,
   fields: readonly StoredField[],
   node: Node,
-  selfId?: string,
+  { selfId, canUse = () => true }: Checking = {},
 ): Promise<Compiled> {
   const known = await closureOf(tx, read, fields, [node])
   const seen = new Set<string>()
@@ -93,6 +115,9 @@ export async function checkFormula(
     if (next) fieldsIn(next).forEach(visit)
   }
   fieldsIn(node).forEach(visit)
+  if (!usedBy(known, node).every(canUse)) {
+    throw new FormulaError('Công thức dùng một cột bạn không được xem')
+  }
   return compile(node, compileWith(known).resolve)
 }
 
@@ -101,7 +126,7 @@ export async function scopeOf(
   tx: Tx,
   read: ReadFields,
   table: { id: string; fields: readonly StoredField[] },
-  canSee: (baseId: string) => boolean = () => true,
+  canSee: (table: { id: string; baseId: string }) => boolean = () => true,
 ): Promise<Scope> {
   const { fields } = table
   const incoming = await tx
@@ -122,7 +147,7 @@ export async function scopeOf(
     .from(dataTables)
     .where(and(inArray(dataTables.id, [...new Set(ids)]), isNull(dataTables.deletedAt)))
     .orderBy(asc(dataTables.id))
-  const tables = new Map(rows.filter(({ baseId }) => canSee(baseId)).map((row) => [row.id, row]))
+  const tables = new Map(rows.filter(canSee).map((row) => [row.id, row]))
   const theirs = await read(tx, { tableIds: [...tables.keys()] })
   const fieldsFor = (tableId: string) => theirs.filter((field) => field.tableId === tableId)
 

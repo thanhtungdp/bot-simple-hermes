@@ -21,6 +21,9 @@ export const KEY_TYPES = ['text', 'phone', 'number', 'date', 'auto']
 /** Cột dùng để biết dòng nào đã có. */
 export function keyOf(table: LoadedTable, ref: string): StoredField {
   const key = findField(table.fields, ref)
+  if (key.locked) {
+    throw new AppError('forbidden', `Bạn chỉ được xem cột ${key.name} nên không dùng làm khóa được`)
+  }
   if (KEY_TYPES.includes(key.type)) return key
   throw new AppError('bad_request', 'Cột khóa phải là chữ, số, ngày, điện thoại hoặc số tự tăng')
 }

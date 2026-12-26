@@ -4,8 +4,8 @@ import {
   foldText,
   formatDate,
   formatNumber,
-  isComputed,
   isFileType,
+  isFixed,
   MAX_CELL_LENGTH,
 } from '@simple/contracts/table-values'
 import type { RecordWrite } from './api'
@@ -196,7 +196,7 @@ export interface ImportRow {
 export function importRows(
   rows: readonly SheetRow[],
   header: number,
-  fields: ReadonlyMap<number, Pick<Field, 'id' | 'type'>>,
+  fields: ReadonlyMap<number, Pick<Field, 'id' | 'type'> & { locked?: boolean }>,
   keyId?: string,
 ): ImportRow[] {
   const body = rows.slice(header + 1)
@@ -205,7 +205,7 @@ export function importRows(
       (type === 'number' || type === 'money') && usesDot(body, index) ? index : [],
     ),
   )
-  const used = [...fields].filter(([, { id, type }]) => !isComputed(type) || id === keyId)
+  const used = [...fields].filter(([, field]) => !isFixed(field) || field.id === keyId)
   return body.flatMap((row, offset) => {
     const cells: ImportRow['fields'] = {}
     for (const [index, { id }] of used) {
