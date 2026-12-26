@@ -22,7 +22,7 @@ import { FilterButton } from './filter-sheet'
 import { inLane, Lanes } from './lanes'
 import { inMonth, MonthBar } from './month-bar'
 import { RecordList } from './record-list'
-import { useData, useOpenRows, useTable } from './use-data'
+import { useData, useLastView, useOpenRows, useTable } from './use-data'
 import { ViewPills } from './view-pills'
 
 const TYPING_MS = 250
@@ -69,7 +69,7 @@ export function TableScreen() {
 function Opened({ table }: { table: Table }) {
   const { t } = useLocale()
   const styles = useStyles()
-  const [viewId, setViewId] = useState<string>()
+  const viewId = useLastView((views) => views[table.id])
   const [typed, setTyped] = useState('')
   const view = table.views.find(({ id }) => id === viewId) ?? table.views[0]
   if (!view) {
@@ -88,7 +88,7 @@ function Opened({ table }: { table: Table }) {
       view={view}
       typed={typed}
       onType={setTyped}
-      onView={setViewId}
+      onView={(id) => useLastView.setState({ [table.id]: id })}
     />
   )
 }

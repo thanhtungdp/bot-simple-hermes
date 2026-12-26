@@ -56,3 +56,32 @@ export function putIn(blocks: Blocks, row: TableRecord, sorts: readonly Sort[], 
     else if (start + rows.length >= count) rows.push(row)
   })
 }
+
+const MAX_BLOCKS = 40
+
+/** Giữ các khối gần chỗ đang xem nhất, bỏ bớt khối ở xa. */
+export function keepNear(blocks: Map<number, TableRecord[]>, middle: number) {
+  if (blocks.size <= MAX_BLOCKS) return
+  const farthest = [...blocks.keys()].sort((a, b) => Math.abs(b - middle) - Math.abs(a - middle))
+  for (const block of farthest.slice(0, blocks.size - MAX_BLOCKS)) blocks.delete(block)
+}
+
+/** Thay các dòng đang giữ bằng bản mới của chúng. */
+export function swapIn(blocks: Map<number, TableRecord[]>, rows: readonly TableRecord[]) {
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  for (const [key, block] of blocks) {
+    if (!block.some(({ id }) => byId.has(id))) continue
+    blocks.set(
+      key,
+      block.map((row) => byId.get(row.id) ?? row),
+    )
+  }
+}
+
+/** Máy chủ nhận nhiều nhất chừng này dòng mỗi lần ghi. */
+const WRITE_BATCH = 500
+
+export const batches = <T>(items: readonly T[]): T[][] =>
+  Array.from({ length: Math.ceil(items.length / WRITE_BATCH) }, (_, i) =>
+    items.slice(i * WRITE_BATCH, (i + 1) * WRITE_BATCH),
+  )

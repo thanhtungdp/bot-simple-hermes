@@ -1,47 +1,16 @@
-import type {
-  CellInput,
-  CellValue,
-  Condition,
-  Filter,
-  RecordSummary,
-  Sort,
-  TableRecord,
-} from '@simple/contracts'
+import type { CellInput, RecordSummary, TableRecord } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 import type { DataApi, RecordWrite } from './api'
-import { BLOCK, putIn, takeOut } from './row-blocks'
+import { reuse } from './reuse'
+import { BLOCK, batches, keepNear, putIn, swapIn, takeOut } from './row-blocks'
+import { RowMemory } from './row-memory'
+import { type Cells, inputs, merged, type RowsQuery, type RowsState } from './row-types'
+import type { RowShelf } from './shelf'
 import { localToday, toInput } from './values'
 
-const MAX_BLOCKS = 40
 const AT_ONCE = 3
-/** Máy chủ nhận nhiều nhất chừng này dòng mỗi lần ghi. */
-const WRITE_BATCH = 500
 /** Bảng lớn thì tổng đếm được dùng chung trong vài giây, nên hỏi lại sớm cũng chỉ ra số cũ. */
 const BIG = 50_000
-
-export interface RowsQuery {
-  filter: Filter
-  /** Điều kiện luôn phải đúng, ví dụ chỉ một cột của Kanban. */
-  also?: Condition[]
-  sorts: Sort[]
-  search: string
-  /** Các cột cần tính tổng ở chân bảng. */
-  measures: string[]
-}
-export interface RowsState {
-  /** `null` là chưa biết. */
-  count: number | null
-  sums: Record<string, number | null>
-  /** Tăng mỗi khi có dòng mới tải về hoặc vừa đổi. */
-  version: number
-  /** Tăng mỗi khi đổi bộ lọc, cách sắp xếp hoặc chữ tìm: thứ tự dòng cũ không còn đúng. */
-  round: number
-  /** Đang có lần ghi chưa xong. */
-  saving: number
-  canUndo: boolean
-  failed: boolean
-}
-export type Cells = Record<string, CellValue>
 
 /**
  * Các dòng của một bảng đang mở. Màn hình báo đang xem từ đâu tới đâu, phần này tải đúng chỗ đó.
@@ -64,6 +33,7 @@ export class TableRows {
     measures: [],
   }
   private blocks = new Map<number, TableRecord[]>()
+  private readonly memory: RowMemory
   private stale = new Set<number>()
   private loading = new Set<number>()
   /** Đổi bộ lọc là sang lượt mới, kết quả của lượt cũ về trễ thì bỏ. */
@@ -75,37 +45,92 @@ export class TableRows {
   private pending = new Map<string, Cells>()
   private tail: Promise<unknown> = Promise.resolve()
   private undos: (() => Promise<void>)[] = []
-  private timers: { rows?: ReturnType<typeof setTimeout>; sums?: ReturnType<typeof setTimeout> } =
-    {}
+  private timers: {
+    rows?: ReturnType<typeof setTimeout>
+    sums?: ReturnType<typeof setTimeout>
+  } = {}
   private closed = false
 
   constructor(
     readonly tableId: string,
     private readonly api: DataApi,
     private readonly report: (error: unknown) => void,
-  ) {}
+    /** Nơi cất phần đầu danh sách xuống máy. Không có thì chỉ nhớ trong lúc app đang chạy. */
+    shelf?: RowShelf,
+  ) {
+    this.memory = new RowMemory(shelf)
+  }
 
   open(query: RowsQuery, estimate?: number) {
+    this.keep()
     this.closed = false
     this.query = query
+    const kept = this.memory.recall(this.key)
     this.round += 1
     this.blocks.clear()
     this.stale.clear()
     this.loading.clear()
     this.shown = [0, BLOCK - 1]
+    if (kept) this.putHead(kept.head)
     this.store.setState(({ version }) => ({
-      count: this.isPlain && estimate !== undefined ? estimate : null,
-      sums: {},
+      count: kept?.count ?? (this.isPlain && estimate !== undefined ? estimate : null),
+      sums: kept?.sums ?? {},
       version: version + 1,
       round: this.round,
       failed: false,
     }))
     void this.loadSums()
     this.pump()
+    if (!kept) void this.takeDown()
+  }
+
+  private get key() {
+    const { filter, also, sorts, search } = this.query
+    return JSON.stringify([filter, also ?? [], sorts, search])
+  }
+
+  /** Dòng cũ hiện trước cho khỏi trống, bản mới về thì thay vào. */
+  private putHead(rows: readonly TableRecord[]) {
+    if (rows.length === 0) return
+    this.blocks.set(
+      0,
+      rows.map((row) => this.withPending(row)),
+    )
+    if (!this.loading.has(0)) this.stale.add(0)
+  }
+
+  private keep() {
+    const head = this.blocks.get(0)
+    const { count, sums } = this.store.getState()
+    if (head && count !== null) this.memory.keep(this.key, { head, count, sums })
+  }
+
+  /** Lấy bản cất trên máy. Máy chủ trả lời trước thì thôi. */
+  private async takeDown() {
+    const { round, key } = this
+    const found = await this.memory.takeDown(key)
+    if (!found || round !== this.round || this.closed || this.blocks.has(0)) return
+    this.putHead(found.rows)
+    this.store.setState(({ version, count }) => ({
+      version: version + 1,
+      count: count ?? found.count,
+    }))
+  }
+
+  /** Chữ tìm thì gõ mỗi lần một khác, cất lại chỉ tốn chỗ. */
+  private saveLater() {
+    if (this.query.search) return
+    this.memory.saveLater(this.key, () => {
+      const { count } = this.store.getState()
+      return { rows: this.blocks.get(0) ?? [], count: count ?? 0 }
+    })
   }
 
   close() {
+    this.keep()
     this.closed = true
+    // Bảng đã đóng chỉ giữ phần đầu, để mở nhiều bảng lớn cũng không tốn bộ nhớ.
+    for (const block of this.blocks.keys()) if (block > 0) this.blocks.delete(block)
     clearTimeout(this.timers.rows)
     clearTimeout(this.timers.sums)
     // Quên hẹn giờ đã hủy, nếu không thì mở lại sẽ không bao giờ hẹn tiếp.
@@ -174,11 +199,11 @@ export class TableRows {
         this.stale.add(block)
         return this.pump()
       }
-      this.blocks.set(
-        block,
-        items.map((row) => this.withPending(row)),
-      )
-      this.trim()
+      const fresh = items.map((row) => this.withPending(row))
+      const before = this.blocks.get(block)
+      const rows = reuse(before, fresh)
+      this.blocks.set(block, rows)
+      keepNear(this.blocks, (this.shown[0] + this.shown[1]) / 2 / BLOCK)
       // Khối cuối cho biết luôn số dòng, không đợi lần đếm riêng để danh sách khỏi thiếu hay thừa.
       const isLast = items.length < BLOCK && (items.length > 0 || block === 0)
       this.store.setState(({ version, count }) => ({
@@ -186,6 +211,7 @@ export class TableRows {
         failed: false,
         count: isLast ? block * BLOCK + items.length : count,
       }))
+      if (block === 0) this.saveLater()
     } catch (error) {
       if (round !== this.round || this.closed) return
       // Không tự thử lại liên tục khi mất mạng. Cuộn hoặc nối lại được thì tải tiếp.
@@ -201,15 +227,6 @@ export class TableRows {
   private withPending(row: TableRecord): TableRecord {
     const cells = this.pending.get(row.id)
     return cells ? merged(row, cells) : row
-  }
-
-  private trim() {
-    if (this.blocks.size <= MAX_BLOCKS) return
-    const middle = (this.shown[0] + this.shown[1]) / 2 / BLOCK
-    const farthest = [...this.blocks.keys()].sort(
-      (a, b) => Math.abs(b - middle) - Math.abs(a - middle),
-    )
-    for (const block of farthest.slice(0, this.blocks.size - MAX_BLOCKS)) this.blocks.delete(block)
   }
 
   private async loadSums() {
@@ -296,15 +313,7 @@ export class TableRows {
   }
 
   private replace(rows: readonly TableRecord[]) {
-    const byId = new Map(rows.map((row) => [row.id, row]))
-    for (const [key, block] of this.blocks) {
-      if (block.some(({ id }) => byId.has(id))) {
-        this.blocks.set(
-          key,
-          block.map((row) => byId.get(row.id) ?? row),
-        )
-      }
-    }
+    swapIn(this.blocks, rows)
     this.store.setState(({ version }) => ({ version: version + 1 }))
   }
 
@@ -398,8 +407,7 @@ export class TableRows {
     const updated: string[] = []
     const created: string[] = []
     try {
-      for (let i = 0; i < edits.length; i += WRITE_BATCH) {
-        const part = edits.slice(i, i + WRITE_BATCH)
+      for (const part of batches(edits)) {
         const { items } = await this.send(() => this.api.updateRecords(this.tableId, [...part]))
         updated.push(...items.map(({ id }) => id))
         this.replace(items)
@@ -411,8 +419,8 @@ export class TableRows {
         const keys = Object.keys(edits[0]?.fields ?? {})
         this.remember(async () => {
           await this.removeAll(created)
-          for (let i = 0; i < before.length; i += WRITE_BATCH) {
-            const records = before.slice(i, i + WRITE_BATCH).map((row) => ({
+          for (const part of batches(before)) {
+            const records = part.map((row) => ({
               id: row.id,
               fields: Object.fromEntries(keys.map((key) => [key, toInput(row.fields[key])])),
             }))
@@ -428,8 +436,7 @@ export class TableRows {
 
   private async create(records: readonly RecordWrite['fields'][]): Promise<string[]> {
     const ids: string[] = []
-    for (let i = 0; i < records.length; i += WRITE_BATCH) {
-      const part = records.slice(i, i + WRITE_BATCH)
+    for (const part of batches(records)) {
       const { items } = await this.send(() => this.api.createRecords(this.tableId, [...part]))
       ids.push(...items.map(({ id }) => id))
       if (this.isPlain) this.append(items)
@@ -463,8 +470,7 @@ export class TableRows {
   }
 
   private async removeAll(ids: readonly string[]) {
-    for (let i = 0; i < ids.length; i += WRITE_BATCH) {
-      const part = ids.slice(i, i + WRITE_BATCH)
+    for (const part of batches(ids)) {
       await this.send(() => this.api.deleteRecords(this.tableId, [...part]))
     }
     this.refresh()
@@ -478,8 +484,7 @@ export class TableRows {
       return false
     }
     this.remember(async () => {
-      for (let i = 0; i < ids.length; i += WRITE_BATCH) {
-        const part = ids.slice(i, i + WRITE_BATCH)
+      for (const part of batches(ids)) {
         await this.send(() => this.api.restoreRecords(this.tableId, [...part]))
       }
       this.refresh()
@@ -487,12 +492,3 @@ export class TableRows {
     return true
   }
 }
-
-const merged = (row: TableRecord, cells: Cells): TableRecord => {
-  const fields = { ...row.fields, ...cells }
-  for (const [key, value] of Object.entries(fields)) if (value === null) delete fields[key]
-  return { ...row, fields }
-}
-
-const inputs = (cells: Cells) =>
-  Object.fromEntries(Object.entries(cells).map(([key, value]) => [key, toInput(value)]))

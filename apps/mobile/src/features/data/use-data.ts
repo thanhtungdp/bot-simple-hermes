@@ -10,7 +10,7 @@ import {
 } from '@simple/chat-core'
 import type { Table } from '@simple/contracts'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { useStore } from 'zustand'
+import { create, useStore } from 'zustand'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
@@ -48,6 +48,9 @@ export function useTable(id: string): Table | null | undefined {
   return table
 }
 
+/** Cách xem đang chọn ở từng bảng, để ra ngoài rồi vào lại vẫn đúng chỗ. */
+export const useLastView = create<Record<string, string>>(() => ({}))
+
 const shelves = new WeakMap<DataStore, Map<string, TableRows>>()
 
 /**
@@ -62,7 +65,12 @@ export function useTableRows(tableId: string): TableRows {
     shelves.set(store, shelf)
     const known =
       shelf.get(tableId) ??
-      new TableRows(tableId, dataApi, (error) => toast(describeError(t, error)))
+      new TableRows(
+        tableId,
+        dataApi,
+        (error) => toast(describeError(t, error)),
+        store.shelfOf(tableId),
+      )
     shelf.set(tableId, known)
     return known
   }, [store, tableId, t])

@@ -15,12 +15,24 @@ const WAIT_MS = 500
 export const inLane = (field: string, lane: string): Condition[] =>
   lane === NO_LANE ? [{ field, op: 'empty' }] : [{ field, op: 'isAny', value: [lane] }]
 
+/** Số đếm lần trước, để đổi cách xem rồi quay lại thì các cột hiện ngay. */
+const lastCounts = new Map<string, Record<string, number>>()
+const MAX_COUNTS = 30
+const keepCounts = (key: string, counts: Record<string, number>) => {
+  lastCounts.delete(key)
+  lastCounts.set(key, counts)
+  const [oldest] = lastCounts.keys()
+  if (lastCounts.size > MAX_COUNTS && oldest !== undefined) lastCounts.delete(oldest)
+  return counts
+}
+
 /** Số dòng ở từng nhóm, theo bộ lọc đang dùng. */
 function useCounts(table: Table, by: Field, { filter, search }: RowsQuery) {
-  const [counts, setCounts] = useState<Record<string, number>>()
+  const scope = JSON.stringify({ filter, search: search || undefined })
+  const key = `${table.id} ${by.id} ${scope}`
+  const [counts, setCounts] = useState(() => lastCounts.get(key))
   const [round, setRound] = useState(0)
   useTableChanges(table, () => setRound((now) => now + 1))
-  const scope = JSON.stringify({ filter, search: search || undefined })
   useEffect(() => {
     let current = true
     const load = () =>
@@ -34,7 +46,12 @@ function useCounts(table: Table, by: Field, { filter, search }: RowsQuery) {
         .then(
           ({ groups }) =>
             current &&
-            setCounts(Object.fromEntries(groups.map(({ key, count }) => [key ?? NO_LANE, count]))),
+            setCounts(
+              keepCounts(
+                key,
+                Object.fromEntries(groups.map((group) => [group.key ?? NO_LANE, group.count])),
+              ),
+            ),
           () => {},
         )
     const timer = setTimeout(load, round ? WAIT_MS : 0)
@@ -42,7 +59,7 @@ function useCounts(table: Table, by: Field, { filter, search }: RowsQuery) {
       current = false
       clearTimeout(timer)
     }
-  }, [table.id, by.id, scope, round])
+  }, [table.id, by.id, scope, key, round])
   return counts
 }
 

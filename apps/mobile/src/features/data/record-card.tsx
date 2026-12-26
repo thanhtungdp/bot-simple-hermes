@@ -1,5 +1,5 @@
 import { cellText, filesOf, isOverdue, type TableRows } from '@simple/chat-core'
-import type { Field, Table } from '@simple/contracts'
+import type { Field } from '@simple/contracts'
 import { formatDate, kindOf } from '@simple/contracts/table-values'
 import { Image } from 'expo-image'
 import { memo } from 'react'
@@ -27,6 +27,9 @@ const useStyles = makeStyles((look) => ({
     backgroundColor: look.surface,
     justifyContent: 'center',
   },
+  /** Cao gần bằng thẻ thật, để dữ liệu về thì danh sách không nhảy. */
+  waiting: { minHeight: 94, gap: 12, padding: 14 },
+  bar: { height: 12, borderRadius: 6, backgroundColor: look.secondary },
   cover: { width: '100%', aspectRatio: 16 / 10, backgroundColor: look.secondary },
   body: { flexDirection: 'row', gap: 12, padding: 14 },
   words: { flex: 1, gap: 7 },
@@ -45,7 +48,8 @@ const isBare = (field: Field, shown: readonly Field[]) => {
 
 /** Một dòng của bảng. Tự nghe đúng dòng của mình nên người khác sửa thì chỉ thẻ đó vẽ lại. */
 export const RecordCard = memo(function RecordCard(props: {
-  table: Table
+  /** Mọi cột của bảng, cột đầu là tên dòng. */
+  all: readonly Field[]
   rows: TableRows
   index: number
   fields: readonly Field[]
@@ -58,7 +62,7 @@ export const RecordCard = memo(function RecordCard(props: {
   const { t, locale } = useLocale()
   const nameOf = useNameOf()
   const styles = useStyles()
-  const { table, rows, index, fields, gallery, dayBy, onOpen } = props
+  const { all, rows, index, fields, gallery, dayBy, onOpen } = props
   const record = useStore(rows.store, () => rows.rowAt(index))
   const day = dayBy && record ? String(record.fields[dayBy]) : undefined
   const before = useStore(rows.store, () =>
@@ -67,11 +71,14 @@ export const RecordCard = memo(function RecordCard(props: {
   if (!record) {
     return (
       <View style={styles.wrap}>
-        <View style={styles.card} />
+        <View style={[styles.card, styles.waiting]}>
+          <View style={[styles.bar, { width: '45%' }]} />
+          <View style={[styles.bar, { width: '80%' }]} />
+        </View>
       </View>
     )
   }
-  const [primary] = table.fields
+  const [primary] = all
   const title = primary && cellText(primary, record.fields[primary.id], nameOf, locale)
   const pictures = fields.filter(({ type }) => type === 'image' || type === 'images')
   const cover = pictures.flatMap(({ id }) => filesOf(record.fields[id])).find(isPicture)
@@ -114,7 +121,7 @@ export const RecordCard = memo(function RecordCard(props: {
                       short
                       field={field}
                       value={record.fields[field.id]}
-                      overdue={isOverdue(field, record, table.fields)}
+                      overdue={isOverdue(field, record, all)}
                     />
                   </View>
                 ))}

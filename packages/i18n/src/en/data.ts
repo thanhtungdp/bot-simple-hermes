@@ -36,6 +36,7 @@ export const data: Record<keyof typeof vi, string> = {
   'data.rowDeleted': 'Row moved to trash',
   'data.rowsDeleted': '{count} rows moved to trash',
   'data.rowsPicked': '{count} rows selected',
+  'data.scrub': 'Drag to jump',
   'data.count': '{count} rows',
   'data.overdue': ', overdue',
   'data.hiddenRow': 'Not shared',
