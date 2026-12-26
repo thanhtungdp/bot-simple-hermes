@@ -31,6 +31,7 @@ export const RecordCard = memo(function RecordCard(props: {
   return (
     <Link
       to={to}
+      data-record={record.id}
       draggable={Boolean(onDragStart)}
       onDragStart={onDragStart}
       className={cx(

@@ -5,10 +5,10 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { useChat } from '../../../app/chat-provider'
 import { useLocale } from '../../../app/locale'
 import { useMe } from '../../../app/session'
-import { ConfirmDialog } from '../../settings/confirm-dialog'
 import { DataToolsLine } from '../../settings/data-tools'
 import { PersonChip } from '../person-chip'
 import { useDataStore } from '../use-data'
+import { DeleteDialog } from './delete-dialog'
 import { NameSection } from './name-section'
 import { Panel } from './panel'
 
@@ -111,9 +111,10 @@ export function BasePanel(props: { base: Base; onClose: () => void; onDeleted: (
       <NameSection
         key={base.name}
         label={t('data.baseName')}
-        name={base.name}
-        onSave={async (name) => {
-          await dataApi.updateBase(base.id, name)
+        item={base}
+        fallback="folder"
+        onSave={async (change) => {
+          await dataApi.updateBase(base.id, change)
           await store.refreshBases()
         }}
       />
@@ -122,16 +123,9 @@ export function BasePanel(props: { base: Base; onClose: () => void; onDeleted: (
         {t('data.deleteBase')}
       </Button>
       {deleting && (
-        <ConfirmDialog
-          title={`${t('data.deleteBase')}: ${base.name}`}
-          body={t('data.trashHint')}
-          action={t('data.deleteBase')}
-          danger
-          onConfirm={async () => {
-            await dataApi.deleteBase(base.id)
-            await store.refreshBases()
-            props.onDeleted()
-          }}
+        <DeleteDialog
+          item={{ kind: 'base', id: base.id, name: base.name }}
+          onDeleted={props.onDeleted}
           onClose={() => setDeleting(false)}
         />
       )}

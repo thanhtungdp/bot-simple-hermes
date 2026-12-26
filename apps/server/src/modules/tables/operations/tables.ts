@@ -1,4 +1,4 @@
-import { Id, MAX_FIELDS, NewField, OK, Ok, Table } from '@simple/contracts'
+import { Id, Look, MAX_FIELDS, NewField, OK, Ok, Table } from '@simple/contracts'
 import { dataTables } from '@simple/db'
 import { and, eq, isNotNull } from 'drizzle-orm'
 import { z } from 'zod'
@@ -19,6 +19,7 @@ export const createTable = defineOperation({
   input: z.object({
     baseId: Id,
     name: Name,
+    look: Look.optional(),
     fields: z
       .array(NewField)
       .min(1)
@@ -46,19 +47,27 @@ export const createTable = defineOperation({
 
 export const updateTable = defineOperation({
   name: 'tables.update',
-  summary: 'Đổi tên hoặc vị trí của bảng',
+  summary: 'Đổi tên, icon hoặc vị trí của bảng',
   kind: 'mutation',
-  input: z.object({ id: Id, name: Name.optional(), position: z.number().int().min(0).optional() }),
+  input: z.object({
+    id: Id,
+    name: Name.optional(),
+    look: Look.nullable().optional(),
+    position: z.number().int().min(0).optional(),
+  }),
   output: Table,
   permission: 'data.build',
   http: { method: 'PATCH', path: '/v1/tables/:id' },
   mcp: { expose: true },
   emits: ['table.changed'],
-  handler: async (ctx, { id, name, position }) => {
+  handler: async (ctx, { id, name, look, position }) => {
     const { baseId } = await loadTable(ctx.tx, ctx.principal, id, { need: 'edit' })
     if (name) {
       await assertTableName(ctx.tx, baseId, name, id)
       await ctx.tx.update(dataTables).set({ name }).where(eq(dataTables.id, id))
+    }
+    if (look !== undefined) {
+      await ctx.tx.update(dataTables).set({ look }).where(eq(dataTables.id, id))
     }
     if (position !== undefined) {
       const order = (await findTables(ctx.tx, [baseId])).map((table) => table.id)

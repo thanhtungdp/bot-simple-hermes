@@ -11,10 +11,13 @@ export interface HoldAction {
   danger?: boolean
 }
 
+/** Một thứ trên màn hình, hoặc một điểm như chỗ con trỏ chuột. */
+export type MenuAnchor = Pick<Element, 'getBoundingClientRect'> | null
+
 export interface HoldMenuProps {
   label: string
   /** Thứ đang được giữ. Bảng mở ra ngay cạnh nó. */
-  anchor: Element | null
+  anchor: MenuAnchor
   /** Canh theo mép trái hay mép phải của thứ đang được giữ. */
   align?: 'start' | 'end'
   /** Phía mở bảng khi dùng chuột. */
@@ -113,7 +116,7 @@ function BarButton({ icon, label, onClick, danger }: HoldAction) {
 }
 
 /** Hàng cảm xúc nằm ngay trên thứ đang giữ, không bao giờ ra ngoài màn hình. */
-function pillPlace(anchor: Element | null, align: 'start' | 'end') {
+function pillPlace(anchor: MenuAnchor, align: 'start' | 'end') {
   const box = anchor?.getBoundingClientRect()
   const top = Math.max(EDGE, (box?.top ?? innerHeight / 2) - PILL_HEIGHT - EDGE)
   const furthest = innerWidth - PILL_WIDTH - EDGE

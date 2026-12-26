@@ -14,6 +14,9 @@ import { at, createdAt, id } from './columns'
 import { permissionGroups } from './permissions'
 import { users } from './users'
 
+/** Icon và màu. Trống thì app tự chọn theo tên. */
+const look = () => jsonb('look').$type<{ icon: string; color: string }>()
+
 /**
  * Phần mô tả của mục Dữ liệu. Dòng của người dùng không nằm ở đây: mỗi bảng là một bảng thật trong
  * khu `data`, do module `tables` tạo và sửa.
@@ -21,6 +24,7 @@ import { users } from './users'
 export const dataBases = pgTable('data_bases', {
   id: id(),
   name: text('name').notNull(),
+  look: look(),
   createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
   createdAt: createdAt(),
   deletedAt: at('deleted_at'),
@@ -68,6 +72,7 @@ export const dataTables = pgTable(
     id: id(),
     baseId: baseId(),
     name: text('name').notNull(),
+    look: look(),
     position: integer('position').notNull(),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),

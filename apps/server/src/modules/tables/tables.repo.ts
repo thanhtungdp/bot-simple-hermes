@@ -1,4 +1,12 @@
-import type { DataLevel, Field, FieldType, NewChoice, NewField, View } from '@simple/contracts'
+import type {
+  DataLevel,
+  Field,
+  FieldType,
+  Look,
+  NewChoice,
+  NewField,
+  View,
+} from '@simple/contracts'
 import { CHOICE_COLORS, type ChoiceColor, foldText, MAX_FIELDS } from '@simple/contracts'
 import { dataFields, dataTables, dataViews, type FieldOptions, type Tx, uuidv7 } from '@simple/db'
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
@@ -198,16 +206,28 @@ export async function insertView(
 export async function insertTable(
   tx: Tx,
   principal: Principal,
-  values: { baseId: string; name: string; viewName: string; fields: readonly NewField[] },
+  values: {
+    baseId: string
+    name: string
+    look?: Look | undefined
+    viewName: string
+    fields: readonly NewField[]
+  },
 ): Promise<string> {
-  const { baseId, name, fields, viewName } = values
+  const { baseId, name, look, fields, viewName } = values
   const [last] = await tx
     .select({ position: max(dataTables.position) })
     .from(dataTables)
     .where(eq(dataTables.baseId, baseId))
   const [row] = await tx
     .insert(dataTables)
-    .values({ baseId, name, position: (last?.position ?? -1) + 1, createdBy: principal.userId })
+    .values({
+      baseId,
+      name,
+      look,
+      position: (last?.position ?? -1) + 1,
+      createdBy: principal.userId,
+    })
     .returning({ id: dataTables.id })
   if (!row) throw new Error('Không tạo được bảng')
   await createStore(tx, row.id)

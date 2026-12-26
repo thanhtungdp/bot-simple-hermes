@@ -1,9 +1,13 @@
+import type { Look } from '@simple/contracts'
 import { IconButton } from '@simple/ui-web'
 import type { ReactNode } from 'react'
 import { useLocale } from '../../app/locale'
+import { LookIcon } from './look-icon'
+import { setSidebarOpen, useSidebarOpen } from './sidebar-store'
 
 export function MainHeader(props: {
   title: string
+  look?: Look
   above?: string
   /** Chỉ có trên màn hình hẹp, nơi danh sách bảng nằm ở trang riêng. */
   onBack: (() => void) | undefined
@@ -11,6 +15,7 @@ export function MainHeader(props: {
   children?: ReactNode
 }) {
   const { t } = useLocale()
+  const open = useSidebarOpen()
   return (
     <header className="flex shrink-0 items-center gap-2 px-5 pt-3 pb-2">
       {props.onBack && (
@@ -20,6 +25,19 @@ export function MainHeader(props: {
           onClick={props.onBack}
           className="-ml-3 text-muted"
         />
+      )}
+      {!props.onBack && !open && (
+        <IconButton
+          icon="barLeft"
+          label={t('data.showSidebar')}
+          onClick={() => setSidebarOpen(true)}
+          className="-ml-3 text-muted"
+        />
+      )}
+      {props.look && (
+        <span className="max-sm:hidden">
+          <LookIcon look={props.look} />
+        </span>
       )}
       <div className="min-w-0 flex-1">
         {props.above && <p className="truncate text-[13px] text-muted">{props.above}</p>}

@@ -24,6 +24,7 @@ export const farm: Template = {
   name: 'Sản xuất nông sản|Farm produce',
   description:
     'Quản lý vùng trồng, lô sản xuất, nhật ký, thu hoạch và đơn hàng|Plots, batches, field diary, harvests and orders',
+  look: { icon: 'leaf', color: 'green' },
   tables: [
     {
       name: PLOT,

@@ -1,4 +1,4 @@
-import type { Base, Table } from '@simple/contracts'
+import type { Base, Look, Table } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import type { Principal } from '../../kernel/principal'
 import type { BaseRow } from './access'
@@ -17,9 +17,10 @@ export async function describeBases(
     tx,
     tables.map(({ id }) => id),
   )
-  return bases.map(({ id, name, level }) => ({
+  return bases.map(({ id, name, look, level }) => ({
     id,
     name,
+    look: look as Look | null,
     level,
     tables: tables
       .filter(({ baseId }) => baseId === id)
@@ -27,6 +28,7 @@ export async function describeBases(
         id: table.id,
         baseId: id,
         name: table.name,
+        look: table.look as Look | null,
         position: table.position,
         count: counts.get(table.id) ?? 0,
       })),
@@ -40,6 +42,7 @@ export async function describeTable(tx: Tx, principal: Principal, id: string): P
     id,
     baseId: table.baseId,
     name: table.name,
+    look: table.look as Look | null,
     position: table.position,
     count: counts.get(id) ?? 0,
     level: table.level,

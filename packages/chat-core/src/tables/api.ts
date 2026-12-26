@@ -6,6 +6,7 @@ import type {
   Conversation,
   Field,
   FieldType,
+  Look,
   NewChoice,
   NewField,
   RecordChange,
@@ -41,7 +42,8 @@ export interface FieldChange {
 export const dataApi = {
   bases: () => request<List<Base>>('GET', '/v1/bases'),
   createBase: (name: string) => request<Base>('POST', '/v1/bases', { name }),
-  updateBase: (id: string, name: string) => request<Base>('PATCH', `/v1/bases/${id}`, { name }),
+  updateBase: (id: string, change: { name?: string; look?: Look | null }) =>
+    request<Base>('PATCH', `/v1/bases/${id}`, change),
   deleteBase: (id: string) => request('DELETE', `/v1/bases/${id}`),
   baseAccess: (id: string) => request<BaseSharing>('GET', `/v1/bases/${id}/access`),
   setBaseAccess: (id: string, access: Partial<BaseAccess>) =>
@@ -50,7 +52,7 @@ export const dataApi = {
   table: (id: string) => request<Table>('GET', `/v1/tables/${id}`),
   createTable: (baseId: string, body: { name: string; fields?: NewField[]; viewName: string }) =>
     request<Table>('POST', `/v1/bases/${baseId}/tables`, body),
-  updateTable: (id: string, change: { name?: string; position?: number }) =>
+  updateTable: (id: string, change: { name?: string; look?: Look | null; position?: number }) =>
     request<Table>('PATCH', `/v1/tables/${id}`, change),
   deleteTable: (id: string) => request('DELETE', `/v1/tables/${id}`),
 

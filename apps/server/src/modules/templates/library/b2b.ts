@@ -23,6 +23,7 @@ export const b2b: Template = {
   name: 'Dịch vụ B2B|B2B services',
   description:
     'Theo dõi công ty, cơ hội, hợp đồng và các lần thu tiền|Track companies, deals, contracts and payments',
+  look: { icon: 'briefcase', color: 'blue' },
   tables: [
     {
       name: 'Công ty|Companies',

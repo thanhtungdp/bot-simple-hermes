@@ -1,4 +1,4 @@
-import type { FieldType, Filter, Sort, ViewType } from '@simple/contracts'
+import type { FieldType, Filter, Look, Sort, ViewType } from '@simple/contracts'
 
 /** Mỗi chữ viết cả hai thứ tiếng: `Khách hàng|Customers`. Không có dấu gạch thì dùng chung. */
 export type Words = string
@@ -37,6 +37,7 @@ export interface Template {
   id: string
   name: Words
   description: Words
+  look: Look
   tables: TemplateTable[]
 }
 

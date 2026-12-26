@@ -39,6 +39,56 @@ export const CHOICE_COLORS = [
 ] as const
 export type ChoiceColor = (typeof CHOICE_COLORS)[number]
 
+/** Icon đặt được cho bộ dữ liệu và bảng. Hình nằm trong bộ icon của brand, cùng tên. */
+export const LOOK_ICONS = [
+  'table',
+  'folder',
+  'briefcase',
+  'users',
+  'user',
+  'idCard',
+  'hands',
+  'building',
+  'shop',
+  'cart',
+  'bag',
+  'box',
+  'garage',
+  'truck',
+  'bill',
+  'wallet',
+  'money',
+  'chart',
+  'factory',
+  'tools',
+  'layers',
+  'scale',
+  'leaf',
+  'water',
+  'sun',
+  'bread',
+  'chef',
+  'recipe',
+  'checklist',
+  'calendar',
+  'target',
+  'flag',
+  'megaphone',
+  'phone',
+  'mail',
+  'map',
+  'home',
+  'health',
+  'bulb',
+  'rocket',
+  'bolt',
+  'medal',
+  'gift',
+  'star',
+  'heart',
+] as const
+export type LookIcon = (typeof LOOK_ICONS)[number]
+
 /** Bỏ dấu và chữ hoa, để so tên cột, tên lựa chọn mà không phải gõ đúng từng dấu. */
 export const foldText = (text: string) =>
   text

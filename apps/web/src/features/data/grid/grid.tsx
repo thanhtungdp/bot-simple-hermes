@@ -1,6 +1,6 @@
 import type { TableRows } from '@simple/chat-core'
 import type { Table, ViewConfig } from '@simple/contracts'
-import { Button, Icon, toast } from '@simple/ui-web'
+import { Button, type HoldAction, Icon, toast } from '@simple/ui-web'
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useStore } from 'zustand'
@@ -12,6 +12,7 @@ import { GridHeader, type HeaderActions } from './grid-header'
 import { GridRow, type LeaveKey, type RowActions } from './grid-row'
 import { boxOf, moved, type Selection, single } from './selection'
 import { useClipboard } from './use-clipboard'
+import { useGridMenu } from './use-grid-menu'
 import { useWindow } from './use-window'
 
 export interface GridProps {
@@ -22,6 +23,7 @@ export interface GridProps {
   openedId: string | undefined
   onOpen: (id: string) => void
   onAddRow: () => void
+  actionsOf: (id: string, extra: HoldAction[]) => HoldAction[]
   header: HeaderActions
 }
 
@@ -148,7 +150,8 @@ export function Grid(props: GridProps) {
     }
   }
 
-  const onPointerDown = (event: PointerEvent) => {
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+    area.onPointerDown(event)
     if (event.button !== 0) return
     const target = event.target as Element
     if (target.closest('input')) return
@@ -163,7 +166,8 @@ export function Grid(props: GridProps) {
     if (again && field && (isPicked(field) || field.type === 'check')) return startEditing('open')
     select(single(cell.row, cell.col))
   }
-  const onPointerMove = (event: PointerEvent) => {
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    area.onPointerMove(event)
     if (event.buttons !== 1 || !selection || editing || event.pointerType === 'touch') return
     const cell = cellAt(event.target)
     if (!cell || (cell.row === selection.focus.row && cell.col === selection.focus.col)) return
@@ -186,6 +190,15 @@ export function Grid(props: GridProps) {
       toast(t('data.rowsDeleted', { count: ids.length }))
     }
   }
+  const { area, menu } = useGridMenu({
+    rows,
+    fields: columns.fields,
+    selection,
+    editable,
+    onSelect: select,
+    onRemovePicked: () => void removePicked(),
+    actionsOf: props.actionsOf,
+  })
   const lines: number[] = []
   for (let row = range.from; row <= Math.min(range.to, count - 1); row += 1) lines.push(row)
   return (
@@ -201,6 +214,9 @@ export function Grid(props: GridProps) {
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
+        onPointerUp={area.onPointerUp}
+        onPointerCancel={area.onPointerCancel}
+        onContextMenu={area.onContextMenu}
         onDoubleClick={(event) => cellAt(event.target) && startEditing('open')}
         onClick={(event) => {
           const button = (event.target as Element).closest<HTMLElement>('[data-open]')
@@ -264,6 +280,7 @@ export function Grid(props: GridProps) {
         </div>
         <GridFooter columns={columns} left={range.left} right={range.right} state={state} />
       </div>
+      {menu}
       {picked > 1 && editable && (
         <div className="absolute inset-x-0 bottom-16 z-30 mx-auto flex w-fit animate-pop items-center gap-2 rounded-full border border-line bg-surface py-1 pr-1 pl-5 shadow-pop">
           <span className="font-semibold">{t('data.rowsPicked', { count: picked })}</span>

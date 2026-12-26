@@ -97,6 +97,21 @@ describe('khung bảng', () => {
     expect(after.rows).toHaveLength(0)
   })
 
+  it('đặt, đổi và bỏ icon của bộ dữ liệu và bảng', async () => {
+    const look = { icon: 'cart', color: 'blue' }
+    const base = await shop.ok('PATCH', `/v1/bases/${shop.base.id}`, { look })
+    expect(base).toMatchObject({ name: shop.base.name, look })
+    const url = `/v1/tables/${shop.orders.id}`
+    expect(await shop.ok('PATCH', url, { look })).toMatchObject({ look })
+    const listed = (await shop.ok('GET', '/v1/bases')).items.find(
+      ({ id }: { id: string }) => id === shop.base.id,
+    )
+    expect(listed.tables.find(({ id }: { id: string }) => id === shop.orders.id).look).toEqual(look)
+    expect((await shop.ok('PATCH', url, { look: null })).look).toBeNull()
+    const wrong = await h.call(token, 'PATCH', url, { look: { icon: 'la', color: 'blue' } })
+    expect(wrong.status).toBe(400)
+  })
+
   it('xóa và khôi phục bảng, quá 30 ngày thì mất hẳn', async () => {
     const table = await shop.ok('POST', `/v1/bases/${shop.base.id}/tables`, { name: 'Tạm' })
     await shop.ok('DELETE', `/v1/tables/${table.id}`)
