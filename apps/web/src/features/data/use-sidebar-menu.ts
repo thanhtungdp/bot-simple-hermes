@@ -11,7 +11,9 @@ export interface SidebarActions {
   /** Tạo bảng mới từ file Excel, CSV. */
   onImport: (baseId: string) => void
   onBaseSettings: (baseId: string) => void
+  onBaseShare: (baseId: string) => void
   onTableSettings: (tableId: string) => void
+  onTableShare: (tableId: string) => void
   onDelete: (item: Doomed) => void
 }
 
@@ -39,6 +41,7 @@ export function useSidebarMenu(on: SidebarActions) {
     const edits: HoldAction[] = [
       { icon: 'plus', label: t('data.addTable'), onClick: () => on.onNewTable(id) },
       { icon: 'upload', label: t('data.importTable'), onClick: () => on.onImport(id) },
+      { icon: 'users', label: t('data.share'), onClick: () => on.onBaseShare(id) },
       { icon: 'tune', label: t('data.settings'), onClick: () => on.onBaseSettings(id) },
     ]
     const doom: HoldAction = {
@@ -73,6 +76,7 @@ export function useSidebarMenu(on: SidebarActions) {
       { icon: 'openTab', label: t('data.openTab'), onClick: () => openTab(path) },
     ]
     if (canBuild && isBuildable(base)) {
+      actions.push({ icon: 'users', label: t('data.share'), onClick: () => on.onTableShare(id) })
       actions.push({
         icon: 'tune',
         label: t('data.tableSettings'),

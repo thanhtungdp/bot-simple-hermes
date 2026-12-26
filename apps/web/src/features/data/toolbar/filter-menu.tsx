@@ -12,12 +12,14 @@ export function FilterMenu(props: Omit<FilterRowsProps, 'empty'>) {
       align="end"
       className="w-[min(640px,calc(100vw-24px))] p-4"
       trigger={
-        <ToolButton icon="filter" count={props.filter.conditions.filter(isComplete).length}>
-          {t('data.filter')}
-        </ToolButton>
+        <ToolButton
+          icon="filter"
+          count={props.filter.conditions.filter(isComplete).length}
+          label={t('data.filter')}
+        />
       }
     >
-      {() => <FilterRows {...props} empty={t('data.noFilter')} />}
+      {() => <FilterRows {...props} viewed empty={t('data.noFilter')} />}
     </PopupButton>
   )
 }

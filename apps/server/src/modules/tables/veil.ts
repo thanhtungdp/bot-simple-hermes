@@ -85,6 +85,16 @@ export async function veilOf(tx: Tx, userId: string, grants: readonly Grant[]): 
     best(levelsAt(tableId, baseId).map(({ level }) => level))
 
   const tables = new Map<string, Reached>()
+  // Nhóm chỉ được cấp vài bảng thì bảng nào không được nhắc tới cũng phải biết là bị che.
+  const narrow = grants.flatMap(({ baseId, level }) => (level === 'none' ? [baseId] : []))
+  const theirs =
+    narrow.length > 0
+      ? await tx
+          .select({ id: dataTables.id, baseId: dataTables.baseId })
+          .from(dataTables)
+          .innerJoin(dataBases, eq(dataBases.id, dataTables.baseId))
+          .where(and(foreign, inArray(dataTables.baseId, narrow)))
+      : []
   const fields = new Map<string, 'none' | 'read'>()
   const bases = new Set<string>()
   for (const { rule, baseId } of tableRules) {
@@ -93,6 +103,10 @@ export async function veilOf(tx: Tx, userId: string, grants: readonly Grant[]): 
     if (RANK[level] < RANK[best((grantsOf.get(baseId) ?? []).map((grant) => grant.level))]) {
       bases.add(baseId)
     }
+  }
+  for (const { id, baseId } of theirs) {
+    tables.set(id, levelAt(id, baseId))
+    if (best((grantsOf.get(baseId) ?? []).map(({ level }) => level)) === 'none') bases.add(baseId)
   }
   const held = new Map(
     fieldRules.map(({ rule }) => [`${rule.fieldId} ${rule.groupId}`, rule.level]),

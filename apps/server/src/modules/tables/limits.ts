@@ -1,6 +1,6 @@
 import type { GroupLimits } from '@simple/contracts'
-import { dataFieldRules, dataTableRules, type Tx } from '@simple/db'
-import { and, eq, inArray } from 'drizzle-orm'
+import { dataBaseGroups, dataFieldRules, dataTableRules, dataTables, type Tx } from '@simple/db'
+import { and, eq, inArray, ne, notInArray } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
 import { findFields, findTables } from './tables.repo'
 
@@ -45,4 +45,25 @@ export async function saveLimits(
       .insert(dataFieldRules)
       .values([...held].map(([fieldId, level]) => ({ fieldId, groupId, level })))
   }
+}
+
+/** Bỏ phần được mở riêng của nhóm không còn vào bộ, để lần sau chia sẻ một bảng không mở lại bảng cũ. */
+export async function dropStrayRules(tx: Tx, baseId: string) {
+  const tables = tx
+    .select({ id: dataTables.id })
+    .from(dataTables)
+    .where(eq(dataTables.baseId, baseId))
+  const groups = tx
+    .select({ id: dataBaseGroups.groupId })
+    .from(dataBaseGroups)
+    .where(eq(dataBaseGroups.baseId, baseId))
+  await tx
+    .delete(dataTableRules)
+    .where(
+      and(
+        inArray(dataTableRules.tableId, tables),
+        ne(dataTableRules.level, 'none'),
+        notInArray(dataTableRules.groupId, groups),
+      ),
+    )
 }

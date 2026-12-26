@@ -1,6 +1,6 @@
 import type { Account, Role } from '@simple/contracts'
 import { agentUsers, permissionGroupMembers, permissionGroups, users } from '@simple/db'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq, isNull } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { findUsersWith } from '../../platform/permissions'
@@ -18,7 +18,12 @@ export async function findAccounts(ctx: OperationContext, id?: string): Promise<
     .select({ userId: permissionGroupMembers.userId, groupId: permissionGroups.id })
     .from(permissionGroupMembers)
     .innerJoin(permissionGroups, eq(permissionGroups.id, permissionGroupMembers.groupId))
-    .where(id ? eq(permissionGroupMembers.userId, id) : undefined)
+    .where(
+      and(
+        isNull(permissionGroups.personId),
+        id ? eq(permissionGroupMembers.userId, id) : undefined,
+      ),
+    )
     .orderBy(asc(permissionGroups.name))
   const grants = await tx
     .select()

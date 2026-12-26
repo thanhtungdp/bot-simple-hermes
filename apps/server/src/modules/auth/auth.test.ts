@@ -1,9 +1,9 @@
 import type { AddressInfo } from 'node:net'
 import type { LiveMessage } from '@simple/contracts'
-import { pushSubscriptions, users } from '@simple/db'
-import { sql } from 'drizzle-orm'
+import { pushSubscriptions } from '@simple/db'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import WebSocket from 'ws'
+import { clearUsers } from '../../../test/clear-users'
 import { createHarness, type Harness } from '../../../test/harness'
 import { createBrowser } from '../../../test/push-receiver'
 import { createSetupLink } from './one-time-links'
@@ -16,7 +16,7 @@ let h: Harness
 let cookie: string
 beforeAll(async () => {
   h = await createHarness()
-  await h.services.db.execute(sql`truncate ${users} cascade`)
+  await clearUsers(h.services.db)
 })
 afterAll(() => h.close())
 

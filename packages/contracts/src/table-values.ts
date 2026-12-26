@@ -28,6 +28,9 @@ export const maxFilesOf = (type: FieldType) => (type === 'image' ? 1 : MAX_CELL_
 /** Cột ảnh chỉ nhận ảnh mà trình duyệt hiện được. */
 export const IMAGE_MIME = /^image\/(png|jpeg|gif|webp|avif|bmp)$/
 
+/** Trong bộ lọc cột người: chính người đang xem, nên một cách xem dùng được cho cả đội. */
+export const VIEWER = 'me'
+
 export const VIEW_TYPES = ['grid', 'kanban', 'gallery', 'calendar'] as const
 export type ViewType = (typeof VIEW_TYPES)[number]
 

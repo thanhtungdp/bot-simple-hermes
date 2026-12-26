@@ -11,12 +11,14 @@ import { createField, deleteField, restoreField, updateField } from './operation
 import { checkFormulaOp, listFormulaColumns } from './operations/formulas'
 import { setLabels } from './operations/labels'
 import { getTable, listBases } from './operations/read'
+import { setViewAudience, shareBase } from './operations/share'
 import { createTable, deleteTable, restoreTable, updateTable } from './operations/tables'
 import { listTrash } from './operations/trash'
 import { createView, deleteView, updateView } from './operations/views'
 
 export { levelIn, reachableBases, readersAmong, requireBase } from './access'
 export { announce } from './announce'
+export { viewsFor } from './audience'
 export {
   ARRAY_TYPES,
   columnOf,
@@ -35,7 +37,6 @@ export {
   findField,
   findFields,
   findTables,
-  findViews,
   insertField,
   insertTable,
   insertView,
@@ -68,6 +69,8 @@ export const tableOperations = [
   setBaseAccess,
   setRowRules,
   setGroupLimits,
+  shareBase,
+  setViewAudience,
   getTable,
   createTable,
   updateTable,

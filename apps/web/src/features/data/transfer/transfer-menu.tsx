@@ -34,7 +34,7 @@ export function TransferMenu(props: {
       label={label}
       align="end"
       className="w-64"
-      trigger={<ToolButton icon="download">{label}</ToolButton>}
+      trigger={<ToolButton bare icon="download" label={label} />}
     >
       {(close) => {
         const act = (run: () => void) => () => {

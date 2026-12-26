@@ -1,5 +1,5 @@
 import type { Account, Agent, Me, PermissionGroup } from '@simple/contracts'
-import { agentServers, agents, permissionGroups } from '@simple/db'
+import { agentServers, agents, permissionGroupMembers, permissionGroups } from '@simple/db'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { createHarness, type Harness } from '../../../test/harness'
@@ -168,4 +168,25 @@ it('chọn nhiều người vào nhóm một lần, không đụng được ngư
     userIds: [],
   })
   expect(all.status).toBe(400)
+})
+
+it('nhóm riêng của một người, do chia sẻ dữ liệu tạo ra, không hiện và không mất khi đổi nhóm', async () => {
+  const { db } = h.services
+  const [solo] = await db
+    .insert(permissionGroups)
+    .values({ name: `person:${mai.user.id}`, permissions: [], personId: mai.user.id })
+    .returning()
+  const groupId = solo?.id ?? ''
+  await db.insert(permissionGroupMembers).values({ groupId, userId: mai.user.id })
+  expect((await groups()).map(({ id }) => id)).not.toContain(groupId)
+
+  const { body } = await create(owner, [])
+  const { body: account } = await assign(owner, mai, [body.id])
+  expect((account as Account).groupIds).toEqual([body.id])
+  const held = await db
+    .select()
+    .from(permissionGroupMembers)
+    .where(eq(permissionGroupMembers.userId, mai.user.id))
+  expect(held.map((row) => row.groupId)).toContain(groupId)
+  expect((await assign(owner, mai, [groupId])).status).toBe(404)
 })

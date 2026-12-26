@@ -7,6 +7,7 @@ import {
   kindOf,
   readAuto,
   type Sort,
+  VIEWER,
 } from '@simple/contracts'
 import { type SQL, sql } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
@@ -26,6 +27,8 @@ export interface FilterContext {
   fields: readonly StoredField[]
   directory: Directory
   today: string
+  /** Người đang xem, để hiểu điều kiện "là chính họ". Việc nền thì trống. */
+  viewer?: string | null
   /** Có cột bị che với người gọi, nên ô tìm phải bỏ qua chữ của những cột đó. */
   veiled?: boolean
 }
@@ -87,6 +90,7 @@ function dateRange(op: FilterOp, column: SQL, { today, fields }: FilterContext):
   }
 }
 
+const NOBODY = '00000000-0000-0000-0000-000000000000'
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** Lọc theo dòng được liên kết, nhận mã dòng. Cột file chỉ xét có hay không. */
@@ -133,6 +137,7 @@ function condition(input: Condition, context: FilterContext): SQL {
   }
 
   const values = raw.map((item) => {
+    if (field.type === 'person' && item === VIEWER) return context.viewer ?? NOBODY
     const reading = readValue(field, item, context.directory)
     if ('problem' in reading) throw new AppError('bad_request', `${field.name}: ${reading.problem}`)
     return reading.value

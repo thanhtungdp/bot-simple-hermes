@@ -56,9 +56,11 @@ export function DisplayMenu(props: {
       align="end"
       className="w-80 px-4 py-3"
       trigger={
-        <ToolButton icon="eye" count={others.filter(({ id }) => hidden.includes(id)).length}>
-          {t('data.display')}
-        </ToolButton>
+        <ToolButton
+          icon="eye"
+          count={others.filter(({ id }) => hidden.includes(id)).length}
+          label={t('data.display')}
+        />
       }
     >
       {() => (

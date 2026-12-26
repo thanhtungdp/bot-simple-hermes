@@ -1,4 +1,4 @@
-import type { DataLevel } from '@simple/contracts'
+import type { DataLevel, GrantLevel } from '@simple/contracts'
 import {
   type Db,
   dataBaseAgents,
@@ -33,7 +33,9 @@ export interface Reach {
   capped?: boolean
 }
 
-const higher = (a: DataLevel | undefined, b: DataLevel): DataLevel => (a === 'edit' ? a : b)
+/** Chỉ được cấp vài bảng thì vẫn vào được bộ, còn từng bảng theo `veil`. */
+const higher = (a: DataLevel | undefined, b: GrantLevel): DataLevel =>
+  a === 'edit' || b === 'edit' ? 'edit' : 'read'
 const WHOLE = { level: 'edit', partial: false, narrowed: false, veil: NO_VEIL } as const
 
 async function levelsOfUser(tx: Tx, userId: string, bases: readonly BaseRow[]) {

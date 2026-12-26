@@ -29,6 +29,7 @@ import type {
   RecordSummaryQuery,
   RelatedGroup,
   RowRule,
+  Share,
   Table,
   TableLabels,
   TableRecord,
@@ -61,6 +62,9 @@ export interface FieldChange {
   acceptLoss?: boolean
 }
 
+/** Ai thấy một cách xem. */
+export type ViewAudience = Pick<View, 'limited' | 'groupIds' | 'userIds'>
+
 export const dataApi = {
   bases: () => request<List<Base>>('GET', '/v1/bases'),
   createBase: (name: string) => request<Base>('POST', '/v1/bases', { name }),
@@ -70,6 +74,8 @@ export const dataApi = {
   baseAccess: (id: string) => request<BaseSharing>('GET', `/v1/bases/${id}/access`),
   setBaseAccess: (id: string, access: Partial<BaseAccess>) =>
     request<BaseSharing>('PATCH', `/v1/bases/${id}/access`, access),
+  /** Chia sẻ cả bộ hoặc một bảng cho một nhóm hay một người. */
+  share: (id: string, body: Share) => request<BaseSharing>('POST', `/v1/bases/${id}/share`, body),
   setRowRules: (id: string, groupId: string, rules: readonly RowRule[]) =>
     request<BaseSharing>('PATCH', `/v1/bases/${id}/groups/${groupId}/rules`, { rules }),
   setGroupLimits: (id: string, groupId: string, limits: GroupLimits) =>
@@ -118,6 +124,8 @@ export const dataApi = {
   ) => request<View>('POST', `/v1/tables/${tableId}/views`, view),
   updateView: (id: string, change: { name?: string; config?: Partial<ViewConfig> }) =>
     request<View>('PATCH', `/v1/views/${id}`, change),
+  setAudience: (id: string, audience: ViewAudience) =>
+    request<View>('PATCH', `/v1/views/${id}/audience`, audience),
   deleteView: (id: string) => request('DELETE', `/v1/views/${id}`),
 
   automations: (tableId: string) =>

@@ -10,7 +10,7 @@ import {
   typingText,
 } from '@simple/chat-core'
 import type { Condition, Field, Filter, FilterOp } from '@simple/contracts'
-import { MAX_CONDITIONS } from '@simple/contracts/table-values'
+import { MAX_CONDITIONS, VIEWER } from '@simple/contracts/table-values'
 import { Button, cx, IconButton, PopupButton, Select } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -22,9 +22,10 @@ const listOf = (value: Condition['value']) =>
   (Array.isArray(value) ? value : value === undefined ? [] : [value]).map(String)
 
 /** Chọn một hoặc nhiều mục: lựa chọn, người hoặc dòng ở bảng khác. */
-function ManyValues({ field, value, onChange }: ValueProps) {
+function ManyValues({ field, value, viewed, onChange }: ValueProps) {
   const { t } = useLocale()
-  const people = usePeopleItems()
+  const everyone = usePeopleItems()
+  const people = viewed ? [{ id: VIEWER, label: t('data.viewer') }, ...everyone] : everyone
   const { items: linked, search } = useLinkSearch(field.type === 'link' ? field.linkTableId : null)
   const [names, setNames] = useState<Record<string, string>>({})
   const ids = listOf(value)
@@ -73,10 +74,11 @@ function ManyValues({ field, value, onChange }: ValueProps) {
 interface ValueProps {
   field: Field
   value: Condition['value']
+  viewed: boolean
   onChange: (value: Condition['value']) => void
 }
 
-function TypedValue({ field, value, onChange }: ValueProps) {
+function TypedValue({ field, value, onChange }: Omit<ValueProps, 'viewed'>) {
   const { t, locale } = useLocale()
   const [text, setText] = useState(() => typingText(field, value as string, locale))
   const read = readTyped(field, text)
@@ -127,11 +129,14 @@ export interface FilterRowsProps {
   onChange: (filter: Filter) => void
   /** Dòng chữ khi chưa có điều kiện nào. */
   empty: string
+  /** Có người đang mở ra xem, nên lọc được theo "chính người đang xem". Tự động hóa thì không. */
+  viewed?: boolean
 }
 
 /** Các điều kiện lọc, dùng cho nút Lọc và cho tự động hóa. */
-export function FilterRows({ fields, filter, onChange, empty }: FilterRowsProps) {
+export function FilterRows(props: FilterRowsProps) {
   const { t } = useLocale()
+  const { fields, filter, onChange, empty, viewed = false } = props
   const { conditions, match } = filter
   const put = (next: Condition[]) => onChange({ match, conditions: next })
   const replace = (index: number, next: Condition) =>
@@ -189,6 +194,7 @@ export function FilterRows({ fields, filter, onChange, empty }: FilterRowsProps)
               <Value
                 field={shownAs(field)}
                 value={condition.value}
+                viewed={viewed}
                 onChange={(value) => replace(index, { ...condition, value })}
               />
             )}

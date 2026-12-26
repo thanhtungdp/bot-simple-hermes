@@ -19,7 +19,7 @@ export function MainHeader(props: {
   const { t } = useLocale()
   const open = useSidebarOpen()
   return (
-    <header className="flex shrink-0 items-center gap-2 px-5 pt-3 pb-2 max-[599px]:gap-1 max-[599px]:px-3 max-[599px]:pt-2 max-[599px]:pb-1">
+    <header className="flex shrink-0 items-center gap-2 px-5 pt-2 pb-1 max-[599px]:gap-1 max-[599px]:px-3">
       {props.onBack && (
         <IconButton
           icon="back"
@@ -43,10 +43,12 @@ export function MainHeader(props: {
       )}
       <div className="min-w-0 flex-1">
         {props.above && (
-          <p className="truncate text-[13px] text-muted max-[599px]:hidden">{props.above}</p>
+          <p className="truncate text-[13px] text-muted leading-4 max-[599px]:hidden">
+            {props.above}
+          </p>
         )}
-        <div className="flex items-center gap-1">
-          <h1 className="truncate text-2xl font-bold max-[599px]:text-xl">{props.title}</h1>
+        <div className="flex h-8 items-center gap-1">
+          <h1 className="truncate text-xl font-bold">{props.title}</h1>
           {props.mark}
           {props.onSettings && (
             <IconButton

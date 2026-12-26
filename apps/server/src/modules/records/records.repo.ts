@@ -14,7 +14,6 @@ import {
   type Directory,
   displayValue,
   findField,
-  findViews,
   type LoadedTable,
   loadDirectory,
   loadTable,
@@ -23,6 +22,7 @@ import {
   type StoredValue,
   slotOf,
   storeOf,
+  viewsFor,
 } from '../tables'
 import { filesInCells } from './cell-files'
 import { type FilterContext, orderOf, whereOf, wordsOf } from './filters'
@@ -43,7 +43,9 @@ export const contextFor = async (
   tx: Tx,
   table: LoadedTable,
   today = localToday(),
+  viewer: string | null = null,
 ): Promise<FilterContext> => ({
+  viewer,
   fields: table.fields,
   directory: await loadDirectory(tx),
   today,
@@ -70,9 +72,9 @@ export async function resolveScope(
   input: Pick<RecordQuery, 'tableId' | 'viewId' | 'filter' | 'also' | 'sorts' | 'search' | 'today'>,
 ) {
   const table = await loadTable(tx, principal, input.tableId)
-  const context = await contextFor(tx, table, input.today)
+  const context = await contextFor(tx, table, input.today, principal.userId)
   const saved = input.viewId
-    ? (await findViews(tx, table.id)).find(({ id }) => id === input.viewId)
+    ? (await viewsFor(tx, principal, table)).find(({ id }) => id === input.viewId)
     : undefined
   if (input.viewId && !saved) throw new AppError('not_found', 'Không tìm thấy cách xem')
   // Cách xem có thể còn nhắc tới cột đã xóa.

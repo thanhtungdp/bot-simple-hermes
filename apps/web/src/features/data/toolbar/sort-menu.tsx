@@ -22,11 +22,7 @@ export function SortMenu(props: {
       label={t('data.sort')}
       align="end"
       className="w-[min(440px,calc(100vw-24px))] p-4"
-      trigger={
-        <ToolButton icon="sort" count={sorts.length}>
-          {t('data.sort')}
-        </ToolButton>
-      }
+      trigger={<ToolButton icon="sort" count={sorts.length} label={t('data.sort')} />}
     >
       {() => (
         <div className="flex flex-col gap-3">

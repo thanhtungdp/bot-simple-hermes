@@ -49,7 +49,8 @@ export const dataBaseGroups = pgTable(
     groupId: uuid('group_id')
       .notNull()
       .references(() => permissionGroups.id, { onDelete: 'cascade' }),
-    level: level(),
+    /** `none` là chỉ thấy những bảng được cấp riêng trong `data_table_rules`. */
+    level: text('level', { enum: ['none', 'read', 'edit'] }).notNull(),
   },
   (t) => [
     primaryKey({ columns: [t.baseId, t.groupId] }),
@@ -198,9 +199,28 @@ export const dataViews = pgTable(
     type: text('type').notNull(),
     config: jsonb('config').notNull(),
     position: integer('position').notNull(),
+    /** Chỉ những nhóm trong `data_view_groups` thấy. Tách riêng để xóa nhóm không làm nó mở ra cho tất cả. */
+    limited: boolean('limited').notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [index('data_views_table_idx').on(t.tableId)],
+)
+
+/** Những nhóm được thấy một cách xem đang giới hạn. */
+export const dataViewGroups = pgTable(
+  'data_view_groups',
+  {
+    viewId: uuid('view_id')
+      .notNull()
+      .references(() => dataViews.id, { onDelete: 'cascade' }),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => permissionGroups.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.viewId, t.groupId] }),
+    index('data_view_groups_group_idx').on(t.groupId),
+  ],
 )
 
 /** Các ô trên trang tổng quan của một bộ dữ liệu. */

@@ -1,6 +1,6 @@
 import { cellText, linksOf, NOT_READABLE, readTyped, typingText } from '@simple/chat-core'
 import type { Condition, Field, LinkedRecord } from '@simple/contracts'
-import { formatDate } from '@simple/contracts/table-values'
+import { formatDate, VIEWER } from '@simple/contracts/table-values'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../state/locale'
 import { Button } from '../../ui/button'
@@ -29,7 +29,9 @@ function ManyValues({ field, value, onChange }: ValueProps) {
   const rows = ids.map((id) => linked.find((item) => item.id === id) ?? { id, title: '…' })
   const names = field.type === 'link' ? linksOf(rows).map(({ title }) => title ?? '…') : []
   const labels =
-    field.type === 'link' ? names : ids.map((id) => cellText(field, id, nameOf, locale))
+    field.type === 'link'
+      ? names
+      : ids.map((id) => (id === VIEWER ? t('data.viewer') : cellText(field, id, nameOf, locale)))
   const close = () => setOpen(false)
   return (
     <>
@@ -50,6 +52,7 @@ function ManyValues({ field, value, onChange }: ValueProps) {
         ) : (
           <ValuePick
             field={field}
+            viewed
             selected={ids}
             onPick={(id) =>
               onChange(ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id])
