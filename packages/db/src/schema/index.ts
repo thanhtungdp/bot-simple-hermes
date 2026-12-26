@@ -1,4 +1,5 @@
 export * from './agents'
+export * from './automations'
 export * from './board'
 export * from './bot-tokens'
 export * from './chat'

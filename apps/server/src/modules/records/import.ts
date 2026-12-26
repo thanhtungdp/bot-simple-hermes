@@ -44,9 +44,10 @@ function readKeys(
 /** Ghi một phần của file. Ô không đọc được thì bỏ qua và báo lại, các ô khác vẫn vào. */
 export async function importRecords(
   ctx: OperationContext,
-  target: Target,
+  given: Target,
   { keyField, records }: { keyField?: string; records: readonly RecordFields[] },
 ): Promise<RecordImported> {
+  const target = { ...given, imported: true }
   const key = keyField ? keyOf(target.table, keyField) : undefined
   const rows: Row[] = key
     ? readKeys(target, key, records)

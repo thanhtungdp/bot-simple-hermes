@@ -7,8 +7,10 @@ import { rotateSecret } from './operations/rotate-secret'
 import { testWebhook } from './operations/test-webhook'
 import { updateWebhook } from './operations/update-webhook'
 
-export { queueWebhooks } from './delivery/queue'
+export { queueDelivery, queueWebhooks } from './delivery/queue'
 export { createWebhookSender } from './delivery/worker'
+export { WebhookUrl } from './url'
+export { insertWebhook, newSigningSecret, patchWebhook, removeWebhook } from './webhooks.repo'
 export const webhookOperations = [
   createWebhook,
   listWebhooks,

@@ -1,4 +1,6 @@
 import type {
+  Automation,
+  AutomationRun,
   AutoNumber,
   Base,
   BaseAccess,
@@ -11,6 +13,7 @@ import type {
   FormulaChecked,
   FormulaColumn,
   Look,
+  NewAutomation,
   NewChoice,
   NewField,
   RecordChange,
@@ -101,6 +104,17 @@ export const dataApi = {
   updateView: (id: string, change: { name?: string; config?: Partial<ViewConfig> }) =>
     request<View>('PATCH', `/v1/views/${id}`, change),
   deleteView: (id: string) => request('DELETE', `/v1/views/${id}`),
+
+  automations: (tableId: string) =>
+    request<List<Automation>>('GET', `/v1/tables/${tableId}/automations`),
+  createAutomation: (tableId: string, body: NewAutomation) =>
+    request<Automation>('POST', `/v1/tables/${tableId}/automations`, body),
+  updateAutomation: (id: string, change: Partial<NewAutomation> & { enabled?: boolean }) =>
+    request<Automation>('PATCH', `/v1/automations/${id}`, change),
+  deleteAutomation: (id: string) => request('DELETE', `/v1/automations/${id}`),
+  testAutomation: (id: string) => request('POST', `/v1/automations/${id}/test`, {}),
+  automationRuns: (id: string) =>
+    request<List<AutomationRun>>('GET', `/v1/automations/${id}/runs?limit=20`),
 
   query: ({ tableId, ...body }: RecordQuery) =>
     request<RecordPage>('POST', `/v1/tables/${tableId}/query`, body),

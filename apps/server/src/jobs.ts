@@ -1,4 +1,9 @@
 import { createRunner, queueRuns } from './modules/agents'
+import {
+  createAutomationRunner,
+  queueAutomations,
+  queueDatedAutomations,
+} from './modules/automations'
 import { sendReminders } from './modules/board'
 import { eraseExpired } from './modules/chat'
 import { removeOrphanComments } from './modules/comments'
@@ -26,16 +31,20 @@ export interface Jobs {
   close: () => Promise<void>
 }
 
-const subscribers = [queueWebhooks, queueRuns, queueNotifications]
+const subscribers = [queueWebhooks, queueRuns, queueNotifications, queueAutomations]
 
 /** Toàn bộ việc nền của Worker, tách khỏi phần khởi động để kiểm thử được. */
 export function createJobs(services: Services, log: Logger): Jobs {
   const runner = createRunner(services, log)
   const sendWebhooks = createWebhookSender(services, log)
+  const runAutomations = createAutomationRunner(services, log)
   const sweep = createSweeper(services, log)
   const tune = createTuner(services, log)
   const purge = createPurger(services, log)
   const drain = createLoop(async () => {
+    while ((await dispatchEvents(services.db, subscribers)) > 0);
+    // Tự động hóa sinh ra tin và lượt gửi mới, nên chia sự kiện thêm một lần nữa.
+    await runAutomations()
     while ((await dispatchEvents(services.db, subscribers)) > 0);
     await Promise.all([sendWebhooks(), runner.tick()])
   })
@@ -45,6 +54,7 @@ export function createJobs(services: Services, log: Logger): Jobs {
     push: createPushSender(services, log),
     onTheClock: createLoop(async () => {
       await sendReminders(services.db)
+      await queueDatedAutomations(services.db)
       await eraseExpired(services)
     }),
     tendTables: createLoop(async () => {

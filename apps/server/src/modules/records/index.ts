@@ -14,6 +14,7 @@ import {
   upsertRecordsOp,
 } from './operations/write'
 
+export { matchingRecords } from './matching'
 export { contextFor, readRecord } from './records.repo'
 export { createRecords } from './write'
 export const recordOperations = [

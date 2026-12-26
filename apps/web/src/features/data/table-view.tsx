@@ -7,6 +7,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
+import { AutomationsPanel } from './automations/automations-panel'
 import { Grid } from './grid/grid'
 import type { HeaderActions } from './grid/grid-header'
 import { lookOf } from './look'
@@ -37,7 +38,8 @@ const measuresOf = ({ fields, count }: Table) =>
     .filter(({ formula }) => !formula?.tables.length || count <= MAX_JOINED_SUM)
     .map(({ id }) => id)
 
-type Side = { kind: 'table' } | { kind: 'field'; field: Field | undefined }
+type Side =
+  { kind: 'table' } | { kind: 'automations' } | { kind: 'field'; field: Field | undefined }
 
 export function TableView(props: { table: Table; view: View; onBack: (() => void) | undefined }) {
   const { t } = useLocale()
@@ -146,6 +148,14 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
             })}
             onImport={editable ? () => setImporting(true) : undefined}
           />
+          {builds && (
+            <IconButton
+              icon="bolt"
+              label={t('automation.title')}
+              onClick={() => show({ kind: 'automations' })}
+              className="text-muted"
+            />
+          )}
           {canUndo && (
             <IconButton
               icon="undo"
@@ -231,6 +241,9 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           field={side.field}
           onClose={() => setSide(undefined)}
         />
+      )}
+      {!recordId && side?.kind === 'automations' && (
+        <AutomationsPanel table={table} onClose={() => setSide(undefined)} />
       )}
       {!recordId && side?.kind === 'table' && (
         <TablePanel

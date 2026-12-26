@@ -159,6 +159,7 @@ Version 0.27 works end to end, from install to finished file.
 | **Your brand**                 | Set your organization's name and logo. They appear at sign-in and across the app                    |
 | **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset           |
 | **A token for every bot**      | Post balance changes or new orders to a group, thread or person, the way the Telegram Bot API works |
+| **Automations**                | When a row is added, edited or reaches a date: post in a channel, give a bot work, call a webhook   |
 | **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                          |
 
 </details>
