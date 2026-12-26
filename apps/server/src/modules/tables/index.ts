@@ -8,6 +8,7 @@ import {
   updateBase,
 } from './operations/bases'
 import { createField, deleteField, restoreField, updateField } from './operations/fields'
+import { checkFormulaOp, listFormulaColumns } from './operations/formulas'
 import { getTable, listBases } from './operations/read'
 import { createTable, deleteTable, restoreTable, updateTable } from './operations/tables'
 import { listTrash } from './operations/trash'
@@ -23,6 +24,7 @@ export {
   isTextual,
   type StoredField,
   searchText,
+  slotOf,
   sortKey,
   storeOf,
 } from './columns'
@@ -31,6 +33,7 @@ export {
   findField,
   findFields,
   findViews,
+  insertField,
   insertTable,
   insertView,
   type LoadedTable,
@@ -65,6 +68,8 @@ export const tableOperations = [
   updateField,
   deleteField,
   restoreField,
+  checkFormulaOp,
+  listFormulaColumns,
   createView,
   updateView,
   deleteView,

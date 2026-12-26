@@ -1,4 +1,9 @@
-import type { RecordSummary, RecordSummaryQuery, SummaryRow } from '@simple/contracts'
+import {
+  kindOf,
+  type RecordSummary,
+  type RecordSummaryQuery,
+  type SummaryRow,
+} from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { type SQL, sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
@@ -10,22 +15,25 @@ import { resolveScope } from './records.repo'
 const MAX_GROUPS = 200
 /** Nhiều người cùng mở một bảng lớn thì dùng chung một lần đếm. */
 const FRESH_MS = 2_000
+/** Phép cộng nặng, như công thức đi qua bảng khác, thì nghỉ lâu gấp chừng này lần. */
+const COOL = 5
 const MAX_CACHED = 500
 
 type Raw = { key: string | null; count: string } & Record<string, string | null>
-const recent = new Map<string, { at: number; rows: Raw[] }>()
+const recent = new Map<string, { until: number; rows: Raw[] }>()
 
 async function cached(tx: Tx, statement: SQL): Promise<Raw[]> {
   const { sql: text, params } = new PgDialect().sqlToQuery(statement)
   const key = JSON.stringify([text, params])
   const known = recent.get(key)
-  if (known && Date.now() - known.at < FRESH_MS) return known.rows
+  if (known && Date.now() < known.until) return known.rows
   const started = Date.now()
   const { rows } = await tx.execute<Raw>(statement)
+  const took = Date.now() - started
   // Đếm nhanh thì không cần nhớ, để người vừa sửa thấy số mới ngay.
-  if (Date.now() - started > 50) {
+  if (took > 50) {
     if (recent.size >= MAX_CACHED) recent.clear()
-    recent.set(key, { at: Date.now(), rows })
+    recent.set(key, { until: Date.now() + Math.max(FRESH_MS, took * COOL), rows })
   }
   return rows
 }
@@ -33,7 +41,7 @@ async function cached(tx: Tx, statement: SQL): Promise<Raw[]> {
 const GROUPABLE = ['select', 'person', 'check', 'date']
 
 const groupKey = (field: StoredField, unit: string) =>
-  field.type === 'date'
+  kindOf(field) === 'date'
     ? sql`date_trunc(${sql.raw(`'${unit}'`)}, ${columnOf(field, 't.')})::date`
     : columnOf(field, 't.')
 
@@ -45,7 +53,7 @@ export async function summarize(
   const { table, context, where } = await resolveScope(tx, principal, input)
   const measures = (input.measures ?? []).map(({ field: ref, fn }, index) => {
     const field = findField(table.fields, ref)
-    if (field.type !== 'number' && field.type !== 'money') {
+    if (!['number', 'money'].includes(kindOf(field))) {
       throw new AppError('bad_request', `Cột ${field.name} không phải số nên không tính được`)
     }
     return sql`, ${sql.raw(fn)}(${columnOf(field, 't.')}) as ${sql.raw(`m${index}`)}`
@@ -67,7 +75,7 @@ export async function summarize(
   if (!input.groupBy) return { total, groups: [] }
 
   const field = findField(table.fields, input.groupBy)
-  if (!GROUPABLE.includes(field.type)) {
+  if (!GROUPABLE.includes(kindOf(field))) {
     throw new AppError('bad_request', `Không gom được theo cột ${field.name}`)
   }
   const rows = await cached(
@@ -76,7 +84,7 @@ export async function summarize(
       where ${where} group by 1 order by count desc, key limit ${MAX_GROUPS}`,
   )
   const labelOf = (key: string | null) => {
-    if (field.type === 'check') return key === 'true' ? 'Có' : 'Không'
+    if (kindOf(field) === 'check') return key === 'true' ? 'Có' : 'Không'
     return displayValue(field, key, context.directory)
   }
   return {

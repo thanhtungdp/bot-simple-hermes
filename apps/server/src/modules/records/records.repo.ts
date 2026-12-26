@@ -1,4 +1,10 @@
-import { autoText, type CellValue, type RecordQuery, type TableRecord } from '@simple/contracts'
+import {
+  autoText,
+  type CellValue,
+  kindOf,
+  type RecordQuery,
+  type TableRecord,
+} from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
@@ -14,6 +20,7 @@ import {
   loadTable,
   type StoredField,
   type StoredValue,
+  slotOf,
   storeOf,
 } from '../tables'
 import { filesInCells } from './cell-files'
@@ -69,11 +76,13 @@ export async function resolveScope(
   return { table, context, where, sorts: sorts.map((sort) => ({ desc: false, ...sort })) }
 }
 
-export const columnsOf = (fields: readonly StoredField[]) =>
+export const columnsOf = (fields: readonly StoredField[], prefix = '') =>
   sql.join(
     [
       sql`id, seq, created_at, updated_at`,
-      ...fields.filter(({ column }) => column).map((field) => columnOf(field)),
+      ...fields
+        .filter(slotOf)
+        .map((field) => sql`${columnOf(field, prefix)} as ${sql.identifier(slotOf(field) ?? '')}`),
     ],
     sql`, `,
   )
@@ -101,7 +110,10 @@ function cellOf(
   directory: Directory,
 ): CellValue | undefined {
   if (value === null || value === undefined) return undefined
-  if (field.type === 'number' || field.type === 'money') return Number(value)
+  if (['number', 'money'].includes(kindOf(field))) {
+    const number = Number(value)
+    return Number.isFinite(number) ? number : undefined
+  }
   if (format === 'names' && (field.type === 'select' || field.type === 'person')) {
     return displayValue(field, value, directory)
   }
@@ -136,10 +148,11 @@ export async function toRecords(
     const cells: Record<string, CellValue> = {}
     for (const field of fields) {
       const linked = links.get(field.id)?.get(row.id)
+      const slot = slotOf(field)
       const value = field.auto
         ? autoText(field.auto, Number(row.seq))
-        : field.column
-          ? cellOf(field, row[field.column], format, directory)
+        : slot
+          ? cellOf(field, row[slot], format, directory)
           : linked?.length
             ? linked
             : undefined

@@ -1,5 +1,6 @@
 import { isOverdue } from '@simple/chat-core'
 import type { CellValue, Field, TableRecord } from '@simple/contracts'
+import { kindOf } from '@simple/contracts/table-values'
 import { cx, Icon, Popup } from '@simple/ui-web'
 import { memo, useState } from 'react'
 import { CellPicker, isPicked } from '../cell-picker'
@@ -34,7 +35,8 @@ export interface RowProps {
   actions: RowActions
 }
 
-const isNumeric = ({ type }: Field) => type === 'number' || type === 'money'
+const NUMERIC = ['number', 'money']
+export const isNumeric = (field: Field) => NUMERIC.includes(kindOf(field))
 
 function GridCell({ props, col }: { props: RowProps; col: number }) {
   const { record, columns, active, actions } = props

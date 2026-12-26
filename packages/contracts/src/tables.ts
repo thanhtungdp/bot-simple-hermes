@@ -4,9 +4,11 @@ import { FileInfo } from './files'
 import {
   CHOICE_COLORS,
   FIELD_TYPES,
+  FORMULA_RESULTS,
   LOOK_ICONS,
   MAX_CONDITIONS,
   MAX_FIELDS,
+  MAX_FORMULA,
   MAX_PAGE,
   MAX_RECORDS_PER_CALL,
   VIEW_TYPES,
@@ -47,6 +49,25 @@ export const AutoNumber = z.object({
 })
 export type AutoNumber = z.infer<typeof AutoNumber>
 
+export const Formula = z.object({
+  text: z.string().describe('Công thức viết bằng tên cột hiện giờ'),
+  result: z.enum(FORMULA_RESULTS),
+  tables: z.array(Id).describe('Các bảng khác mà kết quả phụ thuộc vào'),
+  error: z.string().nullable().describe('Vì sao công thức không còn tính được'),
+})
+export type Formula = z.infer<typeof Formula>
+const FormulaText = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_FORMULA)
+  .describe(
+    'Tên cột đặt trong {…}. Cùng dòng: {Số lượng} * {Đơn giá}. Cột của dòng được liên kết: ' +
+      '{Sản phẩm.Giá bán}. Cộng các dòng ở bảng khác đang liên kết tới dòng này: ' +
+      'SUM({Đơn hàng.Giá trị}, {Đơn hàng.Trạng thái} = "Đã giao"). Hàm: SUM, COUNT, AVG, MIN, MAX, ' +
+      'IF, AND, OR, NOT, ROUND, ABS, TODAY, ISBLANK. Nối chữ bằng &',
+  )
+
 export const Field = z.object({
   id: Id,
   tableId: Id,
@@ -58,6 +79,7 @@ export const Field = z.object({
   /** Báo quá hạn, chỉ có ở cột ngày. */
   due: z.boolean(),
   auto: AutoNumber.nullable().describe('Cách viết của cột số tự tăng'),
+  formula: Formula.nullable().describe('Chỉ có ở cột công thức'),
   position: z.number().int().describe('Cột đầu tiên là tên của dòng'),
 })
 export type Field = z.infer<typeof Field>
@@ -69,8 +91,29 @@ export const NewField = z.object({
   linkTableId: Id.optional().describe('Bắt buộc với cột liên kết bảng'),
   due: z.boolean().optional().describe('Cột ngày: báo quá hạn khi việc chưa xong'),
   auto: AutoNumber.optional().describe('Cột số tự tăng, máy tự điền cho cả các dòng đang có'),
+  formula: FormulaText.optional(),
 })
 export type NewField = z.infer<typeof NewField>
+
+export const FormulaCheck = z.object({ tableId: Id, fieldId: Id.optional(), text: FormulaText })
+export const FormulaChecked = z.object({
+  error: z.string().nullable(),
+  result: z.enum(FORMULA_RESULTS).nullable(),
+  samples: z.array(
+    z.object({
+      title: z.string(),
+      value: z.union([z.string(), z.number(), z.boolean(), z.null()]),
+    }),
+  ),
+})
+export type FormulaChecked = z.infer<typeof FormulaChecked>
+export const FormulaColumn = z.object({
+  name: z.string().describe('Viết trong {…}'),
+  type: z.enum(FIELD_TYPES),
+  table: z.string().nullable().describe('Tên đường đi sang bảng khác, trống là cột của bảng này'),
+  many: z.boolean().describe('Nối tới nhiều dòng nên phải nằm trong SUM, COUNT…'),
+})
+export type FormulaColumn = z.infer<typeof FormulaColumn>
 
 export const FILTER_OPS = [
   'is',

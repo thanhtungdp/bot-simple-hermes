@@ -35,10 +35,28 @@ describe('bộ dữ liệu mẫu', () => {
           format: 'names',
         })
         expect(rows).toHaveLength(source?.rows.length ?? -1)
+        for (const field of table.fields) expect(field.formula?.error ?? null).toBeNull()
         expect(JSON.stringify([table, rows])).not.toMatch(/\|(?!")|✓/)
       }
     },
   )
+
+  it('cột công thức tính ngay trên ví dụ: đại lý còn nợ bao nhiêu', async () => {
+    const base = (await ok('POST', '/v1/data-templates/trade/apply', { locale: 'vi' })) as Base
+    const { items } = await ok('POST', `/v1/tables/${base.tables[0]?.id}/query`, {
+      format: 'names',
+    })
+    const cells = items.map(({ fields }: { fields: Record<string, unknown> }) => [
+      fields['Đã mua'],
+      fields['Còn nợ'],
+      fields['Vượt hạn mức'],
+    ])
+    expect(cells).toEqual([
+      [105_000_000, 60_000_000, false],
+      [12_600_000, 12_600_000, false],
+      [24_800_000, 0, false],
+    ])
+  })
 
   it('không kèm ví dụ khi người dùng chọn vậy, và đặt được tên riêng', async () => {
     const body = { samples: false, name: 'Nhà vườn Tám Lúa' }

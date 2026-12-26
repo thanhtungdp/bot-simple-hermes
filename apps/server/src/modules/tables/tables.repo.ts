@@ -20,6 +20,9 @@ import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
 import { requireBase } from './access'
 import type { StoredField } from './columns'
+import type { Node } from './formula/ast'
+import { attachFormulas, readFieldRows } from './formula/load'
+import { readFormula } from './formula/save'
 import { addColumn, createStore } from './store'
 
 export type TableRow = typeof dataTables.$inferSelect
@@ -34,8 +37,10 @@ export const toField = (row: FieldRow): StoredField => ({
   linkTableId: row.options.linkTableId ?? null,
   due: row.options.due ?? false,
   auto: row.options.auto ?? null,
+  formula: null,
   position: row.position,
   column: row.column,
+  ...(row.type === 'formula' && { node: row.options.formula as Node }),
 })
 
 export const toView = (row: typeof dataViews.$inferSelect): View => ({
@@ -47,8 +52,16 @@ export const toView = (row: typeof dataViews.$inferSelect): View => ({
   position: row.position,
 })
 
+export const readFields = readFieldRows(toField)
+
 /** Bỏ phần chỉ máy chủ cần biết. */
-export const publicField = ({ column: _, ...field }: StoredField): Field => field
+export const publicField = ({
+  column: _column,
+  node: _node,
+  compiled: _compiled,
+  problem: _problem,
+  ...field
+}: StoredField): Field => field
 
 export async function findFields(tx: Tx, tableIds: readonly string[]): Promise<StoredField[]> {
   if (tableIds.length === 0) return []
@@ -57,7 +70,7 @@ export async function findFields(tx: Tx, tableIds: readonly string[]): Promise<S
     .from(dataFields)
     .where(and(inArray(dataFields.tableId, [...tableIds]), isNull(dataFields.deletedAt)))
     .orderBy(asc(dataFields.position), asc(dataFields.id))
-  return rows.map(toField)
+  return attachFormulas(tx, readFields, rows.map(toField))
 }
 
 export const findViews = async (tx: Tx, tableId: string): Promise<View[]> =>
@@ -153,11 +166,16 @@ export async function assertFieldName(tx: Tx, tableId: string, name: string, exc
 }
 
 /** Phần riêng của từng loại cột. Bảng được liên kết phải là bảng mà người gọi xem được. */
-export async function optionsFor(tx: Tx, principal: Principal, field: NewField) {
+async function optionsFor(tx: Tx, principal: Principal, tableId: string, field: NewField) {
   const options: FieldOptions = {}
   if (field.type === 'select') options.choices = makeChoices(field.choices ?? [])
   if (field.type === 'date') options.due = field.due ?? false
   if (field.type === 'auto') options.auto = AutoNumber.parse(field.auto ?? {})
+  if (field.type === 'formula') {
+    if (!field.formula) throw new AppError('bad_request', 'Cột công thức cần một công thức')
+    const table = { id: tableId, fields: await findFields(tx, [tableId]) }
+    options.formula = await readFormula(tx, principal, table, field.formula)
+  }
   if (field.type === 'link') {
     if (!field.linkTableId) throw new AppError('bad_request', 'Chọn bảng cần liên kết')
     options.linkTableId = (await loadTable(tx, principal, field.linkTableId)).id
@@ -181,7 +199,7 @@ export async function insertField(
     throw new AppError('bad_request', `Mỗi bảng có nhiều nhất ${MAX_FIELDS} cột`)
   }
   if (position === 0) assertPrimary(field.type)
-  const options = await optionsFor(tx, principal, field)
+  const options = await optionsFor(tx, principal, tableId, field)
   const column = await addColumn(tx, tableId, field.type)
   const [row] = await tx
     .insert(dataFields)

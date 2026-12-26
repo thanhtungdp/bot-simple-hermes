@@ -7,6 +7,8 @@ import { defineOperation, type OperationContext } from '../../../kernel/operatio
 import { announce } from '../announce'
 import { SEARCHED, type StoredField } from '../columns'
 import { convertField } from '../convert'
+import { describeFormulas } from '../formula/load'
+import { readFormula } from '../formula/save'
 import { requestSweep } from '../sweep'
 import {
   assertFieldName,
@@ -16,6 +18,7 @@ import {
   loadTable,
   makeChoices,
   publicField,
+  readFields,
 } from '../tables.repo'
 
 const Name = z.string().trim().min(1).max(80)
@@ -47,6 +50,15 @@ async function placeField(ctx: OperationContext, fields: StoredField[], id: stri
   }
 }
 
+/** Cột như người dùng thấy, công thức viết bằng tên cột hiện giờ. */
+async function show({ tx }: OperationContext, tableId: string, id: string) {
+  const fields = await findFields(tx, [tableId])
+  await describeFormulas(tx, readFields, { id: tableId, fields })
+  const field = fields.find((item) => item.id === id)
+  if (!field) throw notFound('cột')
+  return publicField(field)
+}
+
 export const createField = defineOperation({
   name: 'fields.create',
   summary: 'Thêm cột vào bảng. Bảng triệu dòng cũng xong ngay',
@@ -61,7 +73,7 @@ export const createField = defineOperation({
     const table = await loadTable(ctx.tx, ctx.principal, tableId, { need: 'edit', lock: 'alter' })
     const created = await insertField(ctx.tx, ctx.principal, tableId, field)
     await announce(ctx, { baseId: table.baseId, tableId }, 'updated')
-    return publicField(created)
+    return show(ctx, tableId, created.id)
   },
 })
 
@@ -80,6 +92,7 @@ export const updateField = defineOperation({
       .describe('Thay cho danh sách cũ. Giữ nguyên id của lựa chọn cũ, thiếu id là lựa chọn mới'),
     due: z.boolean().optional(),
     auto: AutoNumber.optional(),
+    formula: NewField.shape.formula,
     position: z.number().int().min(0).optional().describe('0 là cột tên, không đổi được'),
     acceptLoss: z
       .boolean()
@@ -91,7 +104,7 @@ export const updateField = defineOperation({
   http: { method: 'PATCH', path: '/v1/fields/:id' },
   mcp: { expose: true },
   emits: ['table.changed'],
-  handler: async (ctx, { id, name, type, choices, due, auto, position, acceptLoss }) => {
+  handler: async (ctx, { id, name, type, choices, due, auto, formula, position, acceptLoss }) => {
     const { table, field: before } = await openField(ctx, id)
     let field = before
     if (name && name !== field.name) {
@@ -117,6 +130,9 @@ export const updateField = defineOperation({
     }
     if (due !== undefined && field.type === 'date') options.due = due
     if (auto && field.type === 'auto') options.auto = auto
+    if (formula && field.type === 'formula') {
+      options.formula = await readFormula(ctx.tx, ctx.principal, table, formula, id)
+    }
     if (Object.keys(options).length > 0) {
       await ctx.tx
         .update(dataFields)
@@ -129,9 +145,7 @@ export const updateField = defineOperation({
     }
     if (position !== undefined) await placeField(ctx, table.fields, id, position)
     await announce(ctx, { baseId: table.baseId, tableId: table.id }, 'updated')
-    const after = (await findFields(ctx.tx, [table.id])).find((item) => item.id === id)
-    if (!after) throw notFound('cột')
-    return publicField(after)
+    return show(ctx, table.id, id)
   },
 })
 
@@ -184,6 +198,6 @@ export const restoreField = defineOperation({
     if (!field) throw notFound('cột')
     if (SEARCHED.includes(field.type)) await requestSweep(ctx.tx, table.id)
     await announce(ctx, { baseId: table.baseId, tableId: table.id }, 'updated')
-    return publicField(field)
+    return show(ctx, table.id, id)
   },
 })

@@ -92,6 +92,8 @@ export interface FieldOptions {
   choices?: { id: string; name: string; color: string; done: boolean }[]
   linkTableId?: string
   due?: boolean
+  /** Cây công thức, trỏ tới cột bằng mã. */
+  formula?: unknown
   auto?: { prefix: string; digits: number; start: number }
 }
 

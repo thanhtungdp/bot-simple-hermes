@@ -18,7 +18,7 @@ function usePeople({ table, query }: ViewProps, by: Field): string[] | undefined
   const [people, setPeople] = useState<string[]>()
   const [round, setRound] = useState(0)
   const { filter, search } = query
-  useTableChanges(table.id, () => setRound((now) => now + 1))
+  useTableChanges(table, () => setRound((now) => now + 1))
   useEffect(() => {
     if (by.type !== 'person') return
     let current = true

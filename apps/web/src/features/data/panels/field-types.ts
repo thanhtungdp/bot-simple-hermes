@@ -19,6 +19,7 @@ export const TYPE_ICONS: Record<FieldType, IconName> = {
   image: 'image',
   images: 'images',
   auto: 'listNumber',
+  formula: 'formula',
 }
 
 /** Một cột trong ô chọn cột. */

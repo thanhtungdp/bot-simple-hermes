@@ -1,11 +1,8 @@
-import type { FieldType } from '@simple/contracts'
+import { type Field, type FieldType, kindOf } from '@simple/contracts'
 import { zip } from './zip'
 
 export type Cell = string | number | boolean | null
-export interface Column {
-  name: string
-  type: FieldType
-}
+export type Column = Pick<Field, 'name' | 'type' | 'formula'>
 type Rows = AsyncIterable<readonly (readonly Cell[])[]>
 
 /** Excel chỉ chứa được chừng này dòng, kể cả dòng tên cột. */
@@ -88,7 +85,8 @@ function cellXml(at: string, value: Cell | undefined, type: FieldType): string {
 
 async function* sheet(columns: readonly Column[], rows: Rows): AsyncGenerator<string> {
   const names = columns.map((_, index) => columnName(index))
-  const widths = columns.map(({ type }, index) => {
+  const types = columns.map(kindOf)
+  const widths = types.map((type, index) => {
     const at = index + 1
     return `<col min="${at}" max="${at}" width="${WIDTHS[type] ?? 20}" customWidth="1"/>`
   })
@@ -99,7 +97,7 @@ async function* sheet(columns: readonly Column[], rows: Rows): AsyncGenerator<st
     let text = ''
     for (const row of batch) {
       line += 1
-      const cells = columns.map(({ type }, i) => cellXml(`${names[i]}${line}`, row[i], type))
+      const cells = types.map((type, i) => cellXml(`${names[i]}${line}`, row[i], type))
       text += `<row r="${line}">${cells.join('')}</row>`
     }
     yield text

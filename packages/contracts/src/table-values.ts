@@ -14,6 +14,7 @@ export const FIELD_TYPES = [
   'image',
   'images',
   'auto',
+  'formula',
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
 
@@ -104,8 +105,19 @@ export const LOOK_ICONS = [
 export type LookIcon = (typeof LOOK_ICONS)[number]
 
 /** Cột do máy tự điền, không ai ghi vào được. */
-export const COMPUTED_TYPES: readonly FieldType[] = ['auto']
+export const COMPUTED_TYPES: readonly FieldType[] = ['auto', 'formula']
 export const isComputed = (type: FieldType) => COMPUTED_TYPES.includes(type)
+
+/** Kết quả của một công thức là một trong các loại này. */
+export const FORMULA_RESULTS = ['number', 'money', 'text', 'date', 'check'] as const
+export type FormulaResult = (typeof FORMULA_RESULTS)[number]
+export type ShownType = Exclude<FieldType, 'formula'>
+/** Loại để hiện, lọc và sắp xếp: cột công thức thì theo kết quả của nó. */
+export const kindOf = (field: {
+  type: FieldType
+  formula?: { result: FormulaResult } | null
+}): ShownType => (field.type === 'formula' ? (field.formula?.result ?? 'text') : field.type)
+export const MAX_FORMULA = 2_000
 
 /** Bỏ dấu và chữ hoa, để so tên cột, tên lựa chọn mà không phải gõ đúng từng dấu. */
 export const foldText = (text: string) =>

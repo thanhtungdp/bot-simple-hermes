@@ -222,4 +222,29 @@ export const trade: Template = {
       ],
     },
   ],
+  formulas: [
+    {
+      table: 'Đại lý|Dealers',
+      name: 'Đã mua|Purchased',
+      formula:
+        'SUM({Đơn hàng.Giá trị}, {Đơn hàng.Trạng thái} <> "Hủy")|SUM({Orders.Value}, {Orders.Status} <> "Cancelled")',
+    },
+    {
+      table: 'Đại lý|Dealers',
+      name: 'Còn nợ|Owed',
+      formula:
+        'SUM({Công nợ.Số tiền}, {Công nợ.Trạng thái} <> "Đã trả")|SUM({Receivables.Amount}, {Receivables.Status} <> "Paid")',
+    },
+    {
+      table: 'Đại lý|Dealers',
+      name: 'Vượt hạn mức|Over limit',
+      formula: '{Còn nợ} > {Hạn mức nợ}|{Owed} > {Credit limit}',
+    },
+    {
+      table: 'Sản phẩm|Products',
+      name: 'Đã nhập|Received',
+      formula:
+        'SUM({Nhập kho.Số lượng}, {Nhập kho.Đã kiểm đếm})|SUM({Stock in.Quantity}, {Stock in.Counted})',
+    },
+  ],
 }

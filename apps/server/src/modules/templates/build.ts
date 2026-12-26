@@ -1,7 +1,7 @@
 import type { CellInput, RecordFields } from '@simple/contracts'
 import type { OperationContext } from '../../kernel/operation'
 import { contextFor, createRecords } from '../records'
-import { insertBase, insertTable, insertView, loadTable, viewConfig } from '../tables'
+import { insertBase, insertField, insertTable, insertView, loadTable, viewConfig } from '../tables'
 import { ME, type Sample, type Template, type TemplateTable, type Words } from './template'
 
 const DAY = 86_400_000
@@ -89,6 +89,13 @@ export async function build(
       const { directory } = await contextFor(tx, table)
       await createRecords(ctx, { table, directory }, rowsOf(item, say, ctx.userId))
     }
+  }
+  for (const { table, name, formula } of template.formulas ?? []) {
+    await insertField(tx, principal, made.get(table) ?? '', {
+      name: say(name),
+      type: 'formula',
+      formula: say(formula),
+    })
   }
   return baseId
 }

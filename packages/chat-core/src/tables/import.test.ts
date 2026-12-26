@@ -14,6 +14,7 @@ const field = (id: string, name: string, type: FieldType): Field => ({
   linkTableId: null,
   due: false,
   auto: null,
+  formula: null,
   position: 0,
 })
 const SHEET: SheetRow[] = [

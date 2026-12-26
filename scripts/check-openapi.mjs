@@ -37,7 +37,7 @@ function compareOutput(where, a = {}, b = {}) {
 
 const parametersAsSchema = (parameters = []) => ({
   required: parameters.filter((p) => p.required).map((p) => p.name),
-  properties: Object.fromEntries(parameters.map((p) => [p.name, p.schema])),
+  properties: Object.fromEntries(parameters.map((p) => [p.name, p.schema ?? jsonOf(p)])),
 })
 
 for (const [path, methods] of Object.entries(before.paths)) {

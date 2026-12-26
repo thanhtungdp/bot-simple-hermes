@@ -34,7 +34,7 @@ export async function* readAll(
   { table, context, where, order, fields }: ExportPlan,
 ): AsyncGenerator<Cell[][]> {
   await tx.execute(sql`declare export_rows no scroll cursor for
-    select ${columnsOf(fields)} from ${storeOf(table.id)} t where ${where} order by ${order}`)
+    select ${columnsOf(fields, 't.')} from ${storeOf(table.id)} t where ${where} order by ${order}`)
   for (;;) {
     const { rows } = await tx.execute<StoredRow>(
       sql`fetch forward ${sql.raw(String(BATCH))} from export_rows`,
