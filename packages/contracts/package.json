@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./file-groups": "./src/file-groups.ts",
     "./limits": "./src/limits.ts",
-    "./mentions": "./src/mentions.ts"
+    "./mentions": "./src/mentions.ts",
+    "./table-values": "./src/table-values.ts"
   },
   "scripts": {
     "typecheck": "tsc"

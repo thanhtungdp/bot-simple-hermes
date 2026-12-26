@@ -1,0 +1,186 @@
+import type { CellValue, RecordQuery, TableRecord } from '@simple/contracts'
+import type { Tx } from '@simple/db'
+import { sql } from 'drizzle-orm'
+import { AppError } from '../../kernel/errors'
+import type { Principal } from '../../kernel/principal'
+import {
+  columnOf,
+  type Directory,
+  displayValue,
+  findField,
+  findViews,
+  type LoadedTable,
+  loadDirectory,
+  loadTable,
+  type StoredField,
+  type StoredValue,
+  storeOf,
+} from '../tables'
+import { type FilterContext, orderOf, whereOf } from './filters'
+import { linkedRecords } from './links'
+
+export type StoredRow = Record<string, StoredValue> & {
+  id: string
+  seq: string
+  created_at: string
+  updated_at: string
+}
+
+export type Format = 'ids' | 'names'
+
+const localToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format()
+
+export const contextFor = async (
+  tx: Tx,
+  table: LoadedTable,
+  today = localToday(),
+): Promise<FilterContext> => ({
+  fields: table.fields,
+  directory: await loadDirectory(tx),
+  today,
+})
+
+/** Bộ lọc gửi kèm thắng bộ lọc đã lưu của cách xem. */
+export async function resolveScope(
+  tx: Tx,
+  principal: Principal,
+  input: Pick<RecordQuery, 'tableId' | 'viewId' | 'filter' | 'sorts' | 'search' | 'today'>,
+) {
+  const table = await loadTable(tx, principal, input.tableId)
+  const context = await contextFor(tx, table, input.today)
+  const saved = input.viewId
+    ? (await findViews(tx, table.id)).find(({ id }) => id === input.viewId)
+    : undefined
+  if (input.viewId && !saved) throw new AppError('not_found', 'Không tìm thấy cách xem')
+  // Cách xem có thể còn nhắc tới cột đã xóa.
+  const alive = ({ field }: { field: string }) => table.fields.some(({ id }) => id === field)
+  const filter = saved && {
+    ...saved.config.filter,
+    conditions: saved.config.filter.conditions.filter(alive),
+  }
+  const sorts = input.sorts ?? saved?.config.sorts.filter(alive) ?? []
+  const given = input.filter && { match: 'all' as const, ...input.filter }
+  const where = whereOf(context, { filter: given ?? filter, search: input.search })
+  return { table, context, where, sorts: sorts.map((sort) => ({ desc: false, ...sort })) }
+}
+
+const columnsOf = (fields: readonly StoredField[]) =>
+  sql.join(
+    [
+      sql`id, seq, created_at, updated_at`,
+      ...fields.filter(({ column }) => column).map((field) => columnOf(field)),
+    ],
+    sql`, `,
+  )
+
+/** Đọc các dòng theo mã, giữ đúng thứ tự đã cho. */
+export async function findRows(
+  tx: Tx,
+  table: LoadedTable,
+  ids: readonly string[],
+  { fields = table.fields, lock = false }: { fields?: readonly StoredField[]; lock?: boolean } = {},
+): Promise<StoredRow[]> {
+  if (ids.length === 0) return []
+  const { rows } = await tx.execute<StoredRow>(sql`
+    select ${columnsOf(fields)} from ${storeOf(table.id)}
+    where id = any(${sql.param([...ids])}::uuid[]) and deleted_at is null
+    ${lock ? sql`order by id for update` : sql``}`)
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  return ids.flatMap((id) => byId.get(id) ?? [])
+}
+
+function cellOf(
+  field: StoredField,
+  value: StoredValue | undefined,
+  format: Format,
+  directory: Directory,
+): CellValue | undefined {
+  if (value === null || value === undefined) return undefined
+  if (field.type === 'number' || field.type === 'money') return Number(value)
+  if (format === 'names' && (field.type === 'select' || field.type === 'person')) {
+    return displayValue(field, value, directory)
+  }
+  return value
+}
+
+export async function toRecords(
+  tx: Tx,
+  principal: Principal,
+  rows: readonly StoredRow[],
+  {
+    fields,
+    directory,
+    format = 'ids',
+  }: { fields: readonly StoredField[]; directory: Directory; format?: Format },
+): Promise<TableRecord[]> {
+  const ids = rows.map(({ id }) => id)
+  const links = await linkedRecords(tx, principal, fields, ids, directory)
+  return rows.map((row) => {
+    const cells: Record<string, CellValue> = {}
+    for (const field of fields) {
+      const linked = links.get(field.id)?.get(row.id)
+      const value = field.column
+        ? cellOf(field, row[field.column], format, directory)
+        : linked?.length
+          ? linked
+          : undefined
+      if (value !== undefined) cells[format === 'names' ? field.name : field.id] = value
+    }
+    return {
+      id: row.id,
+      seq: Number(row.seq),
+      fields: cells,
+      createdAt: new Date(row.created_at).toISOString(),
+      updatedAt: new Date(row.updated_at).toISOString(),
+    }
+  })
+}
+
+const CURSOR = /^([so])(\d{1,15})$/
+
+function readCursor(cursor: string | undefined) {
+  if (!cursor) return undefined
+  const [, kind, value] = CURSOR.exec(cursor) ?? []
+  if (!kind) throw new AppError('bad_request', 'cursor không hợp lệ')
+  return { kind, value: Number(value) }
+}
+
+/**
+ * Một trang dòng. Bước đầu chỉ tìm số thứ tự, thường nằm trọn trong chỉ mục nên nhảy tới giữa bảng
+ * triệu dòng vẫn nhanh. Bước sau mới đọc đủ các ô của đúng trang đó.
+ */
+export async function findPage(
+  tx: Tx,
+  principal: Principal,
+  input: RecordQuery & { limit: number; format: Format },
+) {
+  const { table, context, where, sorts } = await resolveScope(tx, principal, input)
+  const cursor = readCursor(input.cursor)
+  const offset = input.offset ?? (cursor?.kind === 'o' ? cursor.value : 0)
+  // Không sắp xếp thì đi tiếp từ dòng cuối, nên thêm bớt dòng giữa chừng không làm sót hay lặp.
+  const after = cursor?.kind === 's' ? sql` and t.seq > ${cursor.value}` : sql``
+  const store = storeOf(table.id)
+  const { rows: keys } = await tx.execute<{ seq: string }>(sql`
+    select t.seq from ${store} t where ${where}${after}
+    order by ${orderOf(context, sorts)} limit ${input.limit + 1} offset ${offset}`)
+  const seqs = keys.slice(0, input.limit).map(({ seq }) => seq)
+  const chosen = input.fields?.map((ref) => findField(table.fields, ref)) ?? table.fields
+  const { rows } =
+    seqs.length === 0
+      ? { rows: [] }
+      : await tx.execute<StoredRow>(sql`
+          select ${columnsOf(chosen)} from ${store} where seq = any(${sql.param(seqs)}::bigint[])`)
+  const bySeq = new Map(rows.map((row) => [row.seq, row]))
+  const last = seqs.at(-1)
+  const more = keys.length > input.limit
+  const next = sorts.length === 0 ? `s${last}` : `o${offset + input.limit}`
+  return {
+    items: await toRecords(
+      tx,
+      principal,
+      seqs.flatMap((seq) => bySeq.get(seq) ?? []),
+      { fields: chosen, directory: context.directory, format: input.format },
+    ),
+    nextCursor: more ? next : null,
+  }
+}

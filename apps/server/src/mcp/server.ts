@@ -25,8 +25,9 @@ const failure = (message: string) => ({
 
 function createMcpServer(services: Services, registry: Registry, meta: CallMeta) {
   const server = new Server({ name: 'simple', version: VERSION }, { capabilities: { tools: {} } })
+  // Thao tác chỉ cần đăng nhập là của con người, bot vào bằng mã riêng thì không dùng.
   const allowed = (op: AnyOperation) =>
-    !op.permission || meta.principal.permissions.has(op.permission)
+    op.permission ? meta.principal.permissions.has(op.permission) : meta.principal.kind !== 'bot'
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: [...registry.mcp]
@@ -36,7 +37,7 @@ function createMcpServer(services: Services, registry: Registry, meta: CallMeta)
 
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const op = registry.mcp.get(params.name)
-    if (!op) return failure(`Không có công cụ ${params.name}`)
+    if (!op || (!op.permission && !allowed(op))) return failure(`Không có công cụ ${params.name}`)
     try {
       const result = await execute(services, op, params.arguments, meta)
       return { content: [{ type: 'text', text: JSON.stringify(result) }] }

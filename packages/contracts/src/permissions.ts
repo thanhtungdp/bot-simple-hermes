@@ -13,6 +13,11 @@ export const PERMISSIONS = [
   'agents.manage',
   'approvals.decide',
   'system.manage',
+  /** Đọc và ghi dòng. Từng bộ dữ liệu còn có danh sách riêng ai được dùng. */
+  'data.read',
+  'data.write',
+  /** Tạo bộ dữ liệu, bảng, cột và cách xem. */
+  'data.build',
 ] as const
 
 export const Permission = z.enum(PERMISSIONS)
@@ -42,7 +47,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
    */
   admin: PERMISSIONS.filter((permission) => permission !== 'system.manage'),
   /** Phần tối thiểu. Các nhóm quyền cộng thêm vào đây. */
-  member: ['chat.read', 'chat.write'],
+  member: ['chat.read', 'chat.write', 'data.read', 'data.write'],
 }
 
 /** Những quyền bật tắt được trong một nhóm quyền. Phần máy chủ chỉ dành cho chủ sở hữu. */
@@ -52,6 +57,7 @@ export const GROUP_PERMISSIONS = [
   'approvals.decide',
   'agents.manage',
   'users.manage',
+  'data.build',
 ] as const satisfies readonly Permission[]
 
 /**

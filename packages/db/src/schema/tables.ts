@@ -1,0 +1,160 @@
+import { sql } from 'drizzle-orm'
+import {
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core'
+import { agents } from './agents'
+import { at, createdAt, id } from './columns'
+import { permissionGroups } from './permissions'
+import { users } from './users'
+
+/**
+ * Phần mô tả của mục Dữ liệu. Dòng của người dùng không nằm ở đây: mỗi bảng là một bảng thật trong
+ * khu `data`, do module `tables` tạo và sửa.
+ */
+export const dataBases = pgTable('data_bases', {
+  id: id(),
+  name: text('name').notNull(),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+  deletedAt: at('deleted_at'),
+})
+
+const level = () => text('level', { enum: ['read', 'edit'] }).notNull()
+const baseId = () =>
+  uuid('base_id')
+    .notNull()
+    .references(() => dataBases.id, { onDelete: 'cascade' })
+
+export const dataBaseGroups = pgTable(
+  'data_base_groups',
+  {
+    baseId: baseId(),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => permissionGroups.id, { onDelete: 'cascade' }),
+    level: level(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.baseId, t.groupId] }),
+    index('data_base_groups_group_idx').on(t.groupId),
+  ],
+)
+
+export const dataBaseAgents = pgTable(
+  'data_base_agents',
+  {
+    baseId: baseId(),
+    agentId: uuid('agent_id')
+      .notNull()
+      .references(() => agents.id, { onDelete: 'cascade' }),
+    level: level(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.baseId, t.agentId] }),
+    index('data_base_agents_agent_idx').on(t.agentId),
+  ],
+)
+
+export const dataTables = pgTable(
+  'data_tables',
+  {
+    id: id(),
+    baseId: baseId(),
+    name: text('name').notNull(),
+    position: integer('position').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    deletedAt: at('deleted_at'),
+    /** Cột hoặc lựa chọn vừa bị bỏ, Worker cần dọn lại từng dòng. Xong thì trống. */
+    sweepAt: at('sweep_at'),
+  },
+  (t) => [index('data_tables_base_idx').on(t.baseId)],
+)
+
+const tableId = () =>
+  uuid('table_id')
+    .notNull()
+    .references(() => dataTables.id, { onDelete: 'cascade' })
+
+export interface FieldOptions {
+  choices?: { id: string; name: string; color: string; done: boolean }[]
+  linkTableId?: string
+  due?: boolean
+}
+
+export const dataFields = pgTable(
+  'data_fields',
+  {
+    id: id(),
+    tableId: tableId(),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    /** Tên cột thật trong khu `data`. Đổi kiểu là đổi sang cột mới. Cột liên kết thì trống. */
+    column: text('column'),
+    options: jsonb('options').$type<FieldOptions>().notNull().default({}),
+    position: integer('position').notNull(),
+    createdAt: createdAt(),
+    deletedAt: at('deleted_at'),
+  },
+  (t) => [
+    index('data_fields_table_idx').on(t.tableId),
+    uniqueIndex('data_fields_name_key')
+      .on(t.tableId, sql`lower(${t.name})`)
+      .where(sql`${t.deletedAt} is null`),
+  ],
+)
+
+export const dataViews = pgTable(
+  'data_views',
+  {
+    id: id(),
+    tableId: tableId(),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    config: jsonb('config').notNull(),
+    position: integer('position').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('data_views_table_idx').on(t.tableId)],
+)
+
+/** Các dòng được nối với nhau. Tra được cả hai chiều. */
+export const dataLinks = pgTable(
+  'data_links',
+  {
+    fieldId: uuid('field_id')
+      .notNull()
+      .references(() => dataFields.id, { onDelete: 'cascade' }),
+    fromId: uuid('from_id').notNull(),
+    toId: uuid('to_id').notNull(),
+    position: integer('position').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.fieldId, t.fromId, t.toId] }),
+    index('data_links_to_idx').on(t.toId, t.fieldId),
+  ],
+)
+
+/** Lịch sử từng dòng. `changes` giữ chữ đã hiện lúc đó, nên đổi tên lựa chọn không làm sai lịch sử. */
+export const dataChanges = pgTable(
+  'data_changes',
+  {
+    id: id(),
+    tableId: tableId(),
+    recordId: uuid('record_id').notNull(),
+    action: text('action', { enum: ['created', 'updated', 'deleted', 'restored'] }).notNull(),
+    actorKind: text('actor_kind', { enum: ['user', 'bot', 'system'] }).notNull(),
+    actorId: uuid('actor_id'),
+    actorName: text('actor_name').notNull(),
+    changes: jsonb('changes').$type<{ field: string; from: string; to: string }[]>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('data_changes_record_idx').on(t.recordId, t.id)],
+)

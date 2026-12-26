@@ -1,0 +1,176 @@
+import {
+  type Condition,
+  type FieldType,
+  type Filter,
+  type FilterOp,
+  foldText,
+  type Sort,
+} from '@simple/contracts'
+import { type SQL, sql } from 'drizzle-orm'
+import { AppError } from '../../kernel/errors'
+import {
+  columnOf,
+  type Directory,
+  findField,
+  isTextual,
+  readValue,
+  type StoredField,
+  sortKey,
+} from '../tables'
+
+export interface FilterContext {
+  fields: readonly StoredField[]
+  directory: Directory
+  today: string
+}
+
+const COMPARE = { gt: '>', gte: '>=', lt: '<', lte: '<=' } as const
+const ALWAYS: readonly FilterOp[] = ['empty', 'notEmpty']
+const PICK: readonly FilterOp[] = [...ALWAYS, 'is', 'isNot', 'isAny', 'isNone']
+const ORDERED: readonly FilterOp[] = [...ALWAYS, 'is', 'isNot', 'gt', 'gte', 'lt', 'lte']
+const TEXT: readonly FilterOp[] = [...PICK, 'contains', 'notContains']
+
+const OPS: Record<FieldType, readonly FilterOp[]> = {
+  text: TEXT,
+  phone: TEXT,
+  number: ORDERED,
+  money: ORDERED,
+  date: [...ORDERED, 'overdue', 'today', 'next7', 'thisMonth'],
+  select: PICK,
+  person: PICK,
+  check: ['is', 'isNot'],
+  link: [...ALWAYS, 'is', 'isAny', 'contains'],
+}
+
+/** Chữ người dùng gõ có thể chứa `%` hoặc `_`, phải hiểu đúng là chữ. */
+export const likePattern = (text: string) =>
+  `%${foldText(text).replaceAll(/[\\%_]/g, (char) => `\\${char}`)}%`
+
+const listOf = (value: Condition['value']) =>
+  value === undefined ? [] : Array.isArray(value) ? value : [value]
+
+/** Việc chưa xong: không cột lựa chọn nào đang ở mục được đánh dấu là xong. */
+const notDone = (fields: readonly StoredField[]): SQL[] =>
+  fields.flatMap((field) => {
+    const done = field.choices.filter((choice) => choice.done).map(({ id }) => id)
+    if (field.type !== 'select' || done.length === 0) return []
+    const column = columnOf(field)
+    return [sql`(${column} is null or ${column} <> all(${sql.param(done)}::uuid[]))`]
+  })
+
+function dateRange(op: FilterOp, column: SQL, { today, fields }: FilterContext): SQL | undefined {
+  const day = sql`${today}::date`
+  switch (op) {
+    case 'overdue':
+      return sql.join([sql`${column} < ${day}`, ...notDone(fields)], sql` and `)
+    case 'today':
+      return sql`${column} = ${day}`
+    case 'next7':
+      return sql`${column} >= ${day} and ${column} < ${day} + 7`
+    case 'thisMonth':
+      return sql`${column} >= date_trunc('month', ${day})::date
+        and ${column} < (date_trunc('month', ${day}) + interval '1 month')::date`
+    default:
+      return undefined
+  }
+}
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
+/** Lọc theo dòng được liên kết: nhận mã dòng. */
+function linkCondition(field: StoredField, op: FilterOp, values: readonly unknown[]): SQL {
+  const linked = (more: SQL = sql``) =>
+    sql`exists (select 1 from data_links l where l.field_id = ${field.id} and l.from_id = t.id ${more})`
+  if (op === 'empty') return sql`not ${linked()}`
+  if (op === 'notEmpty') return linked()
+  const ids = values.map(String)
+  if (ids.length === 0 || ids.some((id) => !UUID.test(id))) {
+    throw new AppError('bad_request', `Cột ${field.name}: lọc liên kết cần mã của dòng`)
+  }
+  return linked(sql`and l.to_id = any(${sql.param(ids)}::uuid[])`)
+}
+
+function condition(input: Condition, context: FilterContext): SQL {
+  const field = findField(context.fields, input.field)
+  const { op } = input
+  if (!OPS[field.type].includes(op)) {
+    const allowed = OPS[field.type].join(', ')
+    throw new AppError(
+      'bad_request',
+      `Cột ${field.name} không lọc được bằng ${op}. Dùng: ${allowed}`,
+    )
+  }
+  const raw = listOf(input.value)
+  if (field.type === 'link') return linkCondition(field, op, raw)
+
+  const column = columnOf(field, 't.')
+  if (op === 'empty') return sql`${column} is null`
+  if (op === 'notEmpty') return sql`${column} is not null`
+  const range = dateRange(op, column, context)
+  if (range) return range
+
+  if (op === 'contains' || op === 'notContains') {
+    const pattern = likePattern(String(raw[0] ?? ''))
+    const has = sql`simple_search_key(${column}) like ${pattern}`
+    // Vế đầu dùng được chỉ mục tìm kiếm, vế sau mới xét đúng cột này.
+    return op === 'contains'
+      ? sql`(t.search like ${pattern} and ${has})`
+      : sql`(${column} is null or not ${has})`
+  }
+
+  const values = raw.map((item) => {
+    const reading = readValue(field, item, context.directory)
+    if ('problem' in reading) throw new AppError('bad_request', `${field.name}: ${reading.problem}`)
+    return reading.value
+  })
+  const [value] = values
+  if (value === undefined || (value === null && op !== 'is' && op !== 'isNot')) {
+    throw new AppError('bad_request', `Cột ${field.name}: điều kiện ${op} cần một giá trị`)
+  }
+  if (op in COMPARE) {
+    return sql`${column} ${sql.raw(COMPARE[op as keyof typeof COMPARE])} ${value}`
+  }
+  const matches = values.map((item) => {
+    if (item === null) return sql`${column} is null`
+    // Chữ được so qua phần đầu để dùng được chỉ mục.
+    return isTextual(field)
+      ? sql`(${sortKey(field, 't.')} = left(${item}, 200) and ${column} = ${item})`
+      : sql`${column} = ${item}`
+  })
+  const any = sql`(${sql.join(matches, sql` or `)})`
+  return op === 'is' || op === 'isAny' ? any : sql`(${any}) is not true`
+}
+
+/** Phần `where` cho một bảng được đặt tên là `t`. */
+export function whereOf(
+  context: FilterContext,
+  { filter, search }: { filter?: Filter; search?: string },
+): SQL {
+  const parts: SQL[] = [sql`t.deleted_at is null`]
+  if (filter && filter.conditions.length > 0) {
+    const conditions = filter.conditions.map((item) => sql`(${condition(item, context)})`)
+    parts.push(sql`(${sql.join(conditions, filter.match === 'any' ? sql` or ` : sql` and `)})`)
+  }
+  // Mỗi từ xét riêng nên gõ "tung kho" vẫn ra "Kho anh Tùng".
+  for (const word of (search ?? '').split(/\s+/).filter(Boolean)) {
+    parts.push(sql`t.search like ${likePattern(word)}`)
+  }
+  return sql.join(parts, sql` and `)
+}
+
+/** Ô trống luôn đứng cuối. Dòng bằng nhau thì theo thứ tự tạo, nên cuộn không bị nhảy. */
+export function orderOf(context: FilterContext, sorts: readonly Sort[]): SQL {
+  const parts = sorts.map(({ field: ref, desc }) => {
+    const field = findField(context.fields, ref)
+    if (field.type === 'link') {
+      throw new AppError('bad_request', `Chưa sắp xếp được theo cột liên kết ${field.name}`)
+    }
+    const order = field.type === 'select' ? field.choices.map(({ id }) => id) : undefined
+    const ids = field.type === 'person' ? context.directory.sorted : order
+    const key = ids
+      ? sql`array_position(${sql.param(ids)}::uuid[], ${columnOf(field, 't.')})`
+      : sortKey(field, 't.')
+    return sql`${key} ${sql.raw(desc ? 'desc' : 'asc')} nulls last`
+  })
+  return sql.join([...parts, sql`t.seq`], sql`, `)
+}

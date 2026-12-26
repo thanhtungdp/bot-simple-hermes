@@ -36,6 +36,17 @@ export const EVENT_SCHEMAS = {
     decidedBy: Id,
   }),
   'approval.decided': ApprovalEvent.extend({ decision: z.string(), decidedBy: Id }),
+  'records.changed': z.object({
+    baseId: Id,
+    tableId: Id,
+    action: z.enum(['created', 'updated', 'deleted', 'restored']),
+    recordIds: z.array(Id),
+  }),
+  'table.changed': z.object({
+    baseId: Id,
+    tableId: Id.nullable(),
+    action: z.enum(['created', 'updated', 'deleted', 'restored']),
+  }),
   'webhook.test': z.object({ webhookId: Id }),
 } as const
 

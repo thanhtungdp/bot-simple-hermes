@@ -3,6 +3,7 @@ import { listen, members, messages, outbox } from '@simple/db'
 import { eq } from 'drizzle-orm'
 import { findApprovers, findRun } from '../modules/agents'
 import { reactionsOf, toMessages } from '../modules/chat'
+import { readersAmong } from '../modules/tables'
 import { LIVE_CHANNEL, type LiveNotice } from '../platform/live'
 import type { Logger } from '../platform/logger'
 import { EVENTS_CHANNEL } from '../platform/outbox'
@@ -40,6 +41,11 @@ export function startBridge(services: Services, hub: Hub, log: Logger) {
       hub.publish(await findApprovers(db), { type: 'approvals' })
     }
     if (notice.type === 'conversations') hub.publish(notice.userIds, { type: 'conversations' })
+    if (notice.type === 'tables') hub.broadcast({ type: 'tables' })
+    if (notice.type === 'records') {
+      const { baseId, tableId, ids } = notice
+      hub.publish(await readersAmong(db, baseId, hub.users()), { type: 'records', tableId, ids })
+    }
     if (notice.type === 'board') await publish(notice.conversationId, notice)
     if (notice.type === 'typing') await publish(notice.conversationId, notice)
     if (notice.type === 'text') await publish(notice.conversationId, notice)

@@ -2,6 +2,7 @@ import { createRunner, queueRuns } from './modules/agents'
 import { sendReminders } from './modules/board'
 import { eraseExpired } from './modules/chat'
 import { createPushSender, queueNotifications } from './modules/notifications'
+import { createPurger, createSweeper, createTuner } from './modules/tables'
 import { createWebhookSender, queueWebhooks } from './modules/webhooks'
 import { dispatchEvents } from './platform/dispatcher'
 import type { LiveNotice } from './platform/live'
@@ -16,6 +17,10 @@ export interface Jobs {
   push: () => Promise<void>
   /** Nhắc các việc tới giờ và xóa các tin hết hạn. */
   onTheClock: () => Promise<void>
+  /** Dọn dẹp và tạo chỉ mục cho các bảng của mục Dữ liệu. Có thể chạy lâu. */
+  tendTables: () => Promise<void>
+  /** Xóa hẳn những thứ quá hạn trong thùng rác của mục Dữ liệu. */
+  emptyTrash: (before?: Date) => Promise<void>
   onLive: (payload: string) => void
   close: () => Promise<void>
 }
@@ -26,6 +31,8 @@ const subscribers = [queueWebhooks, queueRuns, queueNotifications]
 export function createJobs(services: Services, log: Logger): Jobs {
   const runner = createRunner(services, log)
   const sendWebhooks = createWebhookSender(services, log)
+  const sweep = createSweeper(services, log)
+  const tune = createTuner(services, log)
   const drain = createLoop(async () => {
     while ((await dispatchEvents(services.db, subscribers)) > 0);
     await Promise.all([sendWebhooks(), runner.tick()])
@@ -38,6 +45,11 @@ export function createJobs(services: Services, log: Logger): Jobs {
       await sendReminders(services.db)
       await eraseExpired(services)
     }),
+    tendTables: createLoop(async () => {
+      await sweep()
+      await tune()
+    }),
+    emptyTrash: createPurger(services, log),
     onLive: (payload) => {
       const notice = JSON.parse(payload) as LiveNotice
       if (notice.type !== 'control') return

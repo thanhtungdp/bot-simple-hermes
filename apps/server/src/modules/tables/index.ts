@@ -1,0 +1,52 @@
+import { getBaseAccess, setBaseAccess } from './operations/access'
+import { createBase, deleteBase, restoreBase, updateBase } from './operations/bases'
+import { createField, deleteField, restoreField, updateField } from './operations/fields'
+import { getTable, listBases } from './operations/read'
+import { createTable, deleteTable, restoreTable, updateTable } from './operations/tables'
+import { listTrash } from './operations/trash'
+import { createView, deleteView, updateView } from './operations/views'
+
+export { reachableBases, readersAmong } from './access'
+export {
+  ARRAY_TYPES,
+  columnOf,
+  isTextual,
+  type StoredField,
+  searchText,
+  sortKey,
+  storeOf,
+} from './columns'
+export { createSweeper } from './sweep'
+export { findField, findFields, findViews, type LoadedTable, loadTable } from './tables.repo'
+export { createPurger } from './trash.repo'
+export { createTuner } from './tuner'
+export {
+  choiceOf,
+  type Directory,
+  displayValue,
+  loadDirectory,
+  readValue,
+  type StoredValue,
+} from './values'
+export const tableOperations = [
+  listBases,
+  createBase,
+  updateBase,
+  deleteBase,
+  restoreBase,
+  getBaseAccess,
+  setBaseAccess,
+  getTable,
+  createTable,
+  updateTable,
+  deleteTable,
+  restoreTable,
+  createField,
+  updateField,
+  deleteField,
+  restoreField,
+  createView,
+  updateView,
+  deleteView,
+  listTrash,
+]
