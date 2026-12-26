@@ -4,6 +4,7 @@ import {
   type Filter,
   type FilterOp,
   foldText,
+  readAuto,
   type Sort,
 } from '@simple/contracts'
 import { type SQL, sql } from 'drizzle-orm'
@@ -44,6 +45,7 @@ const OPS: Record<FieldType, readonly FilterOp[]> = {
   file: ALWAYS,
   image: ALWAYS,
   images: ALWAYS,
+  auto: ['is', 'isNot', 'isAny', 'isNone', 'gt', 'gte', 'lt', 'lte'],
 }
 
 /** Chữ người dùng gõ có thể chứa `%` hoặc `_`, phải hiểu đúng là chữ. */
@@ -107,7 +109,8 @@ function condition(input: Condition, context: FilterContext): SQL {
   const raw = listOf(input.value)
   if (isJoined(field.type)) return linkCondition(field, op, raw)
 
-  const column = columnOf(field, 't.')
+  // Số tự tăng so bằng thứ tự tạo, có sẵn chỉ mục.
+  const column = field.auto ? sortKey(field, 't.') : columnOf(field, 't.')
   if (op === 'empty') return sql`${column} is null`
   if (op === 'notEmpty') return sql`${column} is not null`
   const range = dateRange(op, column, context)
@@ -145,6 +148,13 @@ function condition(input: Condition, context: FilterContext): SQL {
   return op === 'is' || op === 'isAny' ? any : sql`(${any}) is not true`
 }
 
+/** Chữ tìm là số của cột tự tăng nào thì ra thứ tự tạo của dòng đó. Có phần đầu thì phải gõ đủ. */
+export const autoSeqs = (fields: readonly StoredField[], word: string): number[] =>
+  fields.flatMap(({ auto }) => {
+    if (!auto || !foldText(word).startsWith(foldText(auto.prefix))) return []
+    return readAuto(auto, word) ?? []
+  })
+
 export const wordsOf = (search = '') => search.split(/\s+/).filter(Boolean)
 
 /** Phần `where` cho một bảng được đặt tên là `t`. */
@@ -161,7 +171,13 @@ export function whereOf(
   const words = wordsOf(search)
   if (words.length > 0) {
     const own = sql.join(
-      words.map((word) => sql`t.search like ${likePattern(word)}`),
+      words.map((word) => {
+        const seqs = autoSeqs(context.fields, word)
+        const inText = sql`t.search like ${likePattern(word)}`
+        return seqs.length > 0
+          ? sql`(${inText} or t.seq = any(${sql.param(seqs)}::bigint[]))`
+          : inText
+      }),
       sql` and `,
     )
     parts.push(

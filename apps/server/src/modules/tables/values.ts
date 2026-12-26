@@ -8,6 +8,7 @@ import {
   parseCheck,
   parseDate,
   parseNumber,
+  readAuto,
 } from '@simple/contracts'
 import { agents, type Tx, users } from '@simple/db'
 import type { StoredField } from './columns'
@@ -101,6 +102,10 @@ export function readValue(field: StoredField, input: CellInput, directory: Direc
     }
   }
   const text = String(input).trim()
+  if (field.auto) {
+    const seq = readAuto(field.auto, text)
+    return seq === null ? { problem: `${quoted(text)} không phải số của cột này` } : { value: seq }
+  }
   switch (field.type) {
     case 'date': {
       const value = parseDate(text)

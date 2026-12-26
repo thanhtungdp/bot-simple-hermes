@@ -1,5 +1,5 @@
 import { dataApi, localToday, type TableRows } from '@simple/chat-core'
-import type { Field, TableRecord } from '@simple/contracts'
+import type { Field } from '@simple/contracts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { ChoiceChip } from '../choice-chip'
@@ -10,8 +10,8 @@ import { useTableChanges } from '../use-rows'
 import { KanbanLane, type LaneInfo, type Move } from './kanban-lane'
 import type { ViewProps } from './view-props'
 
-/** Máy chủ trả lời xong mà danh sách dài chưa tải tới thẻ vừa chuyển thì cũng thôi giữ. */
-const SETTLE_MS = 3_000
+/** Viền của thẻ vừa thả sáng lên chừng này để mắt tìm thấy nó ở chỗ mới. */
+const LANDED_MS = 1_200
 
 /** Những người đang có dòng, đông dòng nhất trước. */
 function usePeople({ table, query }: ViewProps, by: Field): string[] | undefined {
@@ -85,33 +85,31 @@ function NoGroup() {
 function Board(props: ViewProps & { by: Field }) {
   const { rows, by } = props
   const lanes = useLanes(props, by)
-  const [moves, setMoves] = useState<Move[]>([])
+  const [landed, setLanded] = useState<string>()
   const loaded = useRef(new Map<string, TableRows>())
-  const forget = useCallback(
-    (done: (move: Move) => boolean) =>
-      setMoves((now) => (now.some(done) ? now.filter((move) => !done(move)) : now)),
-    [],
-  )
-  const onRows = useCallback(
-    (key: string, lane: TableRows) => {
-      loaded.current.set(key, lane)
-      const has = (at: string, { id }: TableRecord) => loaded.current.get(at)?.find(id)
-      forget(({ record, from, to }) => Boolean(has(to, record)) && !has(from, record))
-    },
-    [forget],
-  )
-  const onMove = async (move: Move) => {
-    const value = move.to || null
-    const { record } = move
+  const onRows = useCallback((key: string, lane: TableRows) => {
+    loaded.current.set(key, lane)
+    return () => {
+      if (loaded.current.get(key) === lane) loaded.current.delete(key)
+    }
+  }, [])
+  useEffect(() => {
+    if (!landed) return
+    const timer = setTimeout(() => setLanded(undefined), LANDED_MS)
+    return () => clearTimeout(timer)
+  }, [landed])
+
+  const onMove = async ({ record, from, to }: Move) => {
+    const value = to || null
     const next = { ...record, fields: { ...record.fields, [by.id]: value } }
-    setMoves((now) => [
-      ...now.filter((item) => item.record.id !== record.id),
-      { ...move, record: next },
-    ])
-    const same = (item: Move) => item.record === next
-    if (!(await rows.edit(record, { [by.id]: value }))) return forget(same)
-    for (const key of [move.from, move.to]) loaded.current.get(key)?.refresh()
-    setTimeout(() => forget(same), SETTLE_MS)
+    const [left, joined] = [loaded.current.get(from), loaded.current.get(to)]
+    const release = [left?.move(record, 'out'), joined?.move(next, 'in')]
+    setLanded(record.id)
+    if (!(await rows.edit(record, { [by.id]: value }))) {
+      joined?.shift(next, 'out')
+      left?.shift(record, 'in')
+    }
+    for (const done of release) done?.()
   }
   return (
     <div className="flex min-h-0 flex-1 snap-x scroll-px-5 gap-3 overflow-x-auto border-t border-line px-5 pt-3 pb-4 max-sm:snap-mandatory">
@@ -121,7 +119,7 @@ function Board(props: ViewProps & { by: Field }) {
           {...props}
           by={by.id}
           lane={lane}
-          moves={moves}
+          landed={landed}
           onMove={(move) => void onMove(move)}
           onRows={onRows}
         />

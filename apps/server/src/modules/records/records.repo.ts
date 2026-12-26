@@ -1,4 +1,4 @@
-import type { CellValue, RecordQuery, TableRecord } from '@simple/contracts'
+import { autoText, type CellValue, type RecordQuery, type TableRecord } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
@@ -69,7 +69,7 @@ export async function resolveScope(
   return { table, context, where, sorts: sorts.map((sort) => ({ desc: false, ...sort })) }
 }
 
-const columnsOf = (fields: readonly StoredField[]) =>
+export const columnsOf = (fields: readonly StoredField[]) =>
   sql.join(
     [
       sql`id, seq, created_at, updated_at`,
@@ -136,11 +136,13 @@ export async function toRecords(
     const cells: Record<string, CellValue> = {}
     for (const field of fields) {
       const linked = links.get(field.id)?.get(row.id)
-      const value = field.column
-        ? cellOf(field, row[field.column], format, directory)
-        : linked?.length
-          ? linked
-          : undefined
+      const value = field.auto
+        ? autoText(field.auto, Number(row.seq))
+        : field.column
+          ? cellOf(field, row[field.column], format, directory)
+          : linked?.length
+            ? linked
+            : undefined
       if (value !== undefined) cells[format === 'names' ? field.name : field.id] = value
     }
     return {

@@ -1,6 +1,6 @@
 import { filesOf, type TableRows } from '@simple/chat-core'
 import type { Table, ViewConfig } from '@simple/contracts'
-import { isFileType } from '@simple/contracts/table-values'
+import { isComputed, isFileType } from '@simple/contracts/table-values'
 import { Button, type HoldAction, Icon, toast } from '@simple/ui-web'
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -81,6 +81,7 @@ export function Grid(props: GridProps) {
       if (files[0]) return openFile(files[0].id, files)
     }
     if (!editable) return toast(t('data.readOnly'))
+    if (isComputed(activeField.type)) return toast(t('data.computed'))
     if (activeField.type === 'check') {
       const next = activeRow.fields[activeField.id] !== true
       return void rows.edit(activeRow, { [activeField.id]: next })
@@ -93,7 +94,9 @@ export function Grid(props: GridProps) {
     if (!box || !editable) return
     const fields = columns.fields.slice(box.left, box.right + 1)
     const empty = Object.fromEntries(
-      fields.map(({ id, type }) => [id, type === 'check' ? false : null]),
+      fields
+        .filter(({ type }) => !isComputed(type))
+        .map(({ id, type }) => [id, type === 'check' ? false : null]),
     )
     if (box.top === box.bottom && activeRow) return void rows.edit(activeRow, empty)
     const old = await rows.read(box.top, box.bottom)
@@ -231,11 +234,15 @@ export function Grid(props: GridProps) {
         onContextMenu={area.onContextMenu}
         onDoubleClick={(event) => cellAt(event.target) && startEditing('open')}
         onClick={(event) => {
-          const button = (event.target as Element).closest<HTMLElement>('[data-open]')
+          const button = (event.target as Element).closest<HTMLElement>('[data-open-row]')
           // Ngón tay khó bấm trúng cột số, nên chạm vào tên của dòng cũng mở.
           const byTouch = (event.nativeEvent as globalThis.PointerEvent).pointerType === 'touch'
           const cell = byTouch ? cellAt(event.target) : undefined
-          const row = button ? Number(button.dataset.open) : cell?.col === 0 ? cell.row : undefined
+          const row = button
+            ? Number(button.dataset.openRow)
+            : cell?.col === 0
+              ? cell.row
+              : undefined
           const record = row === undefined ? undefined : rows.rowAt(row)
           if (record) onOpen(record.id)
         }}

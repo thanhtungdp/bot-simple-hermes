@@ -125,6 +125,9 @@ const NAMES = {
   gift: 'gift',
   duplicate: 'documents-minimalistic',
   openTab: 'square-arrow-right-up',
+  listNumber: 'list-ordered',
+  upload: 'upload-minimalistic',
+  formula: 'calculator-minimalistic',
 }
 /** Chuông tắt của Solar là chữ z nhỏ, ở cỡ 14 không đọc được, nên gạch chéo như các icon tắt khác. */
 const SLASHED = ['bellOff']

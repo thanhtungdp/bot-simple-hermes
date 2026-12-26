@@ -36,7 +36,7 @@ async function pickSquare(): Promise<string | undefined> {
 
 /** Đổi hoặc bỏ ảnh đại diện. Lưu ngay khi chọn xong. */
 export function PhotoField(props: {
-  hint: string
+  hint?: string
   preview: ReactNode
   hasPhoto: boolean
   onSave: (base64: string | null) => Promise<unknown>
@@ -54,9 +54,11 @@ export function PhotoField(props: {
     <View style={styles.field}>
       {props.preview}
       <View style={styles.side}>
-        <Txt size={13} tone="muted">
-          {props.hint}
-        </Txt>
+        {props.hint && (
+          <Txt size={13} tone="muted">
+            {props.hint}
+          </Txt>
+        )}
         <View style={styles.buttons}>
           <Button small variant="secondary" loading={busy} onPress={() => run(() => act(pick))}>
             {t(hasPhoto ? 'image.change' : 'image.choose')}

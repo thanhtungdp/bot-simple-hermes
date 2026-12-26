@@ -52,13 +52,13 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   filled?: boolean
 }
 
+/** Chỉ có icon nên `label` tự hiện thành tooltip, xem `tooltip.tsx`. */
 export function IconButton({ icon, label, filled, className, ...rest }: IconButtonProps) {
   return (
     <button
       type="button"
       {...rest}
       aria-label={label}
-      title={label}
       className={cx(
         'grid size-11 shrink-0 place-items-center rounded-full disabled:cursor-not-allowed disabled:opacity-45',
         filled ? 'bg-accent text-on-accent hover:brightness-95' : 'text-accent hover:bg-hover',

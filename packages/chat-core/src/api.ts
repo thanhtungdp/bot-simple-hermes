@@ -89,6 +89,7 @@ export async function request<T>(
   path: string,
   body?: unknown,
   timeoutMs = 30_000,
+  headers?: Record<string, string>,
 ): Promise<T> {
   if (readOnly && method !== 'GET' && !READS.test(path))
     throw new ApiError(403, 'forbidden', readOnly)
@@ -97,7 +98,7 @@ export async function request<T>(
     const json = body === undefined ? undefined : { 'content-type': 'application/json' }
     response = await transport.send(transport.origin + path, {
       method,
-      headers: { ...transport.headers(), ...json },
+      headers: { ...transport.headers(), ...json, ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     })

@@ -1,5 +1,6 @@
 import { dataApi, describeError, type TableRows, toInput } from '@simple/chat-core'
 import type { Table } from '@simple/contracts'
+import { isComputed } from '@simple/contracts/table-values'
 import { type HoldAction, toast } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { copyText } from '../../lib/copy'
@@ -23,7 +24,9 @@ export function useRecordActions(props: {
     try {
       const { fields } = rows.find(id) ?? (await dataApi.record(table.id, id))
       const copy = Object.fromEntries(
-        table.fields.map((field) => [field.id, toInput(fields[field.id])]),
+        table.fields
+          .filter(({ type }) => !isComputed(type))
+          .map((field) => [field.id, toInput(fields[field.id])]),
       )
       const [primary] = table.fields
       const name = primary?.type === 'text' ? fields[primary.id] : undefined

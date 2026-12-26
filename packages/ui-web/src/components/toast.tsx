@@ -1,5 +1,6 @@
 import { Toast } from '@base-ui/react/toast'
 import type { ReactNode } from 'react'
+import { TooltipLayer } from './tooltip'
 
 const manager = Toast.createToastManager()
 
@@ -28,6 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Toast.Provider toastManager={manager}>
       {children}
+      <TooltipLayer />
       <Toast.Portal>
         <Toast.Viewport className="fixed inset-x-4 top-[calc(76px+env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2">
           <ToastList />

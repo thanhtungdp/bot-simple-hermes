@@ -8,6 +8,8 @@ import { useCanBuild, useData, useDataStore } from './use-data'
 
 export interface SidebarActions {
   onNewTable: (baseId: string) => void
+  /** Tạo bảng mới từ file Excel, CSV. */
+  onImport: (baseId: string) => void
   onBaseSettings: (baseId: string) => void
   onTableSettings: (tableId: string) => void
   onDelete: (item: Doomed) => void
@@ -36,6 +38,7 @@ export function useSidebarMenu(on: SidebarActions) {
     if (!base) return undefined
     const edits: HoldAction[] = [
       { icon: 'plus', label: t('data.addTable'), onClick: () => on.onNewTable(id) },
+      { icon: 'upload', label: t('data.importTable'), onClick: () => on.onImport(id) },
       { icon: 'tune', label: t('data.settings'), onClick: () => on.onBaseSettings(id) },
     ]
     const doom: HoldAction = {

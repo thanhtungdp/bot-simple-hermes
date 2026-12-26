@@ -1,7 +1,7 @@
 import { isFileType, type RecordFields } from '@simple/contracts'
 import { dataChanges, dataLinks, uuidv7 } from '@simple/db'
 import { and, eq, type SQL, sql } from 'drizzle-orm'
-import { AppError } from '../../kernel/errors'
+import { AppError, type Issue } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { notifyLive } from '../../platform/live'
 import { filesOfTable, releaseFiles } from '../files'
@@ -90,9 +90,10 @@ export async function createRecords(
   ctx: OperationContext,
   target: Target,
   inputs: readonly RecordFields[],
+  skipped?: Issue[],
 ): Promise<string[]> {
   const { table } = target
-  const cells = await readCells(ctx.tx, ctx.principal, target, inputs)
+  const cells = await readCells(ctx.tx, ctx.principal, target, inputs, skipped)
   const ids = cells.map(() => uuidv7())
   const fields = table.fields.filter(({ column }) => column)
   const columns = fields.map(({ column }) => sql.identifier(column ?? ''))
@@ -194,6 +195,7 @@ export async function updateRecords(
   ctx: OperationContext,
   target: Target,
   edits: readonly RecordEdit[],
+  skipped?: Issue[],
 ): Promise<string[]> {
   const { table, directory } = target
   const ids = edits.map(({ id }) => id)
@@ -205,6 +207,7 @@ export async function updateRecords(
     ctx.principal,
     target,
     edits.map(({ fields }) => fields),
+    skipped,
   )
   const rows = new Map(
     (await findRows(ctx.tx, table, ids, { lock: true })).map((row) => [row.id, row]),

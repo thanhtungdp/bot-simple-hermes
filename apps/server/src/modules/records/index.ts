@@ -8,6 +8,7 @@ import {
 import {
   createRecordsOp,
   deleteRecordsOp,
+  importRecordsOp,
   restoreRecordsOp,
   updateRecordsOp,
   upsertRecordsOp,
@@ -24,6 +25,9 @@ export const recordOperations = [
   createRecordsOp,
   updateRecordsOp,
   upsertRecordsOp,
+  importRecordsOp,
   deleteRecordsOp,
   restoreRecordsOp,
 ]
+export { describeExportPaths } from './export/openapi'
+export { registerExports } from './export/route'

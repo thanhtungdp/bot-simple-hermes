@@ -28,7 +28,7 @@ const ICONS: Record<BoardKind, IconName> = {
 const KINDS: FormKind[] = ['reminder', 'note', 'poll']
 
 const useStyles = makeStyles((look) => ({
-  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
+  buttons: { flexDirection: 'row', gap: 6, marginBottom: 4 },
   item: { borderRadius: 16, paddingLeft: 12, paddingVertical: 8, backgroundColor: look.row },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   icon: { marginTop: 3 },
@@ -114,6 +114,7 @@ export function BoardSection({ conversationId }: { conversationId: string }) {
             <Button
               key={kind}
               small
+              share
               variant="secondary"
               icon={ICONS[kind]}
               onPress={() => setAdding(kind)}
@@ -122,11 +123,6 @@ export function BoardSection({ conversationId }: { conversationId: string }) {
             </Button>
           ))}
         </View>
-      )}
-      {items.length === 0 && (
-        <Txt size={14} tone="muted">
-          {t('board.empty')}
-        </Txt>
       )}
       {items.map((item) => {
         const mine = item.kind === 'pin' || item.createdBy?.id === me.id || isAdmin

@@ -75,7 +75,6 @@ export function RenameChannelDialog({ conversation, onClose }: Props) {
         />
         <ImageField
           label={t('channel.photo')}
-          hint={t('channel.photoHint')}
           maxPx={AVATAR_PX}
           hasImage={Boolean(avatar)}
           onSave={async (image) => {

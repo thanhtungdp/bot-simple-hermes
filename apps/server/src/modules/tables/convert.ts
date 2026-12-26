@@ -2,7 +2,7 @@ import type { FieldType } from '@simple/contracts'
 import { dataFields, type Tx } from '@simple/db'
 import { eq, sql } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
-import { ARRAY_TYPES, columnOf, isJoined, type StoredField, storeOf } from './columns'
+import { ARRAY_TYPES, columnOf, isStored, type StoredField, storeOf } from './columns'
 import { addColumn, roughCount } from './store'
 import { requestSweep } from './sweep'
 import { makeChoices, toField } from './tables.repo'
@@ -61,7 +61,7 @@ export async function convertField(
   acceptLoss: boolean,
 ): Promise<StoredField> {
   if (canKeepFiles(field.type, type)) return switchFiles(tx, field, type)
-  if (isJoined(field.type) || isJoined(type) || !field.column) {
+  if (!isStored(field.type) || !isStored(type) || !field.column) {
     throw new AppError('bad_request', 'Không đổi được giữa hai loại cột này. Hãy thêm một cột mới')
   }
   const { tableId } = field

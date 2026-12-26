@@ -1,5 +1,5 @@
 import readXlsxFile from 'read-excel-file/web-worker'
-import { parseCsv } from './csv'
+import { decodeText, parseCsv } from './csv'
 
 export interface SheetTable {
   name: string
@@ -52,20 +52,12 @@ function toTable(name: string, source: Cell[][], format: (cell: Cell) => string)
   return { name, rows, numeric, cut }
 }
 
-function decode(bytes: ArrayBuffer): string {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-  } catch {
-    return new TextDecoder('windows-1258').decode(bytes)
-  }
-}
-
 async function read({ url, csv, locale }: SheetRequest): Promise<SheetTable[]> {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   const format = createFormatter(locale)
   if (csv) {
-    const rows = parseCsv(decode(await response.arrayBuffer()), MAX_ROWS + 1)
+    const rows = parseCsv(decodeText(await response.arrayBuffer()), MAX_ROWS + 1)
     return [toTable('', rows, format)]
   }
   const sheets = await readXlsxFile(await response.blob())

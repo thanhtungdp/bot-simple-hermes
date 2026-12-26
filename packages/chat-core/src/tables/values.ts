@@ -119,6 +119,7 @@ const WIDTHS: Record<Field['type'], number> = {
   file: 220,
   image: 130,
   images: 190,
+  auto: 130,
 }
 export const defaultWidth = (field: Field, first: boolean) =>
   first ? 230 : field.type === 'date' && field.due ? 195 : WIDTHS[field.type]

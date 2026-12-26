@@ -1,4 +1,4 @@
-import type { RowsQuery } from '@simple/chat-core'
+import { localToday, type RowsQuery } from '@simple/chat-core'
 import type { Field, Table, View } from '@simple/contracts'
 import { Button, IconButton } from '@simple/ui-web'
 import { useEffect, useMemo, useState } from 'react'
@@ -15,6 +15,8 @@ import { RecordPanel } from './panels/record-panel'
 import { TablePanel } from './panels/table-panel'
 import { freshCondition, isComplete } from './toolbar/filter-ops'
 import { TableToolbar } from './toolbar/table-toolbar'
+import { ImportDialog } from './transfer/import-dialog'
+import { TransferMenu } from './transfer/transfer-menu'
 import { useCanBuild, useData } from './use-data'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
@@ -41,6 +43,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   const { config, change } = useViewConfig(table, view)
   const [search, setSearch] = useState('')
   const [typed, setTyped] = useState('')
+  const [importing, setImporting] = useState(false)
   const [side, setSide] = useState<Side>()
   // Bấm Cài đặt bảng từ thanh bên. Đọc xong thì xóa, để tải lại trang không tự mở ra nữa.
   const { state: asked, pathname, search: params } = useLocation()
@@ -72,6 +75,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   // Đổi kiểu cột làm giá trị đang giữ trên máy không còn đúng.
   const shape = table.fields.map(({ id, type }) => id + type).join()
   useEffect(() => rows.refresh(), [rows, shape])
+  const count = useStore(rows.store, (state) => state.count)
   const canUndo = useStore(rows.store, (state) => state.canUndo)
 
   const path = `/data/${table.id}`
@@ -117,6 +121,20 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           onBack={onBack}
           onSettings={builds ? () => show({ kind: 'table' }) : undefined}
         >
+          <TransferMenu
+            tableId={table.id}
+            count={count}
+            query={() => ({
+              filter: query.filter,
+              sorts: query.sorts,
+              search: query.search || undefined,
+              today: localToday(),
+              fields: table.fields
+                .map(({ id }) => id)
+                .filter((id, index) => index === 0 || !config.hidden.includes(id)),
+            })}
+            onImport={editable ? () => setImporting(true) : undefined}
+          />
           {canUndo && (
             <IconButton
               icon="undo"
@@ -174,6 +192,16 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           </CardArea>
         )}
       </div>
+      {importing && (
+        <ImportDialog
+          into={{ table }}
+          onClose={() => setImporting(false)}
+          onDone={() => {
+            setImporting(false)
+            rows.refresh()
+          }}
+        />
+      )}
       {recordId && (
         <RecordPanel
           key={recordId}

@@ -95,7 +95,6 @@ function Info({ conversation }: { conversation: Conversation }) {
         <View style={styles.part}>
           <Toggle
             label={t('topic.section')}
-            hint={t(agent ? 'topic.enableBotHint' : 'topic.enableHint')}
             value={topicsEnabled}
             disabled={!canManage}
             onChange={(on) => void act(() => engine.changeConversation(api.setTopics(id, on)))}

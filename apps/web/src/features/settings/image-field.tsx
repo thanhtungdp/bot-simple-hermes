@@ -7,7 +7,7 @@ import { shrinkImage } from '../../lib/shrink-image'
 /** Ô chọn ảnh: xem trước, đổi và bỏ. Lưu ngay khi chọn xong. */
 export function ImageField(props: {
   label: string
-  hint: string
+  hint?: string
   preview: ReactNode
   maxPx: number
   hasImage: boolean
@@ -35,7 +35,7 @@ export function ImageField(props: {
       {props.preview}
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{props.label}</p>
-        <p className="text-sm text-muted">{props.hint}</p>
+        {props.hint && <p className="text-sm text-muted">{props.hint}</p>}
         <div className="mt-2 flex flex-wrap gap-2">
           <Button variant="secondary" loading={busy} onClick={() => input.current?.click()}>
             {t(props.hasImage ? 'image.change' : 'image.choose')}

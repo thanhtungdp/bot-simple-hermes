@@ -120,11 +120,12 @@ Version 0.27 works end to end, from install to finished file.
 
 |                            |                                                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Data tables**            | Bases, tables and twelve column types, including attachments, one image and multiple images                          |
+| **Data tables**            | Bases, tables and thirteen column types, including attachments, images and auto numbers such as `DH-0001`            |
 | **Fast at a million rows** | Open, sort, filter and scroll a table of one million rows without waiting                                            |
 | **Four views**             | Grid, Kanban, Gallery and Calendar. Drag a card to change its status or its date                                     |
 | **Industry templates**     | Start from B2B services, farm produce, rice milling, bakery, agency, distribution or installation, with tables ready |
 | **Comments on a row**      | Tag colleagues or a bot. The bot reads the row and replies right there                                               |
+| **Excel and CSV**          | Import a file into a new or existing table, update rows by key, and download any view. A million rows in seconds     |
 | **Paste from Excel**       | Paste a sheet to create a table, or paste cells into the grid. Undo with Ctrl+Z                                      |
 | **History and trash**      | See who changed which cell. Deleted rows, columns and tables stay in the trash for 30 days                           |
 | **Who sees what**          | Share each base by permission group, and per bot                                                                     |
@@ -310,7 +311,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Hermes setup guide with a prompt your own agent can follow
 - [x] Data tables built for a million rows, with API and MCP
 - [x] Kanban, gallery and calendar views, row comments with bots, industry templates
-- [ ] Excel import, formulas and automations for data tables
+- [ ] Formulas and automations for data tables
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

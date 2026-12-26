@@ -1,0 +1,55 @@
+import { dataApi, type ExportQuery } from '@simple/chat-core'
+import { Icon, PopupButton, PopupItem, toast } from '@simple/ui-web'
+import { useLocale } from '../../../app/locale'
+import { ToolButton } from '../toolbar/tool-button'
+
+const EXCEL_ROWS = 1_048_575
+
+/** Nhập từ file và tải bảng về. File tải về đúng những gì đang lọc, sắp xếp và hiện cột. */
+export function TransferMenu(props: {
+  tableId: string
+  query: () => ExportQuery
+  count: number | null
+  onImport: (() => void) | undefined
+}) {
+  const { t } = useLocale()
+  const { tableId, query, count, onImport } = props
+  const save = (as: 'xlsx' | 'csv') => {
+    if (as === 'xlsx' && count !== null && count > EXCEL_ROWS) return toast(t('data.exportTooMany'))
+    const link = document.createElement('a')
+    link.href = dataApi.exportPath(tableId, as, query())
+    link.download = ''
+    link.click()
+    toast(t('data.exporting'))
+  }
+  return (
+    <PopupButton
+      label={t('data.transfer')}
+      align="end"
+      className="w-64"
+      trigger={<ToolButton icon="download">{t('data.transfer')}</ToolButton>}
+    >
+      {(close) => {
+        const act = (run: () => void) => () => {
+          close()
+          run()
+        }
+        return (
+          <>
+            {onImport && (
+              <PopupItem leading={<Icon name="upload" size={20} />} onClick={act(onImport)}>
+                {t('data.import')}
+              </PopupItem>
+            )}
+            <PopupItem leading={<Icon name="table" size={20} />} onClick={act(() => save('xlsx'))}>
+              {t('data.exportExcel')}
+            </PopupItem>
+            <PopupItem leading={<Icon name="file" size={20} />} onClick={act(() => save('csv'))}>
+              {t('data.exportCsv')}
+            </PopupItem>
+          </>
+        )
+      }}
+    </PopupButton>
+  )
+}

@@ -1,9 +1,9 @@
 import type { Readable } from 'node:stream'
 import { FileInfo } from '@simple/contracts'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { requirePrincipal } from '../../http/auth'
+import { disposition, metaOf } from '../../http/raw'
 import { AppError, notFound } from '../../kernel/errors'
-import { type CallMeta, execute } from '../../kernel/execute'
+import { execute } from '../../kernel/execute'
 import type { Services } from '../../platform/services'
 import { fileKey, previewKey, storeFile } from './file-store'
 import { getFile } from './operations/get-file'
@@ -12,19 +12,6 @@ import { reserveFile, reserveTableFile } from './operations/reserve-file'
 const MIME = /^[\w.+-]+\/[\w.+-]+$/
 /** Các loại trình duyệt mở được mà không chạy mã bên trong. Loại khác chỉ cho tải về. */
 const INLINE = /^(image\/(png|jpeg|gif|webp|avif|bmp)|(audio|video)\/[\w.+-]+|application\/pdf)$/
-
-const metaOf = (request: FastifyRequest): CallMeta => {
-  const principal = requirePrincipal(request)
-  return {
-    principal,
-    source: principal.kind === 'apiKey' ? 'api' : 'app',
-    traceId: request.id,
-    log: request.log as never,
-  }
-}
-
-const disposition = (kind: 'inline' | 'attachment', name: string) =>
-  `${kind}; filename="${name.replace(/[^\x20-\x7e]|["\\%]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`
 
 export async function registerFiles(parent: FastifyInstance, services: Services) {
   // Nội dung file đi thẳng vào kho theo dòng chảy, không nằm hết trong bộ nhớ.

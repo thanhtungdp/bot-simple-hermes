@@ -12,6 +12,7 @@ import { registerBotApi } from '../modules/bot-api'
 import { registerFiles } from '../modules/files'
 import { registerInboundHooks } from '../modules/inbound-hooks'
 import { registerOrganization } from '../modules/organization'
+import { registerExports } from '../modules/records'
 import { registerScreens } from '../modules/screens'
 import { registerMaintenanceGate } from '../modules/system'
 import { registerAvatars } from '../modules/users'
@@ -101,6 +102,7 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
   registerInboundHooks(app, services)
   await registerBotApi(app, services)
   await registerFiles(app, services)
+  registerExports(app, services)
   registerOrganization(app, services)
   registerAvatars(app, services)
   registerAuthRoutes(app, services, auth)

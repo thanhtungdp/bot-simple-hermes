@@ -13,6 +13,7 @@ export const FIELD_TYPES = [
   'file',
   'image',
   'images',
+  'auto',
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
 
@@ -102,6 +103,10 @@ export const LOOK_ICONS = [
 ] as const
 export type LookIcon = (typeof LOOK_ICONS)[number]
 
+/** Cột do máy tự điền, không ai ghi vào được. */
+export const COMPUTED_TYPES: readonly FieldType[] = ['auto']
+export const isComputed = (type: FieldType) => COMPUTED_TYPES.includes(type)
+
 /** Bỏ dấu và chữ hoa, để so tên cột, tên lựa chọn mà không phải gõ đúng từng dấu. */
 export const foldText = (text: string) =>
   text
@@ -170,3 +175,23 @@ export const formatDate = (iso: string) => iso.split('-').reverse().join('/')
 
 export const formatNumber = (value: number, locale: 'vi' | 'en' = 'vi') =>
   value.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US', { maximumFractionDigits: 10 })
+
+/** Cách viết số tự tăng. `start` là số của dòng đầu tiên từng có trong bảng. */
+export interface AutoFormat {
+  prefix: string
+  digits: number
+  start: number
+}
+
+/** Dòng tạo thứ 12 với `DH-` và 4 chữ số là `DH-0012`. */
+export const autoText = ({ prefix, digits, start }: AutoFormat, seq: number) =>
+  prefix + String(seq + start - 1).padStart(digits, '0')
+
+/** Đọc ngược `dh-12` hoặc `12` ra thứ tự tạo của dòng. Không phải số của cột này thì `null`. */
+export function readAuto({ prefix, start }: AutoFormat, text: string): number | null {
+  const folded = foldText(text)
+  const head = foldText(prefix)
+  const [digits] =
+    /^\d{1,15}$/.exec(folded.startsWith(head) ? folded.slice(head.length) : folded) ?? []
+  return digits ? Number(digits) - start + 1 : null
+}

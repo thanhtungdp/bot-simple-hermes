@@ -8,6 +8,7 @@ import { useTask } from '../../../lib/use-task'
 import { FormError } from '../../auth/form-error'
 import { ConfirmDialog } from '../../settings/confirm-dialog'
 import { useData, useDataStore } from '../use-data'
+import { AutoOptions, FRESH_AUTO } from './auto-options'
 import { ChoicesEditor, freshChoice } from './choices-editor'
 import { PRIMARY_TYPES, TYPE_ICONS, targetsOf, typeLabel } from './field-types'
 import { Panel } from './panel'
@@ -51,6 +52,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const isPrimary = field !== undefined && table.fields[0]?.id === field.id
   const [name, setName] = useState(field?.name ?? '')
   const [type, setType] = useState<FieldType>(field?.type ?? 'text')
+  const [auto, setAuto] = useState(field?.auto ?? FRESH_AUTO)
   const [due, setDue] = useState(field?.due ?? false)
   const [choices, setChoices] = useState(() =>
     field?.type === 'select'
@@ -67,7 +69,11 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const { busy, error, run } = useTask()
 
   const converting = field !== undefined && type !== field.type
-  const options = isPrimary ? PRIMARY_TYPES : field ? targetsOf(field.type) : FIELD_TYPES
+  const options = isPrimary
+    ? targetsOf(field.type).filter((item) => PRIMARY_TYPES.includes(item))
+    : field
+      ? targetsOf(field.type)
+      : FIELD_TYPES
 
   const save = async (acceptLoss = false) => {
     const kept = choices
@@ -77,6 +83,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
     // Đổi từ chữ sang lựa chọn thì các chữ đang có tự thành lựa chọn.
     if (type === 'select' && !converting) body.choices = kept
     if (type === 'date') body.due = due
+    if (type === 'auto') body.auto = auto
     if (type === 'link' && !field) body.linkTableId = linkTableId
     try {
       if (field) await dataApi.updateField(field.id, { ...body, acceptLoss })
@@ -121,6 +128,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
             onChange={setLinkTableId}
           />
         )}
+        {type === 'auto' && <AutoOptions value={auto} onChange={setAuto} />}
         {type === 'date' && (
           <Switch
             label={
