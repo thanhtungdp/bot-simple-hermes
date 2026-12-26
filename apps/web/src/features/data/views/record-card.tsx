@@ -56,7 +56,9 @@ export const RecordCard = memo(function RecordCard(props: {
           </span>
           <span className={cx('flex min-w-0', field.type !== 'number' && 'flex-1')}>
             {field.type === 'check' ? (
-              <span className="truncate">{field.name}</span>
+              <span title={field.name} className="truncate">
+                {field.name}
+              </span>
             ) : (
               <CellView
                 field={field}

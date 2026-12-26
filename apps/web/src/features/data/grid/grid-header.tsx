@@ -93,7 +93,9 @@ function HeadCell({
             <span className="text-muted" title={t(typeLabel(field.type))}>
               <Icon name={TYPE_ICONS[field.type]} size={16} />
             </span>
-            <span className="truncate">{field.name}</span>
+            <span title={field.name} className="truncate">
+              {field.name}
+            </span>
           </button>
         }
       >

@@ -25,7 +25,9 @@ function TableRow({ table }: { table: TableSummary }) {
       }
     >
       <LookIcon look={lookOf(table)} size="small" />
-      <span className="min-w-0 flex-1 truncate">{table.name}</span>
+      <span title={table.name} className="min-w-0 flex-1 truncate">
+        {table.name}
+      </span>
       <span className="text-[13px] text-muted tabular-nums">
         {formatNumber(table.count, locale)}
       </span>
@@ -53,7 +55,9 @@ function BaseSection(props: {
             className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-xl px-2 text-left text-[14px] font-semibold hover:bg-hover"
           >
             <LookIcon look={lookOf(base, 'folder')} size="small" />
-            <span className="truncate">{base.name}</span>
+            <span title={base.name} className="truncate">
+              {base.name}
+            </span>
             <span className="text-muted">
               <Icon name={folded ? 'next' : 'chevronDown'} size={14} />
             </span>
@@ -146,18 +150,20 @@ export function Sidebar(props: { onNewBase: () => void } & SidebarActions) {
             {t('data.newBase')}
           </Button>
         )}
-        {writes && Boolean(bases?.length) && (
+      </div>
+      {writes && Boolean(bases?.length) && (
+        <div className="border-t border-line px-2 py-2">
           <NavLink
             to="/data/trash"
             className={({ isActive }) =>
-              cx(ROW, 'mt-2 pl-3.5 text-muted', isActive ? 'row-selected' : 'hover:bg-hover')
+              cx(ROW, 'pl-3.5 text-muted', isActive ? 'row-selected' : 'hover:bg-hover')
             }
           >
             <Icon name="trash" size={18} />
             {t('data.trash')}
           </NavLink>
-        )}
-      </div>
+        </div>
+      )}
       {menu}
     </section>
   )
