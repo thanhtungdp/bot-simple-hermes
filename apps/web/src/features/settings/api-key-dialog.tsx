@@ -11,7 +11,15 @@ import { ConnectSamples } from './connect-samples'
 import { SecretLink } from './secret-link'
 
 /** Việc thường ngày, dùng được cả qua MCP. */
-const COMMON = ['chat.read', 'chat.write', 'agents.use', 'channels.create'] as const
+const COMMON = [
+  'chat.read',
+  'chat.write',
+  'agents.use',
+  'channels.create',
+  'data.read',
+  'data.write',
+  'data.build',
+] as const
 /** Quyền quản trị, chỉ dùng được qua REST API. */
 const ADMIN = [
   'audit.read',

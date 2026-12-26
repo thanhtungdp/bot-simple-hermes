@@ -1,4 +1,5 @@
 import {
+  choiceVariables,
   DEFAULT_READING,
   DEFAULT_THEME,
   type ReadingStyle,
@@ -21,6 +22,7 @@ export function applyTheme(
   root.style.colorScheme = theme.dark ? 'dark' : 'light'
   const variables = {
     ...themeVariables(theme),
+    ...choiceVariables(theme.dark),
     ...readingVariables(reading, theme.dark),
     ...wallpaperVariables(theme, reading, wallpaper),
   }

@@ -1,5 +1,6 @@
 export * from './bot'
 export * from './channel-colors'
+export * from './choice-colors'
 export * from './file-colors'
 export * from './file-shapes'
 export * from './icons'

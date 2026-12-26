@@ -81,13 +81,17 @@ export const setReadOnly = (message: string | null) => {
   readOnly = message
 }
 
+/** Đọc bảng dữ liệu cũng dùng POST, vì bộ lọc dài không đặt vừa trên đường dẫn. */
+const READS = /^\/v1\/tables\/[^/]+\/(query|summary)$/
+
 export async function request<T>(
   method: Method,
   path: string,
   body?: unknown,
   timeoutMs = 30_000,
 ): Promise<T> {
-  if (readOnly && method !== 'GET') throw new ApiError(403, 'forbidden', readOnly)
+  if (readOnly && method !== 'GET' && !READS.test(path))
+    throw new ApiError(403, 'forbidden', readOnly)
   let response: Response
   try {
     const json = body === undefined ? undefined : { 'content-type': 'application/json' }

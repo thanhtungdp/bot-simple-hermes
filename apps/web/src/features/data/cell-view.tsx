@@ -1,0 +1,63 @@
+import { linksOf } from '@simple/chat-core'
+import type { CellValue, Field } from '@simple/contracts'
+import { formatDate, formatNumber } from '@simple/contracts/table-values'
+import { cx, Icon } from '@simple/ui-web'
+import { useLocale } from '../../app/locale'
+import { ChoiceChip } from './choice-chip'
+import { PersonChip } from './person-chip'
+
+/** Ô đánh dấu, chỉ để nhìn. Nơi chứa nó lo việc bấm. */
+export function CheckMark({ on }: { on: boolean }) {
+  return (
+    <span
+      className={cx(
+        'grid size-5 place-items-center rounded-md border-[1.5px]',
+        on ? 'border-accent bg-accent text-on-accent' : 'border-field-line',
+      )}
+    >
+      {on && <Icon name="check" size={14} />}
+    </span>
+  )
+}
+
+/** Cách hiện giá trị của từng loại cột, dùng chung cho lưới và bảng thông tin dòng. */
+export function CellView(props: { field: Field; value: CellValue | undefined; overdue?: boolean }) {
+  const { t, locale } = useLocale()
+  const { field, value, overdue } = props
+  if (field.type === 'check') return <CheckMark on={value === true} />
+  if (value === undefined || value === null) return null
+  switch (field.type) {
+    case 'number':
+      return <span className="truncate tabular-nums">{formatNumber(Number(value), locale)}</span>
+    case 'money':
+      return <span className="truncate tabular-nums">{formatNumber(Number(value), locale)} đ</span>
+    case 'date':
+      return (
+        <span className={cx('truncate tabular-nums', overdue && 'text-danger')}>
+          {formatDate(String(value))}
+          {overdue && t('data.overdue')}
+        </span>
+      )
+    case 'select': {
+      const choice = field.choices.find(({ id }) => id === value)
+      return choice ? <ChoiceChip choice={choice} /> : null
+    }
+    case 'person':
+      return <PersonChip id={String(value)} />
+    case 'link':
+      return (
+        <span className="flex min-w-0 gap-1.5 overflow-hidden">
+          {linksOf(value).map(({ id, title }) => (
+            <span
+              key={id}
+              className="max-w-full shrink-0 truncate rounded-lg border border-line bg-surface px-2 text-[14px]"
+            >
+              {title ?? t('data.hiddenRow')}
+            </span>
+          ))}
+        </span>
+      )
+    default:
+      return <span className="truncate">{String(value)}</span>
+  }
+}

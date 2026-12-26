@@ -1,0 +1,176 @@
+import {
+  type CellInput,
+  type CellValue,
+  type Field,
+  foldText,
+  formatDate,
+  formatNumber,
+  type LinkedRecord,
+  parseCheck,
+  parseDate,
+  parseNumber,
+  type TableRecord,
+} from '@simple/contracts'
+
+export type NameOf = (personId: string) => string | undefined
+
+export const linksOf = (value: CellValue | undefined): LinkedRecord[] =>
+  Array.isArray(value) ? value : []
+
+/** Giá trị đang hiện thành dạng máy chủ nhận. */
+export const toInput = (value: CellValue | undefined): CellInput =>
+  value === undefined ? null : Array.isArray(value) ? value.map(({ id }) => id) : value
+
+/** Chữ của một ô, dùng để hiện, để sửa và để chép sang Excel. */
+export function cellText(
+  field: Pick<Field, 'type' | 'choices'>,
+  value: CellValue | undefined,
+  nameOf: NameOf,
+  locale: 'vi' | 'en' = 'vi',
+): string {
+  if (value === null || value === undefined) return ''
+  switch (field.type) {
+    case 'number':
+    case 'money':
+      return formatNumber(Number(value), locale)
+    case 'date':
+      return formatDate(String(value))
+    case 'check':
+      return value === true ? '✓' : ''
+    case 'select':
+      return field.choices.find(({ id }) => id === value)?.name ?? ''
+    case 'person':
+      return nameOf(String(value)) ?? ''
+    case 'link':
+      return linksOf(value)
+        .map(({ title }) => title ?? '…')
+        .join(', ')
+    default:
+      return String(value)
+  }
+}
+
+export const NOT_READABLE = Symbol('không đọc được')
+
+/** Đọc chữ người dùng gõ vào một ô. Các cột chọn từ danh sách không đi qua đây. */
+export function readTyped(
+  field: Pick<Field, 'type'>,
+  text: string,
+): CellValue | typeof NOT_READABLE {
+  const trimmed = text.trim()
+  if (field.type === 'check') return parseCheck(trimmed)
+  if (!trimmed) return null
+  if (field.type === 'number' || field.type === 'money') {
+    return parseNumber(trimmed, field.type === 'money') ?? NOT_READABLE
+  }
+  if (field.type === 'date') return parseDate(trimmed) ?? NOT_READABLE
+  return trimmed
+}
+
+/** Hôm nay theo giờ của máy đang dùng. */
+export function localToday(now = new Date()): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+/** Việc đã xong khi có cột lựa chọn đang ở mục được đánh dấu là xong. */
+export const isDone = (fields: readonly Field[], { fields: cells }: TableRecord) =>
+  fields.some(
+    ({ type, id, choices }) =>
+      type === 'select' && choices.some((choice) => choice.done && choice.id === cells[id]),
+  )
+
+export const isOverdue = (
+  field: Field,
+  record: TableRecord,
+  fields: readonly Field[],
+  today = localToday(),
+) => {
+  const value = record.fields[field.id]
+  return (
+    field.type === 'date' &&
+    field.due &&
+    typeof value === 'string' &&
+    value < today &&
+    !isDone(fields, record)
+  )
+}
+
+const WIDTHS: Record<Field['type'], number> = {
+  text: 190,
+  number: 130,
+  money: 160,
+  select: 160,
+  person: 170,
+  date: 150,
+  link: 220,
+  check: 150,
+  phone: 150,
+}
+export const defaultWidth = (field: Field, first: boolean) =>
+  first ? 230 : field.type === 'date' && field.due ? 195 : WIDTHS[field.type]
+
+/** Chép từ Excel là các ô cách nhau bằng tab. Ô có xuống dòng thì được bọc trong ngoặc kép. */
+export function parseClipboard(text: string): string[][] {
+  const rows: string[][] = [[]]
+  let cell = ''
+  let quoted = false
+  const source = text.replaceAll('\r\n', '\n').replace(/\n$/, '')
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i] ?? ''
+    if (quoted) {
+      if (char !== '"') cell += char
+      else if (source[i + 1] === '"') {
+        cell += '"'
+        i += 1
+      } else quoted = false
+    } else if (char === '"' && cell === '') quoted = true
+    else if (char === '\t' || char === '\n') {
+      rows.at(-1)?.push(cell)
+      cell = ''
+      if (char === '\n') rows.push([])
+    } else cell += char
+  }
+  rows.at(-1)?.push(cell)
+  return rows
+}
+
+const clip = (text: string) => (/[\t\n"]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)
+export const toClipboard = (rows: readonly string[][]) =>
+  rows.map((row) => row.map(clip).join('\t')).join('\n')
+
+/** Đoán loại cột từ các giá trị dán vào, để không phải chọn tay. */
+export function guessType(
+  values: readonly string[],
+): 'text' | 'number' | 'money' | 'date' | 'phone' {
+  const filled = values.map((value) => value.trim()).filter(Boolean)
+  if (filled.length === 0) return 'text'
+  const every = (test: (value: string) => boolean) => filled.every(test)
+  if (every((value) => /^(\+84|0)[\d .-]{8,14}$/.test(value))) return 'phone'
+  if (every((value) => parseDate(value) !== null)) return 'date'
+  if (every((value) => parseNumber(value) !== null && !/^0\d/.test(value))) {
+    return filled.some((value) => /₫|đ|vnd/i.test(value)) ? 'money' : 'number'
+  }
+  return 'text'
+}
+
+/** Bảng dán vào: dòng đầu là tên cột. Tên trống hoặc trùng thì được đặt lại. */
+export function readPasted(text: string, unnamed: string) {
+  const [head = [], ...rows] = parseClipboard(text).filter((row) => row.some((cell) => cell.trim()))
+  const seen = new Set<string>()
+  const names = head.map((cell, index) => {
+    const base = cell.trim().slice(0, 70) || `${unnamed} ${index + 1}`
+    let name = base
+    for (let n = 2; seen.has(foldText(name)); n += 1) name = `${base} ${n}`
+    seen.add(foldText(name))
+    return name
+  })
+  const fields = names.map((name, index) => {
+    const type = guessType(rows.map((row) => row[index] ?? ''))
+    return { name, type: index === 0 && type === 'money' ? ('number' as const) : type }
+  })
+  const records = rows.map((row) =>
+    Object.fromEntries(names.map((name, index) => [name, row[index]?.trim() || null])),
+  )
+  return { fields, records }
+}

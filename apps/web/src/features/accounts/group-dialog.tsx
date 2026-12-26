@@ -12,6 +12,7 @@ import { PeoplePicker } from './people-picker'
 
 const PERMISSIONS: PermissionGroup['permissions'] = [
   'channels.create',
+  'data.build',
   'agents.use',
   'approvals.decide',
   'agents.manage',

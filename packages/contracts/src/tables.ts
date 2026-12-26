@@ -143,6 +143,15 @@ export const BaseAccess = z.object({
 })
 export type BaseAccess = z.infer<typeof BaseAccess>
 
+/** Mọi nhóm quyền và bot, kèm mức đang được cấp. `level` trống là không thấy bộ dữ liệu. */
+export const BaseSharing = z.object({
+  groups: z.array(
+    z.object({ id: Id, name: z.string(), isDefault: z.boolean(), level: DataLevel.nullable() }),
+  ),
+  agents: z.array(z.object({ id: Id, name: z.string(), level: DataLevel.nullable() })),
+})
+export type BaseSharing = z.infer<typeof BaseSharing>
+
 export const LinkedRecord = z.object({
   id: Id,
   title: z.string().nullable().describe('Trống khi không có quyền xem bảng được liên kết'),

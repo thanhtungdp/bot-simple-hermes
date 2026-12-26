@@ -7,6 +7,7 @@ import { useLocale } from '../../app/locale'
 import { copyText } from '../../lib/copy'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
+import { mcpSample } from './mcp-samples'
 
 const urlOf = (token: string) => `${location.origin}/bot${token}/sendMessage`
 
@@ -74,6 +75,28 @@ function Sample({ agentId, token }: { agentId: string; token: string }) {
   )
 }
 
+/** Đoạn cấu hình để bot đọc và ghi các bảng của mục Dữ liệu. */
+function DataSample({ token }: { token: string }) {
+  const { t } = useLocale()
+  const sample = mcpSample('hermes', location.origin, token)
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <p className="text-sm font-semibold">{t('token.mcp')}</p>
+      <p className="text-[13px] text-muted">{t('token.mcpHint')}</p>
+      <pre className="w-full overflow-auto rounded-2xl bg-row p-3 text-[12px] whitespace-pre-wrap wrap-anywhere">
+        {sample.replace(token, `${token.slice(0, 11)}…`)}
+      </pre>
+      <Button
+        variant="secondary"
+        icon="copy"
+        onClick={() => void copyText(t, sample, t('token.copied'))}
+      >
+        {t('token.copySample')}
+      </Button>
+    </div>
+  )
+}
+
 export function BotTokenCard({ agentId }: { agentId: string }) {
   const { t, locale } = useLocale()
   const [current, setCurrent] = useState<BotToken | null>()
@@ -125,6 +148,7 @@ export function BotTokenCard({ agentId }: { agentId: string }) {
             {t('token.copy')}
           </Button>
           <Sample agentId={agentId} token={current.token} />
+          <DataSample token={current.token} />
           {asking ? (
             <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
               <p>{t(`token.${asking}Body`)}</p>

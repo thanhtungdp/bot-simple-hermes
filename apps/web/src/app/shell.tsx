@@ -7,7 +7,7 @@ import { useColumns } from '../lib/use-media'
 import { useChat } from './chat-provider'
 import { useLocale } from './locale'
 import { OrganizationLogo } from './organization'
-import { PreviewBar } from './preview'
+import { PreviewBar, usePreview } from './preview'
 import { useMe } from './session'
 import { UserMenu } from './user-menu'
 
@@ -19,10 +19,14 @@ interface NavItem {
 }
 
 function useNavItems(): NavItem[] {
-  const decides = useMe().permissions.includes('approvals.decide')
+  const { permissions } = useMe()
+  const decides = permissions.includes('approvals.decide')
+  // Xem thử như người khác thì máy chủ vẫn trả về dữ liệu của chính mình, nên không mở mục này.
+  const readsData = permissions.includes('data.read') && !usePreview().preview
   const count = useChat((state) => state.approvals.length + state.reviews.length)
   return [
     { to: '/', icon: 'chat', label: 'nav.chat' },
+    ...(readsData ? [{ to: '/data', icon: 'table' as const, label: 'nav.data' as const }] : []),
     { to: '/files', icon: 'folder', label: 'nav.files' },
     ...(decides
       ? [{ to: '/approvals', icon: 'shield' as const, label: 'nav.approvals' as const, count }]

@@ -38,6 +38,14 @@
       }
     },
     {
+      "includes": ["apps/web/src/features/data/grid/**"],
+      "linter": {
+        "rules": {
+          "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off" }
+        }
+      }
+    },
+    {
       "includes": ["packages/ui-web/src/styles.css"],
       "linter": {
         "rules": {

@@ -1,19 +1,35 @@
-import { BaseAccess, Id } from '@simple/contracts'
-import { dataBaseAgents, dataBaseGroups, type Tx } from '@simple/db'
-import { eq } from 'drizzle-orm'
+import { BaseAccess, BaseSharing, Id } from '@simple/contracts'
+import { agents, dataBaseAgents, dataBaseGroups, permissionGroups, type Tx } from '@simple/db'
+import { and, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { requireBase } from '../access'
 import { announce } from '../announce'
 
-async function readAccess(tx: Tx, baseId: string): Promise<BaseAccess> {
-  const groups = await tx.select().from(dataBaseGroups).where(eq(dataBaseGroups.baseId, baseId))
-  const agents = await tx.select().from(dataBaseAgents).where(eq(dataBaseAgents.baseId, baseId))
-  return {
-    groups: groups.map(({ groupId, level }) => ({ id: groupId, level })),
-    agents: agents.map(({ agentId, level }) => ({ id: agentId, level })),
-  }
+async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
+  const groups = await tx
+    .select({
+      id: permissionGroups.id,
+      name: permissionGroups.name,
+      isDefault: permissionGroups.isDefault,
+      level: dataBaseGroups.level,
+    })
+    .from(permissionGroups)
+    .leftJoin(
+      dataBaseGroups,
+      and(eq(dataBaseGroups.groupId, permissionGroups.id), eq(dataBaseGroups.baseId, baseId)),
+    )
+    .orderBy(desc(permissionGroups.isDefault), permissionGroups.name)
+  const bots = await tx
+    .select({ id: agents.id, name: agents.name, level: dataBaseAgents.level })
+    .from(agents)
+    .leftJoin(
+      dataBaseAgents,
+      and(eq(dataBaseAgents.agentId, agents.id), eq(dataBaseAgents.baseId, baseId)),
+    )
+    .orderBy(agents.name)
+  return { groups, agents: bots }
 }
 
 // Hai thao tác này không mở qua MCP, để bot không tự cấp thêm quyền cho mình.
@@ -23,7 +39,7 @@ export const getBaseAccess = defineOperation({
   summary: 'Nhóm quyền và bot nào dùng được bộ dữ liệu',
   kind: 'query',
   input: z.object({ id: Id }),
-  output: BaseAccess,
+  output: BaseSharing,
   permission: 'data.build',
   http: { method: 'GET', path: '/v1/bases/:id/access' },
   handler: async ({ tx, principal }, { id }) => {
@@ -39,11 +55,11 @@ export const setBaseAccess = defineOperation({
   summary: 'Đặt nhóm quyền và bot nào được xem hoặc sửa. Danh sách gửi lên thay cho danh sách cũ',
   kind: 'mutation',
   input: BaseAccess.partial().extend({ id: Id }),
-  output: BaseAccess,
+  output: BaseSharing,
   permission: 'data.build',
   http: { method: 'PATCH', path: '/v1/bases/:id/access' },
   emits: ['table.changed'],
-  handler: async (ctx, { id, groups, agents }) => {
+  handler: async (ctx, { id, groups, agents: bots }) => {
     const { tx } = ctx
     await requireBase(tx, ctx.principal, id, 'edit')
     try {
@@ -56,9 +72,9 @@ export const setBaseAccess = defineOperation({
             .values([...rows].map(([groupId, level]) => ({ baseId: id, groupId, level })))
         }
       }
-      if (agents) {
+      if (bots) {
         await tx.delete(dataBaseAgents).where(eq(dataBaseAgents.baseId, id))
-        const rows = new Map(agents.map((agent) => [agent.id, agent.level]))
+        const rows = new Map(bots.map((agent) => [agent.id, agent.level]))
         if (rows.size > 0) {
           await tx
             .insert(dataBaseAgents)

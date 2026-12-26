@@ -136,6 +136,22 @@
   background: var(--s-selected);
 }
 
+/** Màu nền vài theme trong suốt, mà ô đứng yên của bảng phải che hẳn phần cuộn bên dưới. */
+@utility solid-row {
+  background: linear-gradient(var(--s-row), var(--s-row)), var(--s-surface);
+}
+@utility solid-hover {
+  background: linear-gradient(var(--s-hover), var(--s-hover)), var(--s-surface);
+}
+@utility solid-picked {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--s-accent) 12%, transparent),
+      color-mix(in srgb, var(--s-accent) 12%, transparent)
+    ),
+    var(--s-surface);
+}
+
 /** Nền phía sau các tin nhắn. Có thể là màu chuyển, nên không dùng được `background-color`. */
 @utility wall {
   background: var(--s-wall);
