@@ -22,8 +22,8 @@ export function useGridMenu(props: {
   return useContextMenu({
     moreLabel: t('common.more'),
     build: (target) => {
-      const at = target.closest<HTMLElement>('[data-col], [data-open]')?.dataset
-      const row = Number(at?.row ?? at?.open)
+      const at = target.closest<HTMLElement>('[data-col], [data-open-row]')?.dataset
+      const row = Number(at?.row ?? at?.openRow)
       const record = at && rows.rowAt(row)
       if (!record) return undefined
       const box = selection && boxOf(selection)

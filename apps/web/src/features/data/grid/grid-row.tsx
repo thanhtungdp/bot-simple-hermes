@@ -107,7 +107,7 @@ export const GridRow = memo(function GridRow(props: RowProps) {
         type="button"
         tabIndex={-1}
         aria-label={props.openLabel}
-        data-open={index}
+        data-open-row={index}
         style={{ width: columns.number }}
         className={cx(
           'sticky left-0 z-10 grid h-full shrink-0 place-items-center border-r border-b border-line text-[13px] text-muted tabular-nums',

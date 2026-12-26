@@ -9,10 +9,9 @@ import type {
 } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 import type { DataApi, RecordWrite } from './api'
+import { BLOCK, putIn, takeOut } from './row-blocks'
 import { localToday, toInput } from './values'
 
-/** Mỗi lần tải một khối. Chỉ giữ vài chục khối gần chỗ đang xem nên bảng triệu dòng vẫn nhẹ máy. */
-export const BLOCK = 100
 const MAX_BLOCKS = 40
 const AT_ONCE = 3
 /** Máy chủ nhận nhiều nhất chừng này dòng mỗi lần ghi. */
@@ -70,6 +69,9 @@ export class TableRows {
   /** Đổi bộ lọc là sang lượt mới, kết quả của lượt cũ về trễ thì bỏ. */
   private round = 0
   private shown: [number, number] = [0, 0]
+  /** Đang có thẻ được dời đi. `moves` tăng mỗi lần dời, để bỏ các câu trả lời hỏi từ trước đó. */
+  private holds = 0
+  private moves = 0
   private pending = new Map<string, Cells>()
   private tail: Promise<unknown> = Promise.resolve()
   private undos: (() => Promise<void>)[] = []
@@ -135,6 +137,7 @@ export class TableRows {
 
   /** Cuộn nhanh qua thì chỉ tải chỗ dừng lại, không tải mọi khối đi ngang. */
   private pump() {
+    if (this.holds > 0) return
     const [from, to] = this.shown
     const { count } = this.store.getState()
     const last = Math.floor(Math.min(to, (count ?? BLOCK) - 1) / BLOCK)
@@ -160,18 +163,29 @@ export class TableRows {
   }
 
   private async load(block: number) {
-    const { round } = this
+    const { round, moves } = this
     this.loading.add(block)
     this.stale.delete(block)
     try {
       const { items } = await this.page(block * BLOCK, BLOCK)
       if (round !== this.round || this.closed) return
+      if (moves !== this.moves) {
+        this.loading.delete(block)
+        this.stale.add(block)
+        return this.pump()
+      }
       this.blocks.set(
         block,
         items.map((row) => this.withPending(row)),
       )
       this.trim()
-      this.store.setState(({ version }) => ({ version: version + 1, failed: false }))
+      // Khối cuối cho biết luôn số dòng, không đợi lần đếm riêng để danh sách khỏi thiếu hay thừa.
+      const isLast = items.length < BLOCK && (items.length > 0 || block === 0)
+      this.store.setState(({ version, count }) => ({
+        version: version + 1,
+        failed: false,
+        count: isLast ? block * BLOCK + items.length : count,
+      }))
     } catch (error) {
       if (round !== this.round || this.closed) return
       // Không tự thử lại liên tục khi mất mạng. Cuộn hoặc nối lại được thì tải tiếp.
@@ -199,7 +213,7 @@ export class TableRows {
   }
 
   private async loadSums() {
-    const { round, query } = this
+    const { round, moves, query } = this
     const { filter, also, search, measures } = query
     try {
       const { total }: RecordSummary = await this.api.summary({
@@ -210,7 +224,7 @@ export class TableRows {
         today: localToday(),
         measures: measures.map((field) => ({ field, fn: 'sum' as const })),
       })
-      if (round !== this.round || this.closed) return
+      if (round !== this.round || moves !== this.moves || this.closed) return
       const sums = Object.fromEntries(
         measures.map((id, index) => [id, total.values[index] ?? null]),
       )
@@ -221,10 +235,51 @@ export class TableRows {
     }
   }
 
+  /**
+   * Dời một dòng ra khỏi danh sách này hoặc vào đây ngay trên máy, ví dụ kéo thẻ Kanban. Từ lúc này
+   * tới khi gọi hàm trả về thì không tải lại, để dữ liệu cũ không kéo thẻ về chỗ trước.
+   */
+  move(row: TableRecord, way: 'in' | 'out'): () => void {
+    this.shift(row, way)
+    this.holds += 1
+    let done = false
+    return () => {
+      if (done) return
+      done = true
+      this.holds -= 1
+      this.refresh()
+    }
+  }
+
+  /** Thêm hoặc bớt một dòng đang giữ, số đếm và tổng đổi theo trong cùng một nhịp. */
+  shift(row: TableRecord, way: 'in' | 'out') {
+    this.moves += 1
+    const { count } = this.store.getState()
+    if (count === null) return
+    if (way === 'out') {
+      if (!takeOut(this.blocks, row.id)) return
+    } else if (this.find(row.id)) return
+    else putIn(this.blocks, row, this.query.sorts, count)
+    const step = way === 'in' ? 1 : -1
+    this.store.setState(({ version, sums }) => ({
+      version: version + 1,
+      count: count + step,
+      sums: Object.fromEntries(
+        Object.entries(sums).map(([id, sum]) => [
+          id,
+          (sum ?? 0) + step * Number(row.fields[id] ?? 0),
+        ]),
+      ),
+    }))
+  }
+
   /** Có người vừa đổi dữ liệu: tải lại chỗ đang xem, chỗ khác thì quên đi. */
   refresh() {
+    if (this.holds > 0) return
     this.timers.rows ??= setTimeout(() => {
       this.timers.rows = undefined
+      // Vừa có thẻ được dời: dời xong sẽ tự tải lại.
+      if (this.holds > 0) return
       const [from, to] = this.shown
       for (const block of this.blocks.keys()) {
         const visible = (block + 1) * BLOCK > from && block * BLOCK <= to
@@ -236,7 +291,7 @@ export class TableRows {
     const wait = (this.store.getState().count ?? 0) > BIG ? 2_500 : 300
     this.timers.sums ??= setTimeout(() => {
       this.timers.sums = undefined
-      void this.loadSums()
+      if (this.holds === 0) void this.loadSums()
     }, wait)
   }
 

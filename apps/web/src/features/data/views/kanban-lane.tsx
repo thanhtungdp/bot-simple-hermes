@@ -2,7 +2,7 @@ import type { RowsQuery, TableRows } from '@simple/chat-core'
 import type { Condition, TableRecord } from '@simple/contracts'
 import { formatNumber } from '@simple/contracts/table-values'
 import { cx, IconButton } from '@simple/ui-web'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type DragEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { VList, type VListHandle } from 'virtua'
 import { useStore } from 'zustand'
 import { useLocale } from '../../../app/locale'
@@ -25,7 +25,7 @@ export interface LaneInfo {
   head: ReactNode
 }
 
-/** Thẻ vừa thả sang cột khác, hiện ở chỗ mới trước khi máy chủ trả lời. */
+/** Thẻ vừa được thả từ cột này sang cột khác. */
 export interface Move {
   record: TableRecord
   from: string
@@ -36,15 +36,16 @@ export const laneKey = (value: string | null) => value ?? ''
 interface LaneProps extends ViewProps {
   lane: LaneInfo
   by: string
-  moves: readonly Move[]
+  /** Thẻ vừa thả xong, cột có thẻ này cuộn tới nó. */
+  landed: string | undefined
   onMove: (move: Move) => void
-  /** Báo mỗi lần cột có dữ liệu mới, để nơi giữ `moves` biết khi nào thẻ đã nằm đúng chỗ. */
-  onRows: (key: string, rows: TableRows) => void
+  /** Đưa các dòng của cột cho bảng Kanban, để dời thẻ giữa hai cột. Trả về hàm gỡ ra. */
+  onRows: (key: string, rows: TableRows) => () => void
 }
 
 function Cards(props: LaneProps) {
   const { t, locale } = useLocale()
-  const { table, config, query, lane, by, moves, editable, openedId, pathOf, onRows } = props
+  const { table, config, query, lane, by, landed, editable, openedId, pathOf, onRows } = props
   const key = laneKey(lane.value)
   const mine = useMemo<RowsQuery>(() => {
     const only: Condition =
@@ -53,27 +54,19 @@ function Cards(props: LaneProps) {
   }, [query, by, lane.value])
   const rows = useRows(table, mine)
   const { count, version, sums } = useStore(rows.store)
-  useEffect(() => onRows(key, rows), [onRows, key, rows, version, count])
+  useEffect(() => onRows(key, rows), [onRows, key, rows])
 
   const list = useRef<VListHandle>(null)
   const { shown, onScroll } = useGrowing(list, count ?? 0, (from, to) => rows.show(from, to + 20))
-  const cards = useMemo(() => {
-    const found: (TableRecord | undefined)[] = []
-    for (let index = 0; index < shown; index += 1) found.push(rows.rowAt(index))
-    const stay = found.filter(
-      (row) => !row || !moves.some((move) => move.record.id === row.id && move.to !== key),
-    )
-    for (const { record, to } of moves) {
-      if (to !== key || rows.find(record.id)) continue
-      // Không sắp xếp thì thẻ theo thứ tự tạo, đặt đúng chỗ để lát nữa không nhảy.
-      const after =
-        query.sorts.length > 0 ? 0 : stay.findIndex((row) => row && row.seq > record.seq)
-      stay.splice(after < 0 ? stay.length : after, 0, record)
-    }
-    return stay
-  }, [rows, shown, version, moves, key, query.sorts])
+  const cards = useMemo(
+    () => Array.from({ length: shown }, (_, index) => rows.rowAt(index)),
+    [rows, shown, version],
+  )
+  useEffect(() => {
+    const at = landed ? cards.findIndex((card) => card?.id === landed) : -1
+    if (at >= 0) list.current?.scrollToIndex(at, { align: 'nearest', smooth: true })
+  }, [landed])
 
-  const change = cards.length - shown
   const [money] = query.measures
   const sum = money ? sums[money] : null
   const fields = useMemo(() => cardFields(table, config, by), [table, config, by])
@@ -82,7 +75,7 @@ function Cards(props: LaneProps) {
       <header className="flex h-11 shrink-0 items-center gap-2 px-3">
         <span className="flex max-w-36 shrink-0">{lane.head}</span>
         <span className="text-[13px] text-muted tabular-nums">
-          {count !== null && formatNumber(count + change, locale)}
+          {count !== null && formatNumber(count, locale)}
         </span>
         {Boolean(sum) && (
           <span className="truncate text-[13px] text-muted tabular-nums">
@@ -107,7 +100,7 @@ function Cards(props: LaneProps) {
                 record={record}
                 fields={fields}
                 to={pathOf(record.id)}
-                opened={record.id === openedId}
+                opened={record.id === openedId || record.id === landed}
                 onDragStart={editable ? (event) => startDrag(event, record, key) : undefined}
               />
             ) : (
@@ -118,6 +111,12 @@ function Cards(props: LaneProps) {
       </VList>
     </>
   )
+}
+
+/** Safari không cho biết con trỏ rời sang đâu, nên so vị trí thay vì nhìn `relatedTarget`. */
+function isOutside({ currentTarget, clientX, clientY }: DragEvent) {
+  const { left, right, top, bottom } = currentTarget.getBoundingClientRect()
+  return clientX <= left || clientX >= right || clientY <= top || clientY >= bottom
 }
 
 /** Một cột của Kanban. Cột nằm ngoài màn hình thì chưa hỏi máy chủ. */
@@ -142,10 +141,11 @@ export function KanbanLane(props: LaneProps) {
       onDragOver={(event) => {
         if (!editable || !isRecordDrag(event)) return
         event.preventDefault()
+        event.dataTransfer.dropEffect = 'move'
         setOver(true)
       }}
       onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false)
+        if (isOutside(event)) setOver(false)
       }}
       onDrop={(event) => {
         setOver(false)
