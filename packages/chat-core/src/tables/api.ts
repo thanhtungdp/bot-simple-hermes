@@ -13,6 +13,7 @@ import type {
   FormulaChecked,
   FormulaColumn,
   Look,
+  Message,
   NewAutomation,
   NewChoice,
   NewField,
@@ -148,14 +149,12 @@ export const dataApi = {
       'GET',
       `/v1/tables/${tableId}/records/${id}/history${before ? `?before=${before}` : ''}`,
     ),
-  /** Chỉ cần số bình luận nên lấy ít nhất có thể. */
-  commentCount: async (tableId: string, id: string) =>
-    (
-      await request<{ count: number }>(
-        'GET',
-        `/v1/tables/${tableId}/records/${id}/comments?limit=1`,
-      )
-    ).count,
+  /** Những bình luận mới nhất, và tổng số. */
+  comments: (tableId: string, id: string, limit: number) =>
+    request<{ items: Message[]; count: number }>(
+      'GET',
+      `/v1/tables/${tableId}/records/${id}/comments?limit=${limit}`,
+    ),
   openComments: (tableId: string, id: string) =>
     request<Conversation>('POST', `/v1/tables/${tableId}/records/${id}/comments/open`, {}),
   templates: (locale: string) =>

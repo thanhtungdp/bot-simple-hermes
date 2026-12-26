@@ -107,7 +107,8 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 - Giờ gửi nằm vào khoảng trống cuối câu, nên tin ngắn chỉ có một dòng.
 - Chữ ở mục đang chọn phải đọc rõ, cả nền sáng lẫn nền tối.
 - Android: `Pressable` có gợn sóng che mất màu nền của chính nó. Đặt màu nền ở `View` bên trong.
-- Từ 600 điểm trở lên thì chia hai cột, đúng tại bản lề. Gập lại không mất chỗ đang đọc.
+- Từ 600 điểm trở lên thì chia hai cột, đúng tại bản lề. Gập lại không mất chỗ đang đọc. Máy gập mở ra mà cầm dọc thì
+  vẫn một cột như lúc gập (người dùng yêu cầu). Cầm dọc phải từ 800 điểm, tức máy tính bảng, mới chia hai cột.
 
 ## Khung chat đặt ở nơi khác
 
@@ -115,7 +116,9 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
   nằm trong `rooms` của kho chat, không nằm trong `conversations`, nên danh sách chat không vẽ lại khi có bình luận.
 - Tìm một cuộc trò chuyện theo mã thì dùng `findRoom`, đừng tìm thẳng trong `conversations`.
 - Nơi này không có luồng trả lời, ghim và ghi chú. Đóng lại thì gọi `engine.leave`, để có mạng trở lại không phải đồng
-  bộ một nơi không ai xem.
+  bộ một nơi không ai xem. Tin vẫn còn trong bộ nhớ cho tới khi đã qua nhiều nơi khác (`OpenRooms`).
+- Mở trang của dòng là `RecordRooms.look` lấy sẵn trang bình luận mới nhất, nên bấm sang bình luận là thấy ngay. App
+  nhớ cả phòng lẫn số bình luận trên máy. Đừng gọi `openComments` để lấy sẵn, vì gọi là thành người theo dõi dòng đó.
 - Mở cạnh phần đang sửa thì ô nhập không tự lấy con trỏ (`quiet`).
 
 ## Danh sách dòng dữ liệu trong app

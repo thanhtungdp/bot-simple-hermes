@@ -36,6 +36,9 @@ it('bình luận của một dòng không làm đổi danh sách chat, chỗ đa
   expect(findRoom(state, COMMENTS)?.lastSeq).toBe(1)
   expect(state.conversations.map(({ id }) => id)).toEqual([ROOM])
 
+  // Rời đi thì tin vẫn còn trong bộ nhớ, tới khi đã mở nhiều nơi khác.
   engine.leave(COMMENTS)
+  expect(engine.store.getState().messages[COMMENTS]).toEqual([comment])
+  for (let i = 0; i < 8; i++) engine.leave(`khác ${i}`)
   expect(engine.store.getState().messages[COMMENTS]).toBeUndefined()
 })

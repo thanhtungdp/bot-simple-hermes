@@ -1,6 +1,7 @@
-import { dataApi, describeError, openRecordRoom, type Place } from '@simple/chat-core'
+import { describeError, type Place, type RecordTarget, recordRoomsOf } from '@simple/chat-core'
 import { Spinner } from '@simple/ui-web'
 import { useEffect, useMemo, useState } from 'react'
+import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../../app/chat-provider'
 import { useLocale } from '../../../app/locale'
 import { useMe } from '../../../app/session'
@@ -10,54 +11,32 @@ import { MessageList } from '../../chat/message-list'
 import { useActivity } from '../../chat/use-activity'
 import { DropZone } from '../../files/drop-zone'
 
-interface Target {
-  tableId: string
-  id: string
-}
+const useRecordRoom = (id: string) =>
+  useChat(({ rooms }) => Object.values(rooms).find(({ record }) => record?.id === id))
 
-/** Số bình luận. Đang mở phần bình luận thì đếm luôn các tin vừa tới. */
-export function useCommentCount({ tableId, id }: Target): number {
-  const [count, setCount] = useState(0)
-  const seq = useChat(
-    ({ rooms }) => Object.values(rooms).find(({ record }) => record?.id === id)?.lastSeq,
-  )
-  // Chạy lại khi có bình luận mới
-  useEffect(() => {
-    let current = true
-    dataApi.commentCount(tableId, id).then(
-      (next) => current && setCount(next),
-      () => {},
-    )
-    return () => {
-      current = false
-    }
-  }, [tableId, id, seq])
-  return count
+/** Số bình luận. Mở trang của dòng là lấy sẵn luôn các bình luận mới nhất. */
+export function useCommentCount({ tableId, id }: RecordTarget): number {
+  const rooms = recordRoomsOf(useEngine())
+  const seq = useRecordRoom(id)?.lastSeq
+  useEffect(() => void rooms.look({ tableId, id }), [rooms, tableId, id])
+  useEffect(() => void rooms.recount({ tableId, id }), [rooms, tableId, id, seq])
+  return useStore(rooms.counts, (counts) => counts[id] ?? 0)
 }
 
 /** Bình luận của một dòng, dùng lại nguyên khung chat: gọi @, gửi file, thả cảm xúc, bot trả lời. */
-export function RecordComments(props: Target & { quiet?: boolean }) {
+export function RecordComments(props: RecordTarget & { quiet?: boolean }) {
   const { t } = useLocale()
   const engine = useEngine()
   const { tableId, id, quiet } = props
-  const [roomId, setRoomId] = useState<string>()
+  const room = useRecordRoom(id)
+  const roomId = room?.id
   const [error, setError] = useState<unknown>()
+  // Mất mạng lúc mở thì mở lại khi có mạng.
+  const offline = useChat((state) => state.link === 'offline')
   useEffect(() => {
-    let opened: string | undefined
-    let current = true
-    const open = async () => {
-      const found = await openRecordRoom(engine.store, tableId, id)
-      if (!current) return
-      opened = found
-      setRoomId(found)
-      await engine.open(found)
-    }
-    open().catch((failure) => current && setError(failure))
-    return () => {
-      current = false
-      if (opened) engine.leave(opened)
-    }
-  }, [engine, tableId, id])
+    setError(undefined)
+    return recordRoomsOf(engine).enter({ tableId, id }, setError)
+  }, [engine, tableId, id, offline])
   if (error) return <p className="px-5 text-danger">{describeError(t, error)}</p>
   if (!roomId) {
     return (

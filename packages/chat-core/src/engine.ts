@@ -8,10 +8,11 @@ import { History, PAGE } from './history'
 import type { LocalDb, Snapshots } from './local-db'
 import { appendLive, mergeMessages, mergeRun, withEntry, withLastMessage } from './merge'
 import { MessageReactions } from './message-reactions'
+import { OpenRooms } from './open-rooms'
 import { isTransient, Outbox } from './outbox'
 import { OutgoingFiles } from './outgoing-files'
-import { findRoom, receiveComment } from './rooms'
-import { firstSpan, type Span } from './span'
+import { findRoom, forgetRooms, receiveComment, upgraded } from './rooms'
+import { EMPTY, firstSpan, type Span } from './span'
 import { losingTopics } from './topics'
 import { Trail } from './trail'
 import { Translator } from './translator'
@@ -20,28 +21,10 @@ import { Typing } from './typing'
 const CATCH_UP_PAGE = 200
 /** Thiếu nhiều hơn mức này thì lấy lại trang cuối cho nhanh, phần giữa tải khi cuộn lên. */
 const MAX_GAP = 400
-/** Số cuộc trò chuyện mở gần nhất còn giữ tin trong bộ nhớ. */
-const KEEP_ROOMS = 8
 /** Số tin cuối của mỗi cuộc trò chuyện được lưu trên máy. */
 const KEEP_ON_DEVICE = 200
 const MAX_RETRY_MS = 30_000
 const EXPIRY_MS = 30_000
-
-/** Bản sao trên máy có thể do phiên bản cũ của app lưu, chưa có các trường của kênh nhóm. */
-const upgraded = (item: Conversation): Conversation => ({
-  ...item,
-  peer: item.peer ?? null,
-  agents: item.agents ?? (item.agent ? [item.agent] : []),
-  memberCount: item.memberCount ?? 1,
-  createdBy: item.createdBy ?? null,
-  muted: item.muted ?? false,
-  pinned: item.pinned ?? false,
-  wallpaper: item.wallpaper ?? null,
-  ttlHours: item.ttlHours ?? null,
-  topicsEnabled: item.topicsEnabled ?? false,
-  topics: item.topics ?? [],
-  record: item.record ?? null,
-})
 
 /** Nơi duy nhất thay đổi trạng thái chat: đồng bộ với máy chủ, bản sao trên máy và tin chờ gửi. */
 export class ChatEngine {
@@ -49,8 +32,7 @@ export class ChatEngine {
   private retryTimer: ReturnType<typeof setTimeout> | undefined
   private failures = 0
   private readonly opening = new Map<string, Promise<void>>()
-  /** Mở gần nhất nằm cuối. */
-  private recent: string[] = []
+  private readonly rooms: OpenRooms
   readonly history: History
   readonly files: OutgoingFiles
   readonly reactions: MessageReactions
@@ -70,6 +52,7 @@ export class ChatEngine {
     private readonly userId: string,
     private readonly onSignedOut: () => void,
   ) {
+    this.rooms = new OpenRooms(store)
     this.files = new OutgoingFiles(api, db, store)
     this.reactions = new MessageReactions(api, db, store)
     this.history = new History(api, store, {
@@ -127,7 +110,7 @@ export class ChatEngine {
   sync = async () => {
     await this.guard(async () => {
       await this.refreshConversations()
-      const current = this.recent.at(-1)
+      const current = this.rooms.current
       if (current) await this.loadRoom(current)
     })
     const { pending } = this.store.getState()
@@ -180,7 +163,7 @@ export class ChatEngine {
     const open = Boolean(this.store.getState().messages[id])
     await this.inOrder(`sync:${id}`, async () => {
       await this.db.clearMessages(id)
-      this.forget([id])
+      forgetRooms(this.store, [id])
     })
     if (open) await this.catchUp(id)
   }
@@ -213,7 +196,7 @@ export class ChatEngine {
   /** Chạm vào hàng là gọi, khung chat mở ra lại gọi lần nữa, nên lần đang tải dở được dùng chung. */
   open(id: string): Promise<void> {
     const running = this.opening.get(id)
-    if (running && this.recent.at(-1) === id) return running
+    if (running && this.rooms.current === id) return running
     const next = this.load(id).finally(() => {
       if (this.opening.get(id) === next) this.opening.delete(id)
     })
@@ -222,39 +205,47 @@ export class ChatEngine {
   }
 
   private load(id: string) {
-    this.recent = [...this.recent.filter((item) => item !== id), id]
-    this.forget(this.recent.splice(0, this.recent.length - KEEP_ROOMS))
+    this.rooms.enter(id)
     return this.guard(async () => {
-      if (!this.store.getState().messages[id]) {
-        const local = await this.db.recentMessages(id, PAGE)
-        // Trong lúc đọc máy, lần mở khác có thể đã tải xong.
-        if (!this.store.getState().messages[id]) {
-          this.patchMessages(id, () => local)
-          this.setTail(id, firstSpan(local))
-        }
-      }
+      await this.recall(id)
       await this.loadRoom(id)
     })
   }
 
   /** Rời một nơi không nằm trong danh sách chat: thôi đồng bộ nó mỗi khi có mạng trở lại. */
-  leave(id: string) {
-    this.recent = this.recent.filter((item) => item !== id)
-    this.forget([id])
+  leave = (id: string) => this.rooms.leave(id)
+
+  /** Lấy sẵn tin đã lưu trên máy, chưa hỏi máy chủ. */
+  async recall(id: string) {
+    if (this.store.getState().messages[id]) return
+    this.rooms.prepare(id)
+    const local = await this.db.recentMessages(id, PAGE)
+    // Trong lúc đọc máy, lần mở khác có thể đã tải xong.
+    if (this.store.getState().messages[id]) return
+    this.patchMessages(id, () => local)
+    const room = findRoom(this.store.getState(), id)
+    this.setTail(id, firstSpan(local) ?? (room?.record && room.lastSeq === 0 ? EMPTY : undefined))
   }
 
-  /** Bỏ tin khỏi bộ nhớ. Bản sao trên máy vẫn còn nên mở lại vẫn thấy ngay. */
-  private forget(ids: string[]) {
-    if (ids.length === 0) return
-    const without = <T>(record: Record<string, T>) =>
-      Object.fromEntries(Object.entries(record).filter(([id]) => !ids.includes(id)))
-    this.store.setState(({ messages, tails, windows }) => ({
-      messages: without(messages),
-      tails: without(tails),
-      windows: Object.fromEntries(
-        Object.entries(windows).filter(([, window]) => !ids.includes(window.conversationId)),
-      ),
-    }))
+  /** Trang tin mới nhất vừa lấy được trước khi mở, để lúc mở không phải chờ. */
+  async warm(id: string, items: Message[]) {
+    await this.recall(id)
+    await this.inOrder(`sync:${id}`, async () => {
+      const last = this.messagesOf(id).at(-1)?.seq
+      if (last === undefined || (items[0]?.seq ?? 0) > last + 1) {
+        await this.db.clearMessages(id)
+        this.replaceTail(id, items)
+      } else this.patchMessages(id, (current) => mergeMessages(current, items))
+      await this.db.saveMessages(items)
+    })
+  }
+
+  /** Không còn được xem thì không để lại tin nào, cả trong bộ nhớ lẫn trên máy. */
+  async erase(id: string) {
+    await this.inOrder(`sync:${id}`, async () => {
+      this.rooms.forget(id)
+      await this.db.clearMessages(id)
+    })
   }
 
   private async loadRoom(id: string) {
@@ -302,7 +293,7 @@ export class ChatEngine {
 
   /** Nơi không đang mở chỉ cần biết việc đang chạy, để danh sách hiện đúng trạng thái của bot. */
   private keepActiveRuns(active: Run[]) {
-    const current = this.recent.at(-1)
+    const current = this.rooms.current
     const opened = current && this.store.getState().runs[current]
     const next: Record<string, Run[]> = opened ? { [current]: opened } : {}
     for (const run of active) {
@@ -321,7 +312,7 @@ export class ChatEngine {
   private refreshChannels() {
     return this.guard(async () => {
       await this.refreshConversations()
-      const current = this.recent.at(-1)
+      const current = this.rooms.current
       if (current && this.store.getState().members[current]) await this.loadMembers(current)
     })
   }

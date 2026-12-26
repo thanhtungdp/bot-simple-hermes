@@ -36,3 +36,6 @@ export function within(messages: Message[], span: Span | undefined): Message[] {
 /** Đoạn ban đầu, dựng từ những tin cuối đã lưu trên máy. */
 export const firstSpan = ([first]: Message[]): Span | undefined =>
   first && { from: first.seq, to: null, start: first.seq === 1 }
+
+/** Nơi chưa có tin nào. */
+export const EMPTY: Span = { from: 0, to: null, start: true }
