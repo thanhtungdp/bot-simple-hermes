@@ -48,6 +48,15 @@ export const PERIODS = [
 ] as const
 export type Period = (typeof PERIODS)[number]
 
+/**
+ * Cột đưa được vào biểu mẫu công khai. Cột liên kết và cột người thì không, vì danh sách để chọn sẽ
+ * lộ tên khách và nhân viên cho người ngoài.
+ */
+export const FORM_TYPES = ['text', 'phone', 'number', 'money', 'select', 'date', 'check'] as const
+export type FormType = (typeof FORM_TYPES)[number]
+export const fitsForm = (type: FieldType): type is FormType =>
+  (FORM_TYPES as readonly FieldType[]).includes(type)
+
 /** Kiểu cột dùng được để chia nhóm Kanban và xếp lên Lịch. */
 export const GROUP_TYPES: Record<'kanban' | 'calendar', readonly FieldType[]> = {
   kanban: ['select', 'person'],

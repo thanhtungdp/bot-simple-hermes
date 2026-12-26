@@ -14,7 +14,15 @@ import {
   foldText,
   MAX_FIELDS,
 } from '@simple/contracts'
-import { dataFields, dataTables, dataViews, type FieldOptions, type Tx, uuidv7 } from '@simple/db'
+import {
+  dataBases,
+  dataFields,
+  dataTables,
+  dataViews,
+  type FieldOptions,
+  type Tx,
+  uuidv7,
+} from '@simple/db'
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
@@ -117,10 +125,26 @@ export async function loadTable(
   const base = await requireBase(tx, principal, row.baseId, need).catch((error) => {
     throw error instanceof AppError && error.code === 'not_found' ? notFound('bảng') : error
   })
-  const fields = await findFields(tx, [id])
+  return withFields(tx, row, base)
+}
+
+async function withFields(tx: Tx, row: TableRow, base: { name: string; level: DataLevel }) {
+  const fields = await findFields(tx, [row.id])
   const [primary] = fields
-  if (!primary) throw new Error(`Bảng ${id} không có cột nào`)
+  if (!primary) throw new Error(`Bảng ${row.id} không có cột nào`)
   return { ...row, level: base.level, baseName: base.name, fields, primary }
+}
+
+/** KHÔNG kiểm tra quyền. Chỉ dùng khi nơi gọi đã kiểm tra cách khác, như mã của biểu mẫu công khai. */
+export async function loadTableUnchecked(tx: Tx, id: string): Promise<LoadedTable> {
+  await lockTable(tx, id, 'write')
+  const [found] = await tx
+    .select({ table: dataTables, base: dataBases.name })
+    .from(dataTables)
+    .innerJoin(dataBases, eq(dataBases.id, dataTables.baseId))
+    .where(and(eq(dataTables.id, id), isNull(dataTables.deletedAt), isNull(dataBases.deletedAt)))
+  if (!found) throw notFound('bảng')
+  return withFields(tx, found.table, { name: found.base, level: 'edit' })
 }
 
 /** Tìm cột theo mã hoặc theo tên, không phân biệt hoa thường và dấu khi chỉ có một cột khớp. */

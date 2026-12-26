@@ -39,33 +39,42 @@ export function FieldShell({ label, hint, error, aside, children }: FieldShellPr
 export function TextArea({
   label,
   hint,
+  error,
   value,
   onChange,
   placeholder,
   maxLength,
   autoFocus,
+  short,
   boxRef,
 }: {
   label: string
   hint?: string
+  error?: string
   value: string
   onChange: (value: string) => void
   placeholder?: string
   maxLength?: number
   autoFocus?: boolean
+  /** Bắt đầu bằng một dòng, gõ dài thì tự cao lên. */
+  short?: boolean
   /** Ô nhập thật, để chèn chữ vào đúng chỗ con trỏ. */
   boxRef?: Ref<HTMLTextAreaElement>
 }) {
   return (
-    <FieldShell label={label} hint={hint}>
+    <FieldShell label={label} hint={hint} error={error}>
       <Field.Control
         value={value}
         onValueChange={onChange}
         placeholder={placeholder}
         maxLength={maxLength}
         autoFocus={autoFocus}
-        render={<textarea ref={boxRef} rows={3} />}
-        className={cx(fieldBox, 'field-sizing-content h-auto max-h-64 min-h-24 resize-none py-3')}
+        render={<textarea ref={boxRef} rows={short ? 1 : 3} />}
+        className={cx(
+          fieldBox,
+          'field-sizing-content h-auto max-h-64 resize-none py-3',
+          !short && 'min-h-24',
+        )}
       />
     </FieldShell>
   )

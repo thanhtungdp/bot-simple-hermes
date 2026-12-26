@@ -5,6 +5,7 @@ import { chat } from './vi/chat'
 import { connect } from './vi/connect'
 import { dashboard } from './vi/dashboard'
 import { data } from './vi/data'
+import { form } from './vi/form'
 import { log } from './vi/log'
 import { mobile } from './vi/mobile'
 import { setup } from './vi/setup'
@@ -19,6 +20,7 @@ export const vi = {
   ...accounts,
   ...data,
   ...dashboard,
+  ...form,
   ...automation,
   ...log,
   ...signIn,

@@ -19,6 +19,7 @@ import { isDark } from './use-dark'
 
 const WelcomePage = lazy(() => import('../features/setup/welcome-page'))
 const DataPage = lazy(() => import('../features/data/data-page'))
+const FormPage = lazy(() => import('../features/form/form-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
 
 applyTheme(themeById(undefined, isDark()))
@@ -61,6 +62,7 @@ export function App() {
                   <Route path="/setup" element={<AccountFromLinkPage kind="setup" />} />
                   <Route path="/join" element={<AccountFromLinkPage kind="join" />} />
                   <Route path="/reset" element={<ResetPage />} />
+                  <Route path="/f/:token" element={<FormPage />} />
                   <Route element={<SignedIn />}>
                     <Route path="/welcome" element={<WelcomePage />} />
                     <Route element={<Shell />}>

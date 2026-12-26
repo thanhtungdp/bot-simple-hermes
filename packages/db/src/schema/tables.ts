@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -150,6 +151,23 @@ export const dataWidgets = pgTable(
     index('data_widgets_base_idx').on(t.baseId),
     index('data_widgets_table_idx').on(t.tableId),
   ],
+)
+
+/** Biểu mẫu công khai: ai có đường dẫn thì điền được một dòng mới, và chỉ vậy. */
+export const dataForms = pgTable(
+  'data_forms',
+  {
+    id: id(),
+    tableId: tableId(),
+    /** Nằm trên đường dẫn. Giữ nguyên chữ để người quản lý chép lại được. */
+    token: text('token').notNull().unique(),
+    config: jsonb('config').notNull(),
+    enabled: boolean('enabled').notNull().default(true),
+    submissions: integer('submissions').notNull().default(0),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('data_forms_table_idx').on(t.tableId)],
 )
 
 /** Các dòng được nối với nhau. Tra được cả hai chiều. */

@@ -10,6 +10,7 @@ import { chatOperations } from './chat'
 import { commentOperations } from './comments'
 import { dashboardOperations } from './dashboards'
 import { fileOperations } from './files'
+import { formOperations } from './forms'
 import { inboundHookOperations } from './inbound-hooks'
 import { mailOperations } from './mail'
 import { notificationOperations } from './notifications'
@@ -35,6 +36,7 @@ export const operations: readonly AnyOperation[] = [
   ...commentOperations,
   ...automationOperations,
   ...dashboardOperations,
+  ...formOperations,
   ...templateOperations,
   ...agentOperations,
   ...botApiOperations,

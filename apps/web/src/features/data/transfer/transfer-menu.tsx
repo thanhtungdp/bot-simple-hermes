@@ -11,9 +11,10 @@ export function TransferMenu(props: {
   query: () => ExportQuery
   count: number | null
   onImport: (() => void) | undefined
+  onForms: (() => void) | undefined
 }) {
   const { t } = useLocale()
-  const { tableId, query, count, onImport } = props
+  const { tableId, query, count, onImport, onForms } = props
   const save = (as: 'xlsx' | 'csv') => {
     if (as === 'xlsx' && count !== null && count > EXCEL_ROWS) return toast(t('data.exportTooMany'))
     const link = document.createElement('a')
@@ -39,6 +40,11 @@ export function TransferMenu(props: {
             {onImport && (
               <PopupItem leading={<Icon name="upload" size={20} />} onClick={act(onImport)}>
                 {t('data.import')}
+              </PopupItem>
+            )}
+            {onForms && (
+              <PopupItem leading={<Icon name="checklist" size={20} />} onClick={act(onForms)}>
+                {t('form.title')}
               </PopupItem>
             )}
             <PopupItem leading={<Icon name="table" size={20} />} onClick={act(() => save('xlsx'))}>

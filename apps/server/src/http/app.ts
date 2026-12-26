@@ -10,6 +10,7 @@ import { operations } from '../modules'
 import { createAuth, registerAuthRoutes } from '../modules/auth'
 import { registerBotApi } from '../modules/bot-api'
 import { registerFiles } from '../modules/files'
+import { registerForms } from '../modules/forms'
 import { registerInboundHooks } from '../modules/inbound-hooks'
 import { registerOrganization } from '../modules/organization'
 import { registerExports } from '../modules/records'
@@ -29,9 +30,9 @@ import { registerRest } from './rest'
 
 const TRACE_ID = /^[\w-]{8,64}$/
 
-/** Link nhận webhook và mã của bot nằm trên đường dẫn nên phải che trước khi ghi log. */
+/** Link nhận webhook, biểu mẫu và mã của bot nằm trên đường dẫn nên phải che trước khi ghi log. */
 const safeUrl = (url: string) =>
-  url.replace(/^(\/hooks\/in\/|\/bot)[^/?]+/, '$1[đã che]').split('?')[0]
+  url.replace(/^(\/hooks\/(?:in|form)\/|\/bot)[^/?]+/, '$1[đã che]').split('?')[0]
 
 function registerRequestLog(app: FastifyInstance) {
   app.addHook('onRequest', async (request, reply) => {
@@ -100,6 +101,7 @@ export async function createApp(services: Services, logger: Logger): Promise<Fas
   registerRest(app, services, registry)
   registerMcp(app, services, registry)
   registerInboundHooks(app, services)
+  registerForms(app, services)
   await registerBotApi(app, services)
   await registerFiles(app, services)
   registerExports(app, services)
