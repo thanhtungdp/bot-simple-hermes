@@ -183,6 +183,7 @@ export const data: Record<keyof typeof vi, string> = {
   'data.noComments':
     'No comments yet. Type @ to call a colleague or give a bot a task. The bot can read this row and replies right here.',
   'data.noHistory': 'No changes yet.',
+  'data.views': 'Views',
   'data.viewType': 'View type',
   'data.view.grid': 'Grid',
   'data.view.kanban': 'Kanban',

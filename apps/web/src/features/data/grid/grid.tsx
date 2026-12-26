@@ -5,8 +5,9 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useS
 import { flushSync } from 'react-dom'
 import { useStore } from 'zustand'
 import { useLocale } from '../../../app/locale'
+import { useColumns } from '../../../lib/use-media'
 import { isPicked } from '../cell-picker'
-import { ADD, HEAD, layoutColumns, NUMBER, ROW } from './geometry'
+import { ADD, HEAD, layoutColumns, ROW } from './geometry'
 import { GridFooter } from './grid-footer'
 import { GridHeader, type HeaderActions } from './grid-header'
 import { GridRow, type LeaveKey, type RowActions } from './grid-row'
@@ -41,7 +42,11 @@ export function Grid(props: GridProps) {
   const count = state.count ?? 0
   const scroller = useRef<HTMLDivElement>(null)
   const layer = useRef<HTMLDivElement>(null)
-  const columns = useMemo(() => layoutColumns(table.fields, config), [table.fields, config])
+  const compact = useColumns() === 1
+  const columns = useMemo(
+    () => layoutColumns(table.fields, config, compact),
+    [table.fields, config, compact],
+  )
   // Thêm một hàng cho nút Thêm dòng.
   const { range, height, place, reveal } = useWindow(scroller, layer, count + 1, columns)
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -220,7 +225,11 @@ export function Grid(props: GridProps) {
         onDoubleClick={(event) => cellAt(event.target) && startEditing('open')}
         onClick={(event) => {
           const button = (event.target as Element).closest<HTMLElement>('[data-open]')
-          const record = button && rows.rowAt(Number(button.dataset.open))
+          // Ngón tay khó bấm trúng cột số, nên chạm vào tên của dòng cũng mở.
+          const byTouch = (event.nativeEvent as globalThis.PointerEvent).pointerType === 'touch'
+          const cell = byTouch ? cellAt(event.target) : undefined
+          const row = button ? Number(button.dataset.open) : cell?.col === 0 ? cell.row : undefined
+          const record = row === undefined ? undefined : rows.rowAt(row)
           if (record) onOpen(record.id)
         }}
         onCopy={onCopy}
@@ -237,7 +246,7 @@ export function Grid(props: GridProps) {
           className="relative overflow-clip"
           style={{
             height: height - HEAD,
-            width: NUMBER + columns.total + ADD,
+            width: columns.number + columns.total + ADD,
             overflowX: 'visible',
           }}
         >

@@ -17,13 +17,13 @@ export function MainHeader(props: {
   const { t } = useLocale()
   const open = useSidebarOpen()
   return (
-    <header className="flex shrink-0 items-center gap-2 px-5 pt-3 pb-2">
+    <header className="flex shrink-0 items-center gap-2 px-5 pt-3 pb-2 max-[599px]:gap-1 max-[599px]:px-3 max-[599px]:pt-2 max-[599px]:pb-1">
       {props.onBack && (
         <IconButton
           icon="back"
           label={t('common.back')}
           onClick={props.onBack}
-          className="-ml-3 text-muted"
+          className="-ml-3 text-muted max-[599px]:-ml-1.5"
         />
       )}
       {!props.onBack && !open && (
@@ -35,14 +35,16 @@ export function MainHeader(props: {
         />
       )}
       {props.look && (
-        <span className="max-sm:hidden">
+        <span className="max-[599px]:hidden">
           <LookIcon look={props.look} />
         </span>
       )}
       <div className="min-w-0 flex-1">
-        {props.above && <p className="truncate text-[13px] text-muted">{props.above}</p>}
+        {props.above && (
+          <p className="truncate text-[13px] text-muted max-[599px]:hidden">{props.above}</p>
+        )}
         <div className="flex items-center gap-1">
-          <h1 className="truncate text-2xl font-bold">{props.title}</h1>
+          <h1 className="truncate text-2xl font-bold max-[599px]:text-xl">{props.title}</h1>
           {props.onSettings && (
             <IconButton
               icon="tune"

@@ -181,6 +181,7 @@ export const data = {
   'data.noComments':
     'Chưa có bình luận. Gõ @ để gọi đồng nghiệp hoặc giao việc cho bot, bot đọc được dòng này rồi trả lời ngay tại đây.',
   'data.noHistory': 'Chưa có thay đổi nào.',
+  'data.views': 'Các cách xem',
   'data.viewType': 'Kiểu xem',
   'data.view.grid': 'Lưới',
   'data.view.kanban': 'Kanban',

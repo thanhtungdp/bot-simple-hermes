@@ -1,10 +1,11 @@
 import type { RowsQuery } from '@simple/chat-core'
 import type { Field, Table, View } from '@simple/contracts'
-import { Button, Icon, IconButton } from '@simple/ui-web'
+import { Button, IconButton } from '@simple/ui-web'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
+import { useColumns } from '../../lib/use-media'
 import { Grid } from './grid/grid'
 import type { HeaderActions } from './grid/grid-header'
 import { lookOf } from './look'
@@ -12,11 +13,8 @@ import { MainHeader } from './main-header'
 import { FieldPanel } from './panels/field-panel'
 import { RecordPanel } from './panels/record-panel'
 import { TablePanel } from './panels/table-panel'
-import { DisplayMenu } from './toolbar/display-menu'
-import { FilterMenu } from './toolbar/filter-menu'
 import { freshCondition, isComplete } from './toolbar/filter-ops'
-import { SortMenu } from './toolbar/sort-menu'
-import { ViewTabs } from './toolbar/view-tabs'
+import { TableToolbar } from './toolbar/table-toolbar'
 import { useCanBuild, useData } from './use-data'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
@@ -33,6 +31,7 @@ type Side = { kind: 'table' } | { kind: 'field'; field: Field | undefined }
 export function TableView(props: { table: Table; view: View; onBack: (() => void) | undefined }) {
   const { t } = useLocale()
   const navigate = useNavigate()
+  const compact = useColumns() === 1
   const { recordId } = useParams()
   const [, setParams] = useSearchParams()
   const { table, view, onBack } = props
@@ -126,40 +125,28 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
               className="text-muted"
             />
           )}
-          {editable && <Button onClick={() => void add()}>{t('data.addRow')}</Button>}
-        </MainHeader>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-3">
-          <ViewTabs
-            table={table}
-            view={view}
-            config={config}
-            onPick={(id) => setParams({ v: id }, { replace: true })}
-          />
-          <div className="ml-auto flex flex-wrap items-center">
-            <FilterMenu
-              fields={table.fields}
-              filter={config.filter}
-              onChange={(filter) => change({ filter })}
-            />
-            <SortMenu
-              fields={table.fields}
-              sorts={config.sorts}
-              onChange={(sorts) => change({ sorts })}
-            />
-            <DisplayMenu view={view} fields={table.fields} config={config} onChange={change} />
-            <label className="ml-2 flex h-10 w-48 items-center gap-2 rounded-xl border-[1.5px] border-field-line px-3 text-muted focus-within:border-accent">
-              <Icon name="search" size={18} />
-              <input
-                type="search"
-                value={typed}
-                onChange={(event) => setTyped(event.target.value)}
-                placeholder={t('data.search')}
-                aria-label={t('data.search')}
-                className="min-w-0 flex-1 bg-transparent text-ink outline-none"
+          {editable &&
+            (compact ? (
+              <IconButton
+                filled
+                icon="plus"
+                label={t('data.addRow')}
+                onClick={() => void add()}
+                className="size-10"
               />
-            </label>
-          </div>
-        </div>
+            ) : (
+              <Button onClick={() => void add()}>{t('data.addRow')}</Button>
+            ))}
+        </MainHeader>
+        <TableToolbar
+          table={table}
+          view={view}
+          config={config}
+          onConfig={change}
+          onView={(id) => setParams({ v: id }, { replace: true })}
+          search={typed}
+          onSearch={setTyped}
+        />
         {view.type === 'grid' ? (
           <Grid
             table={table}
