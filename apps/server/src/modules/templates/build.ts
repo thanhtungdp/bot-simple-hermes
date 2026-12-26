@@ -87,7 +87,7 @@ export async function build(
     }
     if (options.samples) {
       const { directory } = await contextFor(tx, table)
-      await createRecords(ctx, { table, directory }, rowsOf(item, say, ctx.userId))
+      await createRecords(ctx, { table, directory, imported: true }, rowsOf(item, say, ctx.userId))
     }
   }
   for (const { table, name, formula } of template.formulas ?? []) {

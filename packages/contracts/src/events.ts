@@ -3,6 +3,7 @@ import { BoardKind } from './board'
 import { Message } from './chat'
 import { Id } from './common'
 import { Emoji } from './emoji'
+import { TableRecord } from './tables'
 
 const RunEvent = z.object({ runId: Id, conversationId: Id, agentId: Id })
 const ApprovalEvent = RunEvent.extend({ approvalId: Id, title: z.string() })
@@ -41,6 +42,20 @@ export const EVENT_SCHEMAS = {
     tableId: Id,
     action: z.enum(['created', 'updated', 'deleted', 'restored']),
     recordIds: z.array(Id),
+    by: z.object({ kind: z.string(), id: Id }).optional().describe('Bên đã sửa'),
+    changed: z
+      .array(z.object({ recordId: Id, fieldIds: z.array(Id) }))
+      .optional()
+      .describe('Các cột vừa đổi của từng dòng, chỉ có khi sửa'),
+    imported: z.boolean().optional().describe('Dòng vào từ file hoặc từ bộ mẫu'),
+  }),
+  'automation.triggered': z.object({
+    automationId: Id,
+    name: z.string(),
+    baseId: Id,
+    tableId: Id,
+    count: z.number().int(),
+    records: z.array(TableRecord).describe('Nhiều nhất 100 dòng, khóa là tên cột'),
   }),
   'table.changed': z.object({
     baseId: Id,

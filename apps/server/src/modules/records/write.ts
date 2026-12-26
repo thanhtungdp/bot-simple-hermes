@@ -23,6 +23,8 @@ import { findRows } from './records.repo'
 export interface Target {
   table: LoadedTable
   directory: Directory
+  /** Dòng vào từ file hoặc bộ mẫu, không kích hoạt tự động hóa. */
+  imported?: boolean
 }
 type Action = 'created' | 'updated' | 'deleted' | 'restored'
 interface Change {
@@ -34,13 +36,19 @@ interface Change {
 /** Quá mức này thì màn hình đang mở tải lại phần đang xem, thay vì lấy từng dòng. */
 const LIVE_IDS = 100
 
+interface Extra {
+  changes?: ReadonlyMap<string, Change[]>
+  changed?: { recordId: string; fieldIds: string[] }[]
+  imported?: boolean | undefined
+}
+
 /** Ghi lịch sử, báo webhook và báo các màn hình đang mở. */
 export async function record(
   ctx: OperationContext,
   table: LoadedTable,
   action: Action,
   ids: readonly string[],
-  changes: ReadonlyMap<string, Change[]> = new Map(),
+  { changes = new Map(), changed, imported }: Extra = {},
 ) {
   if (ids.length === 0) return
   const { principal, tx } = ctx
@@ -59,7 +67,15 @@ export async function record(
     })),
   )
   const { id: tableId, baseId } = table
-  await ctx.emit('records.changed', { baseId, tableId, action, recordIds: [...ids] })
+  await ctx.emit('records.changed', {
+    baseId,
+    tableId,
+    action,
+    recordIds: [...ids],
+    by: { kind: principal.kind, id: principal.id },
+    ...(changed && { changed }),
+    ...(imported && { imported }),
+  })
   await notifyLive(tx, {
     type: 'records',
     baseId,
@@ -119,7 +135,7 @@ export async function createRecords(
       })),
     ),
   )
-  await record(ctx, table, 'created', ids)
+  await record(ctx, table, 'created', ids, { imported: target.imported })
   return ids
 }
 
@@ -225,7 +241,11 @@ export async function updateRecords(
   const linked = await linkedIds(ctx.tx, [...touched], ids)
 
   const changes = new Map<string, Change[]>()
-  const note = (id: string, change: Change) => changes.set(id, [...(changes.get(id) ?? []), change])
+  const touchedFields = new Map<string, string[]>()
+  const note = (id: string, field: StoredField, from: string, to: string) => {
+    changes.set(id, [...(changes.get(id) ?? []), { field: field.name, from, to }])
+    touchedFields.set(id, [...(touchedFields.get(id) ?? []), field.id])
+  }
   const valueEdits: { id: string; values: Cells['values'] }[] = []
   const linkEdits: { id: string; field: StoredField; before: string[]; after: string[] }[] = []
   edits.forEach(({ id }, index) => {
@@ -235,11 +255,7 @@ export async function updateRecords(
       const before = rows.get(id)?.[field.column ?? '']
       if (same(field, before, value)) continue
       changed.set(field, value)
-      note(id, {
-        field: field.name,
-        from: displayValue(field, before, directory),
-        to: displayValue(field, value, directory),
-      })
+      note(id, field, displayValue(field, before, directory), displayValue(field, value, directory))
     }
     valueEdits.push({ id, values: changed })
     for (const [field, after] of links as Cells['links']) {
@@ -256,7 +272,7 @@ export async function updateRecords(
       linkEdits.map(({ field, before, after }) => ({ field, ids: [...before, ...after] })),
     )
     for (const { id, field, before, after } of linkEdits) {
-      note(id, { field: field.name, from: nameOf(before), to: nameOf(after) })
+      note(id, field, nameOf(before), nameOf(after))
       await ctx.tx
         .delete(dataLinks)
         .where(and(eq(dataLinks.fieldId, field.id), eq(dataLinks.fromId, id)))
@@ -273,7 +289,11 @@ export async function updateRecords(
     await ctx.tx.execute(sql`update ${storeOf(table.id)} set updated_at = now()
       where id = any(${sql.param(onlyLinks)}::uuid[])`)
   }
-  await record(ctx, table, 'updated', [...changes.keys()], changes)
+  await record(ctx, table, 'updated', [...changes.keys()], {
+    changes,
+    changed: [...touchedFields].map(([recordId, fieldIds]) => ({ recordId, fieldIds })),
+    imported: target.imported,
+  })
   return ids
 }
 

@@ -218,6 +218,13 @@
       "when": 1798275673286,
       "tag": "0030_free_maverick",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798280624288,
+      "tag": "0031_clammy_tarantula",
+      "breakpoints": true
     }
   ]
 }

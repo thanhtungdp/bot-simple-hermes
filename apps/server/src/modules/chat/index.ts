@@ -31,6 +31,7 @@ export { findMessages } from './pages.repo'
 export { postMessage } from './post-message'
 export { assertQuotable } from './quotes.repo'
 export { reactionsOf, setAgentReaction } from './reactions.repo'
+export { agentsOfBase } from './record-room'
 export { statesFor } from './topics.repo'
 
 export const chatOperations = [
