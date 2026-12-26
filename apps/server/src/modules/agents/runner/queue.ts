@@ -25,6 +25,7 @@ import {
 import { alias } from 'drizzle-orm/pg-core'
 import type { Subscriber } from '../../../platform/dispatcher'
 import { notifyLive } from '../../../platform/live'
+import { recordNote } from '../../comments'
 import { filesOfMessages } from '../../files'
 import { requestStop } from '../control.repo'
 import { buildInput } from './channel-input'
@@ -189,6 +190,7 @@ export async function loadRun(db: Db, id: string) {
     )
     .orderBy(desc(agentRuns.id))
     .limit(1)
+  const note = await recordNote(db, row.run)
   const input = await buildInput(db, row.message, {
     previousTriggerId: last?.triggerId ?? null,
     // Topic chung cũng dùng mạch này, nhưng chỉ nhớ phần của nó khi bot nhớ riêng từng topic.
@@ -196,7 +198,7 @@ export async function loadRun(db: Db, id: string) {
   })
   return {
     ...row,
-    input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${row.message.spoken ? SPOKEN_NOTE : ''}${input}`,
+    input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${row.message.spoken ? SPOKEN_NOTE : ''}${note}${input}`,
     files: files.get(row.run.triggerMessageId) ?? [],
     previous: last?.externalId ?? null,
   }

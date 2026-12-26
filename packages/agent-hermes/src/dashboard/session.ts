@@ -108,7 +108,7 @@ export async function signIn(baseUrl: string, login: AgentLogin): Promise<string
 export async function callSignedIn(
   endpoint: AgentEndpoint,
   path: string,
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   body?: object,
   timeoutMs?: number,
 ) {

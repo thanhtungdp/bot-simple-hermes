@@ -15,7 +15,8 @@ export interface TypingNotice {
 /** Tin máy chủ đẩy xuống app qua WebSocket. */
 export type LiveMessage =
   | TypingNotice
-  | { type: 'message'; message: Message }
+  /** `aside`: tin nằm trong phần bình luận của một dòng dữ liệu, không thuộc danh sách chat. */
+  | { type: 'message'; message: Message; aside?: boolean }
   /** Cảm xúc của một tin vừa đổi, kèm đủ danh sách mới. */
   | { type: 'reactions'; conversationId: string; messageId: string; reactions: Reaction[] }
   /** File của bot vừa được duyệt hoặc trả lại. */

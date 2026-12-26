@@ -1,4 +1,6 @@
+import { conversations, type Db } from '@simple/db'
 import { createTranslator, previewOf } from '@simple/i18n'
+import { eq } from 'drizzle-orm'
 import { isMember } from '../../platform/membership'
 import type { Services } from '../../platform/services'
 import { findReview } from '../agents'
@@ -23,7 +25,13 @@ export interface PushContent {
 }
 
 type Place = { threadId: string | null; topicId: string | null }
-const placeOf = (conversationId: string, { threadId, topicId }: Place) => {
+/** Bình luận của một dòng thì mở đúng dòng đó, mọi nơi khác mở trong phần chat. */
+async function placeOf(db: Db, conversationId: string, { threadId, topicId }: Place) {
+  const [room] = await db
+    .select({ tableId: conversations.tableId, recordId: conversations.recordId })
+    .from(conversations)
+    .where(eq(conversations.id, conversationId))
+  if (room?.recordId) return `/data/${room.tableId}/r/${room.recordId}?tab=comments`
   if (threadId) return `/c/${conversationId}/t/${threadId}`
   return `/c/${conversationId}${topicId ? `/topic/${topicId}` : ''}`
 }
@@ -51,7 +59,8 @@ export async function contentOf(
     const seen = await findReadSeq(db, message, userId)
     if (seen === undefined || seen >= message.seq) return undefined
     const files = (await filesOfMessages(db, [message.id])).get(message.id) ?? []
-    const url = placeOf(conversation.id, message)
+    if (!(await isMember(db, conversation.id, userId))) return undefined
+    const url = await placeOf(db, conversation.id, message)
     return {
       title:
         conversation.kind === 'channel'
@@ -68,7 +77,7 @@ export async function contentOf(
     const { run, agent, topicId } = found
     const { conversationId, threadId } = run
     if (!(await isMember(db, conversationId, userId))) return undefined
-    const url = placeOf(conversationId, { threadId, topicId })
+    const url = await placeOf(db, conversationId, { threadId, topicId })
     return { title: agent.name, body: t('push.failed'), url, tag: url }
   }
   if (kind === 'review') {
@@ -92,7 +101,7 @@ export async function contentOf(
       name: agent.name,
     }),
     body: discreet ? t('push.look') : previewOf({ text: approval.title, files: [] }, t),
-    url: inside ? placeOf(conversationId, { threadId, topicId }) : '/approvals',
+    url: inside ? await placeOf(db, conversationId, { threadId, topicId }) : '/approvals',
     tag: approval.id,
   }
 }

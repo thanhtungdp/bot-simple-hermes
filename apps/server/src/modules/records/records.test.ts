@@ -41,6 +41,18 @@ const where = (field: string, op: string, value?: unknown) => ({
 })
 
 describe('dòng của bảng', () => {
+  it('điều kiện thêm luôn phải đúng, dù bộ lọc chỉ cần khớp một', async () => {
+    const filter = {
+      match: 'any',
+      conditions: [
+        { field: 'Mã đơn', op: 'is', value: 'DH-1' },
+        { field: 'Mã đơn', op: 'is', value: 'DH-2' },
+      ],
+    }
+    const also = [{ field: 'Trạng thái', op: 'is', value: 'Đã giao' }]
+    expect(await shop.names({ filter, also })).toEqual(['DH-2'])
+  })
+
   it('hiểu cách viết thường ngày và trả về đúng kiểu', async () => {
     const { items } = await shop.query(shop.orders.id, { limit: 1 })
     expect(items[0]).toMatchObject({

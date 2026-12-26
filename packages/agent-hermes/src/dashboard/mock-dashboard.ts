@@ -38,6 +38,8 @@ export async function startMockDashboard() {
     /** Câu trả lời của mô hình khi hỏi nhanh. Trống thì nhắc lại câu hỏi. */
     answer: null as string | null,
     model: { provider: 'nha-a', model: 'm1' } as Params,
+    mcp: [] as { name: string; url: string; auth: string; token: string }[],
+    mcpTest: { ok: true, tools: [{ name: 'records_query' }] } as Params,
     /** Số đếm cộng dồn của phiên. `null` khi Hermes chưa lưu phiên. */
     counted: null as Params | null,
     receipt: { status: 'started', outcome: null as string | null, result: undefined as unknown },
@@ -176,6 +178,19 @@ export async function startMockDashboard() {
     if (url.pathname === '/api/sessions/p1') {
       return state.counted ? json(200, state.counted) : json(404, {})
     }
+    if (url.pathname === '/api/mcp/servers') {
+      if (request.method === 'GET') return json(200, { servers: state.mcp })
+      const { name, url: target, auth, bearer_token } = JSON.parse(body)
+      if (state.mcp.some((item) => item.name === name)) return json(409, { detail: 'exists' })
+      state.mcp.push({ name, url: target, auth, token: bearer_token })
+      return json(200, { name })
+    }
+    const mcp = /^\/api\/mcp\/servers\/([^/]+)(\/test)?$/.exec(url.pathname)
+    if (mcp?.[2]) return json(200, state.mcpTest)
+    if (mcp && request.method === 'DELETE') {
+      state.mcp = state.mcp.filter(({ name }) => name !== mcp[1])
+      return json(200, { ok: true })
+    }
     if (url.pathname === '/api/skills') return json(200, state.skills)
     if (url.pathname === '/api/skills/toggle' && request.method === 'PUT') {
       const { name, enabled } = JSON.parse(body)
@@ -189,6 +204,8 @@ export async function startMockDashboard() {
     switch (method) {
       case 'profiles.list':
         return { profiles: state.profiles }
+      case 'reload.mcp':
+        return { status: 'reloaded' }
       case 'session.create':
         return { session_id: 'p1', replay_epoch: state.epoch, last_sequence: events.length }
       case 'prompt.submit': {

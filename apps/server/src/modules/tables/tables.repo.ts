@@ -27,7 +27,7 @@ export const toView = (row: typeof dataViews.$inferSelect): View => ({
   id: row.id,
   tableId: row.tableId,
   name: row.name,
-  type: 'grid',
+  type: row.type as View['type'],
   config: row.config as View['config'],
   position: row.position,
 })
@@ -181,7 +181,7 @@ export const EMPTY_VIEW: View['config'] = {
 
 export async function insertView(
   tx: Tx,
-  values: { tableId: string; name: string; config?: View['config'] },
+  values: { tableId: string; name: string; type?: View['type']; config?: View['config'] },
 ) {
   const [last] = await tx
     .select({ position: max(dataViews.position) })
@@ -189,7 +189,7 @@ export async function insertView(
     .where(eq(dataViews.tableId, values.tableId))
   const [row] = await tx
     .insert(dataViews)
-    .values({ config: EMPTY_VIEW, ...values, type: 'grid', position: (last?.position ?? -1) + 1 })
+    .values({ config: EMPTY_VIEW, type: 'grid', ...values, position: (last?.position ?? -1) + 1 })
     .returning()
   if (!row) throw new Error('Không tạo được cách xem')
   return toView(row)

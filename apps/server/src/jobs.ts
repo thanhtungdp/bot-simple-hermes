@@ -1,6 +1,7 @@
 import { createRunner, queueRuns } from './modules/agents'
 import { sendReminders } from './modules/board'
 import { eraseExpired } from './modules/chat'
+import { removeOrphanComments } from './modules/comments'
 import { createPushSender, queueNotifications } from './modules/notifications'
 import { createPurger, createSweeper, createTuner } from './modules/tables'
 import { createWebhookSender, queueWebhooks } from './modules/webhooks'
@@ -33,6 +34,7 @@ export function createJobs(services: Services, log: Logger): Jobs {
   const sendWebhooks = createWebhookSender(services, log)
   const sweep = createSweeper(services, log)
   const tune = createTuner(services, log)
+  const purge = createPurger(services, log)
   const drain = createLoop(async () => {
     while ((await dispatchEvents(services.db, subscribers)) > 0);
     await Promise.all([sendWebhooks(), runner.tick()])
@@ -49,7 +51,10 @@ export function createJobs(services: Services, log: Logger): Jobs {
       await sweep()
       await tune()
     }),
-    emptyTrash: createPurger(services, log),
+    emptyTrash: async (before) => {
+      await purge(before)
+      await removeOrphanComments(services)
+    },
     onLive: (payload) => {
       const notice = JSON.parse(payload) as LiveNotice
       if (notice.type !== 'control') return

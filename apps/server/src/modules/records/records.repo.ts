@@ -1,7 +1,7 @@
 import type { CellValue, RecordQuery, TableRecord } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
-import { AppError } from '../../kernel/errors'
+import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
 import {
   columnOf,
@@ -44,7 +44,7 @@ export const contextFor = async (
 export async function resolveScope(
   tx: Tx,
   principal: Principal,
-  input: Pick<RecordQuery, 'tableId' | 'viewId' | 'filter' | 'sorts' | 'search' | 'today'>,
+  input: Pick<RecordQuery, 'tableId' | 'viewId' | 'filter' | 'also' | 'sorts' | 'search' | 'today'>,
 ) {
   const table = await loadTable(tx, principal, input.tableId)
   const context = await contextFor(tx, table, input.today)
@@ -61,7 +61,10 @@ export async function resolveScope(
   const sorts = input.sorts ?? saved?.config.sorts.filter(alive) ?? []
   const given = input.filter && { match: 'all' as const, ...input.filter }
   const linked = await recordsLinkedTo(tx, principal, table.fields, wordsOf(input.search))
-  const where = whereOf(context, { filter: given ?? filter, search: input.search, linked })
+  const main = whereOf(context, { filter: given ?? filter, search: input.search, linked })
+  const where = input.also?.length
+    ? sql`${main} and ${whereOf(context, { filter: { match: 'all', conditions: input.also } })}`
+    : main
   return { table, context, where, sorts: sorts.map((sort) => ({ desc: false, ...sort })) }
 }
 
@@ -184,4 +187,21 @@ export async function findPage(
     ),
     nextCursor: more ? next : null,
   }
+}
+
+/** Một dòng cùng bảng chứa nó. Không có, hoặc không được xem, thì báo không tìm thấy. */
+export async function readRecord(
+  tx: Tx,
+  principal: Principal,
+  { tableId, id, format }: { tableId: string; id: string; format: Format },
+) {
+  const table = await loadTable(tx, principal, tableId)
+  const { directory } = await contextFor(tx, table)
+  const [record] = await toRecords(tx, principal, await findRows(tx, table, [id]), {
+    fields: table.fields,
+    directory,
+    format,
+  })
+  if (!record) throw notFound('dòng')
+  return { table, record }
 }

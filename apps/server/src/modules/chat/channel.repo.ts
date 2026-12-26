@@ -14,6 +14,7 @@ import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { usableAgents } from '../../platform/agent-access'
 import { assertMember } from '../../platform/membership'
+import { agentsOfBase, baseOfRoom, readersOfBase } from './record-room'
 
 export async function agentsOfChannels(db: Db | Tx, ids: string[]) {
   const found = new Map<string, AgentLook[]>()
@@ -30,6 +31,13 @@ export async function agentsOfChannels(db: Db | Tx, ids: string[]) {
   return found
 }
 
+/** Bot gọi được ở nơi này: bot của kênh, hoặc mọi bot xem được bộ dữ liệu khi đây là bình luận. */
+export async function agentsHere(tx: Db | Tx, conversationId: string): Promise<AgentLook[]> {
+  const baseId = await baseOfRoom(tx, conversationId)
+  if (baseId) return agentsOfBase(tx, baseId)
+  return (await agentsOfChannels(tx, [conversationId])).get(conversationId) ?? []
+}
+
 export async function countMembers(tx: Tx, ids: string[]) {
   if (ids.length === 0) return new Map<string, number>()
   const rows = await tx
@@ -40,19 +48,24 @@ export async function countMembers(tx: Tx, ids: string[]) {
   return new Map(rows.map((row) => [row.id, row.count]))
 }
 
-export const findMembers = (tx: Tx, conversationId: string) =>
-  tx
+/** Người gọi tên được ở nơi này. Bình luận của một dòng thì là mọi người xem được bộ dữ liệu. */
+export async function findMembers(tx: Tx, conversationId: string) {
+  const baseId = await baseOfRoom(tx, conversationId)
+  if (baseId) return readersOfBase(tx, baseId)
+  return tx
     .select({ id: users.id, name: users.name })
     .from(members)
     .innerJoin(users, eq(users.id, members.userId))
     .where(and(eq(members.conversationId, conversationId), isNull(users.disabledAt)))
     .orderBy(asc(users.name))
+}
 
 /** Kênh mà người gọi đang ở trong. Cuộc nhắn riêng không đổi được thành viên. */
 export async function getChannel(ctx: OperationContext, id: string) {
   await assertMember(ctx.tx, id, ctx.userId)
   const [row] = await ctx.tx.select().from(conversations).where(eq(conversations.id, id))
-  if (row?.kind !== 'channel') throw new AppError('bad_request', 'Chỉ làm được với kênh nhóm')
+  if (row?.kind !== 'channel' || row.recordId)
+    throw new AppError('bad_request', 'Chỉ làm được với kênh nhóm')
   return row
 }
 
@@ -60,7 +73,7 @@ export async function getChannel(ctx: OperationContext, id: string) {
 export async function getTopicRoom(ctx: OperationContext, id: string) {
   await assertMember(ctx.tx, id, ctx.userId)
   const [row] = await ctx.tx.select().from(conversations).where(eq(conversations.id, id))
-  if (!row || (row.kind !== 'channel' && !row.agentId)) {
+  if (!row || row.recordId || (row.kind !== 'channel' && !row.agentId)) {
     throw new AppError(
       'bad_request',
       'Chỉ chia topic được trong kênh nhóm và khi nhắn riêng với bot',
@@ -81,7 +94,12 @@ export function assertChannelManager(ctx: OperationContext, channel: { createdBy
   }
 }
 
-export async function addMembers(tx: Tx, conversationId: string, userIds: string[]) {
+export async function addMembers(
+  tx: Tx,
+  conversationId: string,
+  userIds: string[],
+  { hidden = false }: { hidden?: boolean } = {},
+) {
   const ids = [...new Set(userIds)]
   if (ids.length === 0) return
   const active = await tx
@@ -97,7 +115,7 @@ export async function addMembers(tx: Tx, conversationId: string, userIds: string
   const lastReadSeq = conversation?.lastSeq ?? 0
   await tx
     .insert(members)
-    .values(ids.map((userId) => ({ conversationId, userId, lastReadSeq })))
+    .values(ids.map((userId) => ({ conversationId, userId, lastReadSeq, hidden })))
     .onConflictDoNothing()
 }
 
@@ -154,7 +172,7 @@ export async function resolveMentions(
   input: { conversationId: string; userId: string; text: string },
 ): Promise<Mentionable[]> {
   const [row] = await tx
-    .select({ kind: conversations.kind, agent: agents })
+    .select({ kind: conversations.kind, recordId: conversations.recordId, agent: agents })
     .from(conversations)
     .leftJoin(agents, eq(agents.id, conversations.agentId))
     .where(eq(conversations.id, input.conversationId))
@@ -164,7 +182,7 @@ export async function resolveMentions(
   }
   if (row?.kind !== 'channel' || !input.text.includes('@')) return []
   const people = await findMembers(tx, input.conversationId)
-  const bots = (await agentsOfChannels(tx, [input.conversationId])).get(input.conversationId) ?? []
+  const bots = await agentsHere(tx, input.conversationId)
   const everyone: Mentionable[] = [
     ...bots.map(({ id, name }) => ({ kind: 'agent' as const, id, name })),
     ...people.map((person) => ({ kind: 'user' as const, ...person })),
@@ -175,6 +193,11 @@ export async function resolveMentions(
     input.userId,
     called.filter(({ kind }) => kind === 'agent'),
   )
+  // Được gọi trong bình luận thì từ đó theo dõi được phần bình luận này.
+  if (row.recordId) {
+    const people = called.flatMap(({ kind, id }) => (kind === 'user' ? id : []))
+    await addMembers(tx, input.conversationId, people, { hidden: true })
+  }
   return called
 }
 

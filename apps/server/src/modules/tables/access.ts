@@ -1,17 +1,9 @@
 import type { DataLevel } from '@simple/contracts'
-import {
-  type Db,
-  dataBaseAgents,
-  dataBaseGroups,
-  dataBases,
-  permissionGroupMembers,
-  permissionGroups,
-  type Tx,
-  users,
-} from '@simple/db'
-import { and, eq, exists, inArray, isNull, or } from 'drizzle-orm'
+import { type Db, dataBaseAgents, dataBaseGroups, dataBases, type Tx, users } from '@simple/db'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
+import { readsBase } from '../../platform/base-readers'
 import { groupsOf } from '../../platform/permissions'
 
 export type BaseRow = typeof dataBases.$inferSelect
@@ -77,29 +69,10 @@ export async function requireBase(tx: Tx, principal: Principal, id: string, need
 /** Trong những người này, ai xem được bộ dữ liệu. Dùng khi báo thay đổi tới các màn hình đang mở. */
 export async function readersAmong(db: Db, baseId: string, userIds: readonly string[]) {
   if (userIds.length === 0) return []
-  const byGroup = db
-    .select({ id: dataBaseGroups.groupId })
-    .from(dataBaseGroups)
-    .innerJoin(permissionGroups, eq(permissionGroups.id, dataBaseGroups.groupId))
-    .leftJoin(permissionGroupMembers, eq(permissionGroupMembers.groupId, permissionGroups.id))
-    .where(
-      and(
-        eq(dataBaseGroups.baseId, baseId),
-        or(eq(permissionGroups.isDefault, true), eq(permissionGroupMembers.userId, users.id)),
-      ),
-    )
-  const created = db
-    .select({ id: dataBases.id })
-    .from(dataBases)
-    .where(and(eq(dataBases.id, baseId), eq(dataBases.createdBy, users.id)))
   const rows = await db
     .select({ id: users.id })
     .from(users)
-    .where(
-      and(
-        inArray(users.id, [...userIds]),
-        or(inArray(users.role, ['owner', 'admin']), exists(byGroup), exists(created)),
-      ),
-    )
+    .innerJoin(dataBases, eq(dataBases.id, baseId))
+    .where(and(inArray(users.id, [...userIds]), readsBase(db)))
   return rows.map(({ id }) => id)
 }

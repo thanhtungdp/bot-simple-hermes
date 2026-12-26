@@ -6,6 +6,7 @@ import { authOperations } from './auth'
 import { boardOperations } from './board'
 import { botApiOperations } from './bot-api'
 import { chatOperations } from './chat'
+import { commentOperations } from './comments'
 import { fileOperations } from './files'
 import { inboundHookOperations } from './inbound-hooks'
 import { mailOperations } from './mail'
@@ -16,6 +17,7 @@ import { recordOperations } from './records'
 import { screenOperations } from './screens'
 import { systemOperations } from './system'
 import { tableOperations } from './tables'
+import { templateOperations } from './templates'
 import { userOperations } from './users'
 import { webhookOperations } from './webhooks'
 
@@ -28,6 +30,8 @@ export const operations: readonly AnyOperation[] = [
   ...fileOperations,
   ...tableOperations,
   ...recordOperations,
+  ...commentOperations,
+  ...templateOperations,
   ...agentOperations,
   ...botApiOperations,
   ...apiKeyOperations,

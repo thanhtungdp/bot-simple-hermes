@@ -101,6 +101,7 @@ export interface AgentAdapter {
   voice?: AgentVoice
   screen?: AgentScreen
   profiles?: AgentProfiles
+  tools?: AgentTools
   models?: AgentModels
   /** Lượt vừa xong đã dùng bao nhiêu. Trả về `null` khi máy chủ không đếm được. */
   usage?(endpoint: AgentEndpoint, externalId: string): Promise<RunUsage | null>
@@ -108,6 +109,21 @@ export interface AgentAdapter {
     list(endpoint: AgentEndpoint): Promise<AgentSkill[]>
     set(endpoint: AgentEndpoint, name: string, enabled: boolean): Promise<void>
   }
+}
+
+/** Bộ công cụ của Simple mà bot gọi được qua MCP. */
+export interface ToolServer {
+  url: string
+  /** Mã riêng của bot. Chỉ gửi tới máy chủ bot, không ghi log. */
+  token: string
+}
+
+export interface AgentTools {
+  /** Bot đã có bộ công cụ ở địa chỉ này hay chưa. */
+  connected(endpoint: AgentEndpoint, url: string): Promise<boolean>
+  /** Thêm hoặc cập nhật, thử gọi, rồi cho bot nạp ngay. Trả về số công cụ bot dùng được. */
+  connect(endpoint: AgentEndpoint, server: ToolServer): Promise<number>
+  disconnect(endpoint: AgentEndpoint, url: string): Promise<void>
 }
 
 /** Tạo bot mới ngay trên máy chủ và sửa lời dặn của nó. */

@@ -15,6 +15,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { agents } from './agents'
 import { at, createdAt, id } from './columns'
+import { dataTables } from './tables'
 import { topics } from './topics'
 import { users } from './users'
 
@@ -38,9 +39,21 @@ export const conversations = pgTable(
     ttlHours: integer('ttl_hours'),
     /** Kênh chia thành nhiều topic. */
     topicsEnabled: boolean('topics_enabled').notNull().default(false),
+    /**
+     * Có giá trị khi đây là phần bình luận của một dòng trong mục Dữ liệu. Bảng hoặc dòng bị xóa hẳn
+     * thì `tableId` trống, Worker sẽ dọn nốt.
+     */
+    tableId: uuid('table_id').references((): AnyPgColumn => dataTables.id, {
+      onDelete: 'set null',
+    }),
+    recordId: uuid('record_id'),
     createdAt: createdAt(),
   },
   (t) => [
+    uniqueIndex('conversations_record_key')
+      .on(t.recordId, t.tableId)
+      .where(sql`${t.recordId} is not null`),
+    index('conversations_table_idx').on(t.tableId).where(sql`${t.recordId} is not null`),
     uniqueIndex('conversations_agent_key')
       .on(t.createdBy, t.agentId)
       .where(sql`${t.kind} = 'direct'`),
@@ -62,6 +75,8 @@ export const members = pgTable(
     pinned: boolean('pinned').notNull().default(false),
     /** Hình nền riêng của người này cho cuộc trò chuyện. Trống là theo lựa chọn chung. */
     wallpaper: text('wallpaper'),
+    /** Bình luận của một dòng: không hiện trong danh sách chat, tìm kiếm và kho file. */
+    hidden: boolean('hidden').notNull().default(false),
     joinedAt: createdAt(),
   },
   (t) => [

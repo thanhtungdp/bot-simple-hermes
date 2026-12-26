@@ -29,7 +29,7 @@ import { voiceOpen } from './operations/voice-open'
 import { voiceSpeak } from './operations/voice-speak'
 import { voiceStatus } from './operations/voice-status'
 
-export { explain, screenOf } from './adapters'
+export { explain, screenOf, toolsOf } from './adapters'
 export { findApprovers } from './approvals.repo'
 export { findReview } from './reviews.repo'
 export { queueRuns } from './runner/queue'

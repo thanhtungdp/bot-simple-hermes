@@ -76,7 +76,7 @@ export async function findActiveRunsOf(tx: Tx, userId: string): Promise<Run[]> {
   const mine = tx
     .select({ id: members.conversationId })
     .from(members)
-    .where(eq(members.userId, userId))
+    .where(and(eq(members.userId, userId), eq(members.hidden, false)))
   const rows = await tx
     .select()
     .from(agentRuns)

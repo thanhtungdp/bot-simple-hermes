@@ -3,7 +3,7 @@ import { dataBases, type Tx } from '@simple/db'
 import { and, eq, isNotNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { AppError, notFound } from '../../../kernel/errors'
-import { defineOperation } from '../../../kernel/operation'
+import { defineOperation, type OperationContext } from '../../../kernel/operation'
 import type { Principal } from '../../../kernel/principal'
 import { reachableBases, requireBase } from '../access'
 import { announce } from '../announce'
@@ -11,10 +11,20 @@ import { describeBases } from '../describe'
 
 const Name = z.string().trim().min(1).max(80)
 
-const one = async (tx: Tx, principal: Principal, id: string) => {
+export const showBase = async (tx: Tx, principal: Principal, id: string) => {
   const [base] = await describeBases(tx, await reachableBases(tx, principal, id))
   if (!base) throw notFound('bộ dữ liệu')
   return base
+}
+
+export async function insertBase(ctx: OperationContext, name: string) {
+  const [row] = await ctx.tx
+    .insert(dataBases)
+    .values({ name, createdBy: ctx.userId })
+    .returning({ id: dataBases.id })
+  if (!row) throw new Error('Không tạo được bộ dữ liệu')
+  await announce(ctx, { baseId: row.id }, 'created')
+  return row.id
 }
 
 export const createBase = defineOperation({
@@ -28,13 +38,8 @@ export const createBase = defineOperation({
   mcp: { expose: true },
   emits: ['table.changed'],
   handler: async (ctx, { name }) => {
-    const [row] = await ctx.tx
-      .insert(dataBases)
-      .values({ name, createdBy: ctx.userId })
-      .returning({ id: dataBases.id })
-    if (!row) throw new Error('Không tạo được bộ dữ liệu')
-    await announce(ctx, { baseId: row.id }, 'created')
-    return one(ctx.tx, ctx.principal, row.id)
+    const id = await insertBase(ctx, name)
+    return showBase(ctx.tx, ctx.principal, id)
   },
 })
 
@@ -52,7 +57,7 @@ export const updateBase = defineOperation({
     await requireBase(ctx.tx, ctx.principal, id, 'edit')
     await ctx.tx.update(dataBases).set({ name }).where(eq(dataBases.id, id))
     await announce(ctx, { baseId: id }, 'updated')
-    return one(ctx.tx, ctx.principal, id)
+    return showBase(ctx.tx, ctx.principal, id)
   },
 })
 
@@ -96,6 +101,6 @@ export const restoreBase = defineOperation({
       throw error instanceof AppError ? notFound('bộ dữ liệu trong thùng rác') : error
     })
     await announce(ctx, { baseId: base.id }, 'restored')
-    return one(ctx.tx, ctx.principal, id)
+    return showBase(ctx.tx, ctx.principal, id)
   },
 })

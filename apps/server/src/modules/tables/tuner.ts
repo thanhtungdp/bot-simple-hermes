@@ -40,6 +40,8 @@ export function wantedIndexes(
   // Tra dòng theo tên khi ghi liên kết bằng chữ.
   if (isLinked && fields[0] && isTextual(fields[0])) add([sql`(${sortKey(fields[0])})`])
   for (const { config } of views) {
+    const group = fields.find(({ id }) => id === config.by)
+    if (group) add([sql`(${sortKey(group)})`])
     const { match, conditions } = config.filter
     const equal = match === 'all' ? equalField(fields, conditions) : undefined
     const [first] = config.sorts

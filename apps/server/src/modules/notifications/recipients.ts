@@ -1,6 +1,7 @@
 import { type EventPayload, type EventType, Message } from '@simple/contracts'
 import { conversations, members, messages, pushQueue, type Tx } from '@simple/db'
 import { and, eq, or } from 'drizzle-orm'
+import { stillInside } from '../../platform/base-readers'
 import type { DomainEvent, Subscriber } from '../../platform/dispatcher'
 import { findApprovers, findReview } from '../agents'
 import { statesFor } from '../chat'
@@ -15,7 +16,7 @@ const membersOf = (tx: Tx, conversationId: string) =>
   tx
     .select({ id: members.userId, muted: members.muted })
     .from(members)
-    .where(eq(members.conversationId, conversationId))
+    .where(and(eq(members.conversationId, conversationId), stillInside(tx)))
 
 /** Những người đã mở đầu hoặc trả lời trong chủ đề. */
 const threadPeople = async (tx: Tx, threadId: string) =>

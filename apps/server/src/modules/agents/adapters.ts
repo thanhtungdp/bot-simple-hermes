@@ -83,6 +83,13 @@ export function profilesOf(kind: AgentServerKind) {
   return profiles
 }
 
+/** `tools` trống khi máy chủ này không cho Simple cài công cụ từ xa. */
+export async function toolsOf({ tx, services }: OperationContext, agentId: string) {
+  const { serverId, profile } = await getAgent(tx, agentId)
+  const server = await getServer(tx, serverId)
+  return { tools: adapterFor(server.kind).tools, endpoint: endpointOf(server, profile, services) }
+}
+
 export async function skillsOf({ tx, services }: OperationContext, agentId: string) {
   const { serverId, profile } = await getAgent(tx, agentId)
   const server = await getServer(tx, serverId)

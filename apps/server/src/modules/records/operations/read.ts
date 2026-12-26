@@ -15,7 +15,7 @@ import { z } from 'zod'
 import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { loadTable } from '../../tables'
-import { contextFor, findPage, findRows, toRecords } from '../records.repo'
+import { findPage, findRows, readRecord } from '../records.repo'
 import { findRelated } from '../related'
 import { summarize } from '../summary'
 
@@ -56,17 +56,8 @@ export const getRecord = defineOperation({
   permission: 'data.read',
   http: { method: 'GET', path: '/v1/tables/:tableId/records/:id' },
   mcp: { expose: true },
-  handler: async ({ tx, principal }, { tableId, id, format }) => {
-    const table = await loadTable(tx, principal, tableId)
-    const { directory } = await contextFor(tx, table)
-    const [item] = await toRecords(tx, principal, await findRows(tx, table, [id]), {
-      fields: table.fields,
-      directory,
-      format,
-    })
-    if (!item) throw notFound('dòng')
-    return item
-  },
+  handler: async ({ tx, principal }, { tableId, id, format }) =>
+    (await readRecord(tx, principal, { tableId, id, format })).record,
 })
 
 export const recordHistory = defineOperation({

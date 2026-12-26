@@ -1,39 +1,15 @@
-import { Id, OK, Ok, View, ViewConfig } from '@simple/contracts'
+import { Id, OK, Ok, View, ViewConfig, ViewKind } from '@simple/contracts'
 import { dataViews } from '@simple/db'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { AppError, notFound } from '../../../kernel/errors'
 import { defineOperation, type OperationContext } from '../../../kernel/operation'
 import { announce } from '../announce'
-import type { StoredField } from '../columns'
-import { findField, findViews, insertView, loadTable, toView } from '../tables.repo'
+import { findViews, insertView, loadTable, toView } from '../tables.repo'
+import { viewConfig } from '../view-config'
 
 const Name = z.string().trim().min(1).max(80)
 const MAX_VIEWS = 50
-
-/** Lưu theo mã cột, để đổi tên cột không làm hỏng cách xem. */
-const byIds = (config: Partial<ViewConfig>, fields: readonly StoredField[]) => {
-  const idOf = (ref: string) => findField(fields, ref).id
-  return {
-    ...config,
-    ...(config.filter && {
-      filter: {
-        ...config.filter,
-        conditions: config.filter.conditions.map((item) => ({ ...item, field: idOf(item.field) })),
-      },
-    }),
-    ...(config.sorts && {
-      sorts: config.sorts.map((item) => ({ ...item, field: idOf(item.field) })),
-    }),
-  }
-}
-
-const EMPTY: ViewConfig = {
-  filter: { match: 'all', conditions: [] },
-  sorts: [],
-  hidden: [],
-  widths: {},
-}
 
 async function openView(ctx: OperationContext, id: string) {
   const [row] = await ctx.tx.select().from(dataViews).where(eq(dataViews.id, id)).for('update')
@@ -44,15 +20,21 @@ async function openView(ctx: OperationContext, id: string) {
 
 export const createView = defineOperation({
   name: 'views.create',
-  summary: 'Lưu một cách xem: bộ lọc, cách sắp xếp, độ rộng cột. Mọi người trong bảng cùng thấy',
+  summary:
+    'Lưu một cách xem: lưới, Kanban, thư viện hoặc lịch, kèm bộ lọc và cách sắp xếp. Cả bảng cùng thấy',
   kind: 'mutation',
-  input: z.object({ tableId: Id, name: Name, config: ViewConfig.partial().default({}) }),
+  input: z.object({
+    tableId: Id,
+    name: Name,
+    type: ViewKind.default('grid'),
+    config: ViewConfig.partial().default({}),
+  }),
   output: View,
   permission: 'data.write',
   http: { method: 'POST', path: '/v1/tables/:tableId/views' },
   mcp: { expose: true },
   emits: ['table.changed'],
-  handler: async (ctx, { tableId, name, config }) => {
+  handler: async (ctx, { tableId, name, type, config }) => {
     const table = await loadTable(ctx.tx, ctx.principal, tableId, { need: 'edit' })
     if ((await findViews(ctx.tx, tableId)).length >= MAX_VIEWS) {
       throw new AppError('bad_request', `Mỗi bảng có nhiều nhất ${MAX_VIEWS} cách xem`)
@@ -60,7 +42,8 @@ export const createView = defineOperation({
     const view = await insertView(ctx.tx, {
       tableId,
       name,
-      config: { ...EMPTY, ...byIds(config, table.fields) },
+      type,
+      config: viewConfig(type, config, table.fields),
     })
     await announce(ctx, { baseId: table.baseId, tableId }, 'updated')
     return view
@@ -83,7 +66,7 @@ export const updateView = defineOperation({
       .update(dataViews)
       .set({
         name: name ?? view.name,
-        config: { ...view.config, ...(config && byIds(config, table.fields)) },
+        config: viewConfig(view.type, config ?? {}, table.fields, view.config),
       })
       .where(eq(dataViews.id, id))
       .returning()

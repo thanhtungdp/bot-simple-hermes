@@ -18,6 +18,7 @@ import type {
   TrashItem,
   View,
   ViewConfig,
+  ViewType,
 } from '@simple/contracts'
 import { request } from '../api'
 
@@ -57,8 +58,10 @@ export const dataApi = {
     request<Field>('PATCH', `/v1/fields/${id}`, change),
   deleteField: (id: string) => request('DELETE', `/v1/fields/${id}`),
 
-  createView: (tableId: string, name: string, config: Partial<ViewConfig>) =>
-    request<View>('POST', `/v1/tables/${tableId}/views`, { name, config }),
+  createView: (
+    tableId: string,
+    view: { name: string; type?: ViewType; config: Partial<ViewConfig> },
+  ) => request<View>('POST', `/v1/tables/${tableId}/views`, view),
   updateView: (id: string, change: { name?: string; config?: Partial<ViewConfig> }) =>
     request<View>('PATCH', `/v1/views/${id}`, change),
   deleteView: (id: string) => request('DELETE', `/v1/views/${id}`),

@@ -13,6 +13,8 @@ import {
   upsertRecordsOp,
 } from './operations/write'
 
+export { contextFor, readRecord } from './records.repo'
+export { createRecords } from './write'
 export const recordOperations = [
   queryRecords,
   summarizeRecords,

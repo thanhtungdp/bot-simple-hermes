@@ -7,6 +7,7 @@ import {
   MAX_FIELDS,
   MAX_PAGE,
   MAX_RECORDS_PER_CALL,
+  VIEW_TYPES,
 } from './table-values'
 
 const Name = z.string().trim().min(1).max(80)
@@ -94,11 +95,20 @@ export const Sort = z.object({
 })
 export type Sort = z.infer<typeof Sort>
 
+export const ViewKind = z.enum(VIEW_TYPES)
+
 export const ViewConfig = z.object({
   filter: Filter,
   sorts: z.array(Sort).max(3),
   hidden: z.array(Id).max(MAX_FIELDS).describe('Các cột đang ẩn'),
   widths: z.record(Id, z.number().int().min(60).max(800)),
+  by: z
+    .string()
+    .min(1)
+    .max(80)
+    .nullable()
+    .optional()
+    .describe('Kanban: cột chọn một hoặc cột người để chia nhóm. Lịch: cột ngày. Mã hoặc tên cột'),
 })
 export type ViewConfig = z.infer<typeof ViewConfig>
 
@@ -106,7 +116,7 @@ export const View = z.object({
   id: Id,
   tableId: Id,
   name: Name,
-  type: z.enum(['grid']),
+  type: ViewKind,
   config: ViewConfig,
   position: z.number().int(),
 })
@@ -204,6 +214,11 @@ export const RecordScope = z.object({
   tableId: Id,
   viewId: Id.optional().describe('Dùng bộ lọc và cách sắp xếp đã lưu của một cách xem'),
   filter: Filter.optional().describe('Thay cho bộ lọc của cách xem'),
+  also: z
+    .array(Condition)
+    .max(5)
+    .optional()
+    .describe('Điều kiện luôn phải đúng, thêm vào bộ lọc đang dùng'),
   search: Search,
   today: z.iso.date().optional().describe('Ngày hôm nay ở nơi người dùng'),
 })
@@ -293,3 +308,11 @@ export const TrashItem = z.object({
   deletedAt: Timestamp,
 })
 export type TrashItem = z.infer<typeof TrashItem>
+
+export const TemplateInfo = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  tables: z.array(z.object({ name: z.string(), views: z.array(ViewKind) })),
+})
+export type TemplateInfo = z.infer<typeof TemplateInfo>

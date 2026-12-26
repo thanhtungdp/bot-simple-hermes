@@ -3,6 +3,7 @@ import { type Db, files, members, messages, type Tx } from '@simple/db'
 import { and, asc, eq, exists, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
+import { stillInside } from '../../platform/base-readers'
 
 type FileRow = typeof files.$inferSelect
 
@@ -23,7 +24,13 @@ export function readableBy({ tx, userId, principal }: OperationContext) {
     tx
       .select({ id: members.userId })
       .from(members)
-      .where(and(eq(members.conversationId, files.conversationId), eq(members.userId, userId))),
+      .where(
+        and(
+          eq(members.conversationId, files.conversationId),
+          eq(members.userId, userId),
+          stillInside(tx),
+        ),
+      ),
   )
   if (!principal.permissions.has('approvals.decide')) return inside
   const waiting = exists(

@@ -193,4 +193,31 @@ describe('quyền trên bộ dữ liệu', () => {
     expect((await h.call(secret, 'GET', '/v1/bases')).status).toBe(401)
     await client.close()
   })
+
+  it('Kanban và Lịch tự chọn cột chia nhóm, sai kiểu cột thì từ chối', async () => {
+    const shop = await createShop(h, token)
+    const path = `/v1/tables/${shop.orders.id}/views`
+    const board = await shop.ok('POST', path, { name: 'Bảng việc', type: 'kanban' })
+    expect(board).toMatchObject({ type: 'kanban', config: { by: shop.field('Trạng thái').id } })
+    const month = await shop.ok('POST', path, {
+      name: 'Lịch',
+      type: 'calendar',
+      config: { by: 'Hạn giao' },
+    })
+    expect(month.config.by).toBe(shop.field('Hạn giao').id)
+    const wrong = await h.call(token, 'POST', path, {
+      name: 'Sai',
+      type: 'calendar',
+      config: { by: 'Giá trị' },
+    })
+    expect(wrong.status).toBe(400)
+    const url = `/v1/tables/${shop.customers.id}/views`
+    const none = await h.call(token, 'POST', url, { name: 'Bảng', type: 'kanban' })
+    expect(none.body.error.message).toContain('Kanban cần')
+    // Đổi phần khác thì cột chia nhóm vẫn giữ nguyên.
+    const by = shop.field('Phụ trách').id
+    await shop.ok('PATCH', `/v1/views/${board.id}`, { config: { by } })
+    const renamed = await shop.ok('PATCH', `/v1/views/${board.id}`, { config: { hidden: [] } })
+    expect(renamed.config.by).toBe(by)
+  })
 })
