@@ -2,6 +2,7 @@ import { itemsAt, type Place, spanOf, type TimelineItem } from '@simple/chat-cor
 import type { Conversation } from '@simple/contracts'
 import { useMemo, useRef } from 'react'
 import { useChat } from '../../state/chat'
+import { useMe } from '../../state/session'
 import { sameItem } from './timeline-row'
 
 const NONE: never[] = []
@@ -20,13 +21,14 @@ function useStable(items: TimelineItem[]): TimelineItem[] {
 }
 
 export function useItems({ id, topicsEnabled }: Conversation, place: Place) {
+  const me = useMe().id
   const all = useChat((state) => state.messages[id]) ?? NONE
   const span = useChat((state) => spanOf(state, place))
   const allRuns = useChat((state) => state.runs[id]) ?? NONE
   const allPending = useChat((state) => state.pending)
   const items = useMemo(
-    () => itemsAt({ all, span, allRuns, allPending, place, topicsEnabled }),
-    [all, span, allRuns, allPending, place, topicsEnabled],
+    () => itemsAt({ all, span, allRuns, allPending, place, topicsEnabled, me }),
+    [all, span, allRuns, allPending, place, topicsEnabled, me],
   )
   return { items: useStable(items), span }
 }

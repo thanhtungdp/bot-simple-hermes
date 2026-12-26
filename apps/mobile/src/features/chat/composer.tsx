@@ -3,6 +3,7 @@ import type { Conversation, Mentionable } from '@simple/contracts'
 import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
 import { type ComponentRef, useEffect, useRef, useState } from 'react'
 import { TextInput, View } from 'react-native'
+import Animated, { LayoutAnimationConfig, ZoomIn } from 'react-native-reanimated'
 import { useAct } from '../../lib/act'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
@@ -67,6 +68,8 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
   const mentions = useMentions(conversation, text, caret)
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH
   const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong
+
+  const writing = canSend || text !== ''
 
   const put = (next: Forced) => {
     typed.current = next.text
@@ -157,17 +160,21 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
           textAlignVertical="center"
           style={[font(look, Math.max(16, look.reading.size), 400, 1.35), styles.input]}
         />
-        {canSend || text !== '' ? (
-          <IconButton
-            filled
-            icon="send"
-            label={t('chat.send')}
-            disabled={!canSend}
-            onPress={send}
-          />
-        ) : (
-          <IconButton icon="mic" label={t('voice.record')} onPress={record} />
-        )}
+        <LayoutAnimationConfig skipEntering>
+          <Animated.View key={writing ? 'send' : 'mic'} entering={ZoomIn.duration(150)}>
+            {writing ? (
+              <IconButton
+                filled
+                icon="send"
+                label={t('chat.send')}
+                disabled={!canSend}
+                onPress={send}
+              />
+            ) : (
+              <IconButton icon="mic" label={t('voice.record')} onPress={record} />
+            )}
+          </Animated.View>
+        </LayoutAnimationConfig>
       </View>
       {picking && (
         <Sheet onClose={() => setPicking(false)}>

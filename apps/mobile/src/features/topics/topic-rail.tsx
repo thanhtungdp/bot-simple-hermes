@@ -3,7 +3,7 @@ import type { Conversation, Topic } from '@simple/contracts'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import { type ComponentRef, useEffect, useRef, useState } from 'react'
-import { type LayoutRectangle, ScrollView, StyleSheet, View } from 'react-native'
+import { type LayoutRectangle, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useStore } from 'zustand'
 import { useActivity } from '../../lib/use-activity'
@@ -12,6 +12,7 @@ import { useMe } from '../../state/session'
 import { makeStyles, OnSelected, useLook } from '../../state/theme'
 import { IconButton } from '../../ui/button'
 import { Dots } from '../../ui/dots'
+import { Capsule, FLOAT_GAP } from '../../ui/float'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
@@ -20,24 +21,24 @@ import { TopicMenu } from './topic-menu'
 
 const useStyles = makeStyles((look) => ({
   rail: {
-    width: 76,
-    alignItems: 'center',
+    flex: 1,
+    width: 70,
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+    marginLeft: 8,
     paddingTop: 4,
-    backgroundColor: look.pane,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderColor: look.line,
+    borderRadius: 26,
+    overflow: 'hidden',
   },
   bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 4,
-    backgroundColor: look.pane,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: look.line,
+    marginHorizontal: 10,
+    marginBottom: FLOAT_GAP,
+    paddingLeft: 3,
+    overflow: 'hidden',
   },
   scroll: { flex: 1, alignSelf: 'stretch' },
-  list: { paddingHorizontal: 6, paddingTop: 2, gap: 4 },
-  line: { paddingHorizontal: 4, paddingVertical: 6, gap: 4 },
+  list: { paddingHorizontal: 4, paddingTop: 2, gap: 4 },
+  line: { paddingLeft: 2, paddingRight: 8, paddingVertical: 4, gap: 4 },
   flat: {
     height: 40,
     maxWidth: 210,
@@ -51,7 +52,7 @@ const useStyles = makeStyles((look) => ({
   near: { top: -7, left: 10 },
   item: {
     minHeight: 64,
-    borderRadius: 16,
+    borderRadius: 20,
     paddingHorizontal: 3,
     paddingVertical: 6,
     alignItems: 'center',
@@ -174,7 +175,7 @@ export function TopicRail({
   const topic = topics.find((item) => item.id === held)
   return (
     <>
-      <View style={top ? styles.bar : styles.rail}>
+      <Capsule style={top ? styles.bar : [styles.rail, { marginBottom: bottom + 8 }]}>
         <IconButton
           icon={top ? 'barLeft' : 'barTop'}
           label={t(top ? 'topic.toLeft' : 'topic.toTop')}
@@ -189,7 +190,7 @@ export function TopicRail({
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           style={styles.scroll}
-          contentContainerStyle={top ? styles.line : [styles.list, { paddingBottom: bottom + 6 }]}
+          contentContainerStyle={top ? styles.line : styles.list}
         >
           {topics.map((item) => (
             <Item
@@ -214,7 +215,7 @@ export function TopicRail({
             </Press>
           )}
         </ScrollView>
-      </View>
+      </Capsule>
       {adding && (
         <TopicForm
           conversationId={id}

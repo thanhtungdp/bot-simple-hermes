@@ -52,14 +52,15 @@ function LiveWatcher({ runIds, onGrow }: { runIds: string[]; onGrow: () => void 
 
 /** Đúng phần thuộc về nơi đang xem: luồng chính, một topic, hoặc một luồng trả lời. */
 function useItems(conversation: Conversation, place: Place): TimelineItem[] {
+  const me = useMe().id
   const { id, topicsEnabled } = conversation
   const all = useChat((state) => state.messages[id]) ?? NO_MESSAGES
   const span = useChat((state) => spanOf(state, place))
   const allRuns = useChat((state) => state.runs[id]) ?? NO_MESSAGES
   const allPending = useChat((state) => state.pending)
   return useMemo(
-    () => itemsAt({ all, span, allRuns, allPending, place, topicsEnabled }),
-    [all, span, allRuns, allPending, place, topicsEnabled],
+    () => itemsAt({ all, span, allRuns, allPending, place, topicsEnabled, me }),
+    [all, span, allRuns, allPending, place, topicsEnabled, me],
   )
 }
 
@@ -183,7 +184,7 @@ export function MessageList({
             key={item.key}
             className={cx(
               'mx-auto w-full max-w-205 px-4 max-sm:px-2.5',
-              item.type === 'message' && !item.first ? 'pt-1' : 'pt-3',
+              'first' in item && !item.first ? 'pt-1' : 'pt-3',
               // Chừa chỗ cho nút cảm xúc nằm đè góc dưới của tin cuối.
               index === items.length - 1 && 'pb-4',
               item.type === 'message' && item.message.seq === jump.flash && 'animate-flash',

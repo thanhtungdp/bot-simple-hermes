@@ -27,7 +27,9 @@ import { ActivityRow, ThreadLink } from './thread-link'
 import { Translation } from './translation'
 import { useAgentLook } from './use-agent-look'
 
-function Time({ at, spoken }: { at: string; spoken?: boolean }) {
+/** Tin của mình có thêm dấu đang gửi hoặc đã gửi, rộng y nhau nên lúc gửi xong không bị nhích chỗ. */
+function Time(props: { at: string; spoken?: boolean | undefined; state?: 'clock' | 'check' }) {
+  const { at, spoken, state } = props
   const { locale, t } = useLocale()
   return (
     <time dateTime={at} className="float-right mt-1.5 ml-3 text-[0.74em] opacity-65 select-none">
@@ -37,6 +39,16 @@ function Time({ at, spoken }: { at: string; spoken?: boolean }) {
         </span>
       )}
       {clockTime(at, locale)}
+      {state && (
+        <span
+          role="img"
+          aria-label={state === 'clock' ? t('message.sending') : undefined}
+          aria-hidden={state === 'check'}
+          className="ml-1 inline-block align-[-2px]"
+        >
+          <Icon name={state} size={13} />
+        </span>
+      )}
     </time>
   )
 }
@@ -101,45 +113,37 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
 function PendingRow({ message }: { message: PendingMessage }) {
   const { t } = useLocale()
   const engine = useEngine()
-  const online = useChat((state) => state.link === 'online')
-  const state = message.state === 'waiting' && online ? 'sending' : message.state
+  const failed = message.state === 'failed'
   return (
     <MyRow
-      faded={state !== 'failed'}
       footer={
-        <span className="flex items-center gap-1 pt-1 text-[12px] text-muted">
-          {state === 'failed' ? (
-            <>
-              <span className="font-semibold text-danger">
-                {message.reason || t('message.failed')}
-              </span>
-              <Button
-                variant="quiet"
-                className="shrink-0"
-                onClick={() => engine.outbox.retry(message.clientId)}
-              >
-                {t('common.retry')}
-              </Button>
-              <Button
-                variant="quiet"
-                className="shrink-0"
-                onClick={() => engine.outbox.discard(message.clientId)}
-              >
-                {t('common.delete')}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Icon name="clock" size={12} />
-              {t(`message.${state}`)}
-            </>
-          )}
-        </span>
+        failed && (
+          <span className="flex items-center gap-1 pt-1 text-[12px]">
+            <span className="font-semibold text-danger">
+              {message.reason || t('message.failed')}
+            </span>
+            <Button
+              variant="quiet"
+              className="shrink-0"
+              onClick={() => engine.outbox.retry(message.clientId)}
+            >
+              {t('common.retry')}
+            </Button>
+            <Button
+              variant="quiet"
+              className="shrink-0"
+              onClick={() => engine.outbox.discard(message.clientId)}
+            >
+              {t('common.delete')}
+            </Button>
+          </span>
+        )
       }
     >
       {message.replyTo && <PendingQuote quote={message.replyTo} />}
       {message.files.length > 0 && <PendingFiles files={message.files} />}
       {message.text}
+      <Time at={message.createdAt} state="clock" />
     </MyRow>
   )
 }
@@ -192,7 +196,7 @@ function MessageRow({
         {message.erased && <Erased />}
         <MentionText text={text} mentions={message.mentions} />
         <Translation message={message} />
-        <Time at={message.createdAt} spoken={message.spoken} />
+        <Time at={message.createdAt} spoken={message.spoken} state="check" />
       </MyRow>
     ) : (
       <TheirRow
@@ -270,6 +274,8 @@ function sameRow(before: RowProps, after: RowProps): boolean {
     )
   }
   if (a.type === 'run' && b.type === 'run') return a.run === b.run
-  if (a.type === 'pending' && b.type === 'pending') return a.message === b.message
+  if (a.type === 'pending' && b.type === 'pending') {
+    return a.message === b.message && a.first === b.first
+  }
   return a.type === b.type
 }

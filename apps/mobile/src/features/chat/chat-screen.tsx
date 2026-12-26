@@ -124,7 +124,7 @@ function Room({ conversation }: { conversation: Conversation }) {
           activity={activity}
           showBack={!wide}
           onPress={showInfo}
-          face={<ConversationFace conversation={conversation} run={run} size={40} />}
+          face={<ConversationFace conversation={conversation} run={run} size={36} />}
           actions={
             <>
               <CallButton conversation={conversation} topicId={topicId} />

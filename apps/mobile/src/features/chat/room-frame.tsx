@@ -9,7 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
-import { makeStyles, ThemeProvider } from '../../state/theme'
+import { makeStyles, ThemeProvider, useLook } from '../../state/theme'
+import { Capsule, FLOAT_GAP, TopFade, useFloatHeight } from '../../ui/float'
 import { Txt } from '../../ui/text'
 import { ChatWall } from '../../ui/wall'
 import { PinnedBar } from '../room/pinned-bar'
@@ -19,12 +20,12 @@ import { type Jump, MessageList } from './message-list'
 
 const COMPOSER_HEIGHT = 64
 
-const useStyles = makeStyles((look) => ({
+const useStyles = makeStyles(() => ({
   fill: { flex: 1 },
   body: { flex: 1, flexDirection: 'row' },
-  under: { flexDirection: 'column' },
+  over: { position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  link: { paddingVertical: 6, alignItems: 'center', backgroundColor: look.secondary },
+  link: { minHeight: 32, alignSelf: 'center', paddingHorizontal: 14, marginBottom: FLOAT_GAP },
   locked: { padding: 16, textAlign: 'center' },
 }))
 
@@ -63,6 +64,10 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
     composer,
     COMPOSER_HEIGHT + bottom,
   )
+  // Đầu trang nổi trên danh sách. Đo thật để biết tin đầu tiên và thanh topic bắt đầu từ đâu.
+  const { sky } = useLook()
+  const [head, setHead] = useState(useFloatHeight())
+  const [pinned, setPinned] = useState(0)
   const key = placeKey(place)
   const gestures = useMemo(
     () => ({
@@ -80,16 +85,9 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
   return (
     <GesturesProvider value={gestures}>
       <ChatWall>
-        {header}
-        {link === 'offline' && (
-          <View style={styles.link} accessibilityLiveRegion="polite">
-            <Txt size={13}>{t('network.offline')}</Txt>
-          </View>
-        )}
-        <View style={[styles.body, top && styles.under]}>
-          {props.rail}
+        <View style={styles.body}>
+          {!top && props.rail && <View style={{ paddingTop: head }}>{props.rail}</View>}
           <View style={styles.fill}>
-            {!place.threadId && <PinnedBar conversationId={conversation.id} />}
             <MessageList
               key={key}
               conversation={conversation}
@@ -98,9 +96,18 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
               empty={props.empty}
               list={list}
               inset={contentInsetEndAdjustment}
+              head={head + pinned}
               composer={height}
               bottom={bottom}
             />
+            {!place.threadId && (
+              <View
+                style={[styles.over, { top: head }]}
+                onLayout={({ nativeEvent }) => setPinned(nativeEvent.layout.height)}
+              >
+                <PinnedBar conversationId={conversation.id} />
+              </View>
+            )}
             <KeyboardStickyView offset={{ closed: 0, opened: bottom }} style={styles.bottom}>
               <View ref={composer} onLayout={onLayout} style={{ paddingBottom: bottom }}>
                 {locked ? (
@@ -113,6 +120,21 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
               </View>
             </KeyboardStickyView>
           </View>
+        </View>
+        <TopFade color={sky} height={head + pinned + 10} />
+        <View
+          style={styles.over}
+          onLayout={({ nativeEvent }) => setHead(nativeEvent.layout.height)}
+        >
+          {header}
+          {top && props.rail}
+          {link === 'offline' && (
+            <Capsule style={styles.link}>
+              <Txt size={13} accessibilityLiveRegion="polite">
+                {t('network.offline')}
+              </Txt>
+            </Capsule>
+          )}
         </View>
       </ChatWall>
     </GesturesProvider>

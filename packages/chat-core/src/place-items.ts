@@ -17,8 +17,9 @@ export function itemsAt(input: {
   allPending: PendingMessage[]
   place: Place
   topicsEnabled: boolean
+  me?: string
 }): TimelineItem[] {
-  const { all, span, allRuns, allPending, topicsEnabled } = input
+  const { all, span, allRuns, allPending, topicsEnabled, me } = input
   const { conversationId: id, threadId, topicId } = input.place
   const messages = within(all, span)
   // Việc đang chạy và tin chờ gửi thuộc về cuối cuộc trò chuyện, không phải đoạn cũ đang xem.
@@ -39,7 +40,8 @@ export function itemsAt(input: {
       runs.filter((run) => run.threadId === threadId),
       pending,
       new Set([threadId]),
+      me,
     )
   }
-  return buildChannelTimeline(messages.filter(inTopic), runs.filter(inTopic), pending, partial)
+  return buildChannelTimeline(messages.filter(inTopic), runs.filter(inTopic), pending, partial, me)
 }

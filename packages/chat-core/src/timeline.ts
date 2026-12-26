@@ -16,7 +16,7 @@ export type TimelineItem =
   /** Chủ đề có tin mới nhưng tin mở đầu đã trôi lên trên. */
   | { type: 'activity'; key: string; threadId: string; message: Message }
   | { type: 'run'; key: string; run: Run }
-  | { type: 'pending'; key: string; message: PendingMessage }
+  | { type: 'pending'; key: string; message: PendingMessage; first: boolean }
 
 export interface ThreadSummary {
   count: number
@@ -39,6 +39,8 @@ export function buildTimeline(
   pending: PendingMessage[],
   /** Tin đã tự xóa vẫn giữ chỗ khi nó mở đầu một chủ đề còn trả lời. */
   keep: ReadonlySet<string> = new Set(),
+  /** Người đang dùng máy, để tin chờ gửi xếp liền với tin trước của chính họ. */
+  me?: string,
 ): TimelineItem[] {
   const items: TimelineItem[] = []
   const byId = new Map(runs.map((run) => [run.id, run]))
@@ -51,7 +53,12 @@ export function buildTimeline(
   for (const message of messages) {
     if (message.erased && !keep.has(message.id)) continue
     const newDay = !previous || dayOf(previous.createdAt) !== dayOf(message.createdAt)
-    if (newDay) items.push({ type: 'day', key: `day-${message.id}`, at: message.createdAt })
+    if (newDay)
+      items.push({
+        type: 'day',
+        key: `day-${message.clientId ?? message.id}`,
+        at: message.createdAt,
+      })
     const near =
       previous && Date.parse(message.createdAt) - Date.parse(previous.createdAt) < GROUP_MS
     const first = newDay || !near || previous?.sender.id !== message.sender.id
@@ -62,7 +69,18 @@ export function buildTimeline(
     previous = message
   }
   for (const run of runs.filter(isActive)) items.push({ type: 'run', key: run.id, run })
-  for (const message of pending) items.push({ type: 'pending', key: message.clientId, message })
+  // Xếp y như khi đã gửi xong, để tin không nhích chỗ lúc máy chủ nhận.
+  let at = previous?.createdAt
+  let own = previous !== undefined && previous.sender.id === me
+  for (const message of pending) {
+    const { clientId, createdAt } = message
+    const newDay = !at || dayOf(at) !== dayOf(createdAt)
+    if (newDay) items.push({ type: 'day', key: `day-${clientId}`, at: createdAt })
+    const near = at !== undefined && Date.parse(createdAt) - Date.parse(at) < GROUP_MS
+    items.push({ type: 'pending', key: clientId, message, first: newDay || !near || !own })
+    at = createdAt
+    own = true
+  }
   return items
 }
 
@@ -84,6 +102,7 @@ export function buildChannelTimeline(
   pending: PendingMessage[],
   /** Đang xem một đoạn cũ: phần trả lời mới hơn chưa tải, nên lấy số đếm của máy chủ. */
   partial = false,
+  me?: string,
 ): TimelineItem[] {
   const threads = new Map<string, ThreadSummary>()
   const change = (id: string, next: (old: ThreadSummary) => Partial<ThreadSummary>) => {
@@ -121,7 +140,7 @@ export function buildChannelTimeline(
   const items: TimelineItem[] = [...orphans]
   // Trong topic, bot trả lời thẳng vào luồng chính nên việc của nó cũng nằm ở đây.
   const here = runs.filter(({ threadId }) => !threadId)
-  for (const item of buildTimeline(main, here, pending, new Set(threads.keys()))) {
+  for (const item of buildTimeline(main, here, pending, new Set(threads.keys()), me)) {
     if (item.type !== 'message') items.push(item)
     else {
       const thread = threads.get(item.message.id) ?? { count: 0, last: undefined, run: undefined }

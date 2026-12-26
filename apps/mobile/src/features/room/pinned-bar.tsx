@@ -1,27 +1,27 @@
 import { boardHighlight } from '@simple/chat-core'
 import { previewOf } from '@simple/i18n'
 import { router } from 'expo-router'
-import { StyleSheet } from 'react-native'
 import { useGo } from '../../lib/go'
 import { useChat } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
+import { Capsule, FLOAT_GAP } from '../../ui/float'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
 
-const useStyles = makeStyles((look) => ({
+const useStyles = makeStyles(() => ({
   bar: {
-    minHeight: 44,
+    flex: 1,
+    minHeight: 40,
+    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
-    backgroundColor: look.pane,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: look.line,
+    paddingHorizontal: 14,
   },
+  capsule: { minHeight: 40, borderRadius: 20, marginHorizontal: 10, marginBottom: FLOAT_GAP },
   words: { flex: 1 },
 }))
 
@@ -42,12 +42,14 @@ export function PinnedBar({ conversationId }: { conversationId: string }) {
   const words =
     kind !== 'pin' ? text : text ? previewOf({ text, files: [] }, t) : t('board.pinnedFile')
   return (
-    <Press onPress={press} style={styles.bar}>
-      <Icon name={kind === 'poll' ? 'poll' : 'pin'} size={16} color={accent} />
-      <Txt size={14} numberOfLines={1} style={styles.words}>
-        <Txt size={14} weight={600}>{`${message?.senderName ?? t('board.poll')}: `}</Txt>
-        {words}
-      </Txt>
-    </Press>
+    <Capsule style={styles.capsule}>
+      <Press onPress={press} style={styles.bar}>
+        <Icon name={kind === 'poll' ? 'poll' : 'pin'} size={16} color={accent} />
+        <Txt size={14} numberOfLines={1} style={styles.words}>
+          <Txt size={14} weight={600}>{`${message?.senderName ?? t('board.poll')}: `}</Txt>
+          {words}
+        </Txt>
+      </Press>
+    </Capsule>
   )
 }

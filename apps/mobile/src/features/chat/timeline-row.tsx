@@ -3,7 +3,7 @@ import { clockTime, dayLabel } from '@simple/i18n'
 import { memo } from 'react'
 import { View } from 'react-native'
 import { useAgentLook } from '../../lib/use-activity'
-import { useChat, useEngine } from '../../state/chat'
+import { useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
@@ -33,20 +33,41 @@ const useStyles = makeStyles((look) => ({
   time: { alignSelf: 'flex-end', marginTop: 2, opacity: 0.65 },
   /** Nằm đè vào khoảng trống cuối câu, nên tin ngắn chỉ có một dòng. */
   inline: { position: 'absolute', right: 12, bottom: 7, opacity: 0.65 },
+  stamp: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   state: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4, paddingTop: 3 },
   text: { flexDirection: 'column' },
 }))
 
 /** Khoảng trắng không ngắt, rộng bằng chỗ của giờ. */
 const TAIL = `  ${'\u00A0'.repeat(11)}`
+/** Tin của mình có thêm dấu đang gửi hoặc đã gửi. */
+const MY_TAIL = `${TAIL}${'\u00A0'.repeat(4)}`
+
+/** Giờ gửi. Tin chờ gửi và tin đã gửi rộng cao y nhau, nên lúc máy chủ nhận không bị nhích chỗ. */
+function Stamp(props: { at: string; inline: boolean; color: string; state?: 'clock' | 'check' }) {
+  const { t, locale } = useLocale()
+  const styles = useStyles()
+  const { at, inline, color, state } = props
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${clockTime(at, locale)}${state === 'clock' ? `, ${t('message.sending')}` : ''}`}
+      style={[inline ? styles.inline : styles.time, styles.stamp]}
+    >
+      <Txt size={11.5} style={{ color }}>
+        {clockTime(at, locale)}
+      </Txt>
+      {state && <Icon name={state} size={13} color={color} />}
+    </View>
+  )
+}
 
 type MessageItem = Extract<TimelineItem, { type: 'message' }>
 
 function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean }) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const me = useMe()
   const look = useLook()
-  const styles = useStyles()
   const { message, run, first, thread } = item
   const { sender, files, text, erased } = message
   const agent = useAgentLook(message.conversationId, sender.kind === 'agent' ? sender.id : null)
@@ -77,7 +98,7 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
             text={text}
             mentions={message.mentions}
             mine={mine}
-            tail={inline ? TAIL : ''}
+            tail={inline ? (mine ? MY_TAIL : TAIL) : ''}
           />
         ))}
       <Translation message={message} color={color} />
@@ -87,9 +108,12 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
         </View>
       )}
       <ReviewBar message={message} />
-      <Txt size={11.5} style={[inline ? styles.inline : styles.time, { color }]}>
-        {clockTime(message.createdAt, locale)}
-      </Txt>
+      <Stamp
+        at={message.createdAt}
+        inline={inline}
+        color={color}
+        {...(mine && { state: 'check' })}
+      />
     </>
   )
   const row = mine ? (
@@ -118,42 +142,33 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
 function PendingRow({ message }: { message: PendingMessage }) {
   const { t } = useLocale()
   const engine = useEngine()
-  const { muted } = useLook()
+  const { bubbleMeInk } = useLook()
   const styles = useStyles()
-  const online = useChat((state) => state.link === 'online')
-  const state = message.state === 'waiting' && online ? 'sending' : message.state
-  const { clientId, reason, replyTo, files, text } = message
+  const { clientId, reason, replyTo, files, text, createdAt } = message
+  const failed = message.state === 'failed'
+  const inline = files.length === 0
   return (
     <MyRow
-      faded={state !== 'failed'}
       footer={
-        <View style={styles.state}>
-          {state === 'failed' ? (
-            <>
-              <Txt size={13} weight={600} tone="danger">
-                {reason || t('message.failed')}
-              </Txt>
-              <Button small variant="quiet" onPress={() => engine.outbox.retry(clientId)}>
-                {t('common.retry')}
-              </Button>
-              <Button small variant="quiet" onPress={() => engine.outbox.discard(clientId)}>
-                {t('common.delete')}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Icon name="clock" size={12} color={muted} />
-              <Txt size={12} tone="muted">
-                {t(`message.${state}`)}
-              </Txt>
-            </>
-          )}
-        </View>
+        failed && (
+          <View style={styles.state}>
+            <Txt size={13} weight={600} tone="danger">
+              {reason || t('message.failed')}
+            </Txt>
+            <Button small variant="quiet" onPress={() => engine.outbox.retry(clientId)}>
+              {t('common.retry')}
+            </Button>
+            <Button small variant="quiet" onPress={() => engine.outbox.discard(clientId)}>
+              {t('common.delete')}
+            </Button>
+          </View>
+        )
       }
     >
       {replyTo && <PendingQuote quote={replyTo} />}
       {files.length > 0 && <PendingFiles files={files} />}
-      {text !== '' && <PlainText text={text} mine tail="" />}
+      {text !== '' && <PlainText text={text} mine tail={inline ? MY_TAIL : ''} />}
+      <Stamp at={createdAt} inline={inline} color={bubbleMeInk} state="clock" />
     </MyRow>
   )
 }
@@ -177,7 +192,9 @@ export function sameItem(a: TimelineItem, b: TimelineItem): boolean {
     )
   }
   if (a.type === 'run' && b.type === 'run') return a.run === b.run
-  if (a.type === 'pending' && b.type === 'pending') return a.message === b.message
+  if (a.type === 'pending' && b.type === 'pending') {
+    return a.message === b.message && a.first === b.first
+  }
   return a.type === b.type
 }
 

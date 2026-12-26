@@ -4,16 +4,17 @@ import { View } from 'react-native'
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocale } from '../state/locale'
-import { makeStyles } from '../state/theme'
+import { makeStyles, useLook } from '../state/theme'
 import { IconButton } from './button'
+import { Capsule, FloatRow, TopFade, useFloatHeight } from './float'
 import { Txt } from './text'
 
 const useStyles = makeStyles((look) => ({
   page: { flex: 1, backgroundColor: look.wall },
   plain: { backgroundColor: look.surface },
-  head: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6 },
+  head: { position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none' },
   title: { flex: 1 },
-  root: { paddingHorizontal: 10 },
+  root: { paddingHorizontal: 6 },
   body: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 14, gap: 14 },
   bar: { paddingHorizontal: 14, paddingTop: 10, backgroundColor: look.surface },
   card: { borderRadius: 22, padding: 18, gap: 12, backgroundColor: look.surface },
@@ -34,38 +35,48 @@ export function Screen(props: {
 }) {
   const { t } = useLocale()
   const styles = useStyles()
-  const { top, bottom } = useSafeAreaInsets()
+  const look = useLook()
+  const { bottom } = useSafeAreaInsets()
+  const head = useFloatHeight()
   return (
-    <View style={[styles.page, props.fill && styles.plain, { paddingTop: top }]}>
-      <View style={styles.head}>
-        {!props.root && (
-          <IconButton
-            icon="back"
-            label={t('common.back')}
-            onPress={props.onBack ?? (() => router.back())}
-          />
-        )}
-        <Txt
-          size={props.root ? 26 : 20}
-          weight={700}
-          style={[styles.title, props.root && styles.root]}
-          accessibilityRole="header"
-        >
-          {props.title}
-        </Txt>
-        {props.aside}
-      </View>
+    <View style={[styles.page, props.fill && styles.plain, props.fill && { paddingTop: head }]}>
       {props.fill ? (
         props.children
       ) : (
         <KeyboardAwareScrollView
           bottomOffset={90}
-          contentContainerStyle={[styles.body, { paddingBottom: bottom + 24 }]}
+          contentContainerStyle={[
+            styles.body,
+            { paddingTop: head + 6, paddingBottom: bottom + 24 },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           {props.children}
         </KeyboardAwareScrollView>
       )}
+      {!props.fill && <TopFade color={look.wall} height={head + 6} />}
+      <View style={styles.head}>
+        <FloatRow>
+          {!props.root && (
+            <Capsule>
+              <IconButton
+                icon="back"
+                label={t('common.back')}
+                onPress={props.onBack ?? (() => router.back())}
+              />
+            </Capsule>
+          )}
+          <Txt
+            size={props.root ? 26 : 20}
+            weight={700}
+            style={[styles.title, props.root && styles.root]}
+            accessibilityRole="header"
+          >
+            {props.title}
+          </Txt>
+          {props.aside}
+        </FloatRow>
+      </View>
     </View>
   )
 }

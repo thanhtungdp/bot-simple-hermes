@@ -15,6 +15,8 @@ export interface NativeTheme extends Omit<ThemeTokens, 'bubbleRadius'> {
   dock: string
   /** Danh sách mờ dần khi trôi xuống sau thanh tab. Trống khi nền là kính. */
   dockFade: string | undefined
+  /** Màu ở mép trên khung chat, để tin nhắn tan dần vào đó khi trôi dưới đầu trang. */
+  sky: string
   /** Nét vẽ phía sau tin nhắn, dạng SVG. */
   sheet: string | undefined
 }
@@ -25,6 +27,13 @@ const alpha = (hex: string, amount: number) =>
   `${hex}${Math.round(amount * 255)
     .toString(16)
     .padStart(2, '0')}`
+
+/** Đậm ở mép trên rồi tan dần xuống, cho nội dung trôi bên dưới thanh nổi. */
+export const fadeDown = (hex: string) =>
+  `linear-gradient(to bottom, ${alpha(hex, 0.96)}, ${alpha(hex, 0.8)} 60%, ${alpha(hex, 0)})`
+
+/** Màu gốc của nền chuyển màu, bỏ qua các quầng sáng nằm đè lên nó. */
+const baseOf = (paint: string) => /(?:linear-gradient\([^#]*|^)(#[0-9a-f]{6})/i.exec(paint)?.[1]
 
 const camel = (name: string) => name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())
 
@@ -62,6 +71,8 @@ export function nativeTheme(theme: Theme, reading: ReadingStyle, paper: Wallpape
     dark,
     liquid,
     backdrop: reading.clear ? undefined : (chosen ?? own),
+    sky:
+      baseOf(clear.wall ?? (reading.clear ? undefined : chosen) ?? tokens.wall) ?? tokens.surface,
     sheet:
       shape && !reading.clear
         ? patternSheet(shape, wallpaper.ink ?? tokens.accent, SHEET_OPACITY)

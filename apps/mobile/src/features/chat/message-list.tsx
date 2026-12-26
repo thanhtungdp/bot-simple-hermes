@@ -23,6 +23,8 @@ import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
 import { IconButton } from '../../ui/button'
 import { Txt } from '../../ui/text'
+import { Arrive, useArrivals } from './arrive'
+import { DayFloat, type DayHandle } from './day-float'
 import { TimelineRow } from './timeline-row'
 import { useItems } from './use-items'
 
@@ -30,6 +32,9 @@ import { useItems } from './use-items'
 const MIN_ROWS = 25
 const FLASH_MS = 1_800
 const END = { on: { dataChange: true, itemLayout: true, layout: true, footerLayout: true } }
+
+/** Có tin mới thì cả danh sách trượt lên cùng nhịp với tin đó. */
+const SMOOTH_END = { ...END, animated: true }
 
 const useStyles = makeStyles((look) => ({
   fill: { flex: 1 },
@@ -59,6 +64,8 @@ const useStyles = makeStyles((look) => ({
 }))
 
 const typeOf = (item: TimelineItem) => {
+  // Tin chờ gửi rồi sẽ thành tin đã gửi ở đúng ô đó, nên coi như cùng loại.
+  if (item.type === 'pending') return `user${item.message.files.length > 0 ? '-files' : ''}`
   if (item.type !== 'message') return item.type
   const { sender, files } = item.message
   return `${sender.kind}${files.length > 0 ? '-files' : ''}`
@@ -79,6 +86,8 @@ interface Props {
   empty?: ReactNode
   list: RefObject<LegendListRef | null>
   inset: ReturnType<typeof useKeyboardChatComposerInset>['contentInsetEndAdjustment']
+  /** Phần bị đầu trang nổi che. */
+  head: number
   /** Chiều cao ô nhập, để nút về cuối nằm ngay trên nó. */
   composer: number
   bottom: number
@@ -92,7 +101,7 @@ function useTarget({ place, jump }: Pick<Props, 'place' | 'jump'>) {
 }
 
 export function MessageList(props: Props) {
-  const { conversation, place, jump, empty, bottom } = props
+  const { conversation, place, jump, empty, bottom, head } = props
   const engine = useEngine()
   const { accent } = useLook()
   const styles = useStyles()
@@ -120,7 +129,7 @@ export function MessageList(props: Props) {
   }
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-      <View style={[styles.center, { paddingBottom: bottom + 80 }]}>
+      <View style={[styles.center, { paddingTop: head, paddingBottom: bottom + 80 }]}>
         {(span?.start || !online) && empty ? empty : <ActivityIndicator color={accent} />}
       </View>
     </KeyboardAvoidingView>
@@ -134,6 +143,7 @@ function Rows({
   first,
   list,
   inset,
+  head,
   composer,
   bottom,
   items,
@@ -162,6 +172,11 @@ function Rows({
     if (!start || index < 0) return undefined
     return first ? { index, viewPosition: 0.3 } : { index, viewOffset: -start.shift }
   })
+  const arrivals = useArrivals(items)
+  const day = useRef<DayHandle>(null)
+  const dragged = useRef(false)
+  // Bot đang trả lời thì chữ dài ra liên tục, cuộn có hiệu ứng sẽ đuổi theo không kịp.
+  const talking = items.some((item) => item.type === 'run')
   const [away, setAway] = useState(Boolean(origin))
   const [seen, setSeen] = useState(() => engine.trail.spotOf(key)?.seen ?? Number.POSITIVE_INFINITY)
   const [flash, setFlash] = useState(first?.seq)
@@ -207,11 +222,16 @@ function Rows({
     while (index > 0 && seqOf(latest.current[index]) === undefined) index -= 1
     const seq = seqOf(latest.current[index])
     if (seq === undefined) return
+    if (dragged.current) {
+      const top = latest.current[index]
+      if (top?.type === 'message') day.current?.show(top.message.createdAt)
+    }
     const shift = state.scroll - state.positionAtIndex(index)
     engine.trail.keepSpot(key, { seq, shift, atEnd, seen: atEnd ? newest : Math.min(seen, newest) })
   }
   const toLatest = () => {
     if (partial) engine.history.latest(place)
+    dragged.current = false
     setAway(false)
     setTimeout(() => void list.current?.scrollToEnd({ animated: !partial }), partial ? 48 : 0)
   }
@@ -228,18 +248,22 @@ function Rows({
 
   const showNames = conversation.kind === 'channel'
   const renderItem = useCallback(
-    ({ item }: { item: TimelineItem }) => (
-      <View
-        style={[
-          styles.row,
-          item.type === 'message' && !item.first ? styles.near : styles.far,
-          flash !== undefined && seqOf(item) === flash && styles.flash,
-        ]}
-      >
-        <TimelineRow item={item} showNames={showNames} />
-      </View>
-    ),
-    [styles, showNames, flash],
+    ({ item }: { item: TimelineItem }) => {
+      const style = [
+        styles.row,
+        'first' in item && !item.first ? styles.near : styles.far,
+        ...(flash !== undefined && seqOf(item) === flash ? [styles.flash] : []),
+      ]
+      const row = <TimelineRow item={item} showNames={showNames} />
+      const at = arrivals.get(item.key)
+      if (at === undefined) return <View style={style}>{row}</View>
+      return (
+        <Arrive key={item.key} at={at} style={style}>
+          {row}
+        </Arrive>
+      )
+    },
+    [styles, showNames, flash, arrivals],
   )
   return (
     <View style={styles.fill}>
@@ -255,7 +279,7 @@ function Rows({
         drawDistance={500}
         {...(origin ? { initialScrollIndex: origin } : { initialScrollAtEnd: true })}
         alignItemsAtEnd
-        maintainScrollAtEnd={partial ? false : END}
+        maintainScrollAtEnd={partial ? false : talking ? END : SMOOTH_END}
         maintainScrollAtEndThreshold={0.12}
         maintainVisibleContentPosition
         onStartReached={() => void engine.history.older(place)}
@@ -263,14 +287,25 @@ function Rows({
         onEndReached={() => void engine.history.newer(place)}
         onEndReachedThreshold={1}
         onScroll={onScroll}
+        onScrollBeginDrag={() => {
+          dragged.current = true
+        }}
+        onScrollEndDrag={({ nativeEvent }) => {
+          // Thả tay khi danh sách đứng yên thì không có đoạn trôi tiếp để chờ.
+          if (!nativeEvent.velocity?.y) dragged.current = false
+        }}
+        onMomentumScrollEnd={() => {
+          dragged.current = false
+        }}
         scrollEventThrottle={32}
         contentInsetEndAdjustment={inset}
         keyboardOffset={bottom}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        contentContainerStyle={{ paddingBottom: 8 }}
+        contentContainerStyle={{ paddingTop: head, paddingBottom: 8 }}
         style={styles.fill}
       />
+      <DayFloat ref={day} top={head + 4} />
       {away && (
         <Animated.View
           entering={FadeIn.duration(120)}

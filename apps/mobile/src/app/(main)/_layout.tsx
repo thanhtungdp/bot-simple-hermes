@@ -42,7 +42,12 @@ function Panes() {
         <Stack
           screenOptions={{
             headerShown: false,
-            animation: wide ? 'none' : 'default',
+            // Android mặc định phóng to rồi mờ dần, trông giật khi trang có nhiều tin.
+            animation: wide
+              ? 'none'
+              : process.env.EXPO_OS === 'android'
+                ? 'ios_from_right'
+                : 'default',
             contentStyle: styles.content,
             freezeOnBlur: true,
           }}

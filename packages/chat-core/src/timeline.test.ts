@@ -51,13 +51,28 @@ it('việc lỗi nằm dưới tin đã giao, việc đang chạy nằm cuối, 
         threadId: null,
         text: '',
         files: [],
-        createdAt: '',
+        createdAt: '2026-12-24T08:02:00Z',
         state: 'waiting',
         reason: null,
       },
     ],
   )
   expect(items.map((item) => item.key)).toEqual(['day-m1', 'm1', 'r1', 'm2', 'r2', 'p'])
+})
+
+it('tin chờ gửi xếp y như lúc đã gửi xong, kể cả khi mở đầu ngày mới', () => {
+  const wait = (clientId: string, createdAt: string) => ({
+    ...{ clientId, createdAt, conversationId: 'c', threadId: null, text: '', files: [] },
+    ...{ state: 'waiting' as const, reason: null },
+  })
+  const old = [message(1, '2026-12-24T08:00:00Z')]
+  const times = ['2026-12-24T08:01:00Z', '2026-12-26T08:00:00Z'] as const
+  const before = buildTimeline(old, [], [wait('p', times[0]), wait('q', times[1])], new Set(), 'u')
+  const sent = [message(2, times[0], { clientId: 'p' }), message(3, times[1], { clientId: 'q' })]
+  const after = buildTimeline([...old, ...sent], [], [], new Set(), 'u')
+  const shape = (items: typeof before) =>
+    items.map((item) => [item.key, 'first' in item && item.first])
+  expect(shape(before)).toEqual(shape(after))
 })
 
 it('gom tin liền nhau của cùng một người, sang ngày mới thì có mốc ngày', () => {
