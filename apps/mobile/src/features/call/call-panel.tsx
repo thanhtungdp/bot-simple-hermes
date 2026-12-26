@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { BackHandler, Pressable, View } from 'react-native'
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Svg, { Path } from 'react-native-svg'
 import { useLocale } from '../../state/locale'
 import { makeStyles, useLook } from '../../state/theme'
 import { IconButton } from '../../ui/button'
@@ -25,9 +24,6 @@ const MOODS: Record<CallPhase, BotMood> = {
   approval: 'ask',
   speaking: 'typing',
 }
-const HANG_UP =
-  'M12 8.5c-3.6 0-6.8 1-9.3 2.9-.8.6-1 1.7-.5 2.6l1.3 2.2c.4.7 1.3 1 2.1.7l2.9-1.2c.7-.3 1.1-1 1-1.7l-.2-1.5a11 11 0 0 1 5.4 0l-.2 1.5c-.1.7.3 1.4 1 1.7l2.9 1.2c.8.3 1.7 0 2.1-.7l1.3-2.2c.5-.9.3-2-.5-2.6-2.5-1.9-5.7-2.9-9.3-2.9Z'
-
 const useStyles = makeStyles((look) => ({
   page: { position: 'absolute', inset: 0, backgroundColor: look.surface },
   top: { alignItems: 'flex-end', paddingHorizontal: 8 },
@@ -103,9 +99,7 @@ function HangUp({ small }: { small?: boolean }) {
   return (
     <Press round accessibilityLabel={t('call.end')} onPress={calls.end}>
       <View style={[styles.round, styles.end, small && { width: 48, height: 40 }]}>
-        <Svg width={small ? 22 : 30} height={small ? 22 : 30} viewBox="0 0 24 24">
-          <Path d={HANG_UP} fill={look.surface} />
-        </Svg>
+        <Icon name="hangUp" size={small ? 22 : 30} color={look.surface} />
       </View>
     </Press>
   )

@@ -1,6 +1,6 @@
 import type { BotMood } from '@simple/brand'
 import { BotProblem, type CallPhase, type CallState, describeError } from '@simple/chat-core'
-import { BotFace, cx, IconButton } from '@simple/ui-web'
+import { BotFace, cx, Icon, IconButton } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
@@ -54,16 +54,10 @@ function HangUp() {
       title={t('call.end')}
       className="grid size-14 shrink-0 place-items-center rounded-full bg-danger text-on-signal hover:brightness-95"
     >
-      <HangUpIcon />
+      <Icon name="hangUp" size={26} />
     </button>
   )
 }
-
-const HangUpIcon = () => (
-  <svg viewBox="0 0 24 24" width={26} height={26} fill="currentColor" aria-hidden="true">
-    <path d="M12 8.500c-3.600 0-6.800 1-9.300 2.900-.8.600-1 1.700-.5 2.600l1.300 2.200c.4.700 1.300 1 2.100.7l2.900-1.200c.7-.3 1.100-1 1-1.700l-.2-1.500a11 11 0 0 1 5.400 0l-.2 1.500c-.1.700.3 1.400 1 1.700l2.900 1.200c.8.300 1.700 0 2.100-.7l1.300-2.200c.5-.9.3-2-.5-2.600-2.500-1.900-5.700-2.900-9.300-2.900Z" />
-  </svg>
-)
 
 function useStayAwake() {
   useEffect(() => {

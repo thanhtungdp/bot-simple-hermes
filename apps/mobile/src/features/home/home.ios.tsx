@@ -13,11 +13,21 @@ import { TABS, useUnreadRooms } from './tabs'
 import { showTab, type TabId, useTab } from './use-tab'
 
 /** Biểu tượng có sẵn của iPhone, lúc thường và lúc đang chọn. */
-const SYMBOLS = {
-  chat: ['bubble.left.and.bubble.right', 'bubble.left.and.bubble.right.fill'],
-  files: ['folder', 'folder.fill'],
-  settings: ['gearshape', 'gearshape.fill'],
-} as const
+/** Ảnh vẽ từ bộ icon chung: `pnpm --filter @simple/brand solar`. */
+const ICONS = {
+  chat: [require('../../../assets/tabs/chat.png'), require('../../../assets/tabs/chat-on.png')],
+  files: [
+    require('../../../assets/tabs/folder.png'),
+    require('../../../assets/tabs/folder-on.png'),
+  ],
+  settings: [
+    require('../../../assets/tabs/settings.png'),
+    require('../../../assets/tabs/settings-on.png'),
+  ],
+} satisfies Record<TabId, [number, number]>
+
+const tabIcon = (imageSource: number) =>
+  ({ type: 'imageSource', imageSource, renderingMode: 'template' }) as const
 
 /** Thanh tab chiếm thêm chỗ ở đáy. Mép trên thì theo trang ngoài, vì thanh cuộc gọi có thể đang mở. */
 function Inside({ top, children }: { top: number; children: ReactNode }) {
@@ -49,8 +59,8 @@ function NativeTabs() {
           title={t(label)}
           badgeValue={id === 'chat' ? unread : undefined}
           ios={{
-            icon: { type: 'sfSymbol', name: SYMBOLS[id][0] },
-            selectedIcon: { type: 'sfSymbol', name: SYMBOLS[id][1] },
+            icon: tabIcon(ICONS[id][0]),
+            selectedIcon: tabIcon(ICONS[id][1]),
             overrideScrollViewContentInsetAdjustmentBehavior: false,
           }}
         >

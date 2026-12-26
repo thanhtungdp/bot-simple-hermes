@@ -34,6 +34,8 @@ function useNavItems(): NavItem[] {
 function NavItems({ vertical, items }: { vertical: boolean; items: NavItem[] }) {
   const { t } = useLocale()
   const inChat = useMatch('/c/:id/*')
+  const opened = (item: NavItem, isActive: boolean) =>
+    isActive || (item.to === '/' && Boolean(inChat))
   return items.map((item) => (
     <NavLink
       key={item.to}
@@ -43,21 +45,25 @@ function NavItems({ vertical, items }: { vertical: boolean; items: NavItem[] }) 
         cx(
           'flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[12px] font-semibold',
           vertical ? 'min-h-15 w-16' : 'min-h-14 flex-1',
-          isActive || (item.to === '/' && inChat)
+          opened(item, isActive)
             ? 'bg-rail-active text-rail-active-ink'
             : 'text-rail-ink hover:bg-rail-active/50',
         )
       }
     >
-      <span className="relative">
-        <Icon name={item.icon} />
-        {Boolean(item.count) && (
-          <span className="absolute -top-1.5 -right-3 min-w-4.5 rounded-full bg-danger px-1 text-center text-[11px] leading-4.5 font-bold text-on-signal">
-            {item.count}
+      {({ isActive }) => (
+        <>
+          <span className="relative">
+            <Icon name={item.icon} solid={opened(item, isActive)} />
+            {Boolean(item.count) && (
+              <span className="absolute -top-1.5 -right-3 min-w-4.5 rounded-full bg-danger px-1 text-center text-[11px] leading-4.5 font-bold text-on-signal">
+                {item.count}
+              </span>
+            )}
           </span>
-        )}
-      </span>
-      {t(item.label)}
+          {t(item.label)}
+        </>
+      )}
     </NavLink>
   ))
 }

@@ -360,4 +360,4 @@ Tests create temporary databases on the server in `TEST_DATABASE_URL`, by defaul
 
 ---
 
-<sub>Screenshots use sample data. Simple is an independent project and is not affiliated with WhatsApp, Zalo, Messenger, Telegram or Nous Research.</sub>
+<sub>Screenshots use sample data. Simple is an independent project and is not affiliated with WhatsApp, Zalo, Messenger, Telegram or Nous Research. Icons come from [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>

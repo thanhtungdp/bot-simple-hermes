@@ -40,12 +40,15 @@ const useStyles = makeStyles((look) => ({
   on: { backgroundColor: look.selected },
   badge: {
     position: 'absolute',
-    top: -5,
+    top: -7,
     left: 14,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
     paddingHorizontal: 5,
+    // Icon của mục đang mở cùng màu với số, thiếu viền thì hai thứ dính vào nhau.
+    borderWidth: 2,
+    borderColor: look.surface,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: look.accent,
@@ -94,7 +97,7 @@ function TabButton({ id, label, icon }: Pick<(typeof TABS)[number], 'id' | 'labe
 
 function TabFace({ icon, selected }: { icon: (typeof TABS)[number]['icon']; selected: boolean }) {
   const { accent, muted } = useLook()
-  return <Icon name={icon} size={23} color={selected ? accent : muted} />
+  return <Icon name={icon} size={23} color={selected ? accent : muted} solid={selected} />
 }
 
 /** Nút quay lại của Android đưa về Chat trước khi thoát app. */

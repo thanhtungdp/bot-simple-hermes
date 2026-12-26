@@ -1,4 +1,4 @@
-import { ICONS, type IconName } from '@simple/brand'
+import { type IconName, iconShape, iconStroke } from '@simple/brand'
 import { memo } from 'react'
 import Svg, { Path } from 'react-native-svg'
 
@@ -8,20 +8,27 @@ export const Icon = memo(function Icon({
   name,
   size = 22,
   color,
+  solid,
 }: {
   name: IconName
   size?: number
   color: string
+  /** Tô kín, dùng cho mục đang mở. */
+  solid?: boolean
 }) {
+  const { line, fill } = iconShape(name, solid)
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d={ICONS[name]}
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {line && (
+        <Path
+          d={line}
+          stroke={color}
+          strokeWidth={iconStroke(size)}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      {fill && <Path d={fill} fill={color} fillRule="evenodd" />}
     </Svg>
   )
 })

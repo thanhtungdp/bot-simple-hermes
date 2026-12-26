@@ -360,4 +360,4 @@ Kiểm thử tự tạo cơ sở dữ liệu tạm trên máy chủ ở `TEST_DA
 
 ---
 
-<sub>Ảnh chụp dùng dữ liệu mẫu. Simple là dự án độc lập, không liên kết với WhatsApp, Zalo, Messenger, Telegram hay Nous Research.</sub>
+<sub>Ảnh chụp dùng dữ liệu mẫu. Simple là dự án độc lập, không liên kết với WhatsApp, Zalo, Messenger, Telegram hay Nous Research. Bộ icon là [Solar](https://www.figma.com/community/file/1166831539721848736) của 480 Design, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
