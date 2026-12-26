@@ -21,7 +21,7 @@ export const EVENT_SCHEMAS = {
     conversationId: Id,
     itemId: Id,
     kind: BoardKind,
-    action: z.enum(['added', 'removed', 'voted']),
+    action: z.enum(['added', 'removed', 'voted', 'reordered']),
   }),
   'conversation.created': z.object({ conversationId: Id, title: z.string() }),
   'topic.created': z.object({ conversationId: Id, topicId: Id, title: z.string() }),

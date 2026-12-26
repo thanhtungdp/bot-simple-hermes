@@ -1,12 +1,10 @@
+import { callablesOf, findCallables, putName, typedName } from '@simple/chat-core'
 import type { Conversation, Mentionable } from '@simple/contracts'
-import { searchKey } from '@simple/i18n'
 import { type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useMe } from '../../app/session'
 
-const SHOWN = 8
-/** Từ dấu @ gần nhất tới con trỏ. Tên có dấu cách nên không dừng ở dấu cách. */
-const TYPING = /(?:^|[^\p{L}\p{N}_])@([^@\n]{0,40})$/u
+const NOBODY: never[] = []
 
 /** Gợi ý người và bot khi gõ @. */
 export function useMentions(
@@ -31,32 +29,25 @@ export function useMentions(
     moveTo.current = undefined
   }, [input, text])
 
-  const people = useMemo<Mentionable[]>(
-    () =>
-      conversation.kind === 'channel'
-        ? [
-            ...conversation.agents.map(({ id, name }) => ({ kind: 'agent' as const, id, name })),
-            ...(members ?? [])
-              .filter(({ id }) => id !== me.id)
-              .map(({ id, name }) => ({ kind: 'user' as const, id, name })),
-          ]
-        : [],
+  const callables = useMemo(
+    () => callablesOf(conversation, members ?? NOBODY, me.id),
     [conversation, members, me.id],
   )
-  const typed = people.length > 0 ? TYPING.exec(text.slice(0, caret))?.[1] : undefined
+  const typed = callables.length > 0 ? typedName(text, caret) : undefined
   const start = typed === undefined ? -1 : caret - typed.length - 1
-  const options =
-    typed === undefined || dismissed === start
-      ? []
-      : people.filter(({ name }) => searchKey(name).includes(searchKey(typed))).slice(0, SHOWN)
+  const shown = typed !== undefined && dismissed !== start
+  const options = useMemo(
+    () => (shown ? findCallables(callables, typed) : NOBODY),
+    [callables, typed, shown],
+  )
   const active = Math.min(index, options.length - 1)
 
   const pick = (target: Mentionable) => {
-    const before = `${text.slice(0, start)}@${target.name} `
-    setText(before + text.slice(caret).trimStart())
-    setCaret(before.length)
+    const next = putName(text, caret, typed ?? '', target.name)
+    setText(next.text)
+    setCaret(next.caret)
     setIndex(0)
-    moveTo.current = before.length
+    moveTo.current = next.caret
   }
 
   return {
@@ -65,7 +56,10 @@ export function useMentions(
     pick,
     /** Gọi mỗi khi con trỏ hoặc chữ đổi. */
     track: () => {
-      setCaret(input.current?.selectionStart ?? 0)
+      const next = input.current?.selectionStart ?? 0
+      // Gõ thêm chữ thì danh sách đổi, dòng đang chọn quay về dòng đầu.
+      if (next !== caret) setIndex(0)
+      setCaret(next)
     },
     /** Trả về `true` khi phím này thuộc về bảng gợi ý. */
     onKey(key: string): boolean {

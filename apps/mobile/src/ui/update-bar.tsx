@@ -39,7 +39,7 @@ function Invite() {
   return (
     <>
       <Icon name="retry" size={18} color={accent} />
-      <Txt size={15} weight={600} tone="accent">
+      <Txt size={15} weight={600} tone="accent" style={{ flexShrink: 1 }}>
         {t('app.updateReady')}
       </Txt>
     </>

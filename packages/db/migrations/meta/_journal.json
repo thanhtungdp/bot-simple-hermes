@@ -183,6 +183,13 @@
       "when": 1798217784634,
       "tag": "0025_avatars",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798264489562,
+      "tag": "0026_pin_order",
+      "breakpoints": true
     }
   ]
 }

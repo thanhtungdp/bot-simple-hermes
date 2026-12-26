@@ -36,6 +36,27 @@ it('ghim tin, ai trong nhóm cũng bỏ ghim được, người ngoài thì khô
   expect(await board()).toEqual([])
 })
 
+it('ghim nhiều tin, sắp xếp lại được, tin mới ghim nằm trên cùng', async () => {
+  const pin = async (text: string) => {
+    const { id } = await send(text)
+    return (await add({ kind: 'pin', messageId: id })).body.id as string
+  }
+  const order = async () => (await board()).map((item: { text: string }) => item.text)
+  const sort = (token: string, ids: string[]) =>
+    h.call(token, 'POST', `/v1/conversations/${room}/board/order`, { ids })
+  const [one, two, three] = [await pin('một'), await pin('hai'), await pin('ba')]
+  const note = (await add({ kind: 'note', text: 'Mã két' })).body.id
+  expect(await order()).toEqual(['ba', 'hai', 'một', 'Mã két'])
+  expect((await sort(binh.token, [one, three, two])).status).toBe(200)
+  expect(await order()).toEqual(['một', 'ba', 'hai', 'Mã két'])
+  const four = await pin('bốn')
+  expect(await order()).toEqual(['bốn', 'một', 'ba', 'hai', 'Mã két'])
+  const stranger = await h.createUser('member', ['chat.read', 'chat.write', 'channels.create'])
+  expect((await sort(stranger.token, [two])).status).toBe(404)
+  for (const id of [one, two, three, four]) await h.call(an.token, 'DELETE', `/v1/board/${id}`)
+  await h.call(an.token, 'DELETE', `/v1/board/${note}`)
+})
+
 it('mỗi người một phiếu, đổi được và rút được', async () => {
   const { body } = await add({ kind: 'poll', text: 'Ăn gì?', options: ['Phở', 'Bún'] })
   const vote = (token: string, option: number | null) =>

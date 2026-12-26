@@ -68,6 +68,11 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 - App chỉ đặt chữ khi thật sự cần: chọn tên sau dấu `@`, gửi xong, hoặc nơi khác chép chữ vào. Đặt xong phải thôi
   ngay, không thì chữ gõ tiếp bị mất.
 - Trên web, Enter lúc đang ghép dấu là chốt chữ, không phải gửi.
+- Bảng gọi tên (`@`) nổi trên tin nhắn, không nằm trong phần được đo của ô nhập, nên mở ra hay thu lại không đẩy tin nào.
+  Trên Android, thứ cuộn được mà vẽ tràn ra ngoài khung cha thì không nhận chạm: lớp ở đáy phải phủ cả khung với
+  `pointerEvents: 'box-none'`. Chiều cao bảng trừ đi bàn phím và đầu trang, để không chui xuống dưới đầu trang.
+- Nhóm trăm người: bỏ dấu tên một lần cho cả nhóm (`chat-core/src/mentions.ts`), chỉ vẽ dòng đang thấy, và tên có từ bắt
+  đầu bằng chữ đang gõ đứng trước. Đừng cắt danh sách ở vài người, người thứ mười sẽ không gọi được.
 - Chọn "Trả lời" thì con trỏ vào ô nhập ngay. Bảng giữ tin phải đóng xong thì bàn phím mới mở được.
 
 ## Bảng trượt và giữ tin
@@ -78,6 +83,8 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 - Đo xong chiều cao rồi mới trượt lên. Giữ số đo bằng `useRef`: trên Android, đọc shared value ngay sau khi ghi có
   thể ra số cũ.
 - Bấm một lệnh phải có dấu hiệu nhìn thấy được. Ghim thì thanh ghim hiện ra và có báo ngắn.
+- Danh sách ghim mở ra ngay chỗ thanh ghim. Dòng cao bằng nhau thì kéo sắp xếp không phải đo; thứ tự lúc kéo nằm trong
+  shared value, React chỉ vẽ lại khi đã thả tay.
 
 ## Cử chỉ
 

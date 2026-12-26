@@ -1,8 +1,8 @@
 import type { LegendListRef } from '@legendapp/list/react-native'
 import { type Place, placeKey, quoteOf, topicSide } from '@simple/chat-core'
 import type { Conversation, Message } from '@simple/contracts'
-import { type ReactNode, useMemo, useRef, useState } from 'react'
-import { type LayoutChangeEvent, View } from 'react-native'
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native'
 import { KeyboardStickyView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useStore } from 'zustand'
@@ -12,6 +12,7 @@ import { makeStyles, ThemeProvider, useLook } from '../../state/theme'
 import { Capsule, FLOAT_GAP, TopFade, useFloatHeight } from '../../ui/float'
 import { Txt } from '../../ui/text'
 import { ChatWall } from '../../ui/wall'
+import { PinPanel } from '../room/pin-panel'
 import { PinnedBar } from '../room/pinned-bar'
 import { Composer } from './composer'
 import { GesturesProvider } from './hold-menu'
@@ -24,7 +25,8 @@ const useStyles = makeStyles(() => ({
   fill: { flex: 1 },
   body: { flex: 1, flexDirection: 'row' },
   over: { position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none' },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  // Phủ cả khung để bảng gọi tên nổi được trên tin nhắn mà vẫn nhận chạm.
+  bottom: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', pointerEvents: 'box-none' },
   link: { minHeight: 32, alignSelf: 'center', paddingHorizontal: 14, marginBottom: FLOAT_GAP },
   locked: { padding: 16, textAlign: 'center' },
 }))
@@ -61,6 +63,10 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
   // Đầu trang nổi trên danh sách. Đo thật để biết tin đầu tiên và thanh topic bắt đầu từ đâu.
   const { sky } = useLook()
   const [head, setHead] = useState(useFloatHeight())
+  /** Danh sách ghim mở ra đúng chỗ thanh ghim đang nằm. */
+  const barTop = useRef(0)
+  const [pinsTop, setPinsTop] = useState<number>()
+  const closePins = useCallback(() => setPinsTop(undefined), [])
   const key = placeKey(place)
   const gestures = useMemo(
     () => ({
@@ -90,15 +96,21 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
               bottom={bottom}
             />
             <KeyboardStickyView offset={{ closed: 0, opened: bottom }} style={styles.bottom}>
-              <View onLayout={onLayout} style={{ paddingBottom: bottom }}>
-                {locked ? (
+              {locked ? (
+                <View onLayout={onLayout} style={{ paddingBottom: bottom }}>
                   <Txt tone="muted" style={styles.locked}>
                     {locked}
                   </Txt>
-                ) : (
-                  <Composer key={key} conversation={conversation} place={place} />
-                )}
-              </View>
+                </View>
+              ) : (
+                <Composer
+                  key={key}
+                  conversation={conversation}
+                  place={place}
+                  bottom={bottom}
+                  onLayout={onLayout}
+                />
+              )}
             </KeyboardStickyView>
           </View>
         </View>
@@ -109,7 +121,15 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
         >
           {header}
           {top && props.rail}
-          {!place.threadId && <PinnedBar conversationId={conversation.id} />}
+          {!place.threadId && (
+            <PinnedBar
+              conversationId={conversation.id}
+              onLayout={({ nativeEvent }) => {
+                barTop.current = nativeEvent.layout.y
+              }}
+              onExpand={() => setPinsTop(barTop.current)}
+            />
+          )}
           {link === 'offline' && (
             <Capsule style={styles.link}>
               <Txt size={13} accessibilityLiveRegion="polite">
@@ -118,6 +138,9 @@ function Frame(props: Parameters<typeof RoomFrame>[0]) {
             </Capsule>
           )}
         </View>
+        {pinsTop !== undefined && (
+          <PinPanel conversationId={conversation.id} top={pinsTop} onClose={closePins} />
+        )}
       </ChatWall>
     </GesturesProvider>
   )

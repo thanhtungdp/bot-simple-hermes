@@ -1,6 +1,6 @@
-import { api } from '@simple/chat-core'
+import { api, textOfPin } from '@simple/chat-core'
 import type { BoardItem, BoardKind } from '@simple/contracts'
-import { momentLabel, previewOf } from '@simple/i18n'
+import { momentLabel } from '@simple/i18n'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useAct } from '../../lib/act'
@@ -46,8 +46,6 @@ function Item({ item, onRemove }: { item: BoardItem; onRemove: (() => void) | un
   const detail = dueAt
     ? `${momentLabel(dueAt, locale)}${done ? ` · ${t('board.reminded')}` : ''}`
     : (message?.senderName ?? createdBy?.name)
-  // Tin ghim hiện dạng chữ thường, bỏ các dấu định dạng.
-  const pinned = text ? previewOf({ text, files: [] }, t) : t('board.pinnedFile')
   return (
     <View style={styles.item}>
       <View style={styles.line}>
@@ -62,7 +60,7 @@ function Item({ item, onRemove }: { item: BoardItem; onRemove: (() => void) | un
           style={[styles.words, done && styles.done]}
         >
           <Txt weight={kind === 'poll' ? 600 : 400} {...(kind === 'pin' && { numberOfLines: 3 })}>
-            {kind === 'pin' ? pinned : text}
+            {kind === 'pin' ? textOfPin(item, t) : text}
           </Txt>
           {detail && (
             <Txt size={13} tone="muted">

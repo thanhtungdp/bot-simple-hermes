@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Id, Timestamp } from './common'
+import { FileInfo } from './files'
 import { Person } from './users'
 
 export const BoardKind = z.enum(['pin', 'note', 'poll', 'reminder'])
@@ -19,6 +20,7 @@ export const BoardItem = z.object({
       threadId: Id.nullable(),
       topicId: Id.nullable().default(null),
       senderName: z.string(),
+      files: z.array(FileInfo).default([]),
     })
     .nullable()
     .describe('Tin được ghim'),
@@ -30,6 +32,9 @@ export const BoardItem = z.object({
   createdAt: Timestamp,
 })
 export type BoardItem = z.infer<typeof BoardItem>
+
+/** Số mục nhiều nhất trên một bảng tin. */
+export const MAX_BOARD_ITEMS = 200
 
 const BoardText = z.string().trim().min(1).max(1000)
 

@@ -25,6 +25,7 @@ export const log = {
   'log.backups.restore': 'Restored a backup',
   'log.board.add': 'Added to the board',
   'log.board.remove': 'Removed from the board',
+  'log.board.reorder': 'Reordered pinned messages',
   'log.board.vote': 'Voted',
   'log.botApi.issueToken': 'Created a bot token',
   'log.botApi.openChat': 'Looked up a bot chat',

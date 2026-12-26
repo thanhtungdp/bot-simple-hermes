@@ -53,6 +53,7 @@ const NAMES = {
   bell: 'bell',
   bellOff: 'bell',
   pin: 'pin',
+  grip: 'hamburger-menu',
   poll: 'chart',
   camera: 'camera',
   image: 'gallery',

@@ -1,6 +1,6 @@
-import { api, describeError } from '@simple/chat-core'
+import { api, describeError, textOfPin } from '@simple/chat-core'
 import type { BoardItem, BoardKind } from '@simple/contracts'
-import { momentLabel, previewOf, type Translate } from '@simple/i18n'
+import { momentLabel } from '@simple/i18n'
 import { Button, cx, Icon, IconButton, type IconName, toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -24,10 +24,6 @@ const KINDS: FormKind[] = ['reminder', 'note', 'poll']
 
 export const pinPath = ({ conversationId, message }: BoardItem) =>
   message && messagePath({ ...message, conversationId })
-
-/** Tin ghim hiện dạng chữ thường, bỏ các dấu định dạng. */
-export const textOfPin = ({ text }: BoardItem, t: Translate) =>
-  text ? previewOf({ text, files: [] }, t) : t('board.pinnedFile')
 
 function Poll({ item }: { item: BoardItem }) {
   const { t } = useLocale()

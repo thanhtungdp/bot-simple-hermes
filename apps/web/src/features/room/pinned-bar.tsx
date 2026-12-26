@@ -1,13 +1,15 @@
-import { boardHighlight } from '@simple/chat-core'
-import { cx, Icon } from '@simple/ui-web'
+import { boardHighlight, pinsOf, textOfPin } from '@simple/chat-core'
+import { Icon } from '@simple/ui-web'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
-import { BOARD_ICONS, pinPath, textOfPin } from './board-section'
+import { BOARD_ICONS, pinPath } from './board-section'
+import { PinPanel } from './pin-panel'
 
 const ROW =
-  'pane flex min-h-11 w-full shrink-0 items-center gap-2 border-b border-line px-4 text-left text-sm hover:text-accent'
+  'flex min-h-11 min-w-0 flex-1 items-center gap-2 px-4 text-left text-sm hover:text-accent'
 
 export function PinnedBar({
   conversationId,
@@ -20,6 +22,8 @@ export function PinnedBar({
   const { t } = useLocale()
   const me = useMe()
   const item = useChat((state) => boardHighlight(state.board[conversationId] ?? [], me.id))
+  const pins = useChat((state) => pinsOf(state.board[conversationId]).length)
+  const [open, setOpen] = useState(false)
   if (!item) return null
   const path = pinPath(item)
   const body = (
@@ -36,17 +40,34 @@ export function PinnedBar({
       </span>
     </>
   )
-  if (path) {
-    return (
-      <Link to={path} className={ROW}>
-        {body}
-      </Link>
-    )
-  }
   return (
-    <button type="button" disabled={!onOpen} onClick={onOpen} className={cx(ROW)}>
-      {body}
-      {onOpen && <span className="font-semibold text-accent">{t('board.vote')}</span>}
-    </button>
+    <div className="relative z-20 shrink-0">
+      <div className="pane flex border-b border-line">
+        {path ? (
+          <Link to={path} className={ROW}>
+            {body}
+          </Link>
+        ) : (
+          <button type="button" disabled={!onOpen} onClick={onOpen} className={ROW}>
+            {body}
+            {onOpen && <span className="font-semibold text-accent">{t('board.vote')}</span>}
+          </button>
+        )}
+        {pins > 0 && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t('board.pinsOpen', { count: pins })}
+            title={t('board.pinsOpen', { count: pins })}
+            onClick={() => setOpen(true)}
+            className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 text-sm font-semibold text-muted hover:text-accent"
+          >
+            {pins > 1 && pins}
+            <Icon name="chevronDown" size={16} />
+          </button>
+        )}
+      </div>
+      {open && <PinPanel conversationId={conversationId} onClose={() => setOpen(false)} />}
+    </div>
   )
 }

@@ -253,6 +253,8 @@ export const api = {
   board: (id: string) => request<List<BoardItem>>('GET', `/v1/conversations/${id}/board`),
   addToBoard: (id: string, item: NewBoardItem) =>
     request('POST', `/v1/conversations/${id}/board`, item),
+  reorderPins: (id: string, ids: string[]) =>
+    request('POST', `/v1/conversations/${id}/board/order`, { ids }),
   removeFromBoard: (itemId: string) => request('DELETE', `/v1/board/${itemId}`),
   vote: (itemId: string, option: number | null) =>
     request('POST', `/v1/board/${itemId}/vote`, { option }),

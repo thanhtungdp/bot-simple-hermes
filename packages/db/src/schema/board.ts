@@ -26,6 +26,8 @@ export const boardItems = pgTable(
     options: jsonb('options').$type<string[]>().notNull().default([]),
     dueAt: at('due_at'),
     remindedAt: at('reminded_at'),
+    /** Chỗ của tin ghim sau khi có người sắp xếp. Tin mới ghim chưa có số nên nằm trên cùng. */
+    position: integer('position'),
     createdBy: uuid('created_by').references(() => users.id),
     createdAt: createdAt(),
   },

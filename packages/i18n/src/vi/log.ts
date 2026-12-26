@@ -26,6 +26,7 @@ export const log = {
   'log.backups.restore': 'Khôi phục bản sao lưu',
   'log.board.add': 'Thêm vào bảng tin',
   'log.board.remove': 'Bỏ khỏi bảng tin',
+  'log.board.reorder': 'Sắp xếp tin ghim',
   'log.board.vote': 'Bỏ phiếu',
   'log.botApi.issueToken': 'Tạo token bot',
   'log.botApi.openChat': 'Tìm nơi nhận tin của bot',

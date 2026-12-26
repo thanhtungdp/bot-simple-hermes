@@ -1,10 +1,9 @@
-import type { BoardItem, Person } from '@simple/contracts'
+import { type BoardItem, MAX_BOARD_ITEMS, type Person } from '@simple/contracts'
 import { boardItems, boardVotes, messages, type Tx, users } from '@simple/db'
-import { and, asc, desc, eq, gt, inArray, isNull, or } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
+import { filesOfMessages } from '../files'
 
-/** Đủ nhiều cho một nhóm, và đủ ít để tải một lần. */
-const MAX_SHOWN = 200
 const MAX_PREVIEW = 300
 
 async function votesOf(tx: Tx, itemIds: string[]) {
@@ -28,7 +27,10 @@ async function votesOf(tx: Tx, itemIds: string[]) {
   return found
 }
 
-/** Tin được ghim mà đã tự xóa thì mục ghim cũng biến mất. */
+/**
+ * Tin ghim đứng trước, theo thứ tự đã sắp xếp. Phần còn lại mới nhất trước.
+ * Tin được ghim mà đã tự xóa thì mục ghim cũng biến mất.
+ */
 export async function findBoard(tx: Tx, conversationId: string): Promise<BoardItem[]> {
   const rows = await tx
     .select({ item: boardItems, message: messages, author: users })
@@ -42,11 +44,19 @@ export async function findBoard(tx: Tx, conversationId: string): Promise<BoardIt
         or(isNull(messages.expiresAt), gt(messages.expiresAt, new Date())),
       ),
     )
-    .orderBy(desc(boardItems.id))
-    .limit(MAX_SHOWN)
+    .orderBy(
+      desc(eq(boardItems.kind, 'pin')),
+      sql`${boardItems.position} asc nulls first`,
+      desc(boardItems.id),
+    )
+    .limit(MAX_BOARD_ITEMS)
   const votes = await votesOf(
     tx,
     rows.map(({ item }) => item.id),
+  )
+  const files = await filesOfMessages(
+    tx,
+    rows.flatMap(({ message }) => (message ? [message.id] : [])),
   )
   return rows.map(({ item, message, author }) => ({
     id: item.id,
@@ -59,6 +69,7 @@ export async function findBoard(tx: Tx, conversationId: string): Promise<BoardIt
       threadId: message.threadId,
       topicId: message.topicId,
       senderName: message.senderName,
+      files: files.get(message.id) ?? [],
     },
     options: item.options.map((text, index) => ({
       text,

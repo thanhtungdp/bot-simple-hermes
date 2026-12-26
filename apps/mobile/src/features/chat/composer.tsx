@@ -2,7 +2,7 @@ import { type Place, placeKey } from '@simple/chat-core'
 import type { Conversation, Mentionable } from '@simple/contracts'
 import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
 import { type ComponentRef, useEffect, useRef, useState } from 'react'
-import { TextInput, View } from 'react-native'
+import { type LayoutChangeEvent, TextInput, View } from 'react-native'
 import Animated, { LayoutAnimationConfig, ZoomIn } from 'react-native-reanimated'
 import { useAct } from '../../lib/act'
 import { useChat, useEngine } from '../../state/chat'
@@ -49,7 +49,19 @@ interface Forced {
  * Ô nhập do điện thoại tự giữ chữ, app chỉ nghe theo. Ép chữ từ app xuống sau mỗi phím làm bộ gõ
  * tiếng Việt nhảy dấu, nên `forced` chỉ có trong lúc app thật sự muốn đổi chữ.
  */
-export function Composer({ conversation, place }: { conversation: Conversation; place: Place }) {
+export function Composer({
+  conversation,
+  place,
+  bottom,
+  onLayout,
+}: {
+  conversation: Conversation
+  place: Place
+  /** Khoảng chừa cho mép dưới của máy. */
+  bottom: number
+  /** Chiều cao mà danh sách tin phải chừa. Bảng gọi tên nổi bên trên nên không tính vào. */
+  onLayout: (event: LayoutChangeEvent) => void
+}) {
   const { t } = useLocale()
   const engine = useEngine()
   const act = useAct()
@@ -125,66 +137,78 @@ export function Composer({ conversation, place }: { conversation: Conversation; 
 
   if (recording) {
     return (
-      <View style={styles.frame}>
-        <RecordingBar onCancel={() => setRecording(false)} onSend={sendVoice} />
+      <View onLayout={onLayout} style={{ paddingBottom: bottom }}>
+        <View style={styles.frame}>
+          <RecordingBar onCancel={() => setRecording(false)} onSend={sendVoice} />
+        </View>
       </View>
     )
   }
   return (
-    <View style={styles.frame}>
-      {tooLong && (
-        <Txt size={14} tone="danger" accessibilityRole="alert">
-          {t('chat.tooLong', { max: MAX_MESSAGE_LENGTH.toLocaleString() })}
-        </Txt>
-      )}
+    <>
       <MentionMenu conversation={conversation} options={mentions.options} onPick={pick} />
-      <QuoteStrip draftKey={key} />
-      <DraftStrip draft={draft} />
-      <View style={styles.box}>
-        <IconButton icon="attach" label={t('files.attach')} onPress={() => setPicking(true)} />
-        <TextInput
-          ref={input}
-          multiline
-          defaultValue={base}
-          {...(forced && { value: forced.text, selection: forced.selection })}
-          onChangeText={(next) => {
-            typed.current = next
-            if (forced) setForced(undefined)
-            engine.drafts.setText(key, next)
-            if (next.trim()) engine.typing.announce(place)
-          }}
-          onSelectionChange={({ nativeEvent }) => setCaret(nativeEvent.selection.end)}
-          accessibilityLabel={t('chat.messageLabel')}
-          placeholder={t(conversation.kind === 'channel' ? 'composer.groupHint' : 'composer.hint')}
-          placeholderTextColor={look.muted}
-          selectionColor={look.accent}
-          maxFontSizeMultiplier={MAX_SCALE}
-          textAlignVertical="center"
-          style={[font(look, Math.max(16, look.reading.size), 400, 1.35), styles.input, refit]}
-        />
-        <LayoutAnimationConfig skipEntering>
-          <Animated.View key={writing ? 'send' : 'mic'} entering={ZoomIn.duration(150)}>
-            {writing ? (
-              <IconButton
-                filled
-                icon="send"
-                label={t('chat.send')}
-                disabled={!canSend}
-                onPress={send}
+      <View onLayout={onLayout} style={{ paddingBottom: bottom }}>
+        <View style={styles.frame}>
+          {tooLong && (
+            <Txt size={14} tone="danger" accessibilityRole="alert">
+              {t('chat.tooLong', { max: MAX_MESSAGE_LENGTH.toLocaleString() })}
+            </Txt>
+          )}
+          <QuoteStrip draftKey={key} />
+          <DraftStrip draft={draft} />
+          <View style={styles.box}>
+            <IconButton icon="attach" label={t('files.attach')} onPress={() => setPicking(true)} />
+            <TextInput
+              ref={input}
+              multiline
+              defaultValue={base}
+              {...(forced && { value: forced.text, selection: forced.selection })}
+              onChangeText={(next) => {
+                typed.current = next
+                if (forced) setForced(undefined)
+                engine.drafts.setText(key, next)
+                if (next.trim()) engine.typing.announce(place)
+              }}
+              onSelectionChange={({ nativeEvent }) => setCaret(nativeEvent.selection.end)}
+              accessibilityLabel={t('chat.messageLabel')}
+              placeholder={t(
+                conversation.kind === 'channel' ? 'composer.groupHint' : 'composer.hint',
+              )}
+              placeholderTextColor={look.muted}
+              selectionColor={look.accent}
+              maxFontSizeMultiplier={MAX_SCALE}
+              textAlignVertical="center"
+              style={[font(look, Math.max(16, look.reading.size), 400, 1.35), styles.input, refit]}
+            />
+            <LayoutAnimationConfig skipEntering>
+              <Animated.View key={writing ? 'send' : 'mic'} entering={ZoomIn.duration(150)}>
+                {writing ? (
+                  <IconButton
+                    filled
+                    icon="send"
+                    label={t('chat.send')}
+                    disabled={!canSend}
+                    onPress={send}
+                  />
+                ) : (
+                  <IconButton icon="mic" label={t('voice.record')} onPress={record} />
+                )}
+              </Animated.View>
+            </LayoutAnimationConfig>
+          </View>
+          {picking && (
+            <Sheet onClose={() => setPicking(false)}>
+              <ActionRow icon="image" label={t('files.photos')} onPress={attach(draft.photos)} />
+              <ActionRow icon="camera" label={t('files.camera')} onPress={attach(draft.camera)} />
+              <ActionRow
+                icon="file"
+                label={t('files.document')}
+                onPress={attach(draft.documents)}
               />
-            ) : (
-              <IconButton icon="mic" label={t('voice.record')} onPress={record} />
-            )}
-          </Animated.View>
-        </LayoutAnimationConfig>
+            </Sheet>
+          )}
+        </View>
       </View>
-      {picking && (
-        <Sheet onClose={() => setPicking(false)}>
-          <ActionRow icon="image" label={t('files.photos')} onPress={attach(draft.photos)} />
-          <ActionRow icon="camera" label={t('files.camera')} onPress={attach(draft.camera)} />
-          <ActionRow icon="file" label={t('files.document')} onPress={attach(draft.documents)} />
-        </Sheet>
-      )}
-    </View>
+    </>
   )
 }

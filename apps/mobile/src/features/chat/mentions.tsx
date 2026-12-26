@@ -1,66 +1,104 @@
+import { LegendList } from '@legendapp/list/react-native'
+import { callablesOf, findCallables, putName, typedName } from '@simple/chat-core'
 import type { Conversation, Mentionable } from '@simple/contracts'
-import { searchKey } from '@simple/i18n'
-import { useMemo } from 'react'
-import { ScrollView } from 'react-native'
+import { memo, useMemo, useState } from 'react'
+import { View } from 'react-native'
+import { useKeyboardState } from 'react-native-keyboard-controller'
+import Animated, { FadeInDown } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useChat } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { makeStyles } from '../../state/theme'
 import { BotFace, PersonFace } from '../../ui/faces'
+import { useFloatHeight } from '../../ui/float'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
 
-const SHOWN = 8
-/** Từ dấu @ gần nhất tới con trỏ. Tên có dấu cách nên không dừng ở dấu cách. */
-const TYPING = /(?:^|[^\p{L}\p{N}_])@([^@\n]{0,40})$/u
+const ROW = 48
+const PAD = 5
+/** Thấy lưng chừng dòng thứ sáu, để biết là còn cuộn được. */
+const TALLEST = ROW * 5.5
+const NOBODY: never[] = []
 
 const useStyles = makeStyles((look) => ({
+  layer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    width: '100%',
+    maxWidth: 780,
+    alignSelf: 'center',
+    paddingHorizontal: 8,
+    pointerEvents: 'box-none',
+  },
   menu: {
-    maxHeight: 232,
-    marginBottom: 6,
+    overflow: 'hidden',
     borderRadius: 18,
     borderWidth: 1,
     borderColor: look.line,
     backgroundColor: look.surface,
+    boxShadow: look.shadow,
   },
   row: {
-    minHeight: 48,
+    height: ROW,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 12,
   },
+  role: { flex: 1 },
+  name: { flexShrink: 1 },
 }))
 
 /** Gợi ý người và bot khi gõ @ trong nhóm. */
 export function useMentions(conversation: Conversation, text: string, caret: number) {
   const me = useMe()
-  const members = useChat((state) => state.members[conversation.id])
-  const people = useMemo<Mentionable[]>(
-    () =>
-      conversation.kind === 'channel'
-        ? [
-            ...conversation.agents.map(({ id, name }) => ({ kind: 'agent' as const, id, name })),
-            ...(members ?? [])
-              .filter(({ id }) => id !== me.id)
-              .map(({ id, name }) => ({ kind: 'user' as const, id, name })),
-          ]
-        : [],
+  const members = useChat((state) => state.members[conversation.id]) ?? NOBODY
+  const callables = useMemo(
+    () => callablesOf(conversation, members, me.id),
     [conversation, members, me.id],
   )
-  const typed = people.length > 0 ? TYPING.exec(text.slice(0, caret))?.[1] : undefined
-  if (typed === undefined) return { options: [], put: () => ({ text, caret }) }
-  const key = searchKey(typed)
+  const typed = callables.length > 0 ? typedName(text, caret) : undefined
+  const options = useMemo(
+    () => (typed === undefined ? NOBODY : findCallables(callables, typed)),
+    [callables, typed],
+  )
   return {
-    options: people.filter(({ name }) => searchKey(name).includes(key)).slice(0, SHOWN),
-    /** Chữ mới sau khi chọn một tên, và chỗ đặt con trỏ. */
-    put: ({ name }: Mentionable) => {
-      const before = `${text.slice(0, caret - typed.length - 1)}@${name} `
-      return { text: before + text.slice(caret).trimStart(), caret: before.length }
-    },
+    options,
+    put: ({ name }: Mentionable) => putName(text, caret, typed ?? '', name),
   }
 }
 
+const Row = memo(function Row(props: {
+  option: Mentionable
+  look: Conversation['agents'][number] | undefined
+  onPick: (target: Mentionable) => void
+}) {
+  const { option, look, onPick } = props
+  const styles = useStyles()
+  return (
+    <Press onPress={() => onPick(option)} style={styles.row}>
+      {look ? (
+        <BotFace color={look.color} shape={look.shape} avatar={look.avatar} size={30} />
+      ) : (
+        <PersonFace id={option.id} name={option.name} size={30} />
+      )}
+      <Txt weight={600} numberOfLines={1} style={styles.name}>
+        {option.name}
+      </Txt>
+      {look && (
+        <Txt size={14} tone="muted" numberOfLines={1} style={styles.role}>
+          {look.role}
+        </Txt>
+      )}
+    </Press>
+  )
+})
+
+/**
+ * Bảng tên nổi trên tin nhắn, ngay trên ô nhập. Nằm ngoài phần được đo của ô nhập nên mở ra hay thu
+ * lại đều không đẩy tin nào. Chỉ vẽ những dòng đang thấy, nhóm trăm người vẫn cuộn nhẹ.
+ */
 export function MentionMenu(props: {
   conversation: Conversation
   options: Mentionable[]
@@ -69,31 +107,40 @@ export function MentionMenu(props: {
   const { t } = useLocale()
   const styles = useStyles()
   const { conversation, options, onPick } = props
-  if (options.length === 0) return null
+  const { bottom } = useSafeAreaInsets()
+  const top = useFloatHeight()
+  const keyboard = useKeyboardState((state) => (state.isVisible ? state.height : 0))
+  const [room, setRoom] = useState(0)
+  // Cả lớp này trượt lên theo bàn phím, nên phần trên bị đầu trang che đúng bằng chừng đó.
+  const free = room - top - Math.max(0, keyboard - bottom)
+  const height = Math.min(options.length * ROW + PAD * 2, TALLEST, Math.max(free, ROW * 1.5))
   return (
-    <ScrollView
-      accessibilityLabel={t('mention.label')}
-      keyboardShouldPersistTaps="always"
-      style={styles.menu}
-    >
-      {options.map((option) => {
-        const look = conversation.agents.find((agent) => agent.id === option.id)
-        return (
-          <Press key={option.id} onPress={() => onPick(option)} style={styles.row}>
-            {look ? (
-              <BotFace color={look.color} shape={look.shape} avatar={look.avatar} size={30} />
-            ) : (
-              <PersonFace id={option.id} name={option.name} size={30} />
+    <View style={styles.layer} onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}>
+      {options.length > 0 && room > 0 && (
+        <Animated.View
+          entering={FadeInDown.duration(140)}
+          accessibilityLabel={t('mention.label')}
+          style={[styles.menu, { height }]}
+        >
+          <LegendList
+            style={{ flex: 1 }}
+            data={options}
+            extraData={conversation}
+            keyExtractor={({ id }) => id}
+            getFixedItemSize={() => ROW}
+            recycleItems
+            keyboardShouldPersistTaps="always"
+            contentContainerStyle={{ paddingVertical: PAD }}
+            renderItem={({ item }) => (
+              <Row
+                option={item}
+                look={conversation.agents.find(({ id }) => id === item.id)}
+                onPick={onPick}
+              />
             )}
-            <Txt weight={600}>{option.name}</Txt>
-            {look && (
-              <Txt size={14} tone="muted" numberOfLines={1} style={{ flex: 1 }}>
-                {look.role}
-              </Txt>
-            )}
-          </Press>
-        )
-      })}
-    </ScrollView>
+          />
+        </Animated.View>
+      )}
+    </View>
   )
 }
