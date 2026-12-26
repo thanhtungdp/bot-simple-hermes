@@ -8,10 +8,13 @@ import { OrganizationLogo, useOrganization } from '../../app/organization'
 export function AuthLayout({
   title,
   lead,
+  wide,
   children,
 }: {
   title: string
   lead?: string
+  /** Rộng hơn, cho trang có nhiều ô nhập. */
+  wide?: boolean
   children: ReactNode
 }) {
   const { locale, setLocale } = useLocale()
@@ -22,9 +25,14 @@ export function AuthLayout({
         <OrganizationLogo size={48} />
         <span className="text-2xl font-bold">{organization.name || BRAND_NAME}</span>
       </div>
-      <section className="w-full max-w-105 rounded-[28px] bg-surface p-6 shadow-pop sm:p-8">
+      <section
+        className={cx(
+          'w-full rounded-[28px] bg-surface p-6 shadow-pop sm:p-8',
+          wide ? 'max-w-160' : 'max-w-105',
+        )}
+      >
         <h1 className="text-xl font-bold">{title}</h1>
-        {lead && <p className="mt-1 text-muted">{lead}</p>}
+        {lead && <p className="mt-1 whitespace-pre-line text-muted">{lead}</p>}
         <div className="mt-6">{children}</div>
       </section>
       <div className="flex gap-1">

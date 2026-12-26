@@ -81,8 +81,9 @@ export const setReadOnly = (message: string | null) => {
   readOnly = message
 }
 
-/** Đọc bảng dữ liệu cũng dùng POST, vì bộ lọc dài không đặt vừa trên đường dẫn. */
-const READS = /^\/v1\/tables\/[^/]+\/(query|summary)$/
+/** Đọc bảng dữ liệu và trang tổng quan cũng dùng POST, vì bộ lọc dài không đặt vừa trên đường dẫn. */
+const READS =
+  /^\/v1\/(tables\/[^/]+\/(query|summary)|widgets\/[^/]+\/data|bases\/[^/]+\/widgets\/preview)$/
 
 export async function request<T>(
   method: Method,

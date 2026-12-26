@@ -14,6 +14,7 @@ import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
 import { AutomationsPanel } from './automations/automations-panel'
+import { FormsPanel } from './forms/forms-panel'
 import { Grid } from './grid/grid'
 import type { HeaderActions } from './grid/grid-header'
 import { MainHeader } from './main-header'
@@ -43,7 +44,10 @@ const measuresOf = ({ fields, count }: Table) =>
     .map(({ id }) => id)
 
 type Side =
-  { kind: 'table' } | { kind: 'automations' } | { kind: 'field'; field: Field | undefined }
+  | { kind: 'table' }
+  | { kind: 'automations' }
+  | { kind: 'forms' }
+  | { kind: 'field'; field: Field | undefined }
 
 export function TableView(props: { table: Table; view: View; onBack: (() => void) | undefined }) {
   const { t } = useLocale()
@@ -151,6 +155,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
                 .filter((id, index) => index === 0 || !config.hidden.includes(id)),
             })}
             onImport={editable ? () => setImporting(true) : undefined}
+            onForms={builds ? () => show({ kind: 'forms' }) : undefined}
           />
           {builds && (
             <IconButton
@@ -248,6 +253,13 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
       )}
       {!recordId && side?.kind === 'automations' && (
         <AutomationsPanel table={table} onClose={() => setSide(undefined)} />
+      )}
+      {!recordId && side?.kind === 'forms' && (
+        <FormsPanel
+          table={table}
+          onNotify={() => setSide({ kind: 'automations' })}
+          onClose={() => setSide(undefined)}
+        />
       )}
       {!recordId && side?.kind === 'table' && (
         <TablePanel

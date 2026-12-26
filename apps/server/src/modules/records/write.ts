@@ -52,9 +52,14 @@ export async function record(
 ) {
   if (ids.length === 0) return
   const { principal, tx } = ctx
+  const isBot = principal.kind === 'bot'
   const actor = {
-    actorKind: principal.kind === 'bot' ? ('bot' as const) : ('user' as const),
-    actorId: principal.kind === 'bot' ? principal.id : principal.userId,
+    actorKind: isBot
+      ? ('bot' as const)
+      : principal.userId
+        ? ('user' as const)
+        : ('system' as const),
+    actorId: isBot ? principal.id : principal.userId,
     actorName: principal.name,
   }
   await tx.insert(dataChanges).values(

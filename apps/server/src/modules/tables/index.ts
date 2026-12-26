@@ -39,6 +39,7 @@ export {
   insertView,
   type LoadedTable,
   loadTable,
+  loadTableUnchecked,
   publicField,
 } from './tables.repo'
 export { createPurger } from './trash.repo'

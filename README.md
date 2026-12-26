@@ -162,6 +162,7 @@ Version 0.27 works end to end, from install to finished file.
 | **Runs itself**                | Nightly backups, a system status page, an update button, email invites and password reset           |
 | **A token for every bot**      | Post balance changes or new orders to a group, thread or person, the way the Telegram Bot API works |
 | **Automations**                | When a row is added, edited or reaches a date: post in a channel, give a bot work, call a webhook   |
+| **Forms**                      | Share a link, and anyone can add a row without an account. Closed or reopened in one click          |
 | **Open to your systems**       | REST API with OpenAPI docs, an MCP server, and webhooks in both directions                          |
 
 </details>
@@ -318,6 +319,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Formulas across linked tables, Excel and CSV import and export
 - [x] Automations for data tables
 - [x] Overview pages with charts
+- [x] Public forms that add rows
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes
