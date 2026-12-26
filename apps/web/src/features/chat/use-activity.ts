@@ -1,3 +1,4 @@
+import { findRoom } from '@simple/chat-core'
 import type { Run } from '@simple/contracts'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
@@ -17,7 +18,7 @@ export function useActivity({ conversationId, threadId, topicId }: Scope): strin
   const { t } = useLocale()
   const typing = useChat((state) => state.typing)
   const runs = useChat((state) => state.runs[conversationId]) ?? NO_RUNS
-  const room = useChat((state) => state.conversations.find(({ id }) => id === conversationId))
+  const room = useChat((state) => findRoom(state, conversationId))
   const here = (item: { threadId: string | null; topicId?: string | null }) =>
     threadId
       ? item.threadId === threadId

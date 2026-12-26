@@ -1,11 +1,12 @@
 import { Select as Base } from '@base-ui/react/select'
 import { cx } from '../cx'
 import { FieldShell, fieldBox } from './field'
-import { Icon } from './icon'
+import { Icon, type IconName } from './icon'
 
 export interface SelectOption<T extends string> {
   value: T
   label: string
+  icon?: IconName
 }
 
 export interface SelectProps<T extends string> {
@@ -64,7 +65,12 @@ export function Select<T extends string>({
                 value={option.value}
                 className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 outline-none data-highlighted:bg-hover data-selected:font-semibold"
               >
-                <Base.ItemText>{option.label}</Base.ItemText>
+                {option.icon && (
+                  <span className="text-muted">
+                    <Icon name={option.icon} size={18} />
+                  </span>
+                )}
+                <Base.ItemText className="flex-1">{option.label}</Base.ItemText>
                 <Base.ItemIndicator className="text-accent">
                   <Icon name="check" size={18} />
                 </Base.ItemIndicator>

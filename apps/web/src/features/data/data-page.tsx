@@ -137,7 +137,11 @@ export default function DataPage() {
       {dialog && 'newBase' in dialog && (
         <NewBaseDialog
           onClose={() => setDialog(undefined)}
-          onCreated={(newTable) => setDialog({ newTable })}
+          onCreated={({ id, tables: [first] }) => {
+            // Mẫu có sẵn bảng thì vào xem luôn, bộ trống thì mời thêm bảng đầu tiên.
+            setDialog(first ? undefined : { newTable: id })
+            if (first) navigate(`/data/${first.id}`)
+          }}
         />
       )}
       {dialog && 'newTable' in dialog && (

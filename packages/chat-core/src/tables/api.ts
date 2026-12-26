@@ -3,6 +3,7 @@ import type {
   BaseAccess,
   BaseSharing,
   CellInput,
+  Conversation,
   Field,
   FieldType,
   NewChoice,
@@ -15,6 +16,7 @@ import type {
   RelatedGroup,
   Table,
   TableRecord,
+  TemplateInfo,
   TrashItem,
   View,
   ViewConfig,
@@ -77,6 +79,20 @@ export const dataApi = {
       'GET',
       `/v1/tables/${tableId}/records/${id}/history${before ? `?before=${before}` : ''}`,
     ),
+  /** Chỉ cần số bình luận nên lấy ít nhất có thể. */
+  commentCount: async (tableId: string, id: string) =>
+    (
+      await request<{ count: number }>(
+        'GET',
+        `/v1/tables/${tableId}/records/${id}/comments?limit=1`,
+      )
+    ).count,
+  openComments: (tableId: string, id: string) =>
+    request<Conversation>('POST', `/v1/tables/${tableId}/records/${id}/comments/open`, {}),
+  templates: (locale: string) =>
+    request<List<TemplateInfo>>('GET', `/v1/data-templates?locale=${locale}`),
+  applyTemplate: (id: string, body: { name?: string; locale: string; samples: boolean }) =>
+    request<Base>('POST', `/v1/data-templates/${id}/apply`, body, 60_000),
   related: (tableId: string, id: string) =>
     request<{ groups: RelatedGroup[] }>('GET', `/v1/tables/${tableId}/records/${id}/related`),
   createRecords: (tableId: string, records: RecordWrite['fields'][]) =>

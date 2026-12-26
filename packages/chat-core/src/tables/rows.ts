@@ -1,6 +1,7 @@
 import type {
   CellInput,
   CellValue,
+  Condition,
   Filter,
   RecordSummary,
   Sort,
@@ -21,6 +22,8 @@ const BIG = 50_000
 
 export interface RowsQuery {
   filter: Filter
+  /** Điều kiện luôn phải đúng, ví dụ chỉ một cột của Kanban. */
+  also?: Condition[]
   sorts: Sort[]
   search: string
   /** Các cột cần tính tổng ở chân bảng. */
@@ -88,9 +91,8 @@ export class TableRows {
     this.stale.clear()
     this.loading.clear()
     this.shown = [0, BLOCK - 1]
-    const plain = this.isPlain && !query.search && query.filter.conditions.length === 0
     this.store.setState(({ version }) => ({
-      count: plain && estimate !== undefined ? estimate : null,
+      count: this.isPlain && estimate !== undefined ? estimate : null,
       sums: {},
       version: version + 1,
       round: this.round,
@@ -110,8 +112,8 @@ export class TableRows {
 
   /** Không lọc, không sắp xếp: dòng mới luôn nằm cuối bảng. */
   private get isPlain() {
-    const { filter, sorts, search } = this.query
-    return filter.conditions.length === 0 && sorts.length === 0 && !search
+    const { filter, also, sorts, search } = this.query
+    return filter.conditions.length === 0 && !also?.length && sorts.length === 0 && !search
   }
 
   rowAt = (index: number): TableRecord | undefined =>
@@ -144,10 +146,11 @@ export class TableRows {
   }
 
   private page(offset: number, limit: number) {
-    const { filter, sorts, search } = this.query
+    const { filter, also, sorts, search } = this.query
     return this.api.query({
       tableId: this.tableId,
       filter,
+      also,
       sorts,
       search: search || undefined,
       today: localToday(),
@@ -197,11 +200,12 @@ export class TableRows {
 
   private async loadSums() {
     const { round, query } = this
-    const { filter, search, measures } = query
+    const { filter, also, search, measures } = query
     try {
       const { total }: RecordSummary = await this.api.summary({
         tableId: this.tableId,
         filter,
+        also,
         search: search || undefined,
         today: localToday(),
         measures: measures.map((field) => ({ field, fn: 'sum' as const })),

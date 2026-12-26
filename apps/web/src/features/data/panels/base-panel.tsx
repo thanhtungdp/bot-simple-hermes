@@ -4,7 +4,9 @@ import { Button, Select, Spinner, toast } from '@simple/ui-web'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useChat } from '../../../app/chat-provider'
 import { useLocale } from '../../../app/locale'
+import { useMe } from '../../../app/session'
 import { ConfirmDialog } from '../../settings/confirm-dialog'
+import { DataToolsLine } from '../../settings/data-tools'
 import { PersonChip } from '../person-chip'
 import { useDataStore } from '../use-data'
 import { NameSection } from './name-section'
@@ -44,6 +46,7 @@ const granted = (list: readonly { id: string; level: DataLevel | null }[]) =>
 function Sharing({ baseId }: { baseId: string }) {
   const { t } = useLocale()
   const bots = useChat((state) => state.agents)
+  const managesBots = useMe().permissions.includes('agents.manage')
   const [sharing, setSharing] = useState<BaseSharing>()
   const [error, setError] = useState<unknown>()
   useEffect(() => {
@@ -85,14 +88,12 @@ function Sharing({ baseId }: { baseId: string }) {
           <h3 className="font-semibold">{t('data.whoBots')}</h3>
           <p className="mb-1 text-[13px] text-muted">{t('data.whoBotsHint')}</p>
           {sharing.agents.map(({ id, name, level }) => (
-            <LevelRow
-              key={id}
-              name={name}
-              level={level}
-              onChange={(next) => void set('agents', id, next)}
-            >
-              {bots.some((bot) => bot.id === id) ? <PersonChip id={id} /> : name}
-            </LevelRow>
+            <div key={id}>
+              <LevelRow name={name} level={level} onChange={(next) => void set('agents', id, next)}>
+                {bots.some((bot) => bot.id === id) ? <PersonChip id={id} /> : name}
+              </LevelRow>
+              {level && managesBots && <DataToolsLine agentId={id} />}
+            </div>
           ))}
         </section>
       )}

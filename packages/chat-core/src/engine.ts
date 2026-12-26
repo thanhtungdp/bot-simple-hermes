@@ -10,6 +10,7 @@ import { appendLive, mergeMessages, mergeRun, withEntry, withLastMessage } from 
 import { MessageReactions } from './message-reactions'
 import { isTransient, Outbox } from './outbox'
 import { OutgoingFiles } from './outgoing-files'
+import { findRoom, receiveComment } from './rooms'
 import { firstSpan, type Span } from './span'
 import { losingTopics } from './topics'
 import { Trail } from './trail'
@@ -39,6 +40,7 @@ const upgraded = (item: Conversation): Conversation => ({
   ttlHours: item.ttlHours ?? null,
   topicsEnabled: item.topicsEnabled ?? false,
   topics: item.topics ?? [],
+  record: item.record ?? null,
 })
 
 /** Nơi duy nhất thay đổi trạng thái chat: đồng bộ với máy chủ, bản sao trên máy và tin chờ gửi. */
@@ -231,6 +233,12 @@ export class ChatEngine {
     })
   }
 
+  /** Rời một nơi không nằm trong danh sách chat: thôi đồng bộ nó mỗi khi có mạng trở lại. */
+  leave(id: string) {
+    this.recent = this.recent.filter((item) => item !== id)
+    this.forget([id])
+  }
+
   /** Bỏ tin khỏi bộ nhớ. Bản sao trên máy vẫn còn nên mở lại vẫn thấy ngay. */
   private forget(ids: string[]) {
     if (ids.length === 0) return
@@ -246,11 +254,12 @@ export class ChatEngine {
   }
 
   private async loadRoom(id: string) {
-    const room = this.store.getState().conversations.find((item) => item.id === id)
+    const room = findRoom(this.store.getState(), id)
     await Promise.all([
       this.catchUp(id),
       this.loadRuns(id),
-      this.board.load(id),
+      // Phần bình luận của một dòng không có bảng tin.
+      !room?.record && this.board.load(id),
       // Vừa mở app bằng đường dẫn thẳng thì chưa biết đây là kênh hay không.
       room?.kind !== 'direct' && this.loadMembers(id),
     ])
@@ -259,8 +268,7 @@ export class ChatEngine {
   /** Lần lượt theo từng cuộc trò chuyện để hai lần đồng bộ không ghi đè nhau. */
   private catchUp(id: string): Promise<void> {
     return this.inOrder(`sync:${id}`, async () => {
-      const { conversations } = this.store.getState()
-      const target = conversations.find((item) => item.id === id)?.lastSeq
+      const target = findRoom(this.store.getState(), id)?.lastSeq
       const last = this.messagesOf(id).at(-1)?.seq
       if (last === undefined || (target !== undefined && target - last > MAX_GAP)) {
         const { items } = await this.api.messages(id, { limit: PAGE })
@@ -332,7 +340,7 @@ export class ChatEngine {
     if (event.type === 'resync') void this.sync()
     if (event.type === 'approvals') void this.guard(() => this.loadApprovals())
     if (event.type === 'conversations') void this.refreshChannels()
-    if (event.type === 'message') this.receiveMessage(event.message)
+    if (event.type === 'message') this.receiveMessage(event.message, event.aside)
     if (event.type === 'board') {
       void this.guard(() => this.board.refresh(event.conversationId))
     }
@@ -365,13 +373,17 @@ export class ChatEngine {
     }
   }
 
-  receiveMessage(message: Message) {
+  /** `aside` là bình luận của một dòng dữ liệu, không thuộc danh sách chat. */
+  receiveMessage(message: Message, aside = false) {
     const id = message.conversationId
-    const { conversations, messages } = this.store.getState()
-    if (!conversations.some((item) => item.id === id)) {
-      void this.guard(() => this.refreshConversations())
+    const { conversations, messages, rooms } = this.store.getState()
+    if (aside || rooms[id]) receiveComment(this.store, message)
+    else {
+      if (!conversations.some((item) => item.id === id)) {
+        void this.guard(() => this.refreshConversations())
+      }
+      this.store.setState({ conversations: withLastMessage(conversations, message, this.userId) })
     }
-    this.store.setState({ conversations: withLastMessage(conversations, message, this.userId) })
 
     const current = messages[id]
     const expected = (current?.at(-1)?.seq ?? 0) + 1

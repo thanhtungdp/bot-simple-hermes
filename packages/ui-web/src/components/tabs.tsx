@@ -1,5 +1,6 @@
 import { Tabs as Base } from '@base-ui/react/tabs'
 import type { ReactNode } from 'react'
+import { cx } from '../cx'
 
 export interface TabItem<T extends string> {
   value: T
@@ -13,17 +14,27 @@ export function Tabs<T extends string>({
   items,
   value,
   onChange,
+  fill,
 }: {
   label: string
   items: readonly TabItem<T>[]
   value: T
   onChange: (value: T) => void
+  /** Cao hết khung chứa, từng mục tự lo phần cuộn và lề. */
+  fill?: boolean
 }) {
   return (
-    <Base.Root value={value} onValueChange={(next) => onChange(next as T)}>
+    <Base.Root
+      value={value}
+      onValueChange={(next) => onChange(next as T)}
+      className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}
+    >
       <Base.List
         aria-label={label}
-        className="mb-4 flex gap-1 overflow-x-auto rounded-full bg-secondary p-1"
+        className={cx(
+          'flex shrink-0 gap-1 overflow-x-auto rounded-full bg-secondary p-1',
+          fill ? 'mx-4 mb-3' : 'mb-4',
+        )}
       >
         {items.map((item) => (
           <Base.Tab
@@ -36,7 +47,11 @@ export function Tabs<T extends string>({
         ))}
       </Base.List>
       {items.map((item) => (
-        <Base.Panel key={item.value} value={item.value} className="outline-none">
+        <Base.Panel
+          key={item.value}
+          value={item.value}
+          className={cx('outline-none', fill && 'flex min-h-0 flex-1 flex-col')}
+        >
           {item.content}
         </Base.Panel>
       ))}

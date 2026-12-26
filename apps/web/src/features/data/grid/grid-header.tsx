@@ -2,6 +2,7 @@ import type { Field } from '@simple/contracts'
 import { cx, Icon, PopupButton, PopupItem } from '@simple/ui-web'
 import { type PointerEvent, useRef } from 'react'
 import { useLocale } from '../../../app/locale'
+import { TYPE_ICONS, typeLabel } from '../panels/field-types'
 import { type Columns, HEAD, NUMBER } from './geometry'
 
 export interface HeaderActions {
@@ -85,6 +86,9 @@ function HeadCell({
               (field.type === 'number' || field.type === 'money') && 'justify-end',
             )}
           >
+            <span className="text-muted" title={t(typeLabel(field.type))}>
+              <Icon name={TYPE_ICONS[field.type]} size={16} />
+            </span>
             <span className="truncate">{field.name}</span>
           </button>
         }

@@ -7,6 +7,7 @@ import { useLocale } from '../../app/locale'
 import { copyText } from '../../lib/copy'
 import { useTask } from '../../lib/use-task'
 import { FormError } from '../auth/form-error'
+import { renewWithData } from './data-tools'
 import { mcpSample } from './mcp-samples'
 
 const urlOf = (token: string) => `${location.origin}/bot${token}/sendMessage`
@@ -109,11 +110,13 @@ export function BotTokenCard({ agentId }: { agentId: string }) {
 
   const issue = () =>
     run(async () => {
-      setCurrent((await api.issueBotToken(agentId)).token)
+      setCurrent(await renewWithData(agentId))
       setAsking(undefined)
     })
   const revoke = () =>
     run(async () => {
+      // Mã mất hiệu lực thì công cụ dữ liệu cũng ngừng, nên gỡ luôn cho sạch.
+      await api.disconnectDataTools(agentId).catch(() => {})
       await api.revokeBotToken(agentId)
       setCurrent(null)
       setAsking(undefined)

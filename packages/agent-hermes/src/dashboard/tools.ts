@@ -74,7 +74,7 @@ export const tools: AgentTools = {
     )
     if (!tested.ok) {
       await remove(endpoint, name)
-      const reason = tested.error?.replaceAll(token, '…').slice(0, 200) ?? ''
+      const reason = tested.error?.replaceAll(token, '…').split('\n')[0]?.slice(0, 200) ?? ''
       throw new AgentError('rejected', `Hermes không gọi được tới ${url}. ${reason}`.trim())
     }
     await reload(endpoint).catch(() => {})

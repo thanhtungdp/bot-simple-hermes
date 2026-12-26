@@ -156,6 +156,8 @@ interface RowProps {
   draftKey: string
   /** Tin mới nhất của người khác, luôn hiện sẵn nút thả cảm xúc. */
   latest: boolean
+  /** Tin mở được luồng trả lời riêng. */
+  threads: boolean
 }
 
 function RunItem({ run }: { run: Run }) {
@@ -167,14 +169,17 @@ function MessageRow({
   showNames,
   draftKey,
   latest,
+  threads,
 }: {
   item: Extract<TimelineItem, { type: 'message' }>
   showNames: boolean
   draftKey: string
   latest: boolean
+  threads: boolean
 }) {
   const me = useMe()
-  const { message, run, first, thread } = item
+  const { message, run, first } = item
+  const thread = threads ? item.thread : undefined
   const { sender, files, text } = message
   const agent = useAgentLook(message.conversationId, sender.kind === 'agent' ? sender.id : null)
   const reacted = (message.reactions ?? []).length > 0
@@ -239,7 +244,7 @@ function MessageRow({
 }
 
 export const TimelineRow = memo(function TimelineRow(props: RowProps) {
-  const { item, showNames, draftKey, latest } = props
+  const { item, showNames, draftKey, latest, threads } = props
   const { locale } = useLocale()
   if (item.type === 'day') {
     return (
@@ -255,7 +260,7 @@ export const TimelineRow = memo(function TimelineRow(props: RowProps) {
   if (item.type === 'activity') {
     return <ActivityRow threadId={item.threadId} message={item.message} />
   }
-  return <MessageRow item={item} showNames={showNames} draftKey={draftKey} latest={latest} />
+  return <MessageRow {...{ item, showNames, draftKey, latest, threads }} />
 }, sameRow)
 
 /** Danh sách được dựng lại mỗi khi có tin mới, nên so nội dung thay vì so đối tượng bọc ngoài. */

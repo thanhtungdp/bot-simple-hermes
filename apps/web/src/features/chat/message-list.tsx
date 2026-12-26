@@ -196,11 +196,12 @@ export function MessageList({
               showNames={kind === 'channel'}
               draftKey={placeKey(place)}
               latest={item.key === latest}
+              threads={!conversation.record}
             />
           </div>
         ))}
       </VList>
-      <SelectionMenu conversationId={id} frame={frame} />
+      {!conversation.record && <SelectionMenu conversationId={id} frame={frame} />}
       {away && (
         <span className="absolute right-4 bottom-3">
           <IconButton

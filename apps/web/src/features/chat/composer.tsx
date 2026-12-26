@@ -35,10 +35,13 @@ export function Composer({
   conversation,
   place,
   placeholder,
+  quiet,
 }: {
   conversation: Conversation
   place: Place
   placeholder: string
+  /** Không tự đưa con trỏ vào ô nhập lúc mới mở. */
+  quiet?: boolean
 }) {
   const { t } = useLocale()
   const engine = useEngine()
@@ -59,8 +62,8 @@ export function Composer({
 
   // Đổi kênh thì đưa con trỏ vào ô nhập.
   useEffect(() => {
-    if (hasKeyboard) input.current?.focus()
-  }, [key, hasKeyboard])
+    if (hasKeyboard && !quiet) input.current?.focus()
+  }, [key, hasKeyboard, quiet])
   // Vừa chọn tin để trả lời thì gõ được ngay, điện thoại cũng mở bàn phím.
   const quoteId = useChat((state) => state.quotes[key]?.id)
   useEffect(() => {
