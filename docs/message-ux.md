@@ -107,7 +107,8 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 - Giờ gửi nằm vào khoảng trống cuối câu, nên tin ngắn chỉ có một dòng.
 - Chữ ở mục đang chọn phải đọc rõ, cả nền sáng lẫn nền tối.
 - Android: `Pressable` có gợn sóng che mất màu nền của chính nó. Đặt màu nền ở `View` bên trong.
-- Từ 600 điểm trở lên thì chia hai cột, đúng tại bản lề. Gập lại không mất chỗ đang đọc.
+- Từ 600 điểm trở lên thì chia hai cột, đúng tại bản lề. Gập lại không mất chỗ đang đọc. Máy gập mở ra mà cầm dọc thì
+  vẫn một cột như lúc gập (người dùng yêu cầu). Cầm dọc phải từ 800 điểm, tức máy tính bảng, mới chia hai cột.
 
 ## Khung chat đặt ở nơi khác
 
