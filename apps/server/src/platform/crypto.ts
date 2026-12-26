@@ -2,6 +2,7 @@ import {
   createCipheriv,
   createDecipheriv,
   createHash,
+  createHmac,
   randomBytes,
   timingSafeEqual,
 } from 'node:crypto'
@@ -9,6 +10,8 @@ import {
 export interface SecretBox {
   seal: (plain: string) => string
   open: (sealed: string) => string
+  /** Mã ngắn không đoán được cho một nội dung. `purpose` để mã nơi này không dùng được ở nơi khác. */
+  sign: (purpose: string, text: string) => string
 }
 
 /** Mã hóa AES-256-GCM cho bí mật cần đọc lại, ví dụ khóa ký webhook và khóa Hermes. */
@@ -29,6 +32,8 @@ export function createSecretBox(base64Key: string): SecretBox {
       decipher.setAuthTag(bytes.subarray(12, 28))
       return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString('utf8')
     },
+    sign: (purpose, text) =>
+      createHmac('sha256', key).update(`${purpose}:${text}`).digest('base64url').slice(0, 22),
   }
 }
 

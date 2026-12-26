@@ -1,7 +1,8 @@
 import { agents, conversations, type Db } from '@simple/db'
 import { eq } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
-import type { Principal } from '../../kernel/principal'
+import { botFor } from '../../platform/bot-principal'
+import { enterRowScope } from '../../platform/row-scope'
 import { readRecord } from '../records'
 
 const MAX_CELL = 2_000
@@ -14,29 +15,27 @@ const show = (value: unknown) =>
 
 /**
  * Nội dung của dòng đang được bình luận, để bot trả lời được ngay mà không phải tự tìm. Đọc bằng
- * quyền của chính bot. Trống khi đây là một cuộc trò chuyện thường.
+ * phần quyền chung của bot và người hỏi. Trống khi đây là một cuộc trò chuyện thường.
  */
 export async function recordNote(
   db: Db,
-  { conversationId, agentId }: { conversationId: string; agentId: string },
+  run: { conversationId: string; agentId: string; requestedBy: string | null },
 ): Promise<string> {
   const [room] = await db
     .select({ tableId: conversations.tableId, recordId: conversations.recordId })
     .from(conversations)
-    .where(eq(conversations.id, conversationId))
+    .where(eq(conversations.id, run.conversationId))
   const { tableId, recordId: id } = room ?? {}
   if (!tableId || !id) return ''
-  const [agent] = await db.select().from(agents).where(eq(agents.id, agentId))
+  const [agent] = await db.select().from(agents).where(eq(agents.id, run.agentId))
   if (!agent) return ''
-  const principal: Principal = {
-    kind: 'bot',
-    id: agent.id,
-    userId: null,
-    name: agent.name,
-    permissions: new Set(['data.read']),
-  }
+  const principal = await botFor(db, agent, run.requestedBy)
+  if (!principal?.permissions.has('data.read')) return ''
   const found = await db
-    .transaction((tx) => readRecord(tx, principal, { tableId, id, format: 'names' }))
+    .transaction(async (tx) => {
+      await enterRowScope(tx, principal)
+      return readRecord(tx, principal, { tableId, id, format: 'names' })
+    })
     .catch((error) => {
       // Vừa bị thu quyền hoặc dòng vừa bị xóa: bot vẫn trả lời, chỉ là không biết nội dung dòng.
       if (error instanceof AppError) return undefined

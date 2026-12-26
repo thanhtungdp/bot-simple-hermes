@@ -95,10 +95,21 @@ async function levelsOfUser(tx: Tx, userId: string, bases: readonly BaseRow[]) {
   return levels
 }
 
+/** Bỏ những bộ chưa cấp cho bot, và bot chỉ được xem thì người hỏi sửa được cũng không giúp gì. */
+async function withinBot(tx: Tx, agentId: string, levels: ReadonlyMap<string, Reach>) {
+  const rows = await tx.select().from(dataBaseAgents).where(eq(dataBaseAgents.agentId, agentId))
+  return new Map(
+    rows.flatMap(({ baseId, level }) => {
+      const asker = levels.get(baseId)
+      return asker ? [[baseId, level === 'read' ? { ...asker, level } : asker] as const] : []
+    }),
+  )
+}
+
 /**
  * Bên đang gọi làm được gì với từng bộ dữ liệu. Chủ sở hữu, quản trị và người tạo luôn được sửa,
- * người khác theo nhóm quyền, bot theo phần cấp riêng cho nó. Đọc lại mỗi lần gọi nên thu quyền là
- * có hiệu lực ngay.
+ * người khác theo nhóm quyền. Bot chỉ có phần chung giữa bộ được cấp cho nó và quyền của người đang
+ * hỏi nó. Đọc lại mỗi lần gọi nên thu quyền là có hiệu lực ngay.
  */
 export async function reachableBases(tx: Tx, principal: Principal, baseId?: string) {
   const bases = await tx
@@ -106,14 +117,9 @@ export async function reachableBases(tx: Tx, principal: Principal, baseId?: stri
     .from(dataBases)
     .where(and(isNull(dataBases.deletedAt), baseId ? eq(dataBases.id, baseId) : undefined))
     .orderBy(dataBases.id)
-  let levels = new Map<string, Reach>()
-  if (principal.kind === 'bot') {
-    const rows = await tx
-      .select()
-      .from(dataBaseAgents)
-      .where(eq(dataBaseAgents.agentId, principal.id))
-    levels = new Map(rows.map(({ baseId: id, level }) => [id, { level, partial: false }]))
-  } else if (principal.userId) levels = await levelsOfUser(tx, principal.userId, bases)
+  if (!principal.userId) return []
+  let levels = await levelsOfUser(tx, principal.userId, bases)
+  if (principal.kind === 'bot') levels = await withinBot(tx, principal.id, levels)
   return bases.flatMap((base) => {
     const reach = levels.get(base.id)
     return reach ? [{ ...base, ...reach }] : []

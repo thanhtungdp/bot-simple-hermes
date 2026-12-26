@@ -109,6 +109,7 @@ describe('bình luận của một dòng', () => {
     for (const part of ['DH-77', '5000000', shop.orders.id, record, 'đơn này giá bao nhiêu']) {
       expect(run.input).toContain(part)
     }
+    expect(run.input).toContain('simple_run: "')
     hermes.finish(run, 'completed', { output: 'Đơn này 5 triệu' })
     let last: Message | undefined
     for (let i = 0; i < 200 && last?.sender.kind !== 'agent'; i++) {

@@ -155,7 +155,7 @@ export function executeRun(services: Services, runId: string, parentLog: Logger)
   }
 
   const main = async () => {
-    const loaded = await loadRun(db, runId)
+    const loaded = await loadRun(services, runId)
     const renew = setInterval(() => {
       db.update(agentRuns)
         .set({ leaseUntil: new Date(Date.now() + LEASE_MS) })

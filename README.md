@@ -131,7 +131,7 @@ Version 0.27 works end to end, from install to finished file.
 | **Overview**               | Sales by month, receivables, low stock and more, built from your tables in one click and compared with last period   |
 | **On the phone**           | Find, filter and edit rows in the app, add photos from the camera, and ask a bot about a row                         |
 | **History and trash**      | See who changed which cell. Deleted rows, columns and tables stay in the trash for 30 days                           |
-| **Who sees what**          | Share each base by permission group, and per bot                                                                     |
+| **Who sees what**          | Share each base by permission group and per bot. A bot never shows someone more than they can see themselves         |
 | **One button for bots**    | Simple installs its data tools into a Hermes bot and tests them, with no config to edit                              |
 | **API and MCP for data**   | Everything above except sharing is open to your software, to Claude, and to your bots through MCP                    |
 
@@ -322,6 +322,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Overview pages with charts
 - [x] Public forms that add rows
 - [x] Row rules per group, enforced in the database
+- [x] Bots limited to what the person asking can see and edit
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

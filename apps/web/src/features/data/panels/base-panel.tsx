@@ -68,9 +68,6 @@ function Sharing({ baseId }: { baseId: string }) {
       toast(describeError(t, failure))
     }
   }
-  const ruled =
-    sharing.groups.some(({ level, rules }) => level && rules.length > 0) &&
-    sharing.agents.some(({ level }) => level)
   return (
     <>
       <section>
@@ -91,7 +88,6 @@ function Sharing({ baseId }: { baseId: string }) {
         <section>
           <h3 className="font-semibold">{t('data.whoBots')}</h3>
           <p className="mb-1 text-[13px] text-muted">{t('data.whoBotsHint')}</p>
-          {ruled && <p className="mb-1 text-[13px] text-danger">{t('data.rows.bots')}</p>}
           {sharing.agents.map(({ id, name, level }) => (
             <div key={id}>
               <LevelRow name={name} level={level} onChange={(next) => void set('agents', id, next)}>

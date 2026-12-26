@@ -31,6 +31,7 @@ import { voiceStatus } from './operations/voice-status'
 
 export { explain, screenOf, toolsOf } from './adapters'
 export { findApprovers } from './approvals.repo'
+export { actForAsker, RUN_CODE } from './asker'
 export { findReview } from './reviews.repo'
 export { queueRuns } from './runner/queue'
 export { createRunner } from './runner/runner'

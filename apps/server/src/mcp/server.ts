@@ -8,15 +8,37 @@ import { AppError } from '../kernel/errors'
 import { type CallMeta, execute } from '../kernel/execute'
 import type { AnyOperation } from '../kernel/operation'
 import type { Registry } from '../kernel/registry'
+import { actForAsker, RUN_CODE } from '../modules/agents'
 import type { Services } from '../platform/services'
 import { VERSION } from '../version'
 
-const describeTool = (name: string, op: AnyOperation) => ({
-  name,
-  description: op.summary,
-  inputSchema: z.toJSONSchema(op.input, { io: 'input' }) as { type: 'object' },
-  annotations: { readOnlyHint: op.kind === 'query' },
-})
+const CODE_FIELD = {
+  type: 'string',
+  description: 'Code given at the top of the latest message, tells Simple who is asking',
+}
+
+function describeTool(name: string, op: AnyOperation, forBot: boolean) {
+  const schema = z.toJSONSchema(op.input, { io: 'input' }) as {
+    type: 'object'
+    properties?: Record<string, object>
+  }
+  return {
+    name,
+    description: op.summary,
+    inputSchema: forBot
+      ? { ...schema, properties: { ...schema.properties, [RUN_CODE]: CODE_FIELD } }
+      : schema,
+    annotations: { readOnlyHint: op.kind === 'query' },
+  }
+}
+
+/** Bot thì đổi thành bot làm thay người hỏi, và bỏ mã việc ra khỏi phần gửi cho thao tác. */
+async function resolveCall(services: Services, meta: CallMeta, args: Record<string, unknown> = {}) {
+  if (meta.principal.kind !== 'bot') return { meta, input: args }
+  const { [RUN_CODE]: code, ...input } = args
+  const given = typeof code === 'string' && code ? code : undefined
+  return { meta: { ...meta, principal: await actForAsker(services, meta.principal, given) }, input }
+}
 
 const failure = (message: string) => ({
   isError: true,
@@ -32,14 +54,15 @@ function createMcpServer(services: Services, registry: Registry, meta: CallMeta)
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: [...registry.mcp]
       .filter(([, op]) => allowed(op))
-      .map(([name, op]) => describeTool(name, op)),
+      .map(([name, op]) => describeTool(name, op, meta.principal.kind === 'bot')),
   }))
 
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const op = registry.mcp.get(params.name)
     if (!op || (!op.permission && !allowed(op))) return failure(`Không có công cụ ${params.name}`)
     try {
-      const result = await execute(services, op, params.arguments, meta)
+      const call = await resolveCall(services, meta, params.arguments)
+      const result = await execute(services, op, call.input, call.meta)
       return { content: [{ type: 'text', text: JSON.stringify(result) }] }
     } catch (error) {
       if (error instanceof AppError) {

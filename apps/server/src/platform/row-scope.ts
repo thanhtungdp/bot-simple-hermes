@@ -4,8 +4,8 @@ import type { Principal } from '../kernel/principal'
 
 /**
  * Từ đây tới hết giao dịch, PostgreSQL tự bỏ những dòng người này không được xem, kể cả ở câu truy
- * vấn quên lọc. Ai không vướng quy tắc nào thì giao dịch chạy như thường. Việc nền và bot không đi
- * qua đây.
+ * vấn quên lọc. Ai không vướng quy tắc nào thì giao dịch chạy như thường. Bot thì theo người đang
+ * hỏi nó. Việc nền không đi qua đây.
  */
 export async function enterRowScope(tx: Tx, { userId }: Principal) {
   if (userId) await tx.execute(sql`select public.simple_enter(${userId}::uuid)`)

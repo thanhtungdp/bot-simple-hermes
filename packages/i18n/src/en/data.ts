@@ -214,13 +214,13 @@ export const data: Record<keyof typeof vi, string> = {
   'data.rows.mine': '{name} is the viewer',
   'data.rows.noField': 'No person or select field yet',
   'data.rows.useless': 'The default group sees every row, so this rule has no effect yet.',
-  'data.rows.bots': 'Bots with access still see every row.',
+  'data.askedBy': ', asked by {name}',
   'data.whoGroups': 'Who can use it',
   'data.whoGroupsHint':
     'The creator and admins can always edit. Everyone else follows their groups.',
   'data.whoBots': 'Which bots can use it',
   'data.whoBotsHint':
-    'Anyone who can message the bot can ask about what the bot sees. If the bot is not connected yet, connect it right here.',
+    'A bot can only see and edit what the person asking can. If the bot is not connected yet, connect it right here.',
   'data.trash': 'Trash',
   'data.trashLead': 'Deleted items are kept for 30 days, then removed for good.',
   'data.trashEmpty': 'Trash is empty.',

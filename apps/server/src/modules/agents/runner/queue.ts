@@ -25,8 +25,10 @@ import {
 import { alias } from 'drizzle-orm/pg-core'
 import type { Subscriber } from '../../../platform/dispatcher'
 import { notifyLive } from '../../../platform/live'
+import type { Services } from '../../../platform/services'
 import { recordNote } from '../../comments'
 import { filesOfMessages } from '../../files'
+import { runCodeNote } from '../asker'
 import { requestStop } from '../control.repo'
 import { buildInput } from './channel-input'
 import { reactToStart } from './reactions'
@@ -160,7 +162,8 @@ export function claimRuns(db: Db): Promise<string[]> {
   })
 }
 
-export async function loadRun(db: Db, id: string) {
+export async function loadRun(services: Pick<Services, 'db' | 'secrets'>, id: string) {
+  const { db } = services
   const [row] = await db
     .select({
       run: agentRuns,
@@ -190,6 +193,7 @@ export async function loadRun(db: Db, id: string) {
     )
     .orderBy(desc(agentRuns.id))
     .limit(1)
+  const code = await runCodeNote(services, row.run)
   const note = await recordNote(db, row.run)
   const input = await buildInput(db, row.message, {
     previousTriggerId: last?.triggerId ?? null,
@@ -198,7 +202,7 @@ export async function loadRun(db: Db, id: string) {
   })
   return {
     ...row,
-    input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${row.message.spoken ? SPOKEN_NOTE : ''}${note}${input}`,
+    input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${row.message.spoken ? SPOKEN_NOTE : ''}${code}${note}${input}`,
     files: files.get(row.run.triggerMessageId) ?? [],
     previous: last?.externalId ?? null,
   }

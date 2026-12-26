@@ -4,9 +4,11 @@ import type { Permission } from '@simple/contracts'
 export interface Principal {
   kind: 'user' | 'apiKey' | 'inboundHook' | 'form' | 'bot' | 'system'
   id: string
-  /** Người mà lời gọi này đại diện. Khóa API luôn đại diện cho người đã tạo ra nó. */
+  /** Người mà lời gọi này đại diện: khóa API là người đã tạo ra nó, bot là người đã hỏi nó. */
   userId: string | null
   name: string
+  /** Tên người đã hỏi, chỉ có khi bên gọi là bot. */
+  askedBy?: string
   /** Chỉ có khi gọi từ một phiên đăng nhập trên trình duyệt. */
   sessionId?: string
   permissions: ReadonlySet<Permission>

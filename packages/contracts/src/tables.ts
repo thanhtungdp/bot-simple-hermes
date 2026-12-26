@@ -414,6 +414,7 @@ export const RecordChange = z.object({
   actorKind: z.enum(['user', 'bot', 'system']),
   actorId: Id.nullable(),
   actorName: z.string(),
+  askedBy: z.string().nullable().describe('Người đã nhờ bot làm việc này'),
   changes: z.array(z.object({ field: z.string(), from: z.string(), to: z.string() })),
   createdAt: Timestamp,
 })
