@@ -115,7 +115,9 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
   nằm trong `rooms` của kho chat, không nằm trong `conversations`, nên danh sách chat không vẽ lại khi có bình luận.
 - Tìm một cuộc trò chuyện theo mã thì dùng `findRoom`, đừng tìm thẳng trong `conversations`.
 - Nơi này không có luồng trả lời, ghim và ghi chú. Đóng lại thì gọi `engine.leave`, để có mạng trở lại không phải đồng
-  bộ một nơi không ai xem.
+  bộ một nơi không ai xem. Tin vẫn còn trong bộ nhớ cho tới khi đã qua nhiều nơi khác (`OpenRooms`).
+- Mở trang của dòng là `RecordRooms.look` lấy sẵn trang bình luận mới nhất, nên bấm sang bình luận là thấy ngay. App
+  nhớ cả phòng lẫn số bình luận trên máy. Đừng gọi `openComments` để lấy sẵn, vì gọi là thành người theo dõi dòng đó.
 - Mở cạnh phần đang sửa thì ô nhập không tự lấy con trỏ (`quiet`).
 
 ## Danh sách dòng dữ liệu trong app

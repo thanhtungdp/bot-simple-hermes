@@ -25,6 +25,9 @@ export class DataStore {
   /** Có khi app muốn nhớ xuống máy. Web thì chỉ nhớ trong lúc trang còn mở. */
   private ready: Promise<void> | undefined
 
+  /** Phần bình luận của các dòng cũng phải bỏ theo bảng. */
+  onDrop: ((tableId: string) => void) | undefined
+
   constructor(private readonly snapshots: Snapshots) {}
 
   /** Lấy lại những gì đã xem lần trước. App đổi phiên bản thì bỏ, vì cấu trúc có thể đã khác. */
@@ -36,7 +39,9 @@ export class DataStore {
   private async restore(version: string) {
     const { snapshots } = this
     if ((await snapshots.snapshots(VERSION)).get(VERSION) !== version) {
-      await Promise.all(['rows/', 'table/', BASES].map((prefix) => snapshots.dropSnapshots(prefix)))
+      await Promise.all(
+        ['rows/', 'table/', 'room/', BASES].map((prefix) => snapshots.dropSnapshots(prefix)),
+      )
       await snapshots.saveSnapshot(VERSION, version)
       return
     }
@@ -53,8 +58,24 @@ export class DataStore {
     }))
   }
 
-  private remember(key: string, value: unknown) {
+  remember(key: string, value: unknown) {
     if (this.ready) void this.snapshots.saveSnapshot(key, JSON.stringify(value)).catch(() => {})
+  }
+
+  /** Các bản đã nhớ có mã bắt đầu bằng `prefix`. Không nhớ xuống máy thì luôn rỗng. */
+  async recall<T>(prefix: string): Promise<T[]> {
+    if (!this.ready) return []
+    await this.ready
+    const found = await this.snapshots.snapshots(prefix).catch(() => new Map<string, string>())
+    return [...found.values()].map((body) => JSON.parse(body) as T)
+  }
+
+  discard(prefix: string) {
+    if (this.ready) void this.snapshots.dropSnapshots(prefix).catch(() => {})
+  }
+
+  trim(prefix: string, keep: number) {
+    if (this.ready) void this.snapshots.trimSnapshots(prefix, keep).catch(() => {})
   }
 
   shelfOf(tableId: string): RowShelf | undefined {
@@ -99,9 +120,9 @@ export class DataStore {
 
   /** Không còn được xem thì không để lại gì trên máy. */
   private drop(id: string) {
-    if (!this.ready) return
-    void this.snapshots.dropSnapshots(`table/${id}`).catch(() => {})
-    void this.snapshots.dropSnapshots(rowsPrefix(id)).catch(() => {})
+    this.discard(`table/${id}`)
+    this.discard(rowsPrefix(id))
+    this.onDrop?.(id)
   }
 
   forget(id: string) {
