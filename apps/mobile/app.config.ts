@@ -29,6 +29,8 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   ios: {
+    // Để "Theo máy" đọc được nền tối của iPhone. Người dùng chọn Sáng hay Tối thì app tự ép lại.
+    userInterfaceStyle: 'automatic',
     bundleIdentifier: 'chat.simple.app',
     buildNumber: `${build}`,
     supportsTablet: true,
