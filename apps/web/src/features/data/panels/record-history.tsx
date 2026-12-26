@@ -12,7 +12,10 @@ function Entry({ item }: { item: RecordChange }) {
   return (
     <li className="border-t border-line py-2.5 text-[14px]">
       <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-semibold">{item.actorName}</span>
+        <span className="wrap-anywhere">
+          <span className="font-semibold">{item.actorName}</span>
+          {item.askedBy && t('data.askedBy', { name: item.askedBy })}
+        </span>
         <time className="text-[13px] text-muted">{momentLabel(item.createdAt, locale)}</time>
       </span>
       {item.action !== 'updated' && <span className="block">{t(`data.did.${item.action}`)}</span>}

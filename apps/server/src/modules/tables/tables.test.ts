@@ -1,20 +1,20 @@
-import type { AddressInfo } from 'node:net'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { agentServers, agents, permissionGroups } from '@simple/db'
+import { permissionGroups } from '@simple/db'
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { createMcpBot } from '../../../test/bot-mcp'
 import { createHarness, type Harness } from '../../../test/harness'
 import { createShop, DATA, type Shop } from '../../../test/tables-kit'
 import { storeName } from './columns'
 import { createTuner } from './tuner'
 
 let h: Harness
+let owner: Awaited<ReturnType<Harness['createUser']>>
 let token: string
 let shop: Shop
 beforeAll(async () => {
   h = await createHarness({ RATE_LIMIT_PER_MINUTE: '5000' })
-  token = (await h.createUser()).token
+  owner = await h.createUser()
+  token = owner.token
   shop = await createShop(h, token)
   await shop.add(shop.orders.id, [
     { 'Mã đơn': 'A', 'Giá trị': 5, 'Trạng thái': 'Mới' },
@@ -162,38 +162,17 @@ describe('quyền trên bộ dữ liệu', () => {
   })
 
   it('bot vào MCP bằng mã của nó, chỉ thấy bộ được cấp và chỉ có công cụ dữ liệu', async () => {
-    await h.app.listen({ host: '127.0.0.1', port: 0 })
-    const { port } = h.app.server.address() as AddressInfo
-    const [server] = await h.services.db
-      .insert(agentServers)
-      .values({ kind: 'hermes', name: 'Hermes', baseUrl: 'http://x.test', credential: 'x' })
-      .returning()
-    const [bot] = await h.services.db
-      .insert(agents)
-      .values({ serverId: server?.id ?? '', name: 'Bot kho', color: 'blue', shape: 'round' })
-      .returning()
-    const issued = await h.call(token, 'POST', `/v1/agents/${bot?.id}/token`, {})
-    const secret = issued.body.token.token as string
-    const client = new Client({ name: 'thử', version: '1' })
-    await client.connect(
-      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
-        requestInit: { headers: { authorization: `Bearer ${secret}` } },
-      }) as never,
-    )
-    const run = async (name: string, args: Record<string, unknown>) => {
-      const result = await client.callTool({ name, arguments: args })
-      const text = (result.content as { text: string }[])[0]?.text ?? ''
-      return result.isError ? { error: text } : JSON.parse(text)
-    }
+    const { bot, secret, client, run, askedBy } = await createMcpBot(h, token, 'Bot kho')
     const tools = (await client.listTools()).tools.map(({ name }) => name)
     expect(tools).toContain('records_query')
     expect(tools).not.toContain('users_me')
     expect(tools).not.toContain('tables_create')
     expect(tools).not.toContain('bases_set_access')
     expect(await run('users_me', {})).toHaveProperty('error')
+    await askedBy(owner.user.id)
     expect((await run('bases_list', {})).items).toEqual([])
     await shop.ok('PATCH', `/v1/bases/${shop.base.id}/access`, {
-      agents: [{ id: bot?.id, level: 'edit' }],
+      agents: [{ id: bot.id, level: 'edit' }],
     })
     expect((await run('bases_list', {})).items).toHaveLength(1)
     const made = await run('records_create', {
@@ -203,7 +182,7 @@ describe('quyền trên bộ dữ liệu', () => {
     })
     const id = made.items[0].id
     const { items } = await shop.ok('GET', `/v1/tables/${shop.orders.id}/records/${id}/history`)
-    expect(items[0]).toMatchObject({ actorKind: 'bot', actorName: 'Bot kho' })
+    expect(items[0]).toMatchObject({ actorKind: 'bot', actorName: 'Bot kho', askedBy: 'Anh Tùng' })
     // Mã của bot chỉ dùng cho MCP.
     expect((await h.call(secret, 'GET', '/v1/bases')).status).toBe(401)
     await client.close()

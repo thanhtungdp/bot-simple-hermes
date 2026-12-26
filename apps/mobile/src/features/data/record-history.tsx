@@ -23,8 +23,9 @@ function Entry({ item, first }: { item: RecordChange; first: boolean }) {
   return (
     <View style={[styles.entry, !first && styles.line]}>
       <View style={styles.head}>
-        <Txt size={15} weight={600} numberOfLines={1} style={styles.name}>
+        <Txt size={15} weight={600} style={styles.name}>
           {item.actorName}
+          {item.askedBy && <Txt size={15}>{t('data.askedBy', { name: item.askedBy })}</Txt>}
         </Txt>
         <Txt size={13} tone="muted">
           {momentLabel(item.createdAt, locale)}

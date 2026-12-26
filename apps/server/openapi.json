@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.36.2"
+    "version": "0.37.0"
   },
   "security": [
     {
@@ -25331,6 +25331,13 @@
                           "actorName": {
                             "type": "string"
                           },
+                          "askedBy": {
+                            "description": "Người đã nhờ bot làm việc này",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "changes": {
                             "type": "array",
                             "items": {
@@ -25366,6 +25373,7 @@
                           "actorKind",
                           "actorId",
                           "actorName",
+                          "askedBy",
                           "changes",
                           "createdAt"
                         ],

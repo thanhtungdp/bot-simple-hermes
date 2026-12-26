@@ -65,6 +65,7 @@ export async function record(
         : ('system' as const),
     actorId: isBot ? principal.id : principal.userId,
     actorName: principal.name,
+    askedBy: principal.askedBy ?? null,
   }
   await tx.insert(dataChanges).values(
     ids.map((recordId) => ({

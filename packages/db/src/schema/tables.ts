@@ -222,6 +222,8 @@ export const dataChanges = pgTable(
     actorKind: text('actor_kind', { enum: ['user', 'bot', 'system'] }).notNull(),
     actorId: uuid('actor_id'),
     actorName: text('actor_name').notNull(),
+    /** Tên người đã nhờ bot làm việc này. */
+    askedBy: text('asked_by'),
     changes: jsonb('changes').$type<{ field: string; from: string; to: string }[]>().notNull(),
     createdAt: createdAt(),
   },
