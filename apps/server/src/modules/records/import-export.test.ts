@@ -100,7 +100,7 @@ describe('xuất file', () => {
     expect((await download('csv', { sorts: [{ field: 'Không có' }] })).statusCode).toBe(400)
     expect((await download('pdf')).statusCode).toBe(400)
     const outsider = await h.createUser('member')
-    expect((await download('csv', {}, outsider.token)).statusCode).toBe(404)
+    expect((await download('csv', {}, outsider.token)).statusCode).toBe(403)
   })
 })
 

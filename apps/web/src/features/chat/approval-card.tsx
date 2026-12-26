@@ -22,11 +22,15 @@ function useDecider({ agentId, requestedBy }: Run, { kind }: Approval) {
     (state) => state.agents.find((agent) => agent.id === agentId)?.approver !== 'requester',
   )
   const manager = me.permissions.includes('approvals.decide')
-  const waitsForManager = kind === 'approval' && byManagers
+  const rows = kind === 'rows'
+  const waitsForManager = rows || (kind === 'approval' && byManagers)
   return {
     manager,
     waitsForManager,
-    canDecide: manager || (requestedBy === me.id && !waitsForManager),
+    // Xin đọc thêm dòng thì người hỏi không tự duyệt cho mình.
+    canDecide: rows
+      ? manager && requestedBy !== me.id
+      : manager || (requestedBy === me.id && !waitsForManager),
   }
 }
 

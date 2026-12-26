@@ -1,9 +1,10 @@
 import type { AgentEvent, AgentPrompt } from '@simple/agent-core'
 import { agentRuns, approvals, type Db, runSteps, type Tx, topics } from '@simple/db'
-import { and, eq, isNull, notInArray } from 'drizzle-orm'
+import { and, eq, isNull, ne, notInArray } from 'drizzle-orm'
 import { notifyLive } from '../../../platform/live'
 import { appendEvent } from '../../../platform/outbox'
 import { appendMessage } from '../../chat'
+import { resumeIfGranted } from '../control.repo'
 import type { LoadedRun } from './queue'
 import { reactToEnd } from './reactions'
 import type { FinalOutcome } from './run-files'
@@ -109,7 +110,14 @@ export function recordOutcome(db: Db, loaded: LoadedRun, reported: FinalOutcome)
     const dropped = await tx
       .update(approvals)
       .set({ decidedAt: new Date() })
-      .where(and(eq(approvals.runId, loaded.run.id), isNull(approvals.decidedAt)))
+      .where(
+        and(
+          eq(approvals.runId, loaded.run.id),
+          isNull(approvals.decidedAt),
+          // Xin đọc thêm dòng thì chờ được cả sau khi bot đã trả lời.
+          outcome.status === 'completed' ? ne(approvals.kind, 'rows') : undefined,
+        ),
+      )
       .returning({ id: approvals.id })
     if (dropped.length > 0) await notifyLive(tx, { type: 'approvals' })
 
@@ -132,6 +140,7 @@ export function recordOutcome(db: Db, loaded: LoadedRun, reported: FinalOutcome)
         await appendEvent(tx, 'message.created', message, loaded.run.id)
       }
       await appendEvent(tx, 'run.completed', eventBase(loaded), loaded.run.id)
+      await resumeIfGranted(tx, loaded.run.id)
     }
     if (error !== null) {
       await appendEvent(tx, 'run.failed', { ...eventBase(loaded), error }, loaded.run.id)

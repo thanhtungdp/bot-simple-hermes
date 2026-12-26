@@ -18,6 +18,8 @@ export const PERMISSIONS = [
   'data.write',
   /** Tạo bộ dữ liệu, bảng, cột và cách xem. */
   'data.build',
+  /** Tải cả bảng về máy, và để bot đọc nhiều dòng thay mình. */
+  'data.export',
 ] as const
 
 export const Permission = z.enum(PERMISSIONS)
@@ -58,6 +60,7 @@ export const GROUP_PERMISSIONS = [
   'agents.manage',
   'users.manage',
   'data.build',
+  'data.export',
 ] as const satisfies readonly Permission[]
 
 /**

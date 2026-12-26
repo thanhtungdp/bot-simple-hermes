@@ -119,6 +119,10 @@ export const agentRuns = pgTable(
     cachedTokens: bigint('cached_tokens', { mode: 'number' }),
     outputTokens: bigint('output_tokens', { mode: 'number' }),
     costUsd: doublePrecision('cost_usd'),
+    /** Số dòng dữ liệu bot đã đọc cho lượt này. */
+    rowsRead: integer('rows_read').notNull().default(0),
+    /** Đã có người duyệt cho đọc quá mức. */
+    readsAll: boolean('reads_all').notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [
@@ -153,7 +157,7 @@ export const approvals = pgTable(
     runId: uuid('run_id')
       .notNull()
       .references(() => agentRuns.id, { onDelete: 'cascade' }),
-    kind: text('kind', { enum: ['approval', 'question'] }).notNull(),
+    kind: text('kind', { enum: ['approval', 'question', 'rows'] }).notNull(),
     externalId: text('external_id').notNull(),
     /** Dữ liệu riêng của máy chủ bot, gửi trả nguyên vẹn khi trả lời. */
     context: jsonb('context').notNull(),

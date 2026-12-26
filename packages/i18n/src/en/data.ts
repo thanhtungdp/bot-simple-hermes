@@ -241,9 +241,13 @@ export const data: Record<keyof typeof vi, string> = {
   'data.relatedIn': '{base}, {count} rows',
   'permission.data.build': 'Build data tables',
   'permission.data.buildHint': 'Create bases, add tables and columns, share them',
+  'permission.data.export': 'Export data',
+  'permission.data.exportHint':
+    'Download tables as Excel or CSV, and let bots read over 200 rows per request',
   'api.can.data.read': 'Read the data tables you can see',
   'api.can.data.write': 'Add and edit rows',
   'api.can.data.build': 'Create and edit tables and columns',
+  'api.can.data.export': 'Download tables as Excel or CSV',
   'token.mcp': 'Let the bot use data tables',
   'token.mcpHint':
     'Paste this into the bot’s Hermes config. The bot only sees bases you share with it under Data.',

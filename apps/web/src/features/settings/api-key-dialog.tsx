@@ -19,6 +19,7 @@ const COMMON = [
   'data.read',
   'data.write',
   'data.build',
+  'data.export',
 ] as const
 /** Quyền quản trị, chỉ dùng được qua REST API. */
 const ADMIN = [

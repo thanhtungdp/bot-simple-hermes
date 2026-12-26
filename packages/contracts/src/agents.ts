@@ -85,7 +85,9 @@ export type RunStep = z.infer<typeof RunStep>
 
 export const Approval = z.object({
   id: Id,
-  kind: z.enum(['approval', 'question']),
+  kind: z
+    .enum(['approval', 'question', 'rows'])
+    .describe('rows: bot xin đọc nhiều dòng dữ liệu hơn mức cho phép'),
   title: z.string(),
   detail: z.string().nullable(),
   choices: z.array(z.string()).describe('Rỗng nghĩa là trả lời bằng chữ tự do.'),

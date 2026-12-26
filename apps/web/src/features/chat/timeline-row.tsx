@@ -1,6 +1,7 @@
 import {
   api,
   describeError,
+  isAsking,
   moodOf,
   type PendingMessage,
   type TimelineItem,
@@ -74,6 +75,13 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
     } catch (error) {
       toast(describeError(t, error))
     }
+  }
+  if (run.approval && isAsking(run)) {
+    return (
+      <TheirRow agent={agent} name={agent?.name ?? ''} mood="ask" showFace>
+        <ApprovalCard run={run} approval={run.approval} />
+      </TheirRow>
+    )
   }
   const ended = run.status === 'failed' || run.status === 'stopped'
   const failed = run.status === 'failed'

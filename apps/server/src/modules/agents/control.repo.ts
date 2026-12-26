@@ -1,6 +1,6 @@
 import type { Run } from '@simple/contracts'
 import { agentRuns, agents, approvals, runSteps, type Tx } from '@simple/db'
-import { eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import { notifyLive } from '../../platform/live'
 import { assertMember } from '../../platform/membership'
@@ -49,6 +49,11 @@ export async function requeueRun(tx: Tx, run: RunRow): Promise<Run> {
   if (run.status !== 'failed' && run.status !== 'stopped') {
     throw new AppError('conflict', 'Chỉ chạy lại được lượt bị lỗi hoặc đã dừng')
   }
+  return restart(tx, run)
+}
+
+/** Giao lại việc cho bot từ đầu. */
+async function restart(tx: Tx, run: RunRow): Promise<Run> {
   await tx.delete(runSteps).where(eq(runSteps.runId, run.id))
   await tx.delete(approvals).where(eq(approvals.runId, run.id))
   await tx
@@ -62,8 +67,26 @@ export async function requeueRun(tx: Tx, run: RunRow): Promise<Run> {
       leaseUntil: null,
       startedAt: null,
       finishedAt: null,
+      rowsRead: 0,
     })
     .where(eq(agentRuns.id, run.id))
   await reactToStart(tx, await agentOf(tx, run), run.triggerMessageId)
   return reloadRun(tx, run.id)
+}
+
+/** Được duyệt đọc thêm sau khi bot đã trả lời "đang chờ": giao lại đúng câu hỏi đó, bot tự làm tiếp. */
+export async function resumeIfGranted(tx: Tx, runId: string) {
+  const [granted] = await tx
+    .select({ run: agentRuns })
+    .from(approvals)
+    .innerJoin(agentRuns, eq(agentRuns.id, approvals.runId))
+    .where(
+      and(
+        eq(approvals.runId, runId),
+        eq(approvals.kind, 'rows'),
+        eq(approvals.decision, 'once'),
+        isNull(approvals.deliveredAt),
+      ),
+    )
+  if (granted?.run.status === 'completed') await restart(tx, granted.run)
 }

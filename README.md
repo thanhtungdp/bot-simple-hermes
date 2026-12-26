@@ -323,6 +323,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Public forms that add rows
 - [x] Row rules per group, enforced in the database
 - [x] Bots limited to what the person asking can see and edit
+- [x] Separate right to export data, and a row limit for bots
 - [ ] Mini apps and accountability chart
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

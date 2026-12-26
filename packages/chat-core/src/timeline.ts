@@ -27,6 +27,8 @@ export interface ThreadSummary {
 
 const GROUP_MS = 5 * 60_000
 const isActive = ({ status }: Run) => (ACTIVE_RUN_STATUSES as readonly string[]).includes(status)
+/** Bot đã trả lời nhưng còn xin đọc thêm dữ liệu, thẻ duyệt vẫn phải hiện. */
+export const isAsking = ({ status, approval }: Run) => status === 'completed' && approval !== null
 const dayOf = (iso: string) => new Date(iso).toDateString()
 
 /**
@@ -68,7 +70,8 @@ export function buildTimeline(
     if (failed) items.push({ type: 'run', key: failed.id, run: failed })
     previous = message
   }
-  for (const run of runs.filter(isActive)) items.push({ type: 'run', key: run.id, run })
+  for (const run of runs.filter((item) => isActive(item) || isAsking(item)))
+    items.push({ type: 'run', key: run.id, run })
   // Xếp y như khi đã gửi xong, để tin không nhích chỗ lúc máy chủ nhận.
   let at = previous?.createdAt
   let own = previous !== undefined && previous.sender.id === me
@@ -114,7 +117,7 @@ export function buildChannelTimeline(
     change(message.threadId, ({ count }) => ({ count: count + 1, last: message }))
   }
   for (const run of runs) {
-    if (run.threadId && (isActive(run) || run.status === 'failed')) {
+    if (run.threadId && (isActive(run) || isAsking(run) || run.status === 'failed')) {
       change(run.threadId, () => ({ run }))
     }
   }

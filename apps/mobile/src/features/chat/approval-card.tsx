@@ -48,8 +48,11 @@ export function ApprovalCard({ run, approval }: { run: Run; approval: Approval }
   )
   const isQuestion = approval.kind === 'question'
   const manager = me.permissions.includes('approvals.decide')
-  const waitsForManager = !isQuestion && byManagers
-  const canDecide = manager || (run.requestedBy === me.id && !waitsForManager)
+  const rows = approval.kind === 'rows'
+  const waitsForManager = rows || (!isQuestion && byManagers)
+  const mine = run.requestedBy === me.id
+  // Xin đọc thêm dòng thì người hỏi không tự duyệt cho mình.
+  const canDecide = rows ? manager && !mine : manager || (mine && !waitsForManager)
   const decide = (decision: string) =>
     once(() => act(async () => engine.receiveRun(await api.decide(approval.id, decision))))
   // "Luôn duyệt" có hiệu lực với mọi người dùng bot, nên chỉ quản trị chọn được.

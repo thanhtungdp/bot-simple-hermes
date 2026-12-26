@@ -253,6 +253,13 @@
       "when": 1798293165025,
       "tag": "0035_legal_puppet_master",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798297686042,
+      "tag": "0036_mute_secret_warriors",
+      "breakpoints": true
     }
   ]
 }

@@ -1,12 +1,13 @@
 import { ACTIVE_RUN_STATUSES, type PendingApproval } from '@simple/contracts'
 import { agentRuns, agents, approvals, type Db, messages, type Tx, users } from '@simple/db'
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { notifyLive } from '../../platform/live'
 import { isMember } from '../../platform/membership'
 import { findUsersWith } from '../../platform/permissions'
-import { reloadRun } from './control.repo'
+import { reloadRun, resumeIfGranted } from './control.repo'
+import { isOpenApproval } from './runs.repo'
 
 const TASK_LENGTH = 200
 
@@ -28,10 +29,15 @@ export async function findPendingApprovals(tx: Tx): Promise<PendingApproval[]> {
     .innerJoin(users, eq(users.id, agentRuns.requestedBy))
     .where(
       and(
-        isNull(approvals.decidedAt),
-        eq(approvals.kind, 'approval'),
-        eq(agents.approver, 'managers'),
-        inArray(agentRuns.status, [...ACTIVE_RUN_STATUSES]),
+        isOpenApproval(),
+        or(
+          eq(approvals.kind, 'rows'),
+          and(
+            eq(approvals.kind, 'approval'),
+            eq(agents.approver, 'managers'),
+            inArray(agentRuns.status, [...ACTIVE_RUN_STATUSES]),
+          ),
+        ),
       ),
     )
     .orderBy(asc(approvals.id))
@@ -71,7 +77,11 @@ async function assertCanDecide(
   decision: string,
 ) {
   const [agent] = await ctx.tx.select().from(agents).where(eq(agents.id, run.agentId))
-  await assertDecider(ctx, run, kind === 'approval' && agent?.approver === 'managers')
+  const managed = kind === 'rows' || (kind === 'approval' && agent?.approver === 'managers')
+  await assertDecider(ctx, run, managed)
+  if (kind === 'rows' && run.requestedBy === ctx.userId) {
+    throw new AppError('forbidden', 'Việc này cần một người khác duyệt')
+  }
   if (ctx.principal.permissions.has('approvals.decide')) return
   if (kind === 'approval' && decision === 'always') {
     throw new AppError(
@@ -95,7 +105,8 @@ export async function recordDecision(
     .for('update')
   if (!run) throw notFound('lượt chạy')
   await assertCanDecide(ctx, run, approval, decision)
-  if (run.finishedAt) throw new AppError('conflict', 'Lượt này đã kết thúc')
+  const rows = approval.kind === 'rows'
+  if (run.finishedAt && !rows) throw new AppError('conflict', 'Lượt này đã kết thúc')
   if (approval.choices.length > 0 && !approval.choices.includes(decision)) {
     throw new AppError('bad_request', 'Lựa chọn không có trong yêu cầu')
   }
@@ -105,6 +116,10 @@ export async function recordDecision(
     .where(and(eq(approvals.id, id), isNull(approvals.decidedAt)))
     .returning({ id: approvals.id })
   if (updated.length === 0) throw new AppError('conflict', 'Yêu cầu này đã có người trả lời')
+  if (rows && decision === 'once') {
+    await tx.update(agentRuns).set({ readsAll: true }).where(eq(agentRuns.id, run.id))
+    await resumeIfGranted(tx, run.id)
+  }
   await notifyLive(tx, { type: 'approvals' })
   return { run: await reloadRun(tx, run.id), approval }
 }

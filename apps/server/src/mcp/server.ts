@@ -8,7 +8,7 @@ import { AppError } from '../kernel/errors'
 import { type CallMeta, execute } from '../kernel/execute'
 import type { AnyOperation } from '../kernel/operation'
 import type { Registry } from '../kernel/registry'
-import { actForAsker, RUN_CODE } from '../modules/agents'
+import { actForAsker, RUN_CODE, readWithin } from '../modules/agents'
 import type { Services } from '../platform/services'
 import { VERSION } from '../version'
 
@@ -32,12 +32,23 @@ function describeTool(name: string, op: AnyOperation, forBot: boolean) {
   }
 }
 
+/** Những công cụ trả về dữ liệu của dòng, nên bị tính vào số dòng bot được đọc. */
+const ROW_TOOLS = new Set(['records.query', 'records.get'])
+
 /** Bot thì đổi thành bot làm thay người hỏi, và bỏ mã việc ra khỏi phần gửi cho thao tác. */
-async function resolveCall(services: Services, meta: CallMeta, args: Record<string, unknown> = {}) {
-  if (meta.principal.kind !== 'bot') return { meta, input: args }
+async function runTool(
+  services: Services,
+  op: AnyOperation,
+  meta: CallMeta,
+  args: Record<string, unknown> = {},
+) {
+  if (meta.principal.kind !== 'bot') return execute(services, op, args, meta)
   const { [RUN_CODE]: code, ...input } = args
   const given = typeof code === 'string' && code ? code : undefined
-  return { meta: { ...meta, principal: await actForAsker(services, meta.principal, given) }, input }
+  const { principal, runId } = await actForAsker(services, meta.principal, given)
+  const run = (next: unknown) => execute(services, op, next, { ...meta, principal })
+  if (!ROW_TOOLS.has(op.name)) return run(input)
+  return readWithin(services.db, { principal, runId, input }, run)
 }
 
 const failure = (message: string) => ({
@@ -61,8 +72,7 @@ function createMcpServer(services: Services, registry: Registry, meta: CallMeta)
     const op = registry.mcp.get(params.name)
     if (!op || (!op.permission && !allowed(op))) return failure(`Không có công cụ ${params.name}`)
     try {
-      const call = await resolveCall(services, meta, params.arguments)
-      const result = await execute(services, op, call.input, call.meta)
+      const result = await runTool(services, op, meta, params.arguments)
       return { content: [{ type: 'text', text: JSON.stringify(result) }] }
     } catch (error) {
       if (error instanceof AppError) {
