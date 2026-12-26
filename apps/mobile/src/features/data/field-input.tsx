@@ -227,7 +227,7 @@ export function FieldInput(props: InputProps) {
         <Txt size={14} tone="muted" numberOfLines={1} style={styles.grow}>
           {field.name}
         </Txt>
-        <SensitivityMark item={field} />
+        <SensitivityMark explains item={field} />
       </View>
       <Input {...props} />
     </View>
