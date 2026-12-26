@@ -28,8 +28,11 @@ const useStyles = makeStyles((look) => ({
   },
 }))
 
-/** Mỗi máy một kiểu: Android hiện dần tại chỗ, iPhone trượt ngang theo hệ thống. */
-const OPEN = process.env.EXPO_OS === 'android' ? 'fade' : 'default'
+/**
+ * Mỗi máy một kiểu: Android hiện dần tại chỗ, iPhone trượt ngang. Trên iPhone, kiểu `default` không nhận cú vuốt giữa
+ * trang để quay lại (đã thử trên máy ảo). `slide_from_right` đi cùng `animationMatchesGesture` thì nhận.
+ */
+const OPEN = process.env.EXPO_OS === 'android' ? 'fade' : 'slide_from_right'
 /** Ngón tay đã đưa trang đi rồi thì không chạy hiệu ứng nữa. */
 const open = (still: boolean) => (still ? 'none' : OPEN)
 
@@ -66,6 +69,7 @@ function Panes() {
                 headerShown: false,
                 animation: wide ? 'none' : open(still),
                 fullScreenGestureEnabled: true,
+                animationMatchesGesture: true,
                 contentStyle: styles.content,
                 freezeOnBlur: true,
               }}

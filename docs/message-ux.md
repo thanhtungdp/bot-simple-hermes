@@ -83,8 +83,8 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 
 - Giữ để mở bảng, nhấn đúp để thả tim, vuốt ngang trên tin để trả lời, vuốt phải để quay lại.
 - Thứ gì tự cuộn ngang (bảng, đoạn mã, thanh topic) phải bọc trong `SideScroll`, không thì cử chỉ quay lại giành mất.
-- Android dùng ba nút không có sẵn vuốt quay lại, nên app tự làm trong `features/swipe-back`. iPhone dùng cử chỉ
-  gốc.
+- Android dùng ba nút không có sẵn vuốt quay lại, nên app tự làm trong `features/swipe-back`. iPhone để
+  `react-native-screens` lo, với `slide_from_right` và `animationMatchesGesture`. Kiểu `default` không nhận cú vuốt giữa trang.
 - Nút quay lại của Android phải đóng bảng đang mở trước, rồi mới rời phòng.
 
 ## Hình thức
@@ -119,4 +119,5 @@ không bắt được lỗi này.
 
 ## Còn tồn tại
 
+- Chưa ai xác nhận trên iPhone thật: vuốt quay lại, nhất là khi tin có bảng hoặc đoạn mã cuộn ngang.
 - Lần mở phòng đầu tiên sau khi bật app còn chậm hơn những lần sau.
