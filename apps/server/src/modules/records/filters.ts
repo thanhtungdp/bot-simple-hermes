@@ -141,10 +141,12 @@ function condition(input: Condition, context: FilterContext): SQL {
   return op === 'is' || op === 'isAny' ? any : sql`(${any}) is not true`
 }
 
+export const wordsOf = (search = '') => search.split(/\s+/).filter(Boolean)
+
 /** Phần `where` cho một bảng được đặt tên là `t`. */
 export function whereOf(
   context: FilterContext,
-  { filter, search }: { filter?: Filter; search?: string },
+  { filter, search, linked = [] }: { filter?: Filter; search?: string; linked?: readonly string[] },
 ): SQL {
   const parts: SQL[] = [sql`t.deleted_at is null`]
   if (filter && filter.conditions.length > 0) {
@@ -152,8 +154,15 @@ export function whereOf(
     parts.push(sql`(${sql.join(conditions, filter.match === 'any' ? sql` or ` : sql` and `)})`)
   }
   // Mỗi từ xét riêng nên gõ "tung kho" vẫn ra "Kho anh Tùng".
-  for (const word of (search ?? '').split(/\s+/).filter(Boolean)) {
-    parts.push(sql`t.search like ${likePattern(word)}`)
+  const words = wordsOf(search)
+  if (words.length > 0) {
+    const own = sql.join(
+      words.map((word) => sql`t.search like ${likePattern(word)}`),
+      sql` and `,
+    )
+    parts.push(
+      linked.length > 0 ? sql`((${own}) or t.id = any(${sql.param([...linked])}::uuid[]))` : own,
+    )
   }
   return sql.join(parts, sql` and `)
 }

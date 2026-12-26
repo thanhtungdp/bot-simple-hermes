@@ -156,6 +156,8 @@ describe('dòng của bảng', () => {
       `/v1/tables/${shop.customers.id}/records/${customer?.id}/related`,
     )
     expect(related.groups[0]).toMatchObject({ tableName: 'Đơn hàng', items: [{ title: 'DH-3' }] })
+    // Tìm theo tên khách ra cả đơn hàng nối tới khách đó.
+    expect(await shop.names({ search: 'dai ly sau' })).toEqual(['DH-3'])
     await edit({ 'Giá trị': null, Khách: null })
   })
 

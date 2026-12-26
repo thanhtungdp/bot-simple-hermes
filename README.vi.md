@@ -78,7 +78,7 @@ Muốn màu thương hiệu của công ty? Một theme chỉ là một danh sá
 
 ## Tất cả tính năng
 
-Bản 0.17 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.26 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 <details open>
 <summary><b>Làm việc cùng bot</b></summary>
@@ -112,6 +112,20 @@ Bản 0.17 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 | **Tệp**                    | Mọi ảnh, video, file và link của mọi cuộc trò chuyện ở một chỗ. Tìm, xem, rồi nhảy về đúng tin              |
 | **Cảm xúc và tìm kiếm**    | Thả cảm xúc, tìm mọi tin nhắn dù gõ có dấu hay không, bấm là tới đúng tin                                   |
 | **Tin tự xóa**             | Tự dọn sau 1, 7 hoặc 90 ngày. Tắt báo hay ghim cuộc trò chuyện cho riêng mình                               |
+
+</details>
+
+<details>
+<summary><b>Bảng dữ liệu</b></summary>
+
+|                            |                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Bảng dữ liệu**           | Bộ dữ liệu, bảng và chín loại cột: chữ, số, tiền, chọn một, người, ngày, liên kết, đánh dấu, điện thoại |
+| **Triệu dòng vẫn nhanh**   | Mở, sắp xếp, lọc và cuộn bảng một triệu dòng mà không phải chờ                                          |
+| **Dán từ Excel**           | Dán cả bảng để tạo bảng mới, hoặc dán vào lưới. Bấm Ctrl+Z để hoàn tác                                  |
+| **Lịch sử và thùng rác**   | Biết ai sửa ô nào. Dòng, cột và bảng đã xóa nằm trong thùng rác 30 ngày                                 |
+| **Ai được xem gì**         | Chia sẻ từng bộ dữ liệu theo nhóm quyền và theo từng bot                                                |
+| **API và MCP cho dữ liệu** | Trừ việc chia sẻ, mọi thao tác trên đều mở cho phần mềm của bạn, cho Claude và cho bot qua MCP          |
 
 </details>
 
@@ -290,6 +304,8 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Chọn mô hình riêng cho từng bot
 - [x] Thống kê lượt làm việc, token và chi phí của từng bot
 - [x] Hướng dẫn cài Hermes kèm lời nhờ để agent tự cài
+- [x] Bảng dữ liệu chạy tốt với một triệu dòng, có API và MCP
+- [ ] Nhập file Excel, bảng kanban, công thức và tự động hóa cho bảng dữ liệu
 - [ ] Mini app và sơ đồ trách nhiệm
 - [ ] Ứng dụng Android và iOS bằng React Native (Android đang chạy thử)
 - [ ] Nối thêm agent khác ngoài Hermes

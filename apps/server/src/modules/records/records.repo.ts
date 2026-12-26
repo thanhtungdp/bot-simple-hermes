@@ -16,8 +16,8 @@ import {
   type StoredValue,
   storeOf,
 } from '../tables'
-import { type FilterContext, orderOf, whereOf } from './filters'
-import { linkedRecords } from './links'
+import { type FilterContext, orderOf, whereOf, wordsOf } from './filters'
+import { linkedRecords, recordsLinkedTo } from './links'
 
 export type StoredRow = Record<string, StoredValue> & {
   id: string
@@ -60,7 +60,8 @@ export async function resolveScope(
   }
   const sorts = input.sorts ?? saved?.config.sorts.filter(alive) ?? []
   const given = input.filter && { match: 'all' as const, ...input.filter }
-  const where = whereOf(context, { filter: given ?? filter, search: input.search })
+  const linked = await recordsLinkedTo(tx, principal, table.fields, wordsOf(input.search))
+  const where = whereOf(context, { filter: given ?? filter, search: input.search, linked })
   return { table, context, where, sorts: sorts.map((sort) => ({ desc: false, ...sort })) }
 }
 

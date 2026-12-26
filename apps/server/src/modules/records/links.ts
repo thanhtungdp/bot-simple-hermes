@@ -7,11 +7,13 @@ import {
   type Directory,
   displayValue,
   findFields,
+  isTextual,
   reachableBases,
   type StoredField,
   type StoredValue,
   storeOf,
 } from '../tables'
+import { likePattern } from './filters'
 
 export interface OpenTable {
   id: string
@@ -53,6 +55,44 @@ export async function titlesOf(
     select id, ${columnOf(primary)} as title from ${storeOf(id)}
     where id = any(${sql.param([...recordIds])}::uuid[]) and deleted_at is null`)
   return new Map(rows.map((row) => [row.id, displayValue(primary, row.title, directory)]))
+}
+
+/** Nhiều hơn mức này thì chữ tìm quá chung, chỉ lấy phần đầu để vẫn nhanh. */
+const MAX_TARGETS = 200
+const MAX_SOURCES = 5_000
+
+/** Tìm "Đại Phát" ở bảng đơn hàng phải ra các đơn nối tới khách Đại Phát. Trả về mã các dòng đó. */
+export async function recordsLinkedTo(
+  tx: Tx,
+  principal: Principal,
+  fields: readonly StoredField[],
+  words: readonly string[],
+): Promise<string[]> {
+  const links = fields.filter(({ type }) => type === 'link')
+  if (links.length === 0 || words.length === 0) return []
+  const tables = await openTables(
+    tx,
+    principal,
+    links.flatMap(({ linkTableId }) => linkTableId ?? []),
+  )
+  const found: string[] = []
+  for (const field of links) {
+    const table = tables.get(field.linkTableId ?? '')
+    if (!table || !isTextual(table.primary)) continue
+    const title = columnOf(table.primary)
+    const matches = words.map(likePattern).map(
+      // Chỉ xét tên dòng, là chữ người dùng thấy trong ô liên kết.
+      (pattern) => sql`search like ${pattern} and simple_search_key(${title}) like ${pattern}`,
+    )
+    const { rows } = await tx.execute<{ from_id: string }>(sql`
+      with target as materialized (
+        select id from ${storeOf(table.id)}
+        where deleted_at is null and ${sql.join(matches, sql` and `)} limit ${MAX_TARGETS})
+      select from_id from data_links
+      where field_id = ${field.id} and to_id in (select id from target) limit ${MAX_SOURCES}`)
+    found.push(...rows.map(({ from_id }) => from_id))
+  }
+  return [...new Set(found)]
 }
 
 /** Mã các dòng được nối, theo cột rồi theo dòng. */
