@@ -21,7 +21,7 @@ import {
 const useStyles = makeStyles((look) => ({
   head: { position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none' },
   title: { flex: 1, paddingLeft: 6 },
-  modes: { flex: 1, maxWidth: 340, padding: 2 },
+  modes: { flex: 1, maxWidth: 440, padding: 2 },
   second: {
     flexDirection: 'row',
     alignItems: 'center',
