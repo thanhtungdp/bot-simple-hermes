@@ -22,11 +22,21 @@ export interface ChartView {
 
 export type ChartStore = ReturnType<typeof createChartStore>
 
+/** Nơi nhớ sơ đồ xem lần trước, để mở lại là thấy ngay cả khi mất mạng. */
+export interface ChartMemory {
+  read: () => Promise<ChartState | undefined>
+  write: (chart: ChartState) => void
+}
+
 /**
  * Giữ sơ đồ đang mở. Bản nháp đổi ngay trên màn hình rồi mới lưu, mỗi lần chỉ có một lời gọi lưu đang
  * chạy. `onProblem` báo việc người dùng cần biết: người khác vừa sửa, hoặc máy chủ không nhận.
  */
-export function createChartStore(api: typeof chartApi, onProblem: (error: unknown) => void) {
+export function createChartStore(
+  api: typeof chartApi,
+  onProblem: (error: unknown) => void,
+  memory?: ChartMemory,
+) {
   const store = createStore<ChartView>(() => ({
     chart: undefined,
     failed: undefined,
@@ -40,7 +50,19 @@ export function createChartStore(api: typeof chartApi, onProblem: (error: unknow
   /** Số phiên bản mới nhất nghe được từ máy chủ. */
   let heard = 0
 
+  const recall = async () => {
+    const chart = await memory?.read().catch(() => undefined)
+    if (chart && !getState().chart) setState({ chart })
+  }
+  if (memory) {
+    store.subscribe(({ chart, saving }, before) => {
+      if (chart && saving === 'saved' && (chart !== before.chart || before.saving !== 'saved'))
+        memory.write(chart)
+    })
+  }
+
   const load = async () => {
+    if (!getState().chart) void recall()
     try {
       const chart = await api.read()
       // Trong lúc tải người dùng đã sửa tiếp thì giữ phần đang sửa, lần lưu sau sẽ biết có đụng không.

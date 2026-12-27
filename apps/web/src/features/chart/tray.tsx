@@ -1,11 +1,20 @@
-import { addSeat, boxAt, dropSeat, editSeat, SEAT_HEIGHT, SEAT_WIDTH } from '@simple/chat-core'
-import { cx, Icon, toast } from '@simple/ui-web'
+import {
+  addSeat,
+  boxAt,
+  dropSeat,
+  editSeat,
+  type Holder,
+  SEAT_HEIGHT,
+  SEAT_WIDTH,
+  unseated,
+} from '@simple/chat-core'
+import { cx, Icon } from '@simple/ui-web'
 import { type RefObject, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
-import { useChartEdit, useShownChart } from './chart-context'
-import { type Holder, HolderFace, useDirectory } from './holders'
+import { useChartEdit, useChartModel, useSay, useShownChart } from './chart-context'
+import { HolderFace } from './holders'
 import { Roster } from './roster'
 import { SeatPicker } from './seat-picker'
 import { type ChipTarget, useChipDrag } from './use-chip-drag'
@@ -20,22 +29,20 @@ const CHIP =
 export function Tray({ root }: { root: RefObject<HTMLElement | null> }) {
   const { t } = useLocale()
   const chart = useShownChart()
-  const directory = useDirectory()
+  const { directory, app } = useChartModel()
+  const say = useSay()
   const { edit, open } = useChartEdit()
   const columns = useColumns()
   const [picking, setPicking] = useState<Holder>()
   const [listed, setListed] = useState(false)
-  const free = useMemo(() => {
-    const seated = new Set(chart.seats.map(({ holderId }) => holderId))
-    return directory.filter(({ id }) => !seated.has(id))
-  }, [chart, directory])
+  const free = useMemo(() => unseated(directory, chart.seats), [chart, directory])
 
   const onDrop = (holderId: string, target: ChipTarget) => {
     const holder = directory.find(({ id }) => id === holderId)
     if (!holder) return
     if ('seatId' in target) {
       const seat = chart.seats.find(({ id }) => id === target.seatId)
-      if (seat?.lead && holder.kind === 'bot') return toast(t('chart.botLead'))
+      if (seat?.lead && holder.kind === 'bot') return say(t('chart.botLead'))
       edit((now) => editSeat(now, target.seatId, { holderId }))
       return
     }
@@ -57,7 +64,7 @@ export function Tray({ root }: { root: RefObject<HTMLElement | null> }) {
   const grab = (holder: Holder) => ({
     type: 'button' as const,
     ...chip(holder.id),
-    onClick: () => setPicking(holder),
+    onClick: () => (app ? app.pick(holder.id) : setPicking(holder)),
     onContextMenu: (event: { preventDefault: () => void }) => event.preventDefault(),
   })
 
@@ -78,7 +85,7 @@ export function Tray({ root }: { root: RefObject<HTMLElement | null> }) {
         <button
           type="button"
           onClick={() => setListed(true)}
-          className="absolute bottom-3 left-3 z-10 flex h-13 items-center gap-2.5 rounded-full border border-line bg-surface pr-3 pl-4 hover:bg-hover"
+          className="absolute bottom-(--chart-low) left-3 z-10 flex h-13 items-center gap-2.5 rounded-full border border-line bg-surface pr-3 pl-4 hover:bg-hover"
         >
           {t('chart.unseated')}
           <span className="font-semibold">{free.length}</span>
@@ -94,7 +101,7 @@ export function Tray({ root }: { root: RefObject<HTMLElement | null> }) {
       ) : (
         <section
           aria-label={t('chart.unseated')}
-          className="absolute bottom-3 left-3 z-10 flex max-w-[min(560px,calc(100%-24px))] items-center gap-2 rounded-3xl border border-line bg-surface p-1.5 pl-4"
+          className="absolute bottom-(--chart-low) left-3 z-10 flex max-w-[min(560px,calc(100%-24px))] items-center gap-2 rounded-3xl border border-line bg-surface p-1.5 pl-4"
         >
           <h2 className="shrink-0 text-sm text-muted">{t('chart.unseated')}</h2>
           <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain">

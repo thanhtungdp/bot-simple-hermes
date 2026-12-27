@@ -1,6 +1,6 @@
 import { api, describeError } from '@simple/chat-core'
 import type { Me } from '@simple/contracts'
-import { Avatar, Button, TextField, toast } from '@simple/ui-web'
+import { Avatar, avatarSrc, Button, TextField, toast } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
@@ -40,11 +40,7 @@ export function ProfileForm({ me }: { me: Me }) {
         hasImage={Boolean(me.avatar)}
         onSave={(avatar) => save({ avatar })}
         preview={
-          <Avatar
-            name={me.name}
-            size={72}
-            image={me.avatar ? `/v1/avatars/${me.avatar}` : undefined}
-          />
+          <Avatar name={me.name} size={72} image={me.avatar ? avatarSrc(me.avatar) : undefined} />
         }
       />
       <form onSubmit={submit} className="flex flex-col gap-4">

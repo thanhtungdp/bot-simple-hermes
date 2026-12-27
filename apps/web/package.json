@@ -1,11 +1,12 @@
 {
   "name": "@simple/web",
-  "version": "0.43.0",
+  "version": "0.44.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:chart": "vite build -c vite.chart.config.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },

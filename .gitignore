@@ -11,3 +11,6 @@ test-results
 playwright-report
 .DS_Store
 /data
+
+# Trang sơ đồ nhúng trong app, sinh ra bằng: pnpm --filter @simple/web build:chart
+apps/mobile/assets/web

@@ -5,6 +5,8 @@ export const chart = {
   'chart.draft': 'Bản nháp',
   'chart.mode': 'Bản đang xem',
   'chart.none': 'Công ty chưa có sơ đồ tổ chức',
+  'chart.oldServer':
+    'Máy chủ chưa có mục Sơ đồ. Nhờ quản trị cập nhật Simple lên bản 0.43 trở lên.',
   'chart.start': 'Bắt đầu thiết kế tổ chức',
   'chart.startSample': 'Dùng mẫu sẵn',
   'chart.startEmpty': 'Bắt đầu từ trống',
@@ -104,7 +106,6 @@ export const chart = {
   'chart.change.lead': '{name} đứng đầu {to}',
   'chart.change.layout': 'Sắp xếp lại vị trí trên sơ đồ',
   'chart.outside': 'ngoài bộ phận',
-  'chart.open': 'Sơ đồ tổ chức',
   'permission.chart.edit': 'Sửa sơ đồ tổ chức',
   'permission.chart.editHint': 'Sửa bản nháp và công bố. Người khác vẫn xem được bản đang dùng',
   'api.can.chart.edit': 'Sửa bản nháp sơ đồ tổ chức',

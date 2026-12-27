@@ -1,4 +1,4 @@
-import { SplashScreen, Stack } from 'expo-router'
+import { SplashScreen, Stack, usePathname } from 'expo-router'
 import { type ReactNode, useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -6,7 +6,7 @@ import { CallBar, CallPanel } from '../../features/call/call-panel'
 import { CallProvider, useCall } from '../../features/call/call-provider'
 import { HoldMenu } from '../../features/chat/hold-menu'
 import { Home } from '../../features/home/home'
-import { showTab } from '../../features/home/use-tab'
+import { showTab, useTab } from '../../features/home/use-tab'
 import { NewMenu } from '../../features/list/new-menu'
 import { usePushBridge } from '../../features/notifications/use-push-bridge'
 import { SwipePage, SwipeStack } from '../../features/swipe-back/swipe-back'
@@ -20,6 +20,8 @@ export const unstable_settings = { initialRouteName: 'index' }
 
 const useStyles = makeStyles((look) => ({
   row: { flex: 1, flexDirection: 'row' },
+  full: { flex: 1 },
+  away: { display: 'none' },
   list: { borderRightWidth: StyleSheet.hairlineWidth, borderColor: look.line },
   /** Mỗi trang tự tô nền, để lúc vuốt thấy được trang bên dưới. */
   content: {
@@ -44,14 +46,21 @@ function Panes() {
   const { wide, list, gap } = usePanes()
   usePushBridge()
   const styles = useStyles()
+  // Sơ đồ cần cả màn hình, nên khung bên phải nhường chỗ cho tới khi có trang nào được mở.
+  const chart = useTab(({ tab }) => tab === 'chart') && wide
+  const path = usePathname()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ khi vừa mở một trang khác
+  useEffect(() => {
+    if (chart && path !== '/') showTab('chat')
+  }, [path])
   return (
     <View style={styles.row}>
       {wide && (
-        <View style={[styles.list, { width: list, marginRight: gap }]}>
+        <View style={chart ? styles.full : [styles.list, { width: list, marginRight: gap }]}>
           <Home />
         </View>
       )}
-      <View style={{ flex: 1 }}>
+      <View style={chart ? styles.away : styles.full}>
         <SwipeStack>
           {({ still, nativeProps }) => (
             <Stack

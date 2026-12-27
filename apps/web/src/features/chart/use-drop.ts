@@ -11,10 +11,9 @@ import {
   teamTarget,
 } from '@simple/chat-core'
 import type { Chart } from '@simple/contracts'
-import { toast } from '@simple/ui-web'
 import { type RefObject, useMemo } from 'react'
 import { useLocale } from '../../app/locale'
-import { useChartEdit } from './chart-context'
+import { useChartEdit, useSay } from './chart-context'
 import { boxKey } from './nodes'
 
 export interface Dropped {
@@ -56,6 +55,7 @@ export function markTarget(root: Element | null, selector: string | null) {
 export function useDrop(root: RefObject<HTMLElement | null>) {
   const { t } = useLocale()
   const { edit, read } = useChartEdit()
+  const say = useSay()
   return useMemo(() => {
     const busy = (on: boolean) => root.current?.toggleAttribute('data-busy', on)
     return {
@@ -81,12 +81,12 @@ export function useDrop(root: RefObject<HTMLElement | null>) {
         const from = before.seats.find(({ id }) => id === only?.id)
         const to = after.seats.find(({ id }) => id === only?.id)
         if (items.length !== 1 || !from || !to || sameBox(from, to)) return
-        toast(
+        say(
           to.departmentId
             ? t('chart.moved', { name: to.title, to: boxName(after, to) })
             : t('chart.movedOut', { name: to.title }),
         )
       },
     }
-  }, [root, t, edit, read])
+  }, [root, t, edit, read, say])
 }

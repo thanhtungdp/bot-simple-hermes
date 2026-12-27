@@ -1,8 +1,9 @@
+import type { Holder } from '@simple/chat-core'
 import { searchKey } from '@simple/i18n'
 import { cx, IconButton } from '@simple/ui-web'
 import { type ComponentProps, useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { type Holder, HolderFace } from './holders'
+import { HolderFace } from './holders'
 
 /** Danh sách người và bot chưa có ghế, dùng khi đông: có ô tìm, cuộn dọc, kéo thẳng ra sơ đồ. */
 export function Roster(props: {
@@ -23,8 +24,8 @@ export function Roster(props: {
     <section
       aria-label={t('chart.unseated')}
       className={cx(
-        'absolute bottom-3 left-3 z-10 flex h-[min(520px,calc(100%-24px))] w-72 flex-col rounded-3xl border border-line bg-surface p-2',
-        'max-sm:right-3 max-sm:h-1/2 max-sm:w-auto',
+        'absolute bottom-(--chart-low) left-3 z-10 flex h-[min(520px,calc(100%-var(--chart-low)-var(--chart-high)))] w-72 flex-col rounded-3xl border border-line bg-surface p-2',
+        'max-sm:right-3 max-sm:max-h-1/2 max-sm:w-auto',
         // Vẫn phải giữ trong trang, vì ngón tay đang bám vào một dòng của danh sách này.
         hidden && 'pointer-events-none opacity-0',
       )}

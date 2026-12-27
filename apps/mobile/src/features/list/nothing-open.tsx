@@ -7,6 +7,7 @@ import { useLocale } from '../../state/locale'
 import { BotFace } from '../../ui/faces'
 import { Txt } from '../../ui/text'
 import { ChatWall } from '../../ui/wall'
+import { useTab } from '../home/use-tab'
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24 },
@@ -22,7 +23,8 @@ export function NothingOpen() {
   const known = useChat((state) => state.conversations.some(({ id }) => id === last))
   // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ mở lại một lần khi khung này hiện ra
   useEffect(() => {
-    if (last && known) go.room(last)
+    // Sơ đồ đang chiếm cả màn hình thì đừng mở chat chen vào.
+    if (last && known && useTab.getState().tab !== 'chart') go.room(last)
   }, [])
   return (
     <ChatWall>

@@ -1,19 +1,13 @@
-import { describeError } from '@simple/chat-core'
+import { describeError, isEmptyChart } from '@simple/chat-core'
 import { Button, Spinner } from '@simple/ui-web'
 import { ReactFlowProvider } from '@xyflow/react'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
 import { Canvas } from './canvas'
-import {
-  ChartProvider,
-  useChartEdit,
-  useChartModel,
-  useEditing,
-  useOpened,
-  useShownChart,
-} from './chart-context'
+import { useChartEdit, useChartModel, useEditing, useOpened, useShownChart } from './chart-context'
 import { ChartHeader } from './chart-header'
+import { ChartProvider } from './chart-provider'
 import { SeatPanel } from './seat-panel'
 import { Start } from './start'
 import { Tray } from './tray'
@@ -74,9 +68,9 @@ function Board() {
       </div>
     )
   }
-  const empty = shown.departments.length === 0 && shown.seats.length === 0
+  const empty = isEmptyChart(shown)
   // Bản đang dùng còn trống mà bản nháp đã có thì chỉ nói là chưa công bố, không mời làm lại.
-  const drafted = Boolean(chart.draft && chart.draft.departments.length + chart.draft.seats.length)
+  const drafted = !isEmptyChart(chart.draft)
   return (
     <>
       <ChartHeader />

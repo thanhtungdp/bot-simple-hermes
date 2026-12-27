@@ -1,4 +1,5 @@
 import { CHANNEL_INK, channelBackground, initialsOf } from '@simple/brand'
+import { avatarSrc } from '../avatar-src'
 import { Icon } from './icon'
 
 /** Hình đại diện của kênh nhóm: ảnh, một emoji, chữ cái đầu của tên, hoặc hình nhiều người. */
@@ -17,7 +18,7 @@ export function ChannelFace({
   if (avatar) {
     return (
       <img
-        src={`/v1/avatars/${avatar}`}
+        src={avatarSrc(avatar)}
         alt=""
         loading="lazy"
         className="shrink-0 rounded-[32%] object-cover"
