@@ -9,6 +9,8 @@ import { useChartModel } from './chart-context'
 export interface Holder {
   id: string
   name: string
+  /** Chức danh trong hồ sơ, nếu có. */
+  title?: string
   kind: 'person' | 'bot'
 }
 
@@ -16,18 +18,18 @@ export interface Holder {
 export function useDirectory(): Holder[] {
   const people = useChat((state) => state.people)
   const agents = useChat((state) => state.agents)
-  const { id, name } = useMe()
+  const { id, name, title } = useMe()
   return useMemo(() => {
-    const everyone = new Map([
-      [id, name],
-      ...Object.values(people).map((one) => [one.id, one.name]),
-    ] as [string, string][])
-    const persons = [...everyone].map(
-      ([key, label]): Holder => ({ id: key, name: label, kind: 'person' }),
+    const everyone = new Map<string, Omit<Holder, 'kind'>>([
+      [id, { id, name, title }],
+      ...Object.entries(people),
+    ])
+    const persons = [...everyone.values()].map(
+      (one): Holder => ({ id: one.id, name: one.name, title: one.title, kind: 'person' }),
     )
     const bots = agents.map((bot): Holder => ({ id: bot.id, name: bot.name, kind: 'bot' }))
     return [...persons.sort((a, b) => a.name.localeCompare(b.name)), ...bots]
-  }, [people, agents, id, name])
+  }, [people, agents, id, name, title])
 }
 
 /** Tìm theo mã. Người xem có thể không thấy một bot trong danh bạ, khi đó dùng tên máy chủ gửi kèm. */

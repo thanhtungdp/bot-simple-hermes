@@ -13,15 +13,16 @@ export type ChipTarget =
   | { x: number; y: number }
 
 /**
- * Kéo một người từ hàng "Chưa có ghế" lên sơ đồ. Vuốt ngang vẫn cuộn hàng này, vì `touch-action`
- * để trình duyệt giữ chiều ngang và chỉ giao chiều dọc cho ở đây. Giữ yên một chút rồi kéo thì hướng
- * nào cũng được.
+ * Kéo một người từ chỗ "Chưa có ghế" lên sơ đồ. Vuốt theo chiều `scroll` thì vẫn cuộn, vì
+ * `touch-action` để trình duyệt giữ chiều đó và chỉ giao chiều còn lại cho ở đây. Giữ yên một chút rồi
+ * kéo thì hướng nào cũng được.
  */
 export function useChipDrag(props: {
   root: RefObject<HTMLElement | null>
+  scroll: 'x' | 'y'
   onDrop: (holderId: string, target: ChipTarget) => void
 }) {
-  const { root, onDrop } = props
+  const { root, scroll, onDrop } = props
   const flow = useReactFlow<ChartNode>()
   const [lifted, setLifted] = useState<string>()
   const ghost = useRef<HTMLDivElement>(null)
@@ -67,7 +68,7 @@ export function useChipDrag(props: {
 
   useEffect(() => {
     const element = root.current
-    // Đã cầm người lên thì hàng này không được cuộn theo tay nữa.
+    // Đã cầm người lên thì danh sách không được cuộn theo tay nữa.
     const still = (event: TouchEvent) => {
       if (drag.current?.stop && event.cancelable) event.preventDefault()
     }
@@ -83,7 +84,7 @@ export function useChipDrag(props: {
       dropped.current = false
       const { clientX: x, clientY: y } = event
       drag.current = { x0: x, y0: y, x, y }
-      // Chụp con trỏ ngay, để kéo nhanh ra khỏi hàng này vẫn nhận được cử động.
+      // Chụp con trỏ ngay, để kéo nhanh ra khỏi danh sách vẫn nhận được cử động.
       event.currentTarget.setPointerCapture(event.pointerId)
       if (event.pointerType === 'touch') hold.current = setTimeout(() => lift(id, true), HOLD_MS)
     },
@@ -97,8 +98,7 @@ export function useChipDrag(props: {
         const up = Math.abs(now.y - now.y0)
         if (Math.hypot(across, up) < FAR) return
         const touch = event.pointerType === 'touch'
-        // Vuốt ngang là đang cuộn hàng này.
-        if (touch && across > up) return finish()
+        if (touch && (scroll === 'x' ? across > up : up > across)) return finish()
         clearTimeout(hold.current)
         lift(id, touch)
       }
