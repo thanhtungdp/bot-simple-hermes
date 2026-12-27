@@ -20,6 +20,8 @@ export interface PageState {
   holders: Holder[]
   /** Ghế đang mở chi tiết. */
   opened: string | null
+  /** Lịch sử sửa nằm ở app, trang chỉ cần biết còn gì để hoàn tác không. */
+  canUndo: boolean
 }
 
 export type ToPage =
@@ -34,6 +36,8 @@ export type FromPage =
   | { type: 'open'; seatId: string | null }
   | { type: 'menu'; box: Box }
   | { type: 'pick'; holderId: string }
+  | { type: 'issues' }
+  | { type: 'undo' }
   | { type: 'say'; text: string }
   /** Vừa nhấc một thẻ lên. */
   | { type: 'lift' }

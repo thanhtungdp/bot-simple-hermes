@@ -29,20 +29,12 @@ export function useCalls(): Calls {
 export const useCall = <T,>(select: (call: CallState | null) => T): T =>
   useStore(useCalls().store, ({ call }) => select(call))
 
-/** Nói trong topic nào thì tin nằm ở topic đó. */
-export function CallButton({
-  conversation,
-  topicId,
-}: {
-  conversation: Conversation
-  topicId: string | null
-}) {
+/** Gọi cho bot của một cuộc trò chuyện. Chưa gọi được thì báo lý do. */
+export function useStartCall() {
   const { t, locale } = useLocale()
   const calls = useCalls()
   const manages = useMe().permissions.includes('agents.manage')
-  const busy = useCall((call) => call !== null)
-  if (!conversation.agent) return null
-  const start = async () => {
+  return async (conversation: Conversation, topicId: string | null) => {
     void Haptics.selectionAsync()
     pause()
     try {
@@ -53,12 +45,26 @@ export function CallButton({
       else toast(describeError(t, error))
     }
   }
+}
+
+/** Nói trong topic nào thì tin nằm ở topic đó. */
+export function CallButton({
+  conversation,
+  topicId,
+}: {
+  conversation: Conversation
+  topicId: string | null
+}) {
+  const { t } = useLocale()
+  const start = useStartCall()
+  const busy = useCall((call) => call !== null)
+  if (!conversation.agent) return null
   return (
     <IconButton
       icon="phone"
       label={t('call.start', { name: conversation.title })}
       disabled={busy}
-      onPress={start}
+      onPress={() => void start(conversation, topicId)}
     />
   )
 }

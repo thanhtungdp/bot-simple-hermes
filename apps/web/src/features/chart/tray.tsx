@@ -9,7 +9,7 @@ import {
   unseated,
 } from '@simple/chat-core'
 import { cx, Icon } from '@simple/ui-web'
-import { type RefObject, useMemo, useState } from 'react'
+import { type ReactNode, type RefObject, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocale } from '../../app/locale'
 import { useColumns } from '../../lib/use-media'
@@ -26,7 +26,12 @@ const CHIP =
   'flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface pr-4 pl-1.5 whitespace-nowrap'
 
 /** Người và bot chưa có ghế. Kéo lên một ghế, kéo ra chỗ trống để thêm ghế mới, hoặc bấm để chọn ghế. */
-export function Tray({ root }: { root: RefObject<HTMLElement | null> }) {
+export function Tray(props: {
+  root: RefObject<HTMLElement | null>
+  /** Nút đứng đầu hàng, thay cho tên hàng. */
+  lead?: ReactNode
+}) {
+  const { root, lead } = props
   const { t } = useLocale()
   const chart = useShownChart()
   const { directory, app } = useChartModel()
@@ -69,7 +74,7 @@ export function Tray({ root }: { root: RefObject<HTMLElement | null> }) {
   })
 
   // Người đang được kéo có thể vừa rời hàng này, nên hàng trống vẫn phải giữ tới khi thả.
-  if (free.length === 0 && !moving) return null
+  if (free.length === 0 && !moving && !lead) return null
   return (
     <>
       {listed ? (
@@ -81,45 +86,58 @@ export function Tray({ root }: { root: RefObject<HTMLElement | null> }) {
           hidden={Boolean(lifted) && columns < 3}
           onClose={() => setListed(false)}
         />
-      ) : free.length > ROW_MAX ? (
-        <button
-          type="button"
-          onClick={() => setListed(true)}
-          className="absolute bottom-(--chart-low) left-3 z-10 flex h-13 items-center gap-2.5 rounded-full border border-line bg-surface pr-3 pl-4 hover:bg-hover"
-        >
-          {t('chart.unseated')}
-          <span className="font-semibold">{free.length}</span>
-          <span className="flex -space-x-2" aria-hidden>
-            {free.slice(0, 3).map((holder) => (
-              <span key={holder.id} className="rounded-full ring-2 ring-surface">
-                <HolderFace holder={holder} size={30} />
-              </span>
-            ))}
-          </span>
-          <Icon name="chevronUp" size={18} />
-        </button>
       ) : (
         <section
           aria-label={t('chart.unseated')}
-          className="absolute bottom-(--chart-low) left-3 z-10 flex max-w-[min(560px,calc(100%-24px))] items-center gap-2 rounded-3xl border border-line bg-surface p-1.5 pl-4"
+          className={cx(
+            'absolute bottom-(--chart-low) left-3 z-10 flex max-w-[min(560px,calc(100%-24px-var(--chart-tools,0px)))] items-center rounded-full border border-line bg-surface',
+            'empty:hidden',
+          )}
         >
-          <h2 className="shrink-0 text-sm text-muted">{t('chart.unseated')}</h2>
-          <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain">
-            {free.map((holder) => (
-              <button
-                key={holder.id}
-                {...grab(holder)}
-                className={cx(
-                  CHIP,
-                  'cursor-grab touch-pan-x select-none hover:bg-hover',
-                  lifted === holder.id && 'opacity-40',
-                )}
-              >
-                <HolderFace holder={holder} size={32} />
-                {holder.name}
-              </button>
-            ))}
-          </div>
+          {lead}
+          {free.length > ROW_MAX && (
+            <button
+              type="button"
+              aria-label={`${t('chart.unseated')} (${free.length})`}
+              onClick={() => setListed(true)}
+              className={cx(
+                'flex h-13 items-center gap-2.5 rounded-full pr-3 hover:bg-hover',
+                lead ? 'pl-1.5' : 'pl-4',
+              )}
+            >
+              {!lead && t('chart.unseated')}
+              <span className="flex -space-x-2" aria-hidden>
+                {free.slice(0, lead ? 2 : 3).map((holder) => (
+                  <span key={holder.id} className="rounded-full ring-2 ring-surface">
+                    <HolderFace holder={holder} size={30} />
+                  </span>
+                ))}
+              </span>
+              <span className="font-semibold">{free.length}</span>
+              {!lead && <Icon name="chevronUp" size={18} />}
+            </button>
+          )}
+          {free.length > 0 && free.length <= ROW_MAX && (
+            <>
+              {!lead && <h2 className="shrink-0 pl-4 text-sm text-muted">{t('chart.unseated')}</h2>}
+              <div className="m-1 flex gap-1.5 overflow-x-auto overscroll-x-contain rounded-full">
+                {free.map((holder) => (
+                  <button
+                    key={holder.id}
+                    {...grab(holder)}
+                    className={cx(
+                      CHIP,
+                      'cursor-grab touch-pan-x select-none hover:bg-hover',
+                      lifted === holder.id && 'opacity-40',
+                    )}
+                  >
+                    <HolderFace holder={holder} size={32} />
+                    {holder.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       )}
       {moving &&

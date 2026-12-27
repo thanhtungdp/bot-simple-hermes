@@ -331,6 +331,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Sharing a base or a single table with a group or one person, and views only some people see
 - [x] Org chart on a free canvas: departments, seats for people and bots, draft before publishing
 - [x] Org chart as a tab in the mobile app, opens offline, with native menus and sheets
+- [x] Sơ đồ trên app gọn còn một hàng trên và một hàng dưới, nhắn tin và gọi ngay từ chi tiết ghế
 - [ ] Mini apps
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

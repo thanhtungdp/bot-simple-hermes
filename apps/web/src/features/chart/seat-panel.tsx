@@ -19,6 +19,7 @@ import { PickList } from '../data/pick-list'
 import { useChartEdit, useChartModel, useEditing, useOpened, useShownChart } from './chart-context'
 import { HolderFace } from './holders'
 import { boxKey } from './nodes'
+import { Reach } from './reach'
 import { SeatText } from './seat-text'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -154,7 +155,11 @@ export function SeatPanel() {
       )
     : []
   return (
-    <Panel title={seat.title} onClose={() => open(null)}>
+    <Panel
+      title={seat.title}
+      actions={holder && <Reach holder={holder} />}
+      onClose={() => open(null)}
+    >
       {editing ? (
         <HolderPick seat={seat} />
       ) : (

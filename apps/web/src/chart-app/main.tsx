@@ -10,6 +10,7 @@ import { Canvas } from '../features/chart/canvas'
 import { ChartContext, useEditing, useOpened } from '../features/chart/chart-context'
 import { Tray } from '../features/chart/tray'
 import { useChartView } from '../features/chart/use-view'
+import { BottomTools, IssuesChip } from './bottom-bar'
 import { appState, faces, listenLook, openBridge } from './bridge'
 import { createMirror, withFaces } from './mirror'
 
@@ -41,7 +42,8 @@ function Board() {
   return (
     <div ref={stage} className="absolute inset-0 overflow-hidden">
       <Canvas key={editing ? 'draft' : 'live'} />
-      {editing && <Tray root={stage} />}
+      {editing && <Tray root={stage} lead={<IssuesChip />} />}
+      <BottomTools />
     </div>
   )
 }

@@ -60,7 +60,7 @@ export function createMirror() {
       put({ rev, shown: draft, editing: true })
       post({ type: 'change', rev, draft, ...(group && { group }) })
     },
-    undo: () => {},
+    undo: () => post({ type: 'undo' }),
     load: nothing,
     flush: nothing,
     publish: nothing,

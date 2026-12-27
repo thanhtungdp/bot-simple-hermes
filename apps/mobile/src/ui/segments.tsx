@@ -15,8 +15,9 @@ const useStyles = makeStyles((look) => ({
   /** Nằm trong viên nang nổi, viên nang đã có nền. */
   flush: { flex: 1, marginHorizontal: 0, marginTop: 0, backgroundColor: 'transparent' },
   tab: { borderRadius: 15 },
-  fit: { flexGrow: 1 },
+  fit: { flexGrow: 1, flexShrink: 1 },
   inner: { minHeight: 38, borderRadius: 15, paddingHorizontal: 10, justifyContent: 'center' },
+  tight: { paddingHorizontal: 6 },
   on: { backgroundColor: look.selected },
   word: { textAlign: 'center' },
 }))
@@ -41,7 +42,7 @@ export function Segments<T extends string>(props: {
               onPress={() => props.onChange(value)}
               style={styles.tab}
             >
-              <View style={[styles.inner, selected && styles.on]}>
+              <View style={[styles.inner, props.flush && styles.tight, selected && styles.on]}>
                 <OnSelected when={selected}>
                   <Txt
                     size={14}
