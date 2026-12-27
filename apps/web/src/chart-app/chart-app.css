@@ -1,5 +1,10 @@
 @import "@simple/ui-web/styles.css";
 
+:root {
+  /* Chỗ của cụm nút góc phải: ba nút, viền và khoảng hở. */
+  --chart-tools: 150px;
+}
+
 /* App tô nền phía sau, và trang không được cuộn hay bôi đen như một trang web. */
 html,
 body {

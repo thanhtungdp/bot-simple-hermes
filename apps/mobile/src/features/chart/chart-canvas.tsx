@@ -33,6 +33,10 @@ function hearPage(space: ChartSpace, message: FromPage, seen: { rev: number; sho
       return ui.setState({ sheet: { kind: 'menu', box: message.box } })
     case 'pick':
       return ui.setState({ sheet: { kind: 'pick', holderId: message.holderId } })
+    case 'issues':
+      return ui.setState({ sheet: { kind: 'issues' } })
+    case 'undo':
+      return model.undo()
     case 'say':
       return toast(message.text)
     case 'lift':
@@ -60,6 +64,7 @@ export function ChartCanvas(props: { top: number; bottom: number; onDrawn: () =>
   const editing = useEditing()
   const shown = useShownChart()
   const { directory, holderOf } = useHolders()
+  const canUndo = useStore(space.model.store, ({ past }) => past.length > 0)
   const opened = useStore(space.ui, ({ sheet }) => (sheet?.kind === 'seat' ? sheet.seatId : null))
 
   const send = useCallback((message: ToPage) => {
@@ -90,6 +95,7 @@ export function ChartCanvas(props: { top: number; bottom: number; onDrawn: () =>
   useEffect(() => tell({ theme: { id: theme, dark }, reading }), [tell, theme, dark, reading])
   useEffect(() => tell({ top, bottom }), [tell, top, bottom])
   useEffect(() => tell({ opened }), [tell, opened])
+  useEffect(() => tell({ canUndo }), [tell, canUndo])
 
   const holders = useMemo(() => {
     const listed = new Set(directory.map(({ id }) => id))

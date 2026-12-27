@@ -34,6 +34,8 @@ const FLING = 700
 
 export interface SheetProps {
   title?: string
+  /** Các nút ở góc phải, ngang hàng với tên. */
+  actions?: ReactNode
   onClose: () => void
   children: ReactNode
 }
@@ -78,26 +80,31 @@ const useStyles = makeStyles((look) => ({
     alignSelf: 'center',
     backgroundColor: look.line,
   },
-  title: { paddingHorizontal: 22, paddingTop: 14, paddingBottom: 2 },
+  top: { flexDirection: 'row', alignItems: 'center', paddingTop: 14, paddingBottom: 2 },
+  title: { flex: 1, paddingHorizontal: 22 },
+  /** Nút cao hơn chữ, nhưng đầu tấm không được cao thêm. */
+  actions: { flexDirection: 'row', marginVertical: -10, paddingRight: 12 },
 }))
 
 /**
  * Tấm trượt lên từ đáy, trong tầm ngón cái. Nơi mở chỉ khai nội dung, còn tấm được vẽ ở lớp trên
  * cùng của app: không mở cửa sổ mới của hệ điều hành nên không giật, và đóng lúc nào cũng trượt êm.
  */
-export function Sheet({ title, onClose, children }: SheetProps) {
+export function Sheet({ title, actions, onClose, children }: SheetProps) {
   const id = useId()
   useLayoutEffect(() => {
     Keyboard.dismiss()
     return () => leave(id)
   }, [id])
   // Nội dung đổi theo mỗi lần nơi mở vẽ lại, nên lần nào cũng gửi lên.
-  useLayoutEffect(() => put({ id, onClose, children, leaving: false, ...(title && { title }) }))
+  useLayoutEffect(() =>
+    put({ id, onClose, children, actions, leaving: false, ...(title && { title }) }),
+  )
   return null
 }
 
 function Panel({ entry }: { entry: Entry }) {
-  const { id, title, onClose, children, leaving } = entry
+  const { id, title, actions, onClose, children, leaving } = entry
   const { t } = useLocale()
   const styles = useStyles()
   const { bottom } = useSafeAreaInsets()
@@ -160,9 +167,12 @@ function Panel({ entry }: { entry: Entry }) {
             <View style={styles.head} collapsable={false}>
               <View style={styles.grip} />
               {title && (
-                <Txt size={18} weight={700} accessibilityRole="header" style={styles.title}>
-                  {title}
-                </Txt>
+                <View style={styles.top}>
+                  <Txt size={18} weight={700} accessibilityRole="header" style={styles.title}>
+                    {title}
+                  </Txt>
+                  {actions && <View style={styles.actions}>{actions}</View>}
+                </View>
               )}
             </View>
           </GestureDetector>

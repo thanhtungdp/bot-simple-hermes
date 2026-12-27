@@ -22,6 +22,7 @@ import { toast } from '../../ui/toast'
 import { Toggle } from '../../ui/toggle'
 import { PickSheet } from '../data/pick-sheet'
 import { HolderChip, HolderFace } from './holder-face'
+import { Reach } from './reach'
 import { SeatText } from './seat-text'
 import { useChartEdit, useEditing, useHolders, useIssues, useShownChart } from './use-chart'
 
@@ -204,13 +205,14 @@ export function SeatSheet({ seatId }: { seatId: string }) {
   const seat = chart.seats.find(({ id }) => id === seatId)
   if (!seat) return null
   const boss = bossOf(chart, seat)
+  const holder = holderOf(seat.holderId)
   const remove = () => {
     close()
     edit((now) => removeSeat(now, seatId))
     toast(t('chart.seatRemoved', { name: seat.title }))
   }
   return (
-    <Sheet title={seat.title} onClose={close}>
+    <Sheet title={seat.title} actions={holder && <Reach holder={holder} />} onClose={close}>
       <View style={styles.body}>
         {editing &&
           issues.map((issue) => (
