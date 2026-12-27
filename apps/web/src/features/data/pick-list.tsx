@@ -10,6 +10,9 @@ export interface PickItem {
   view?: ReactNode
 }
 
+/** Còn cách cuối chừng này điểm thì lấy thêm. */
+const NEAR_END = 1_500
+
 /** Danh sách chọn có ô tìm, đi lại bằng phím mũi tên. */
 export function PickList(props: {
   label: string
@@ -18,13 +21,18 @@ export function PickList(props: {
   onPick: (id: string) => void
   /** Có thì nơi gọi tự tìm, danh sách chỉ hiện kết quả. */
   onSearch?: (text: string) => void
+  /** Sắp cuộn hết danh sách. */
+  onEnd?: () => void
+  /** Hàng nằm giữa ô tìm và danh sách. */
+  bar?: ReactNode
   empty?: string
 }) {
   const { t } = useLocale()
   const [text, setText] = useState('')
   const [at, setAt] = useState(0)
   const list = useRef<HTMLDivElement>(null)
-  const { items, selected, onSearch } = props
+  const { items, onSearch } = props
+  const chosen = new Set(props.selected)
   const wanted = searchKey(text.trim())
   const found = onSearch
     ? items
@@ -68,24 +76,33 @@ export function PickList(props: {
           <Spinner />
         </span>
       )}
-      <div ref={list} role="listbox" aria-label={props.label} className="max-h-64 overflow-y-auto">
+      {props.bar}
+      <div
+        ref={list}
+        role="listbox"
+        aria-label={props.label}
+        onScroll={({ currentTarget: { scrollTop, clientHeight, scrollHeight } }) => {
+          if (scrollHeight - scrollTop - clientHeight < NEAR_END) props.onEnd?.()
+        }}
+        className="max-h-64 overflow-y-auto"
+      >
         {found?.map(({ id, label, view }, index) => (
           <button
             key={id}
             type="button"
             role="option"
-            aria-selected={selected.includes(id)}
+            aria-selected={chosen.has(id)}
             onPointerEnter={() => setAt(index)}
             onClick={() => props.onPick(id)}
             className={cx(
-              'flex min-h-10 w-full items-center gap-2 rounded-xl px-2.5 text-left',
+              'flex min-h-10 w-full items-center gap-2 rounded-xl px-2.5 text-left [contain-intrinsic-size:auto_40px] [content-visibility:auto]',
               index === current && 'bg-hover',
             )}
           >
             <span className="flex min-w-0 flex-1">
               {view ?? <span className="truncate">{label}</span>}
             </span>
-            {selected.includes(id) && (
+            {chosen.has(id) && (
               <span className="text-accent">
                 <Icon name="check" size={18} />
               </span>

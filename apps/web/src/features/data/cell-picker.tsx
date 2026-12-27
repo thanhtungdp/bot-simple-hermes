@@ -1,7 +1,8 @@
-import { dataApi, linksOf, toggleLink } from '@simple/chat-core'
+import { describeError, linksOf, pickable, toggleAll, toggleLink } from '@simple/chat-core'
 import type { CellValue, Field, LinkedRecord } from '@simple/contracts'
-import { isFileType } from '@simple/contracts/table-values'
-import { useEffect, useRef, useState } from 'react'
+import { isFileType, MAX_LINKS } from '@simple/contracts/table-values'
+import { toast } from '@simple/ui-web'
+import { useState } from 'react'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
@@ -9,6 +10,7 @@ import { ChoiceChip } from './choice-chip'
 import { FileEditor } from './files/file-editor'
 import { PersonChip } from './person-chip'
 import { PickList } from './pick-list'
+import { useLinkSearch } from './use-link-search'
 
 interface PickerProps {
   field: Field
@@ -44,62 +46,53 @@ function PersonPicker({ field, value, onChange, onDone }: PickerProps) {
   )
 }
 
-/** Tìm dòng ở bảng kia. Bảng lớn nên máy chủ tìm, mỗi lần chỉ lấy vài chục dòng. */
-export function useLinkSearch(tableId: string | null) {
-  const [items, setItems] = useState<LinkedRecord[]>()
-  const [text, setText] = useState('')
-  const last = useRef(0)
-  useEffect(() => {
-    if (!tableId) return setItems([])
-    last.current += 1
-    const turn = last.current
-    const find = async () => {
-      try {
-        const { fields } = await dataApi.table(tableId)
-        const primary = fields[0]?.id ?? ''
-        const { items: rows } = await dataApi.query({
-          tableId,
-          search: text || undefined,
-          limit: 30,
-          fields: [primary],
-          format: 'ids',
-        })
-        if (turn !== last.current) return
-        setItems(rows.map(({ id, fields: cells }) => ({ id, title: String(cells[primary] ?? '') })))
-      } catch {
-        if (turn === last.current) setItems([])
-      }
-    }
-    const timer = setTimeout(find, text ? 180 : 0)
-    return () => clearTimeout(timer)
-  }, [tableId, text])
-  return { items, searching: text !== '', search: setText }
-}
-
 function LinkPicker({ field, value, onChange, onDone }: PickerProps) {
   const { t } = useLocale()
-  const { items, searching, search } = useLinkSearch(field.linkTableId)
-  const [linked, setLinked] = useState(linksOf(value))
-  const ids = linked.map(({ id }) => id)
-  // Đã chọn thì nằm trên cùng, để bỏ chọn được mà không phải tìm lại.
-  // Đang tìm thì chỉ hiện kết quả, để Enter không bỏ nhầm dòng đã chọn.
-  const shown =
-    items && (searching ? items : [...linked, ...items.filter(({ id }) => !ids.includes(id))])
-  const pick = (id: string) => {
-    const row = shown?.find((item) => item.id === id)
-    if (!row) return
-    const next = toggleLink(field, linked, row)
+  const { links, items, more, searching } = useLinkSearch(field.linkTableId)
+  const [first] = useState(() => linksOf(value))
+  const [linked, setLinked] = useState(first)
+  const shown = pickable({ items, searching }, first, linked)
+  const save = (next: LinkedRecord[]) => {
+    if (next.length > MAX_LINKS) return toast(t('data.tooManyLinks', { count: MAX_LINKS }))
     setLinked(next)
     onChange(next.length > 0 ? next : null)
     if (field.single) onDone()
+  }
+  const ids = new Set(linked.map(({ id }) => id))
+  const isAll = !more && Boolean(items?.length) && items?.every(({ id }) => ids.has(id))
+  const pickAll = async () => {
+    try {
+      save(toggleAll(linked, await links.all()))
+    } catch (error) {
+      toast(describeError(t, error))
+    }
   }
   return (
     <PickList
       label={field.name}
       items={shown?.map(({ id, title }) => ({ id, label: title ?? t('data.hiddenRow') }))}
-      selected={ids}
-      onPick={pick}
-      onSearch={search}
+      selected={[...ids]}
+      onPick={(id) => {
+        const row = shown?.find((item) => item.id === id)
+        if (row) save(toggleLink(field, linked, row))
+      }}
+      onSearch={links.search}
+      onEnd={links.more}
+      bar={
+        !field.single &&
+        Boolean(items?.length) && (
+          <div className="flex h-9 items-center justify-between px-2.5 text-[14px]">
+            <span className="text-muted tabular-nums">{t('data.picked', { count: ids.size })}</span>
+            <button
+              type="button"
+              onClick={() => void pickAll()}
+              className="h-9 font-semibold text-accent"
+            >
+              {t(isAll ? 'data.unpickAll' : 'data.pickAll')}
+            </button>
+          </div>
+        )
+      }
     />
   )
 }

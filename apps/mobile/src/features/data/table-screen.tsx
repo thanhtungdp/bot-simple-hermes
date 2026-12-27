@@ -22,7 +22,7 @@ import { FilterButton } from './filter-sheet'
 import { inLane, Lanes } from './lanes'
 import { inMonth, MonthBar } from './month-bar'
 import { RecordList } from './record-list'
-import { useData, useLastView, useOpenRows, useTable } from './use-data'
+import { useData, useLastView, useOpenRows, useTable, useWarmLinks } from './use-data'
 import { ViewPills } from './view-pills'
 
 const TYPING_MS = 250
@@ -135,6 +135,7 @@ function Shown(props: {
     }
   }, [table.fields, filter, sorts, search, lanes, lane, calendar, month])
   const rows = useOpenRows(table, query)
+  useWarmLinks(table)
   const fields = useMemo(
     () =>
       table.fields

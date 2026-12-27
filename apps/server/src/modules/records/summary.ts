@@ -9,14 +9,8 @@ import { type SQL, sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import { AppError } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
-import {
-  columnOf,
-  type Directory,
-  displayValue,
-  findField,
-  type StoredField,
-  storeOf,
-} from '../tables'
+import { columnOf, type Directory, displayValue, findField, type StoredField } from '../tables'
+import { liftOf } from './heavy'
 import { openTables, titlesOf } from './links'
 import { resolveScope } from './records.repo'
 
@@ -75,13 +69,15 @@ export async function summarize(
   principal: Principal,
   input: RecordSummaryQuery,
 ): Promise<RecordSummary> {
-  const { table, context, where } = await resolveScope(tx, principal, input)
+  const scope = await resolveScope(tx, principal, input)
+  const { table, context } = scope
+  const heavy = liftOf(scope)
   const measures = (input.measures ?? []).map(({ field: ref, fn }, index) => {
     const field = findField(table.fields, ref)
     if (!['number', 'money'].includes(kindOf(field))) {
       throw new AppError('bad_request', `Cột ${field.name} không phải số nên không tính được`)
     }
-    return sql`, ${sql.raw(fn)}(${columnOf(field, 't.')}) as ${sql.raw(`m${index}`)}`
+    return sql`, ${sql.raw(fn)}(${heavy.within(() => columnOf(field, 't.'))}) as ${sql.raw(`m${index}`)}`
   })
   const values = (row: Raw | undefined) =>
     measures.map((_, index) => {
@@ -91,11 +87,9 @@ export async function summarize(
   // Người chỉ thấy một phần dòng thì cùng một câu lệnh ra số khác nhau, không dùng chung được.
   const viewer = table.partial ? principal.userId : null
   const figures = sql`count(*) as count${sql.join(measures, sql``)}`
-  const store = storeOf(table.id)
-
   const [all] = await cached(
     tx,
-    sql`select null as key, ${figures} from ${store} t where ${where}`,
+    sql`select null as key, ${figures} from ${heavy.from()} where ${heavy.where}`,
     viewer,
   )
   const total: SummaryRow = {
@@ -118,10 +112,11 @@ export async function summarize(
     field.type === 'link'
       ? sql`left join data_links g on g.field_id = ${field.id} and g.from_id = t.id`
       : sql``
+  const by = heavy.within(() => groupKey(field, input.unit ?? 'day'))
   const rows = await cached(
     tx,
-    sql`select (${groupKey(field, input.unit ?? 'day')})::text as key, ${figures}
-      from ${store} t ${links} where ${where} group by 1
+    sql`select (${by})::text as key, ${figures}
+      from ${heavy.from()} ${links} where ${heavy.where} group by 1
       order by ${sql.raw(ORDER[input.order ?? 'count'])}, key limit ${input.top ?? MAX_GROUPS}`,
     viewer,
   )

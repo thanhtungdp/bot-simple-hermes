@@ -1,7 +1,8 @@
 import type { FieldType, FormulaResult } from '@simple/contracts'
 import { type SQL, sql } from 'drizzle-orm'
 import { columnOf, isJoined, type StoredField, storeOf } from '../columns'
-import { type Compiled, FormulaError, type Node, type Operator, type Path } from './ast'
+import { type Compiled, FormulaError, type Node, type Operator, type Path, walk } from './ast'
+import { liftFor } from './lift'
 
 type Kind = FormulaResult | 'blank'
 interface Part {
@@ -92,20 +93,40 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
     }
   }
 
-  /** Câu con đọc các dòng được nối. Tên tắt tăng dần theo độ sâu nên các bảng lồng nhau không lẫn. */
-  const joined = (path: Path, build: (own: string, row: string) => SQL, tail: SQL) => {
+  /**
+   * Câu con đọc các dòng được nối. Tên tắt tăng dần theo độ sâu nên các bảng lồng nhau không lẫn.
+   * `alone` là phần bên trong không nhắc tới dòng đang tính, nên gom trước cho mọi dòng được.
+   */
+  const joined = (
+    path: Path,
+    build: (own: string, row: string) => SQL,
+    { first = false, alone = true }: { first?: boolean; alone?: boolean } = {},
+  ) => {
     const link = need(path.link)
     const target = path.dir === 'out' ? (link.linkTableId ?? '') : link.tableId
     tables.add(target)
     const [here, there] = path.dir === 'out' ? ['from_id', 'to_id'] : ['to_id', 'from_id']
+    const source = (depth: number) => {
+      const [l, r] = [`l${depth}`, `r${depth}`]
+      return sql`from data_links ${sql.raw(l)} join ${storeOf(target)} ${sql.raw(r)}
+          on ${sql.raw(`${r}.id = ${l}.${there}`)} and ${sql.raw(r)}.deleted_at is null
+        where ${sql.raw(l)}.field_id = ${path.link}`
+    }
+    const part = {}
+    const gathered = (only?: SQL) => {
+      const key = sql.raw(`l1.${here}`)
+      const pick = first ? sql`distinct on (${key})` : sql``
+      const tail = first ? sql`order by ${key}, l1.position` : sql`group by ${key}`
+      return sql`select ${pick} ${key} as id, ${build('', 'r1.')} as v ${source(1)}
+        ${only ? sql`and ${key} in (${only})` : sql``} ${tail}`
+    }
     return (own: string): SQL => {
+      const lift = alone ? liftFor(own) : undefined
+      if (lift) return sql.raw(`${lift.add(part, gathered)}.v`)
       const depth = Number(/^r(\d+)\.$/.exec(own)?.[1] ?? 0) + 1
-      const row = `r${depth}.`
-      const l = sql.raw(`l${depth}`)
-      return sql`(select ${build(own, row)} from data_links ${l}
-        join ${storeOf(target)} ${sql.raw(`r${depth}`)}
-          on ${sql.raw(`${row}id = l${depth}.${there}`)} and ${sql.raw(row)}deleted_at is null
-        where ${l}.field_id = ${path.link} and ${sql.raw(`l${depth}.${here} = ${own}id`)} ${tail})`
+      const tail = first ? sql`order by ${sql.raw(`l${depth}`)}.position limit 1` : sql``
+      return sql`(select ${build(own, `r${depth}.`)} ${source(depth)}
+        and ${sql.raw(`l${depth}.${here} = ${own}id`)} ${tail})`
     }
   }
 
@@ -140,8 +161,7 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
           grow(0, 0)
           return column(node.field, (_, row) => row)
         })
-        const position = sql`order by position limit 1`
-        return { kind: part.kind, sql: joined(node.path, part.sql, position) }
+        return { kind: part.kind, sql: joined(node.path, part.sql, { first: true }) }
       }
       case 'agg':
         return aggregate(node)
@@ -180,12 +200,20 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
     const value = (own: string, row: string) => {
       const inner = of ? of.sql(own, row) : sql`*`
       const filter = where ? sql` filter (where ${where.sql(own, row)})` : sql``
-      const whole = sql`${sql.raw(fn)}(${inner})${filter}`
-      return fn === 'sum' ? zero(whole) : fn === 'count' ? sql`${whole}::numeric` : whole
+      return sql`${sql.raw(fn)}(${inner})${filter}`
     }
+    const inside = [node.of, node.where].flatMap((part) => (part ? [...walk(part)] : []))
+    const alone = inside.every(({ k }) => k !== 'own' && k !== 'look' && k !== 'agg')
+    const read = joined(path, value, { alone })
     return {
       kind: fn === 'count' ? 'number' : (of?.kind ?? 'number'),
-      sql: joined(path, value, sql``),
+      // Không có dòng nào được nối thì tổng và số đếm là 0.
+      sql: (own) =>
+        fn === 'sum'
+          ? zero(read(own))
+          : fn === 'count'
+            ? sql`${zero(read(own))}::numeric`
+            : read(own),
     }
   }
 

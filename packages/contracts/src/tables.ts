@@ -10,6 +10,7 @@ import {
   MAX_CONDITIONS,
   MAX_FIELDS,
   MAX_FORMULA,
+  MAX_LINKS,
   MAX_PAGE,
   MAX_RECORDS_PER_CALL,
   SENSITIVITIES,
@@ -263,7 +264,7 @@ export const CellInput = z.union([
   z.string().max(10_000),
   z.number(),
   z.boolean(),
-  z.array(z.string().max(500)).max(100),
+  z.array(z.string().max(500)).max(MAX_LINKS),
   z.null(),
 ])
 export type CellInput = z.infer<typeof CellInput>

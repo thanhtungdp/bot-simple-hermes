@@ -65,3 +65,34 @@ describe('cột liên kết chỉ chọn một', () => {
     expect((await add([{ 'Mã đơn': 'DH-5', Khách: ['Ánh Dương', 'Đại Phát'] }])).status).toBe(200)
   })
 })
+
+describe('ô nối tới rất nhiều dòng', () => {
+  it('nối 191 dòng khi tạo và khi sửa, quá 500 thì báo', async () => {
+    const names = Array.from({ length: 501 }, (_, index) => ({ Tên: `Khách số ${index + 1}` }))
+    const added = [
+      ...(await shop.add(shop.customers.id, names.slice(0, 300))),
+      ...(await shop.add(shop.customers.id, names.slice(300))),
+    ].map(({ id }) => id)
+    const link = shop.orders.fields.find(({ type }) => type === 'link')
+    const campaign = await shop.ok('POST', `/v1/bases/${shop.base.id}/tables`, {
+      name: 'Chiến dịch',
+      fields: [
+        { name: 'Tên', type: 'text' },
+        { name: 'Khách', type: 'link', linkTableId: link?.linkTableId },
+      ],
+    })
+    const [row] = await shop.add(campaign.id, [{ Tên: 'Tết', Khách: added.slice(0, 191) }])
+    expect(row?.fields.Khách).toHaveLength(191)
+    const update = (ids: string[]) =>
+      h.call(token, 'PATCH', `/v1/tables/${campaign.id}/records`, {
+        records: [{ id: row?.id, fields: { Khách: ids } }],
+        format: 'names',
+      })
+    const wide = await update(added.slice(0, 500))
+    expect(wide.status).toBe(200)
+    expect(wide.body.items[0].fields.Khách.map(({ id }: { id: string }) => id)).toEqual(
+      added.slice(0, 500),
+    )
+    expect((await update(added)).status).toBe(400)
+  })
+})

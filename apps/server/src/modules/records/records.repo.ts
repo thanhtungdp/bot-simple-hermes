@@ -1,6 +1,8 @@
 import {
   autoText,
   type CellValue,
+  type Condition,
+  type Filter,
   kindOf,
   type RecordQuery,
   type TableRecord,
@@ -25,7 +27,8 @@ import {
   viewsFor,
 } from '../tables'
 import { filesInCells } from './cell-files'
-import { type FilterContext, orderOf, whereOf, wordsOf } from './filters'
+import { type FilterContext, whereOf, wordsOf } from './filters'
+import { pageKeys } from './heavy'
 import { linkedRecords, recordsLinkedTo } from './links'
 
 export type StoredRow = Record<string, StoredValue> & {
@@ -86,17 +89,27 @@ export async function resolveScope(
   const sorts = input.sorts ?? saved?.config.sorts.filter(alive) ?? []
   const given = input.filter && { match: 'all' as const, ...input.filter }
   const linked = await recordsLinkedTo(tx, principal, table.fields, wordsOf(input.search))
-  const main = whereOf(context, { filter: given ?? filter, search: input.search, linked })
-  const where = input.also?.length
-    ? sql`${main} and ${whereOf(context, { filter: { match: 'all', conditions: input.also } })}`
-    : main
-  return {
+  const hint = await hintOf(tx, principal, table)
+  const conditionsOf = (main: Filter | undefined, also: readonly Condition[]) => {
+    const where = whereOf(context, { filter: main, search: input.search, linked })
+    const more = { filter: { match: 'all' as const, conditions: [...also] } }
+    return also.length > 0
+      ? sql`${where} and ${whereOf(context, more)}${hint}`
+      : sql`${where}${hint}`
+  }
+  const scope = {
     table,
     context,
-    where: sql`${where}${await hintOf(tx, principal, table)}`,
     sorts: sorts.map((sort) => ({ desc: false, ...sort })),
+    filter: given ?? filter,
+    also: input.also ?? [],
+    searches: Boolean(input.search),
+    conditionsOf,
   }
+  return { ...scope, where: conditionsOf(scope.filter, scope.also) }
 }
+
+export type RecordScope = Awaited<ReturnType<typeof resolveScope>>
 
 export const columnsOf = (fields: readonly StoredField[], prefix = '') =>
   sql.join(
@@ -214,22 +227,22 @@ export async function findPage(
   principal: Principal,
   input: RecordQuery & { limit: number; format: Format },
 ) {
-  const { table, context, where, sorts } = await resolveScope(tx, principal, input)
+  const scope = await resolveScope(tx, principal, input)
+  const { table, context, sorts } = scope
   const cursor = readCursor(input.cursor)
   const offset = input.offset ?? (cursor?.kind === 'o' ? cursor.value : 0)
   // Không sắp xếp thì đi tiếp từ dòng cuối, nên thêm bớt dòng giữa chừng không làm sót hay lặp.
   const after = cursor?.kind === 's' ? sql` and t.seq > ${cursor.value}` : sql``
   const store = storeOf(table.id)
-  const { rows: keys } = await tx.execute<{ seq: string }>(sql`
-    select t.seq from ${store} t where ${where}${after}
-    order by ${orderOf(context, sorts)} limit ${input.limit + 1} offset ${offset}`)
-  const seqs = keys.slice(0, input.limit).map(({ seq }) => seq)
+  const keys = await pageKeys(tx, principal, scope, { after, offset, limit: input.limit + 1 })
+  const seqs = keys.slice(0, input.limit)
   const chosen = input.fields?.map((ref) => findField(table.fields, ref)) ?? table.fields
   const { rows } =
     seqs.length === 0
       ? { rows: [] }
       : await tx.execute<StoredRow>(sql`
-          select ${columnsOf(chosen)} from ${store} where seq = any(${sql.param(seqs)}::bigint[])`)
+          select ${columnsOf(chosen)} from ${store}
+          where seq = any(${sql.param(seqs)}::bigint[]) and deleted_at is null`)
   const bySeq = new Map(rows.map((row) => [row.seq, row]))
   const last = seqs.at(-1)
   const more = keys.length > input.limit

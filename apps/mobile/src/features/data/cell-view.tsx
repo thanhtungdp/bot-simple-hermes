@@ -46,6 +46,9 @@ export function CheckMark({ on }: { on: boolean }) {
   )
 }
 
+/** Trang chi tiết vẽ chừng này tên, còn lại ghi số. Bấm vào ô là thấy hết. */
+const MAX_LINKED = 20
+
 const More = ({ count }: { count: number }) =>
   count > 0 ? <Txt size={14} tone="muted">{`+${count}`}</Txt> : null
 
@@ -84,16 +87,17 @@ export function CellView(props: {
       return <PersonChip id={String(value)} size={text.size} />
     case 'link': {
       const links = linksOf(value)
+      const most = short ? 2 : MAX_LINKED
       return (
         <View style={short ? styles.oneLine : styles.row}>
-          {(short ? links.slice(0, 2) : links).map(({ id, title }) => (
+          {links.slice(0, most).map(({ id, title }) => (
             <View key={id} style={styles.link}>
               <Txt size={14} numberOfLines={1}>
                 {title ?? t('data.hiddenRow')}
               </Txt>
             </View>
           ))}
-          {short && <More count={links.length - 2} />}
+          <More count={links.length - most} />
         </View>
       )
     }

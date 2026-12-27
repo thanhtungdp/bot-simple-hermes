@@ -11,7 +11,7 @@ import { Button } from '../../ui/button'
 import { BottomBar, Card, Screen } from '../../ui/screen'
 import { toast } from '../../ui/toast'
 import { FieldInput } from './field-input'
-import { useTable, useTableRows } from './use-data'
+import { useTable, useTableRows, useWarmLinks } from './use-data'
 
 const presetOf = (text: string | undefined): Record<string, CellInput> => {
   try {
@@ -24,6 +24,7 @@ const presetOf = (text: string | undefined): Record<string, CellInput> => {
 function Draft({ table, preset }: { table: Table; preset: Record<string, CellInput> }) {
   const { t } = useLocale()
   const rows = useTableRows(table.id)
+  useWarmLinks(table)
   const [cells, setCells] = useState(preset as Record<string, CellValue>)
   const [bad, setBad] = useState<Record<string, boolean>>({})
   const { busy, run } = useTask()
