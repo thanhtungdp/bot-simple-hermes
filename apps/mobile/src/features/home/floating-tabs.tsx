@@ -16,13 +16,21 @@ const LIFT = 8
 const useStyles = makeStyles((look) => ({
   page: { flex: 1 },
   hidden: { display: 'none' },
-  dock: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  dock: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
   fade: { experimental_backgroundImage: look.dockFade },
   bar: {
     height: HEIGHT,
     borderRadius: HEIGHT / 2,
     padding: 4,
-    marginHorizontal: 10,
+    // Đủ năm mục trên màn hình hẹp: các nút tự co lại.
+    maxWidth: '100%',
     flexDirection: 'row',
     backgroundColor: look.dock,
     borderWidth: StyleSheet.hairlineWidth,

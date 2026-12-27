@@ -1,3 +1,8 @@
+:root {
+  /* Mép dưới và mép trên còn trống của nền vẽ. Trong app thì đầu trang và thanh dưới che bớt. */
+  --chart-low: 12px;
+  --chart-high: 12px;
+}
 .chart-flow {
   --xy-background-pattern-color: var(--s-line);
   --xy-attribution-background-color: transparent;

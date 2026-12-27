@@ -3,7 +3,9 @@ import {
   bossOf,
   boxName,
   editSeat,
+  HIDDEN_ISSUES,
   issuesOf,
+  issueText,
   moveSeat,
   removeSeat,
   setLead,
@@ -14,10 +16,9 @@ import type { ReactNode } from 'react'
 import { useLocale } from '../../app/locale'
 import { Panel } from '../data/panels/panel'
 import { PickList } from '../data/pick-list'
-import { useChartEdit, useEditing, useOpened, useShownChart } from './chart-context'
-import { HolderFace, useDirectory, useHolderOf } from './holders'
-import { boxKey, HIDDEN_ISSUES } from './nodes'
-import { useIssueText } from './seat-card'
+import { useChartEdit, useChartModel, useEditing, useOpened, useShownChart } from './chart-context'
+import { HolderFace } from './holders'
+import { boxKey } from './nodes'
 import { SeatText } from './seat-text'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -32,8 +33,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 function HolderPick({ seat }: { seat: Seat }) {
   const { t } = useLocale()
   const { edit } = useChartEdit()
-  const holder = useHolderOf()(seat.holderId)
-  const people = useDirectory()
+  const { directory, holderOf } = useChartModel()
+  const holder = holderOf(seat.holderId)
   const sit = (holderId: string | null) => edit((chart) => editSeat(chart, seat.id, { holderId }))
   return (
     <PopupButton
@@ -58,7 +59,7 @@ function HolderPick({ seat }: { seat: Seat }) {
           <PickList
             label={t('chart.pickHolder')}
             // Bot không đứng đầu được, nên ghế trưởng chỉ có người để chọn.
-            items={people
+            items={directory
               .filter(({ kind }) => !seat.lead || kind === 'person')
               .map((one) => ({
                 id: one.id,
@@ -98,7 +99,7 @@ function PlaceFields({ seat }: { seat: Seat }) {
   const { t } = useLocale()
   const { edit } = useChartEdit()
   const chart = useShownChart()
-  const isBot = useHolderOf()(seat.holderId)?.kind === 'bot'
+  const isBot = useChartModel().holderOf(seat.holderId)?.kind === 'bot'
   const boxes: Box[] = chart.departments.flatMap(({ id, teams }) => [
     { departmentId: id, teamId: null },
     ...teams.map((team) => ({ departmentId: id, teamId: team.id })),
@@ -140,8 +141,7 @@ export function SeatPanel() {
   const editing = useEditing()
   const opened = useOpened()
   const chart = useShownChart()
-  const holderOf = useHolderOf()
-  const issueText = useIssueText()
+  const { holderOf } = useChartModel()
   const { edit, open } = useChartEdit()
   const seat = chart.seats.find(({ id }) => id === opened)
   if (!seat) return null
@@ -170,7 +170,7 @@ export function SeatPanel() {
           {issues.map((issue) => (
             <li key={`${issue.kind} ${issue.duty}`} className="flex gap-2">
               <Icon name="alert" size={18} />
-              {issueText(issue)}
+              {issueText(t, issue)}
             </li>
           ))}
         </ul>

@@ -1,4 +1,4 @@
-import { Avatar, Icon } from '@simple/ui-web'
+import { Avatar, avatarSrc, Icon } from '@simple/ui-web'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useLocale } from '../../app/locale'
@@ -53,7 +53,7 @@ export function SettingsList({ sections }: { sections: Section[][] }) {
                   <Avatar
                     name={me.name}
                     size={52}
-                    image={me.avatar ? `/v1/avatars/${me.avatar}` : undefined}
+                    image={me.avatar ? avatarSrc(me.avatar) : undefined}
                   />
                 }
               />

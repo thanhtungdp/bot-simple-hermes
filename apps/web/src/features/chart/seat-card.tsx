@@ -1,4 +1,4 @@
-import type { ChartIssue } from '@simple/chat-core'
+import { issueText } from '@simple/chat-core'
 import { cx, Icon } from '@simple/ui-web'
 import type { NodeProps } from '@xyflow/react'
 import { memo } from 'react'
@@ -8,18 +8,12 @@ import { useChartEdit, useChartModel } from './chart-context'
 import { HolderFace } from './holders'
 import type { SeatNode } from './nodes'
 
-export function useIssueText() {
-  const { t } = useLocale()
-  return ({ kind, duty = '', other = '' }: ChartIssue) => t(`chart.issue.${kind}`, { duty, other })
-}
-
 /** Một ghế trên nền. Bấm để mở chi tiết, kéo để đổi chỗ. */
 export const SeatCard = memo(({ id, data, selected }: NodeProps<SeatNode>) => {
   const { t } = useLocale()
   const { seat, holder, seats, issue, editing } = data
   const { open } = useChartEdit()
   const opened = useStore(useChartModel().ui, (state) => state.opened === id)
-  const issueText = useIssueText()
   return (
     <button
       type="button"
@@ -53,8 +47,8 @@ export const SeatCard = memo(({ id, data, selected }: NodeProps<SeatNode>) => {
       {issue && (
         <span
           role="img"
-          title={issueText(issue)}
-          aria-label={issueText(issue)}
+          title={issueText(t, issue)}
+          aria-label={issueText(t, issue)}
           className="text-danger"
         >
           <Icon name="alert" size={18} />

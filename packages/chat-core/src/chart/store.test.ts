@@ -111,3 +111,25 @@ it('công bố thì lưu phần còn dở trước, lời báo của chính mìn
   expect(api.read).toHaveBeenCalledTimes(2)
   expect(store.getState().past).toEqual([])
 })
+
+it('mở lại là thấy sơ đồ lần trước, kể cả khi mất mạng', async () => {
+  const { api, now } = server()
+  let kept: ChartState | undefined
+  const memory = {
+    read: async () => kept,
+    write: (state: ChartState) => {
+      kept = state
+    },
+  }
+  const first = createChartStore(api, vi.fn(), memory)
+  await first.load()
+  first.change(chart('a'))
+  await vi.advanceTimersByTimeAsync(600)
+  expect(kept).toEqual(now())
+
+  api.read.mockRejectedValue(new Error('mất mạng'))
+  const second = createChartStore(api, vi.fn(), memory)
+  await second.load()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(second.store.getState().chart).toEqual(now())
+})

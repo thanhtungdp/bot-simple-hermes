@@ -3,7 +3,7 @@ import { type ChartTeam, DEPARTMENT_COLORS, type Department, MAX_TEAMS } from '@
 import { cx, Icon, IconButton, PopupButton, PopupItem, Switch, toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../app/locale'
-import { useChartEdit } from './chart-context'
+import { useChartEdit, useChartModel } from './chart-context'
 import { NameDialog } from './name-dialog'
 import { colorOf } from './nodes'
 
@@ -12,6 +12,7 @@ export function FrameMenu(props: { department: Department; team: ChartTeam | nul
   const { department, team } = props
   const { t } = useLocale()
   const { edit } = useChartEdit()
+  const { app } = useChartModel()
   const [asking, setAsking] = useState<'rename' | 'team'>()
   const { id } = department
   const { name } = team ?? department
@@ -26,15 +27,22 @@ export function FrameMenu(props: { department: Department; team: ChartTeam | nul
     else if (team) edit((chart) => renameTeam(chart, team.id, text))
     else change({ name: text })
   }
+  const button = {
+    icon: 'more',
+    label: t('chart.options', { name }),
+    className: 'h-10 w-8',
+  } as const
+  if (app) {
+    const box = { departmentId: id, teamId: team?.id ?? null }
+    return <IconButton {...button} onClick={() => app.menu(box)} />
+  }
   return (
     <>
       <PopupButton
         label={t('chart.options', { name })}
         align="end"
         className="w-72"
-        trigger={
-          <IconButton icon="more" label={t('chart.options', { name })} className="h-10 w-8" />
-        }
+        trigger={<IconButton {...button} />}
       >
         {(close) => {
           const then = (action: () => void) => () => {

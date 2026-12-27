@@ -1,5 +1,4 @@
 import { issuesOf } from '@simple/chat-core'
-import { toast } from '@simple/ui-web'
 import {
   applyNodeChanges,
   Background,
@@ -12,9 +11,8 @@ import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } 
 import { flushSync } from 'react-dom'
 import { useLocale } from '../../app/locale'
 import { useMedia } from '../../lib/use-media'
-import { useChartEdit, useEditing, useShownChart } from './chart-context'
+import { useChartEdit, useChartModel, useEditing, useSay, useShownChart } from './chart-context'
 import { FrameCard } from './frame-node'
-import { useHolderOf } from './holders'
 import { type ChartNode, mergeNodes, toNodes } from './nodes'
 import { SeatCard } from './seat-card'
 import { useDrop } from './use-drop'
@@ -32,7 +30,8 @@ export function Canvas() {
   const { t } = useLocale()
   const editing = useEditing()
   const chart = useShownChart()
-  const holderOf = useHolderOf()
+  const { holderOf, app } = useChartModel()
+  const say = useSay()
   const { open } = useChartEdit()
   const flow = useReactFlow<ChartNode>()
   const view = useChartView()
@@ -88,7 +87,7 @@ export function Canvas() {
       flushSync(() => drop(items))
       settle()
     },
-    tooFar: () => toast(t('chart.zoomFirst')),
+    tooFar: () => say(t('chart.zoomFirst')),
   })
 
   const onNodesChange = useCallback(
@@ -146,7 +145,7 @@ export function Canvas() {
         onInit={view.first}
       >
         <Background gap={22} size={1.6} />
-        <ViewControls />
+        {!app && <ViewControls />}
       </ReactFlow>
     </div>
   )

@@ -24,6 +24,15 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   return <Context value={value}>{children}</Context>
 }
 
+/** Ngôn ngữ do nơi khác chọn, dùng cho trang nhúng trong app. */
+export function FixedLocale({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const value = useMemo(
+    () => ({ locale, setLocale: () => {}, t: createTranslator(locale) }),
+    [locale],
+  )
+  return <Context value={value}>{children}</Context>
+}
+
 export function useLocale(): LocaleValue {
   const value = useContext(Context)
   if (!value) throw new Error('Thiếu LocaleProvider')

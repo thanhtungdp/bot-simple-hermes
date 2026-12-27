@@ -7,6 +7,8 @@ export const chart: Record<keyof typeof vi, string> = {
   'chart.draft': 'Draft',
   'chart.mode': 'Version shown',
   'chart.none': 'There is no org chart yet',
+  'chart.oldServer':
+    'This server does not have the org chart yet. Ask an admin to update Simple to 0.43 or later.',
   'chart.start': 'Design your organization',
   'chart.startSample': 'Use a sample',
   'chart.startEmpty': 'Start empty',
@@ -106,7 +108,6 @@ export const chart: Record<keyof typeof vi, string> = {
   'chart.change.lead': '{name} leads {to}',
   'chart.change.layout': 'Rearrange the chart',
   'chart.outside': 'outside departments',
-  'chart.open': 'Org chart',
   'permission.chart.edit': 'Edit the org chart',
   'permission.chart.editHint':
     'Edit the draft and publish it. Others can still see the chart in use',

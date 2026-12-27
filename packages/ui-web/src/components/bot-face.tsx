@@ -8,6 +8,7 @@ import {
   type BotShapeName,
   BUSY_MOODS,
 } from '@simple/brand'
+import { avatarSrc } from '../avatar-src'
 import './bot-face.css'
 
 export interface BotFaceProps {
@@ -39,7 +40,7 @@ export function BotFace({ avatar, ...look }: BotFaceProps) {
   return (
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
       <img
-        src={`/v1/avatars/${avatar}`}
+        src={avatarSrc(avatar)}
         alt=""
         loading="lazy"
         className="size-full object-cover"

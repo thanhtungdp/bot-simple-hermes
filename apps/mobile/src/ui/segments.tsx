@@ -12,6 +12,8 @@ const useStyles = makeStyles((look) => ({
     padding: 3,
     backgroundColor: look.secondary,
   },
+  /** Nằm trong viên nang nổi, viên nang đã có nền. */
+  flush: { flex: 1, marginHorizontal: 0, marginTop: 0, backgroundColor: 'transparent' },
   tab: { borderRadius: 15 },
   fit: { flexGrow: 1 },
   inner: { minHeight: 38, borderRadius: 15, paddingHorizontal: 10, justifyContent: 'center' },
@@ -23,11 +25,12 @@ const useStyles = makeStyles((look) => ({
 export function Segments<T extends string>(props: {
   value: T
   items: { value: T; label: string }[]
+  flush?: boolean
   onChange: (value: T) => void
 }) {
   const styles = useStyles()
   return (
-    <View accessibilityRole="tablist" style={styles.tabs}>
+    <View accessibilityRole="tablist" style={[styles.tabs, props.flush && styles.flush]}>
       {props.items.map(({ value, label }) => {
         const selected = value === props.value
         return (

@@ -21,6 +21,10 @@ const ICONS = {
     require('../../../assets/tabs/folder.png'),
     require('../../../assets/tabs/folder-on.png'),
   ],
+  chart: [
+    require('../../../assets/tabs/orgChart.png'),
+    require('../../../assets/tabs/orgChart-on.png'),
+  ],
   settings: [
     require('../../../assets/tabs/settings.png'),
     require('../../../assets/tabs/settings-on.png'),

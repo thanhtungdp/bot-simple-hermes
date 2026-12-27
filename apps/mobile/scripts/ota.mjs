@@ -37,6 +37,8 @@ if (changed.length) {
   console.error(`Phần native đã đổi (${changed.join(', ')}), phải đóng và gửi bản cài mới.`)
   process.exit(1)
 }
+// Trang sơ đồ sinh ra từ mã web, phải mới bằng phần còn lại.
+execFileSync('pnpm', ['run', 'build'], { stdio: 'inherit' })
 for (const platform of platforms) {
   run(
     [

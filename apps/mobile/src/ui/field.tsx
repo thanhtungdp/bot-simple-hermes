@@ -1,4 +1,4 @@
-import { type ComponentProps, useId, useState } from 'react'
+import { type ComponentProps, type ReactNode, useId, useState } from 'react'
 import { TextInput, View } from 'react-native'
 import { useLocale } from '../state/locale'
 import { makeStyles, useLook } from '../state/theme'
@@ -23,8 +23,18 @@ export function Field({
   label,
   hint,
   secret,
+  bare,
+  aside,
   ...input
-}: ComponentProps<typeof TextInput> & { label: string; hint?: string; secret?: boolean }) {
+}: ComponentProps<typeof TextInput> & {
+  label: string
+  hint?: string
+  secret?: boolean
+  /** Không hiện tên ô, dùng khi nhiều ô nằm chung một tên. Trình đọc màn hình vẫn đọc. */
+  bare?: boolean
+  /** Nút nằm trong ô, ở cuối. */
+  aside?: ReactNode
+}) {
   const { t } = useLocale()
   const look = useLook()
   const styles = useStyles()
@@ -33,9 +43,11 @@ export function Field({
   const [shown, setShown] = useState(false)
   return (
     <View style={{ gap: 6 }}>
-      <Txt nativeID={id} size={14} weight={600}>
-        {label}
-      </Txt>
+      {!bare && (
+        <Txt nativeID={id} size={14} weight={600}>
+          {label}
+        </Txt>
+      )}
       <View style={[styles.box, focused && styles.focused]}>
         <TextInput
           accessibilityLabelledBy={id}
@@ -58,6 +70,7 @@ export function Field({
             onPress={() => setShown(!shown)}
           />
         )}
+        {aside}
       </View>
       {hint && (
         <Txt size={13} tone="muted">

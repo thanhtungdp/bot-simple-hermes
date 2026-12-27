@@ -1,3 +1,4 @@
+export * from './avatar-src'
 export * from './components/avatar'
 export * from './components/bot-face'
 export * from './components/button'

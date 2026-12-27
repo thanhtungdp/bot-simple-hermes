@@ -1,8 +1,7 @@
-import { boxName } from '@simple/chat-core'
+import { boxName, type Holder } from '@simple/chat-core'
 import { Dialog } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { useShownChart } from './chart-context'
-import type { Holder } from './holders'
 
 /** Bấm vào một người chưa có ghế thì chọn một ghế trống cho họ. */
 export function SeatPicker(props: {

@@ -7,11 +7,23 @@ Sửa khung chat thì đọc [bài học về trải nghiệm nhắn tin](../../
 
 App có phần native riêng (`modules/fold`, `modules/pdf`) nên không chạy được bằng Expo Go.
 
+## Trang sơ đồ tổ chức
+
+Nền kéo thả của mục Sơ đồ là một trang web nằm sẵn trong app (`assets/web/chart.html`), dùng chung mã với
+web và không nằm trong kho mã. Lấy mã về, hoặc sửa `apps/web/src/features/chart` hay `chart-app`, thì sinh lại:
+
+```sh
+pnpm --filter @simple/mobile build
+```
+
+`pnpm ota` và bản đóng trên Expo tự làm bước này.
+
 ## Đóng bản cài Android
 
 Cần JDK 21 và Android SDK, không cần Expo cloud.
 
 ```sh
+pnpm run build
 npx expo prebuild -p android
 cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```

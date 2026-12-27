@@ -40,7 +40,9 @@ export class DataStore {
     const { snapshots } = this
     if ((await snapshots.snapshots(VERSION)).get(VERSION) !== version) {
       await Promise.all(
-        ['rows/', 'table/', 'room/', BASES].map((prefix) => snapshots.dropSnapshots(prefix)),
+        ['rows/', 'table/', 'room/', 'chart', BASES].map((prefix) =>
+          snapshots.dropSnapshots(prefix),
+        ),
       )
       await snapshots.saveSnapshot(VERSION, version)
       return

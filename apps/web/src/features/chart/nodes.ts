@@ -2,13 +2,15 @@ import { CHANNEL_SOLIDS } from '@simple/brand'
 import {
   type ChartIssue,
   departmentRect,
+  HIDDEN_ISSUES,
+  type Holder,
+  type HolderOf,
   SEAT_HEIGHT,
   SEAT_WIDTH,
   teamRect,
 } from '@simple/chat-core'
 import type { Chart, ChartTeam, Department, Seat } from '@simple/contracts'
 import type { Node } from '@xyflow/react'
-import type { Holder } from './holders'
 
 export interface FrameData extends Record<string, unknown> {
   department: Department
@@ -29,9 +31,6 @@ export type FrameNode = Node<FrameData, 'frame'>
 export type SeatNode = Node<SeatData, 'seat'>
 export type ChartNode = FrameNode | SeatNode
 
-/** Chỉ báo trên thẻ và trong chi tiết ghế những việc nhìn vào không thấy được. Đủ hết thì ở danh sách. */
-export const HIDDEN_ISSUES: ChartIssue['kind'][] = ['sameDuty', 'botAlone']
-
 /** Đặt trên khung để tìm nhanh nơi sắp thả. */
 export const boxKey = (departmentId: string | null, teamId: string | null) =>
   `${departmentId ?? ''}/${teamId ?? ''}`
@@ -42,7 +41,7 @@ export function toNodes(
   chart: Chart,
   options: {
     editing: boolean
-    holderOf: (id: string | null) => Holder | undefined
+    holderOf: HolderOf
     issues: ChartIssue[]
   },
 ): ChartNode[] {

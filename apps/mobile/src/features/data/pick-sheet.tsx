@@ -44,6 +44,8 @@ export function PickSheet(props: {
   onClose: () => void
   /** Có thì nơi gọi tự tìm, danh sách chỉ hiện kết quả. */
   onSearch?: ((text: string) => void) | undefined
+  /** Lời hiện khi không có gì để chọn. */
+  none?: string
 }) {
   const { t } = useLocale()
   const { accent } = useLook()
@@ -68,7 +70,7 @@ export function PickSheet(props: {
       {!found && <ActivityIndicator color={accent} style={{ padding: 24 }} />}
       {found?.length === 0 && (
         <Txt tone="muted" style={{ textAlign: 'center', padding: 24 }}>
-          {t('data.pickNone')}
+          {(items?.length === 0 && props.none) || t('data.pickNone')}
         </Txt>
       )}
       {found?.slice(0, MAX_SHOWN).map(({ id, label, view }) => {
