@@ -11,7 +11,7 @@ If your team can text, your team can run AI agents.
 
 **Source you can read · One command on your own server · English and Vietnamese**
 
-[Install](#install-on-your-server) · [See it](#see-it) · [What is different](#what-is-different) · [Features](#every-feature) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Tiếng Việt](README.vi.md)
+[Install](#install-on-your-server) · [See it](#see-it) · [What is different](#what-is-different) · [Data tables](#your-data-in-the-same-place) · [Features](#every-feature) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Tiếng Việt](README.vi.md)
 
 <a href="docs/video/simple-intro-en.mp4"><img src="docs/images/intro-en.webp" width="800" alt="Simple intro video: people and AI working as one team in the same chat"></a>
 
@@ -68,6 +68,51 @@ It lives in a terminal, a dashboard, a browser tab only one person opens. The wo
 
 <sub>Compared with the common way each kind of product is used. Some products do more. What a bot sends to its AI model goes to the model provider you choose in Hermes.</sub>
 
+## Your data, in the same place
+
+<img src="docs/images/data-hero-en.jpg" alt="An orders table on the web, and a phone where a bot answers a question about one order">
+
+If you know Airtable, you already know how this works: bases, tables, linked records, formulas, views and forms. The difference is who is in the room. Your team chats about a row, a bot reads it and updates it, and all of it stays on your server.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/data-million-en.jpg" alt="Searching a table of one million rows"></td>
+<td width="50%"><img src="docs/images/data-bot-en.jpg" alt="A bot answers a question in the comments of an order"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/data-views-en.jpg" alt="Kanban and gallery views"></td>
+<td width="50%"><img src="docs/images/data-overview-en.jpg" alt="An overview page with sales, best sellers and top customers"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/data-access-en.jpg" alt="Sharing a table, where the sales group sees only its own rows"></td>
+<td width="50%"><img src="docs/images/data-forms-en.jpg" alt="A public form, and the automations that run when it is sent"></td>
+</tr>
+</table>
+
+|  1,000,000 rows   |    Search    | Jump to the last row | Sort by any column |
+| :---------------: | :----------: | :------------------: | :----------------: |
+| in a single table | 0.01 seconds |     0.07 seconds     |    0.1 seconds     |
+
+<sub>Server response time on our four-core test machine, after the first request. Sorting or filtering a million rows by a value taken from another table takes 1 to 2 seconds the first time.</sub>
+
+### Simple and Airtable, side by side
+
+|                        | Airtable                                                                                                                                                                                                                                                          | **Simple**                                                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Where your data lives  | Airtable's cloud                                                                                                                                                                                                                                                  | **Your own server**                                                                                                    |
+| Rows                   | [Per base](https://support.airtable.com/articles/2277136852-airtable-plans-overview): 1,000 on Free, 50,000 on Team, 125,000 on Business. [HyperDB](https://support.airtable.com/articles/3743959677-hyperdb-in-airtable) goes to 100 million on Enterprise Scale | **No plan limit. Tested with 1,000,000 rows in one table**                                                             |
+| What the bill counts   | [Editors](https://support.airtable.com/articles/2277136852-airtable-plans-overview): $20 each per month on Team, $45 on Business, billed yearly                                                                                                                   | **Nothing per person. You pay for the server and your AI model**                                                       |
+| Automations            | [Runs per month](https://support.airtable.com/articles/2277136852-airtable-plans-overview): 100 on Free, 25,000 on Team, 100,000 on Business                                                                                                                      | **Runs are not counted**                                                                                               |
+| API                    | [5 requests a second per base](https://support.airtable.com/articles/7735693959-managing-api-call-limits-in-airtable), with a monthly cap on Free and Team                                                                                                        | **No monthly cap. 600 requests a minute by default, and you can change it**                                            |
+| Who sees which rows    | [Field and table permissions](https://support.airtable.com/articles/2296468758-airtable-field-and-table-editing-permissions) control editing, not viewing. Rows are filtered in interfaces                                                                        | **Row rules enforced by PostgreSQL, the same on web, phone, API and for bots**                                         |
+| Without a connection   | [Not supported](https://support.airtable.com/articles/5016991853-airtable-technical-requirements)                                                                                                                                                                 | **Tables of up to 10,000 rows that you opened before still open and search on the web**                                |
+| Working with AI        | Airtable's own AI, and [MCP](https://www.airtable.com/platform/mcp) for tools such as Claude and ChatGPT                                                                                                                                                          | **Your own bots, called with @ on a row or in the group chat, plus MCP. A bot never sees more than the person asking** |
+| Talking about the work | Comments on records                                                                                                                                                                                                                                               | **Comments on rows, and a full team chat with calls to bots, files and topics**                                        |
+
+**Where Airtable is ahead:** Timeline and Gantt views, a builder for custom interfaces, scripts and extensions, two-way sync with other services, and nothing to host yourself. In Simple the money column is in Vietnamese dong only, so other currencies use a number column for now.
+
+<sub>Airtable plans, prices and limits were read from its own help pages on 27 December 2026 and may have changed since. Airtable is a trademark of its owner, and Simple is not affiliated with it.</sub>
+
 ## Familiar at first sight
 
 <img src="docs/images/themes-en.jpg" alt="The nine Simple themes">
@@ -78,7 +123,7 @@ Want your brand colours? A theme is a short list of values. Start with [`package
 
 ## Every feature
 
-Version 0.27 works end to end, from install to finished file.
+Version 0.48 works end to end, from install to finished file.
 
 <details open>
 <summary><b>Working with bots</b></summary>
@@ -94,7 +139,6 @@ Version 0.27 works end to end, from install to finished file.
 | **Built-in viewers**          | Images, PDF, Excel, CSV, Markdown, text, audio and video, without leaving the chat            |
 | **Bots show they are on it**  | A bot adds a heart when it picks up your message and a thumbs up when it is done. Set per bot |
 | **Bot settings**              | Choose skills, how a bot remembers, and what it does with a new message while busy            |
-| **Translate in place**        | Read any message in your own language, translated by your bot                                 |
 
 </details>
 
@@ -300,7 +344,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Choose who may use each bot and who approves its actions
 - [x] Push notifications when a bot finishes or needs approval
 - [x] Backup and restore, system page, update button, email, organization logo
-- [x] Group board, self-deleting messages, translation
+- [x] Group board, self-deleting messages
 - [x] Bot skills and memory, file review, custom permission groups
 - [x] Private chats between people, voice messages, a token for every bot
 - [x] Hold and swipe messages, quoted replies, topics in groups, bot status reactions
@@ -406,4 +450,4 @@ Tests create temporary databases on the server in `TEST_DATABASE_URL`, by defaul
 
 ---
 
-<sub>Screenshots use sample data. Simple is an independent project and is not affiliated with WhatsApp, Zalo, Messenger, Telegram or Nous Research. Icons come from [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
+<sub>Screenshots use sample data. Simple is an independent project and is not affiliated with WhatsApp, Zalo, Messenger, Telegram, Airtable or Nous Research. Icons come from [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>

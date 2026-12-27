@@ -11,7 +11,7 @@ Cả công ty chỉ cần biết nhắn tin.
 
 **Mã nguồn công khai · Cài một lệnh trên máy chủ của bạn · Tiếng Việt và tiếng Anh**
 
-[Cài đặt](#cài-lên-máy-chủ) · [Xem tận mắt](#xem-tận-mắt) · [Khác gì](#khác-gì-những-thứ-bạn-đang-dùng) · [Tính năng](#tất-cả-tính-năng) · [Kiến trúc](#kiến-trúc) · [Lộ trình](#lộ-trình) · [English](README.md)
+[Cài đặt](#cài-lên-máy-chủ) · [Xem tận mắt](#xem-tận-mắt) · [Khác gì](#khác-gì-những-thứ-bạn-đang-dùng) · [Bảng dữ liệu](#dữ-liệu-nằm-ngay-cạnh-khung-chat) · [Tính năng](#tất-cả-tính-năng) · [Kiến trúc](#kiến-trúc) · [Lộ trình](#lộ-trình) · [English](README.md)
 
 <a href="docs/video/simple-intro-vi.mp4"><img src="docs/images/intro-vi.webp" width="800" alt="Video giới thiệu Simple: con người và AI làm chung một đội trong cùng khung chat"></a>
 
@@ -68,6 +68,51 @@ Nó nằm trong terminal, trong dashboard, trong một tab trình duyệt chỉ 
 
 <sub>So với cách dùng phổ biến của từng loại, một số sản phẩm có thể làm nhiều hơn. Nội dung gửi tới mô hình AI thì đi theo nhà cung cấp mô hình mà bạn chọn trong Hermes.</sub>
 
+## Dữ liệu nằm ngay cạnh khung chat
+
+<img src="docs/images/data-hero-vi.jpg" alt="Bảng đơn hàng trên web và điện thoại đang xem bot trả lời về một đơn">
+
+Ai từng dùng Airtable là biết dùng ngay: bộ dữ liệu, bảng, cột liên kết, công thức, cách xem và biểu mẫu. Khác ở chỗ cả đội và bot cùng ngồi một bàn. Mọi người bàn ngay trên dòng dữ liệu, bot đọc rồi sửa giúp, và tất cả nằm trên máy chủ của bạn.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/data-million-vi.jpg" alt="Tìm trong bảng một triệu dòng"></td>
+<td width="50%"><img src="docs/images/data-bot-vi.jpg" alt="Bot trả lời trong phần bình luận của một đơn hàng"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/data-views-vi.jpg" alt="Cách xem Kanban và Thư viện"></td>
+<td width="50%"><img src="docs/images/data-overview-vi.jpg" alt="Trang tổng quan có doanh số, sản phẩm bán chạy và khách mua nhiều"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/data-access-vi.jpg" alt="Chia sẻ bảng, nhóm kinh doanh chỉ thấy dòng của mình"></td>
+<td width="50%"><img src="docs/images/data-forms-vi.jpg" alt="Biểu mẫu công khai và các tự động hóa chạy khi có người gửi"></td>
+</tr>
+</table>
+
+| 1.000.000 dòng | Tìm kiếm  | Nhảy tới dòng cuối | Sắp xếp theo cột |
+| :------------: | :-------: | :----------------: | :--------------: |
+| trong một bảng | 0,01 giây |     0,07 giây      |     0,1 giây     |
+
+<sub>Thời gian máy chủ trả lời trên máy thử bốn nhân, tính từ lần hỏi thứ hai. Sắp xếp hoặc lọc một triệu dòng theo cột lấy từ bảng khác mất 1 đến 2 giây ở lần đầu.</sub>
+
+### Đặt cạnh Airtable
+
+|                    | Airtable                                                                                                                                                                                                                                                    | **Simple**                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Dữ liệu ở đâu      | Đám mây của Airtable                                                                                                                                                                                                                                        | **Máy chủ của bạn**                                                                                             |
+| Số dòng            | [Mỗi bộ dữ liệu](https://support.airtable.com/articles/2277136852-airtable-plans-overview): Free 1.000, Team 50.000, Business 125.000. [HyperDB](https://support.airtable.com/articles/3743959677-hyperdb-in-airtable) tới 100 triệu ở gói Enterprise Scale | **Không giới hạn theo gói. Đã thử 1.000.000 dòng trong một bảng**                                               |
+| Tính tiền theo gì  | [Số người được sửa](https://support.airtable.com/articles/2277136852-airtable-plans-overview): Team 20 USD, Business 45 USD mỗi người mỗi tháng, trả theo năm                                                                                               | **Không tính theo người. Bạn trả tiền máy chủ và mô hình AI**                                                   |
+| Tự động hóa        | [Số lượt mỗi tháng](https://support.airtable.com/articles/2277136852-airtable-plans-overview): Free 100, Team 25.000, Business 100.000                                                                                                                      | **Không đếm lượt**                                                                                              |
+| API                | [5 yêu cầu mỗi giây cho một bộ dữ liệu](https://support.airtable.com/articles/7735693959-managing-api-call-limits-in-airtable), gói Free và Team có giới hạn theo tháng                                                                                     | **Không giới hạn theo tháng. Mặc định 600 yêu cầu mỗi phút, đổi được**                                          |
+| Ai thấy dòng nào   | [Quyền theo cột và bảng](https://support.airtable.com/articles/2296468758-airtable-field-and-table-editing-permissions) chỉ chặn sửa, không chặn xem. Muốn lọc dòng thì dựng interface                                                                      | **Quy tắc xem dòng do PostgreSQL chặn, như nhau trên web, điện thoại, API và với bot**                          |
+| Khi mất mạng       | [Không dùng được](https://support.airtable.com/articles/5016991853-airtable-technical-requirements)                                                                                                                                                         | **Bảng đã mở trước đó vẫn mở và tìm được trên web, tới 10.000 dòng mỗi bảng**                                   |
+| Làm việc với AI    | AI của Airtable, và [MCP](https://www.airtable.com/platform/mcp) cho công cụ như Claude, ChatGPT                                                                                                                                                            | **Bot của riêng bạn, gọi bằng @ ngay trên dòng hoặc trong nhóm, có cả MCP. Bot không thấy nhiều hơn người hỏi** |
+| Trao đổi công việc | Bình luận trên dòng                                                                                                                                                                                                                                         | **Bình luận trên dòng, cùng cả ứng dụng chat nhóm có gọi bot, file và topic**                                   |
+
+**Airtable hơn ở đâu:** cách xem Timeline và Gantt, công cụ tự dựng giao diện, script và tiện ích mở rộng, đồng bộ hai chiều với dịch vụ khác, và không phải tự lo máy chủ. Cột tiền của Simple hiện chỉ có đồng Việt Nam, tiền khác thì tạm dùng cột số.
+
+<sub>Gói, giá và giới hạn của Airtable lấy từ trang trợ giúp của họ ngày 27/12/2026, có thể đã thay đổi. Airtable là nhãn hiệu của chủ sở hữu, Simple không liên kết với họ.</sub>
+
 ## Quen từ lần mở đầu tiên
 
 <img src="docs/images/themes-vi.jpg" alt="Chín theme của Simple">
@@ -78,7 +123,7 @@ Muốn màu thương hiệu của công ty? Một theme chỉ là một danh sá
 
 ## Tất cả tính năng
 
-Bản 0.27 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
+Bản 0.48 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 <details open>
 <summary><b>Làm việc cùng bot</b></summary>
@@ -94,7 +139,6 @@ Bản 0.27 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 | **Xem file tại chỗ**      | Ảnh, PDF, Excel, CSV, Markdown, văn bản, âm thanh và video, không cần rời khung chat      |
 | **Biết bot đã nhận việc** | Bot thả tim khi nhận tin, đổi thành like khi trả lời xong. Mỗi bot chọn được kiểu riêng   |
 | **Chỉnh từng bot**        | Chọn skill, cách nhớ, và cách xử lý tin mới khi đang bận                                  |
-| **Dịch ngay trong chat**  | Đọc mọi tin bằng ngôn ngữ của mình, do bot dịch                                           |
 
 </details>
 
@@ -118,18 +162,24 @@ Bản 0.27 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 <details>
 <summary><b>Bảng dữ liệu</b></summary>
 
-|                              |                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Bảng dữ liệu**             | Bộ dữ liệu, bảng và mười hai loại cột, có cả tệp đính kèm, hình ảnh và nhiều hình ảnh                         |
-| **Triệu dòng vẫn nhanh**     | Mở, sắp xếp, lọc và cuộn bảng một triệu dòng mà không phải chờ                                                |
-| **Bốn kiểu xem**             | Lưới, Kanban, Thư viện và Lịch. Kéo thẻ là đổi trạng thái hoặc đổi ngày                                       |
-| **Bộ mẫu theo ngành**        | Dịch vụ B2B, sản xuất nông sản, gạo, bánh mì, agency, thương mại phân phối, thi công lắp đặt, có sẵn các bảng |
-| **Bình luận trên từng dòng** | Gọi tên đồng nghiệp hoặc bot. Bot đọc dòng đó rồi trả lời ngay tại chỗ                                        |
-| **Dán từ Excel**             | Dán cả bảng để tạo bảng mới, hoặc dán vào lưới. Bấm Ctrl+Z để hoàn tác                                        |
-| **Lịch sử và thùng rác**     | Biết ai sửa ô nào. Dòng, cột và bảng đã xóa nằm trong thùng rác 30 ngày                                       |
-| **Ai được xem gì**           | Chia sẻ từng bộ dữ liệu theo nhóm quyền và theo từng bot                                                      |
-| **Nối bot bằng một nút**     | Simple tự cài công cụ dữ liệu vào bot Hermes rồi gọi thử, không phải sửa cấu hình                             |
-| **API và MCP cho dữ liệu**   | Trừ việc chia sẻ, mọi thao tác trên đều mở cho phần mềm của bạn, cho Claude và cho bot qua MCP                |
+|                              |                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Bảng dữ liệu**             | Bộ dữ liệu, bảng và mười bốn loại cột, có cả tệp đính kèm, hình ảnh và số tự tăng                                |
+| **Triệu dòng vẫn nhanh**     | Mở, sắp xếp, lọc và cuộn bảng một triệu dòng mà không phải chờ                                                   |
+| **Bốn kiểu xem**             | Lưới, Kanban, Thư viện và Lịch. Kéo thẻ là đổi trạng thái hoặc đổi ngày                                          |
+| **Bộ mẫu theo ngành**        | Dịch vụ B2B, sản xuất nông sản, gạo, bánh mì, agency, thương mại phân phối, thi công lắp đặt, có sẵn các bảng    |
+| **Bình luận trên từng dòng** | Gọi tên đồng nghiệp hoặc bot. Bot đọc dòng đó rồi trả lời ngay tại chỗ                                           |
+| **Công thức**                | Thành tiền, công nợ, tồn kho, cộng được qua bảng liên kết, thấy kết quả ngay khi gõ                              |
+| **Excel và CSV**             | Nhập file vào bảng mới hoặc bảng có sẵn, cập nhật theo cột khóa, tải về theo từng cách xem                       |
+| **Tổng quan**                | Doanh số, công nợ, hàng sắp hết, dựng từ bảng bằng một nút và so với kỳ trước                                    |
+| **Tự động hóa**              | Có dòng mới, dòng được sửa hoặc tới ngày: nhắn vào nhóm, giao việc cho bot, gọi webhook                          |
+| **Biểu mẫu**                 | Gửi link, ai cũng điền được mà không cần tài khoản. Đóng, mở bằng một nút                                        |
+| **Trên điện thoại**          | Tìm, lọc, sửa dòng trong app, chụp ảnh đưa vào bảng, hỏi bot về từng dòng                                        |
+| **Dán từ Excel**             | Dán cả bảng để tạo bảng mới, hoặc dán vào lưới. Bấm Ctrl+Z để hoàn tác                                           |
+| **Lịch sử và thùng rác**     | Biết ai sửa ô nào. Dòng, cột và bảng đã xóa nằm trong thùng rác 30 ngày                                          |
+| **Ai được xem gì**           | Chia sẻ cho nhóm, từng người, từng bảng, từng cột, hoặc chỉ những dòng của chính họ. Bot cũng theo đúng quyền đó |
+| **Nối bot bằng một nút**     | Simple tự cài công cụ dữ liệu vào bot Hermes rồi gọi thử, không phải sửa cấu hình                                |
+| **API và MCP cho dữ liệu**   | Trừ việc chia sẻ, mọi thao tác trên đều mở cho phần mềm của bạn, cho Claude và cho bot qua MCP                   |
 
 </details>
 
@@ -293,7 +343,7 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Chọn ai được dùng từng bot và ai duyệt lệnh
 - [x] Thông báo đẩy khi bot làm xong hoặc cần duyệt
 - [x] Sao lưu và khôi phục, trang Hệ thống, nút cập nhật, email, logo tổ chức
-- [x] Bảng tin của nhóm, tin tự xóa, dịch tin
+- [x] Bảng tin của nhóm, tin tự xóa
 - [x] Skill và trí nhớ của bot, duyệt file, nhóm quyền tự tạo
 - [x] Nhắn riêng giữa hai người, tin thoại, token cho từng bot
 - [x] Giữ và vuốt tin nhắn, trích dẫn, topic trong nhóm, bot báo đã nhận và đã xong
@@ -310,8 +360,14 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Hướng dẫn cài Hermes kèm lời nhờ để agent tự cài
 - [x] Bảng dữ liệu chạy tốt với một triệu dòng, có API và MCP
 - [x] Kiểu xem Kanban, thư viện, lịch, bình luận có bot trên từng dòng, bộ mẫu theo ngành
-- [ ] Nhập file Excel, công thức và tự động hóa cho bảng dữ liệu
-- [ ] Mini app và sơ đồ trách nhiệm
+- [x] Công thức qua bảng liên kết, nhập xuất Excel và CSV
+- [x] Tự động hóa, trang tổng quan có biểu đồ, biểu mẫu công khai
+- [x] Quy tắc xem dòng theo nhóm, chặn ngay trong cơ sở dữ liệu, bot theo đúng quyền người hỏi
+- [x] Quyền theo bảng và cột, nhãn nhạy cảm, quyền xuất dữ liệu riêng
+- [x] Chia sẻ một bộ hoặc một bảng cho nhóm hay từng người
+- [x] Sơ đồ tổ chức kéo thả, có cả trong app
+- [x] Bảng tới 10.000 dòng nằm trọn trên máy (3.000 trên điện thoại), tìm và lọc ra ngay
+- [ ] Mini app
 - [ ] Ứng dụng Android và iOS bằng React Native (Android đang chạy thử)
 - [ ] Nối thêm agent khác ngoài Hermes
 
@@ -381,4 +437,4 @@ Kiểm thử tự tạo cơ sở dữ liệu tạm trên máy chủ ở `TEST_DA
 
 ---
 
-<sub>Ảnh chụp dùng dữ liệu mẫu. Simple là dự án độc lập, không liên kết với WhatsApp, Zalo, Messenger, Telegram hay Nous Research. Bộ icon là [Solar](https://www.figma.com/community/file/1166831539721848736) của 480 Design, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
+<sub>Ảnh chụp dùng dữ liệu mẫu. Simple là dự án độc lập, không liên kết với WhatsApp, Zalo, Messenger, Telegram, Airtable hay Nous Research. Bộ icon là [Solar](https://www.figma.com/community/file/1166831539721848736) của 480 Design, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
