@@ -92,6 +92,7 @@ export const data: Record<keyof typeof vi, string> = {
   'map.addHere': 'Add a record here',
   'map.noPlace': '{count} records without a location',
   'map.unsupported': 'This browser cannot draw maps.',
+  'map.use': 'Use this place',
   'map.pick': 'Pick on the map',
   'map.paste': '10.7769, 106.7009 or a Google Maps link',
   'map.clear': 'Clear location',

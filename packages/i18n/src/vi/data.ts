@@ -91,6 +91,7 @@ export const data = {
   'map.addHere': 'Thêm dòng ở đây',
   'map.noPlace': '{count} dòng chưa có vị trí',
   'map.unsupported': 'Trình duyệt này không vẽ được bản đồ.',
+  'map.use': 'Dùng vị trí này',
   'map.pick': 'Chọn trên bản đồ',
   'map.paste': '10.7769, 106.7009 hoặc link Google Maps',
   'map.clear': 'Xóa vị trí',

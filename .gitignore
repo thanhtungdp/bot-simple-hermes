@@ -12,5 +12,5 @@ playwright-report
 .DS_Store
 /data
 
-# Trang sơ đồ nhúng trong app, sinh ra bằng: pnpm --filter @simple/web build:chart
+# Các trang nhúng trong app, sinh ra bằng: pnpm --filter @simple/web build:pages
 apps/mobile/assets/web

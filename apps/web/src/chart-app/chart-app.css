@@ -1,24 +1,10 @@
-@import "@simple/ui-web/styles.css";
+@import "../app-page/app-page.css";
 
 :root {
   /* Chỗ của cụm nút góc phải: ba nút, viền và khoảng hở. */
   --chart-tools: 150px;
 }
 
-/* App tô nền phía sau, và trang không được cuộn hay bôi đen như một trang web. */
-html,
-body {
-  overflow: hidden;
-  background: transparent;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-text-size-adjust: 100%;
-  -webkit-user-select: none;
-  user-select: none;
-}
-input {
-  -webkit-user-select: text;
-  user-select: text;
-}
 .chart-flow .react-flow__attribution.react-flow__panel {
   bottom: calc(var(--chart-low) - 15px);
   pointer-events: none;

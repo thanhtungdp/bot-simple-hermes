@@ -1,4 +1,5 @@
 export * from './api'
+export * from './board-page'
 export * from './data-store'
 export * from './field-types'
 export * from './filter-ops'

@@ -1,11 +1,12 @@
+import type { MapCamera } from '@simple/chat-core'
 import type { MapBox } from '@simple/contracts'
 import * as maplibre from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { useLocale } from '../../app/locale'
 import { MAX_ZOOM } from './clusters'
+import { workerUrl } from './map-worker'
 
-maplibre.setWorkerUrl(new URL(workerUrl, location.href).href)
+maplibre.setWorkerUrl(workerUrl)
 
 /** Bản đồ nền của OpenFreeMap: dùng thương mại được, không cần khóa, dữ liệu của OpenStreetMap. */
 const STYLES = {
@@ -13,11 +14,7 @@ const STYLES = {
   dark: 'https://tiles.openfreemap.org/styles/dark',
 }
 
-export interface Camera {
-  lat: number
-  lng: number
-  zoom: number
-}
+export type Camera = MapCamera
 
 /** Tên đường, tên nơi hiện bằng ngôn ngữ của người dùng nếu có. */
 const inLanguage =

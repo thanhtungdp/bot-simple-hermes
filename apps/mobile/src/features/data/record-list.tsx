@@ -35,7 +35,7 @@ interface Props {
   rows: TableRows
   fields: readonly Field[]
   gallery: boolean
-  dayBy: string | undefined
+  groupBy: readonly Field[]
   /** Đang tìm hoặc lọc, để lời báo trống nói cho đúng. */
   narrowed: boolean
   onOpen: (id: string) => void
@@ -77,7 +77,15 @@ interface Span {
   first: number
 }
 
-function Cards({ table, rows, fields, gallery, dayBy, onOpen, count }: Props & { count: number }) {
+function Cards({
+  table,
+  rows,
+  fields,
+  gallery,
+  groupBy,
+  onOpen,
+  count,
+}: Props & { count: number }) {
   const { t, locale } = useLocale()
   const styles = useStyles()
   const { accent } = useLook()
@@ -99,11 +107,11 @@ function Cards({ table, rows, fields, gallery, dayBy, onOpen, count }: Props & {
         index={item}
         fields={fields}
         gallery={gallery}
-        dayBy={dayBy}
+        groupBy={groupBy}
         onOpen={onOpen}
       />
     ),
-    [all, rows, fields, gallery, dayBy, onOpen],
+    [all, rows, fields, gallery, groupBy, onOpen],
   )
   /** Báo đang xem tới đâu, để tải đúng những khối đó và sẵn một khối phía trước. */
   const watch = (from: number, to: number) => rows.show(Math.max(0, from - BEHIND), to + AHEAD)

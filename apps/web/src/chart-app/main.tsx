@@ -1,17 +1,17 @@
 import './chart-app.css'
-import { themeById } from '@simple/brand'
-import { applyTheme } from '@simple/ui-web'
 import { ReactFlowProvider } from '@xyflow/react'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useStore } from 'zustand'
+import { useAppLook } from '../app-page/app-look'
+import { openBridge } from '../app-page/bridge'
+import { FixedLocale } from '../app-page/fixed-locale'
 import { Canvas } from '../features/chart/canvas'
 import { ChartContext, useEditing, useOpened } from '../features/chart/chart-context'
 import { Tray } from '../features/chart/tray'
 import { useChartView } from '../features/chart/use-view'
 import { BottomTools, IssuesChip } from './bottom-bar'
-import { appState, faces, listenLook, openBridge } from './bridge'
-import { FixedLocale } from './fixed-locale'
+import { appState, faces, hear, listenLook } from './bridge'
 import { createMirror, withFaces } from './mirror'
 
 const mirror = createMirror()
@@ -51,10 +51,7 @@ function Board() {
 function Page() {
   const { chart, locale, theme, reading, holders, top = 0, bottom = 0 } = useStore(appState)
   const images = useStore(faces)
-  const { id, dark } = theme ?? {}
-  useLayoutEffect(() => {
-    if (id !== undefined) applyTheme(themeById(id, dark), reading)
-  }, [id, dark, reading])
+  useAppLook({ theme, reading })
   useLayoutEffect(() => {
     const { style } = document.documentElement
     style.setProperty('--chart-low', `${bottom + 8}px`)
@@ -90,4 +87,4 @@ window.visualViewport?.addEventListener('resize', stay)
 const root = document.getElementById('root')
 if (!root) throw new Error('Thiếu phần tử #root')
 createRoot(root).render(<Page />)
-openBridge()
+openBridge(hear)

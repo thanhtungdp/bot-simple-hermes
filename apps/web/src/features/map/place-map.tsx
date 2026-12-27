@@ -76,6 +76,10 @@ export function PlaceMap(props: {
   onOpen: (opened: Opened | undefined) => void
   /** Nội dung khung thông tin của ghim hoặc cụm đang mở. */
   popup: ReactNode
+  /** Phần dưới bị tấm của app che. Ghim đang chọn không được nằm khuất sau nó. */
+  bottom?: number
+  /** Trong app thì chụm hai ngón, không cần nút. */
+  pinched?: boolean
   children?: ReactNode
 }) {
   const { t, locale } = useLocale()
@@ -224,6 +228,15 @@ export function PlaceMap(props: {
     return () => clearTimeout(timer)
   }, [map, at, holder, popup])
 
+  const { bottom = 0 } = props
+  useEffect(() => {
+    const place = bottom > 0 && selected && latest.current.places.find(({ id }) => id === selected)
+    if (!map || !place) return
+    const { y } = map.project([place.lng, place.lat])
+    const over = y - (map.getContainer().clientHeight - bottom - 24)
+    if (over > 0) map.panBy([0, over], { duration: 260 })
+  }, [map, selected, bottom])
+
   if (broken) {
     return <p className="m-auto px-6 py-10 text-center text-muted">{t('map.unsupported')}</p>
   }
@@ -234,8 +247,12 @@ export function PlaceMap(props: {
         <div ref={frame} className="size-full" />
       </div>
       <div className="absolute top-3 right-3 z-10 flex flex-col rounded-2xl border border-line bg-surface p-0.5">
-        <IconButton icon="plus" label={t('chart.zoomIn')} onClick={() => map?.zoomIn()} />
-        <IconButton icon="minus" label={t('chart.zoomOut')} onClick={() => map?.zoomOut()} />
+        {!props.pinched && (
+          <>
+            <IconButton icon="plus" label={t('chart.zoomIn')} onClick={() => map?.zoomIn()} />
+            <IconButton icon="minus" label={t('chart.zoomOut')} onClick={() => map?.zoomOut()} />
+          </>
+        )}
         {box && (
           <IconButton
             icon="expand"

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:chart": "vite build -c vite.chart.config.ts",
+    "build:pages": "PAGE=chart vite build -c vite.page.config.ts && PAGE=map vite build -c vite.page.config.ts && PAGE=gantt vite build -c vite.page.config.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },
