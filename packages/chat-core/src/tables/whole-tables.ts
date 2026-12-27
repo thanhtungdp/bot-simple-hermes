@@ -12,6 +12,7 @@ interface Host {
   /** Bảng có phần gắn nhãn Mật thì không giữ. */
   allowed: (id: string) => boolean
   snapshots: () => Snapshots | undefined
+  refresh: (id: string) => Promise<void>
 }
 
 export class WholeTables {
@@ -39,6 +40,9 @@ export class WholeTables {
         if (!shown || !host.allowed(tableId)) return undefined
         const { viewer, compare } = options
         return { table: shown, viewer, compare, tableOf: host.tableOf }
+      },
+      need: async (ids) => {
+        await Promise.all(ids.filter((id) => host.tableOf(id) === undefined).map(host.refresh))
       },
     })
     this.tables.set(tableId, table)

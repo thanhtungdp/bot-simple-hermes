@@ -2,6 +2,7 @@ import type { Table, TableRecord, WholePage } from '@simple/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import type { Snapshots } from '../local-db'
 import type { DataApi } from './api'
+import type { Asker } from './local-query'
 import { WHOLE } from './row-types'
 import { TableRows } from './rows'
 import { WholeShelf } from './whole-shelf'
@@ -65,12 +66,17 @@ const disk = () => {
   }
   return { saved, snapshots }
 }
-const launch = (whole: ReturnType<typeof server>['whole'], snapshots?: Snapshots) =>
+const launch = (
+  whole: ReturnType<typeof server>['whole'],
+  snapshots?: Snapshots,
+  asker: () => Asker = () => ({ table: TABLE, viewer: null, tableOf: () => TABLE }),
+) =>
   new WholeTable('t', {
     api: { whole: whole as unknown as DataApi['whole'] },
     options: { most: 100, viewer: null },
     shelf: new WholeShelf('t', snapshots),
-    asker: () => ({ table: TABLE, viewer: null, tableOf: () => TABLE }),
+    asker,
+    need: async () => {},
   })
 const names = (table: WholeTable, search?: string) =>
   table.ask({ search, today: '2026-12-27' })?.map(({ fields }) => fields.name)
@@ -89,6 +95,29 @@ describe('giữ trọn một bảng nhỏ', () => {
     expect(whole).toHaveBeenCalledTimes(3)
     expect(names(table)).toEqual(['Một mới', 'Ba', 'Bốn'])
     expect(names(table, 'mot')).toEqual(['Một mới'])
+  })
+
+  it('chưa biết khung bảng liên kết thì hỏi máy chủ, biết rồi thì trả lời ngay trên máy', async () => {
+    const link = {
+      id: 'link',
+      type: 'link',
+      linkTableId: 'k',
+      choices: [],
+      formula: null,
+      auto: null,
+    }
+    const linked = { fields: [...TABLE.fields, link] } as unknown as Table
+    let target: Table | undefined
+    const { whole } = server(START)
+    const table = launch(whole, undefined, () => ({
+      table: linked,
+      viewer: null,
+      tableOf: () => target,
+    }))
+    await table.sync()
+    expect(names(table, 'hai')).toBeUndefined()
+    target = TABLE
+    expect(names(table, 'hai')).toEqual(['Hai'])
   })
 
   it('câu trả lời đi chậm không đè lên bản vừa ghi', async () => {

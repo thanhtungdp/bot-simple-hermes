@@ -28,6 +28,8 @@ interface Host {
   shelf: WholeShelf
   /** `undefined` là chưa biết khung bảng, hoặc bảng không được giữ trên máy. */
   asker: () => Asker | undefined
+  /** Lấy khung của các bảng này nếu chưa có, để tìm được theo tên dòng liên kết. */
+  need: (tableIds: readonly string[]) => Promise<void>
 }
 
 const shapeIn = (mark: string) => mark.split('.')[0]
@@ -39,7 +41,7 @@ const shapeIn = (mark: string) => mark.split('.')[0]
 export class WholeTable {
   private rows = new Map<string, TableRecord>()
   private sorted: readonly TableRecord[] | undefined
-  private readonly answers = new Map<string, readonly TableRecord[] | undefined>()
+  private readonly answers = new Map<string, readonly TableRecord[]>()
   private readonly listeners = new Set<() => void>()
   private mark: string | undefined
   private watch: string[] = []
@@ -133,14 +135,15 @@ export class WholeTable {
   ask(question: Question): readonly TableRecord[] | undefined {
     if (!this.ready) return undefined
     const key = JSON.stringify(question)
-    if (this.answers.has(key)) return this.answers.get(key)
+    const known = this.answers.get(key)
+    if (known) return known
     const asker = this.host.asker()
     if (!asker) return undefined
     this.sorted ??= [...this.rows.values()].sort((a, b) => a.seq - b.seq)
     const answer = askLocally(this.sorted, question, asker)
     const [oldest] = this.answers.keys()
     if (this.answers.size >= MAX_ANSWERS && oldest !== undefined) this.answers.delete(oldest)
-    this.answers.set(key, answer)
+    if (answer) this.answers.set(key, answer)
     return answer
   }
 
@@ -215,6 +218,8 @@ export class WholeTable {
     }
     this.mark = first.mark
     this.watch = first.watch
+    await this.host.need(first.watch)
+    if (life !== this.life) return
     this.seen = wanted
     this.syncedAt = Date.now()
     this.syncedDay = day

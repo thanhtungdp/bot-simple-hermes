@@ -42,6 +42,7 @@ export class DataStore {
       tableOf: (id) => this.store.getState().tables[id],
       allowed: (id) => !holdsSecret(this.store.getState().tables[id]),
       snapshots: () => (this.ready ? this.snapshots : undefined),
+      refresh: (id) => this.refreshTable(id),
     })
   }
 

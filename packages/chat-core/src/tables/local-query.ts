@@ -165,8 +165,11 @@ function searchOf(search: string | undefined, asker: Asker): Test | undefined {
   const links: ((row: TableRecord) => boolean)[] = []
   for (const field of words.length > 0 ? fields : []) {
     if (field.type !== 'link') continue
-    const [primary] = asker.tableOf(field.linkTableId ?? '')?.fields ?? []
-    if (!primary) return undefined
+    const target = asker.tableOf(field.linkTableId ?? '')
+    if (target === undefined) return undefined
+    // Bảng kia không được xem thì tên dòng cũng không hiện, nên không có gì để tìm.
+    const primary = target?.fields[0]
+    if (!primary) continue
     const titles = (row: TableRecord) => linksOf(row.fields[field.id]).flatMap((l) => l.title ?? [])
     const { auto } = primary
     if (auto) {
