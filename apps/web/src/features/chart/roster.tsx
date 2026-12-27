@@ -41,7 +41,10 @@ export function Roster(props: {
         aria-label={t('data.pickSearch')}
         placeholder={t('data.pickSearch')}
         value={text}
+        enterKeyHint="search"
         onChange={(event) => setText(event.target.value)}
+        // Danh sách lọc ngay lúc gõ, nên Enter chỉ còn việc cất bàn phím.
+        onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
         className="mx-1 mb-1 h-10 shrink-0 rounded-xl bg-secondary px-3 text-ink outline-none"
       />
       <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
