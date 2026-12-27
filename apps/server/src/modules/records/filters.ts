@@ -50,6 +50,7 @@ const OPS: Record<FieldType, readonly FilterOp[]> = {
   select: PICK,
   person: PICK,
   check: ['is', 'isNot'],
+  location: [...ALWAYS, 'is', 'isNot'],
   link: [...ALWAYS, 'is', 'isAny', 'contains'],
   file: ALWAYS,
   image: ALWAYS,

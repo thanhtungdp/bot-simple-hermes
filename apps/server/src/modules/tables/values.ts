@@ -3,12 +3,14 @@ import {
   type Field,
   foldText,
   formatDate,
+  formatLocation,
   formatMoney,
   formatNumber,
   kindOf,
   MAX_CELL_LENGTH,
   parseCheck,
   parseDate,
+  parseLocation,
   parseNumber,
   readAuto,
 } from '@simple/contracts'
@@ -120,6 +122,14 @@ export function readValue(field: StoredField, input: CellInput, directory: Direc
       return value
         ? { value }
         : { problem: `${quoted(text)} không phải là ngày. Ví dụ: 31/12/2026` }
+    }
+    case 'location': {
+      const value = parseLocation(text)
+      return value
+        ? { value: formatLocation(value) }
+        : {
+            problem: `${quoted(text)} không phải là vị trí. Ví dụ: 10.7769, 106.7009 hoặc link Google Maps đầy đủ`,
+          }
     }
     case 'select': {
       const choice = choiceOf(field, text)

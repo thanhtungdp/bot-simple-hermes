@@ -3,6 +3,7 @@
 import { MONEY_WORDS } from './currencies'
 
 export * from './currencies'
+export * from './locations'
 
 export const FIELD_TYPES = [
   'text',
@@ -14,6 +15,7 @@ export const FIELD_TYPES = [
   'link',
   'check',
   'phone',
+  'location',
   'file',
   'image',
   'images',
@@ -35,7 +37,7 @@ export const IMAGE_MIME = /^image\/(png|jpeg|gif|webp|avif|bmp)$/
 /** Trong bộ lọc cột người: chính người đang xem, nên một cách xem dùng được cho cả đội. */
 export const VIEWER = 'me'
 
-export const VIEW_TYPES = ['grid', 'kanban', 'gallery', 'calendar'] as const
+export const VIEW_TYPES = ['grid', 'kanban', 'gallery', 'calendar', 'gantt', 'map'] as const
 export type ViewType = (typeof VIEW_TYPES)[number]
 
 /** Các loại ô trên trang tổng quan. */
@@ -64,11 +66,15 @@ export type FormType = (typeof FORM_TYPES)[number]
 export const fitsForm = (type: FieldType): type is FormType =>
   (FORM_TYPES as readonly FieldType[]).includes(type)
 
-/** Kiểu cột dùng được để chia nhóm Kanban và xếp lên Lịch. */
-export const GROUP_TYPES: Record<'kanban' | 'calendar', readonly FieldType[]> = {
+/** Các kiểu xem dựng quanh một cột: chia nhóm Kanban, xếp lên Lịch, ngày bắt đầu của Gantt, vị trí. */
+export type BuiltView = Exclude<ViewType, 'grid' | 'gallery'>
+export const GROUP_TYPES: Record<BuiltView, readonly FieldType[]> = {
   kanban: ['select', 'person'],
   calendar: ['date'],
+  gantt: ['date'],
+  map: ['location'],
 }
+export const isBuilt = (type: ViewType): type is BuiltView => type in GROUP_TYPES
 
 /** Một ô nối được tới nhiều nhất chừng này dòng. */
 export const MAX_LINKS = 500

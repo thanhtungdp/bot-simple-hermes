@@ -52,6 +52,7 @@ const KINDS: Partial<Record<FieldType, Kind>> = {
   text: 'text',
   phone: 'text',
   select: 'text',
+  location: 'text',
   auto: 'text',
   number: 'number',
   money: 'money',

@@ -33,6 +33,7 @@ export const IMPORT_TYPES: readonly FieldType[] = [
   'date',
   'check',
   'phone',
+  'location',
 ]
 const PRIMARY: readonly FieldType[] = ['text', 'number', 'date', 'phone']
 const MAX_CHOICES = 200

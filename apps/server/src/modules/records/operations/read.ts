@@ -5,6 +5,8 @@ import {
   RecordGroups,
   RecordGroupsQuery,
   RecordPage,
+  RecordPlaces,
+  RecordPlacesQuery,
   RecordQuery,
   RecordSummary,
   RecordSummaryQuery,
@@ -21,6 +23,7 @@ import { defineOperation } from '../../../kernel/operation'
 import { loadTable } from '../../tables'
 import { groupRecords } from '../groups'
 import { seenChanges } from '../history'
+import { findPlaces } from '../places'
 import { findPage, findRows, isVisible, readRecord } from '../records.repo'
 import { findRelated } from '../related'
 import { summarize } from '../summary'
@@ -62,6 +65,18 @@ export const groupedRecords = defineOperation({
   http: { method: 'POST', path: '/v1/tables/:tableId/groups' },
   mcp: { expose: true },
   handler: ({ tx, principal }, input) => groupRecords(tx, principal, input),
+})
+
+export const mappedRecords = defineOperation({
+  name: 'records.places',
+  summary: 'Các dòng nằm ở đâu trên bản đồ, theo một cột vị trí. Quá nhiều điểm thì gom lại',
+  kind: 'query',
+  input: RecordPlacesQuery,
+  output: RecordPlaces,
+  permission: 'data.read',
+  http: { method: 'POST', path: '/v1/tables/:tableId/places' },
+  mcp: { expose: true },
+  handler: ({ tx, principal }, input) => findPlaces(tx, principal, input),
 })
 
 export const wholeTable = defineOperation({

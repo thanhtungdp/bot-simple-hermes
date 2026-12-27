@@ -1,6 +1,8 @@
+import { resolveMapLink } from './operations/map-link'
 import {
   getRecord,
   groupedRecords,
+  mappedRecords,
   queryRecords,
   recordHistory,
   relatedRecords,
@@ -24,6 +26,8 @@ export const recordOperations = [
   queryRecords,
   summarizeRecords,
   groupedRecords,
+  mappedRecords,
+  resolveMapLink,
   getRecord,
   wholeTable,
   relatedRecords,

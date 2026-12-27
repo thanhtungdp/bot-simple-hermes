@@ -11,7 +11,8 @@ import { sumOf } from './local-query'
 import { linksOf } from './values'
 
 /** Gom theo cột này được. Cột liên kết gom theo tên của dòng đầu tiên được nối. */
-export const isGroupable = (field: Field) => !isFileType(field.type) && field.type !== 'auto'
+export const isGroupable = ({ type }: Field) =>
+  !isFileType(type) && type !== 'auto' && type !== 'location'
 
 /** Giá trị nhóm của một dòng, viết như máy chủ trả về. */
 function keyOf(row: TableRecord, field: Field): string | null {

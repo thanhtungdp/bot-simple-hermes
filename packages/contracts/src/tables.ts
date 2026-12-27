@@ -209,7 +209,24 @@ export const ViewConfig = z.object({
     .max(80)
     .nullable()
     .optional()
-    .describe('Kanban: cột chọn một hoặc cột người để chia nhóm. Lịch: cột ngày. Mã hoặc tên cột'),
+    .describe(
+      'Cột mà kiểu xem dựng quanh, mã hoặc tên. Kanban: cột chọn một hoặc cột người. Lịch: cột ngày. ' +
+        'Gantt: cột ngày bắt đầu. Bản đồ: cột vị trí',
+    ),
+  until: z
+    .string()
+    .min(1)
+    .max(80)
+    .nullable()
+    .optional()
+    .describe('Gantt: cột ngày kết thúc, mã hoặc tên. null là mỗi việc một ngày'),
+  tint: z
+    .string()
+    .min(1)
+    .max(80)
+    .nullable()
+    .optional()
+    .describe('Gantt, Bản đồ: tô màu theo cột chọn một này, mã hoặc tên. null là một màu'),
 })
 export type ViewConfig = z.infer<typeof ViewConfig>
 
@@ -468,6 +485,44 @@ export const RecordGroups = z.object({
   groups: z.array(RecordGroup).describe('Theo đúng thứ tự dòng khi sắp xếp theo groups'),
 })
 export type RecordGroups = z.infer<typeof RecordGroups>
+
+/** Tới mức này thì bản đồ nhận từng điểm một lần rồi tự gom, phóng to thu nhỏ không phải hỏi lại. */
+export const MAX_PLACES = 20_000
+const Latitude = z.number().min(-90).max(90)
+const Longitude = z.number().min(-180).max(180)
+export const MapBox = z.object({
+  south: Latitude,
+  west: Longitude,
+  north: Latitude,
+  east: Longitude,
+})
+export type MapBox = z.infer<typeof MapBox>
+export const RecordPlacesQuery = RecordScope.extend({
+  field: z.string().min(1).max(80).describe('Cột vị trí, mã hoặc tên'),
+  tint: z.string().min(1).max(80).optional().describe('Cột chọn một để tô màu'),
+  box: MapBox.optional().describe(
+    'Chỉ trong khung này. `west` lớn hơn `east` là khung vắt qua 180°',
+  ),
+  zoom: z.number().min(0).max(24).default(4).describe('Mức phóng to, để biết gom dày hay thưa'),
+})
+export type RecordPlacesQuery = z.input<typeof RecordPlacesQuery>
+export const RecordPlace = z.object({
+  id: Id.nullable().describe('Mã dòng. Trống khi là nhiều dòng gom lại'),
+  title: z.string(),
+  lat: z.number(),
+  lng: z.number(),
+  count: z.number().int(),
+  tint: z.string().nullable().describe('Mã lựa chọn của cột tô màu'),
+})
+export type RecordPlace = z.infer<typeof RecordPlace>
+export const RecordPlaces = z.object({
+  exact: z
+    .boolean()
+    .describe(`Đã đủ mọi điểm. Quá ${MAX_PLACES} điểm thì các điểm gần nhau được gom lại`),
+  box: MapBox.nullable().describe('Khung vừa ôm hết các điểm trả về'),
+  places: z.array(RecordPlace),
+})
+export type RecordPlaces = z.infer<typeof RecordPlaces>
 
 export const RecordIds = z.array(Id).min(1).max(MAX_RECORDS_PER_CALL)
 

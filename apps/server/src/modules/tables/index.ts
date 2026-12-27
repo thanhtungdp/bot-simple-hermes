@@ -25,6 +25,7 @@ export {
   isJoined,
   isStored,
   isTextual,
+  pointOf,
   type StoredField,
   searchText,
   slotOf,
