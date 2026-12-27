@@ -19,7 +19,10 @@ import { isDark } from './use-dark'
 
 const WelcomePage = lazy(() => import('../features/setup/welcome-page'))
 const ChartPage = lazy(() => import('../features/chart/chart-page'))
-const DataPage = lazy(() => import('../features/data/data-page'))
+const loadData = () => import('../features/data/data-page')
+// Tải lại trang ngay ở mục Dữ liệu thì lấy phần mã của nó song song với việc mở phiên.
+if (location.pathname.startsWith('/data')) void loadData()
+const DataPage = lazy(loadData)
 const FormPage = lazy(() => import('../features/form/form-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
 

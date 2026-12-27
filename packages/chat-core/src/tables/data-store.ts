@@ -5,10 +5,15 @@ import type { ChatEngine } from '../engine'
 import type { Snapshots } from '../local-db'
 import { dataApi } from './api'
 import { reuse } from './reuse'
+import { shapeOf } from './rows-of'
 import { type RowShelf, rowShelf, rowsPrefix } from './shelf'
 
 const BASES = 'bases'
 const VERSION = 'version'
+
+const holdsSecret = (table: Table | null | undefined) =>
+  table?.sensitivity === 'secret' ||
+  Boolean(table?.fields.some(({ sensitivity }) => sensitivity === 'secret'))
 
 export interface DataState {
   /** `null` là chưa tải xong. */
@@ -22,7 +27,7 @@ export interface DataState {
 export class DataStore {
   readonly store = createStore<DataState>(() => ({ bases: null, tables: {}, error: undefined }))
 
-  /** Có khi app muốn nhớ xuống máy. Web thì chỉ nhớ trong lúc trang còn mở. */
+  /** Chỉ có khi đã gọi `hydrate`. Trang nhúng thì chỉ nhớ trong lúc còn mở. */
   private ready: Promise<void> | undefined
 
   /** Phần bình luận của các dòng cũng phải bỏ theo bảng. */
@@ -82,7 +87,15 @@ export class DataStore {
 
   shelfOf(tableId: string): RowShelf | undefined {
     const { ready } = this
-    return ready && rowShelf(this.snapshots, tableId, () => ready)
+    return (
+      ready &&
+      rowShelf(
+        this.snapshots,
+        tableId,
+        () => ready,
+        () => !holdsSecret(this.store.getState().tables[tableId]),
+      )
+    )
   }
 
   refreshBases = async () => {
@@ -119,6 +132,10 @@ export class DataStore {
     const before = this.store.getState().tables[next.id]
     const table = reuse(before, next)
     if (table !== before) this.remember(`table/${table.id}`, table)
+    // Đổi cột, che cột hay gắn nhãn Mật thì các dòng đã cất không còn được giữ.
+    if (before && (shapeOf(before) !== shapeOf(table) || holdsSecret(table))) {
+      this.discard(rowsPrefix(table.id))
+    }
     this.store.setState(({ tables }) => ({
       tables: table === before ? tables : { ...tables, [table.id]: table },
       error: undefined,

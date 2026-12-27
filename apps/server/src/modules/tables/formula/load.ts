@@ -1,5 +1,6 @@
 import { dataFields, dataTables, type Tx } from '@simple/db'
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { remembered } from '../../../platform/structure'
 import type { StoredField } from '../columns'
 import { type Compiled, FormulaError, fieldsIn, type Node } from './ast'
 import { compile } from './compile'
@@ -187,9 +188,16 @@ export async function describeFormulas(
   table: { id: string; fields: readonly StoredField[] },
 ) {
   if (!table.fields.some(({ node }) => node)) return
-  const scope = await scopeOf(tx, read, table)
+  // Người bị che cột thì có ít cột hơn, nên không dùng chung với người khác.
+  const key = `formulas ${table.id} ${table.fields.map(({ id }) => id)}`
+  const texts = await remembered(tx, key, async () => {
+    const scope = await scopeOf(tx, read, table)
+    return new Map(
+      table.fields.flatMap(({ id, node }) => (node ? [[id, printFormula(node, scope)]] : [])),
+    )
+  })
   for (const field of table.fields) {
-    if (field.node && field.formula) field.formula.text = printFormula(field.node, scope)
+    if (field.formula) field.formula.text = texts.get(field.id) ?? ''
   }
 }
 

@@ -5,6 +5,7 @@ import type { Logger } from '../platform/logger'
 import { appendEvent } from '../platform/outbox'
 import { enterRowScope } from '../platform/row-scope'
 import type { Services } from '../platform/services'
+import { noteSpeed } from '../platform/speed'
 import { AppError } from './errors'
 import { claimIdempotencyKey, storeIdempotentResponse } from './idempotency'
 import type { AnyOperation, OperationContext } from './operation'
@@ -76,12 +77,13 @@ export async function execute(
     throw new AppError('forbidden', `Thiếu quyền ${op.permission}`)
   }
   const input = parseInput(op, rawInput)
+  const started = performance.now()
 
-  return services.db.transaction(
+  const response = await services.db.transaction(
     async (tx) => {
       // Đổi cấu trúc bảng cần quyền của chủ bảng. Người chỉ thấy một phần dòng đã bị `requireBase` chặn.
       const builds = op.kind === 'mutation' && op.permission === 'data.build'
-      if (!builds) await enterRowScope(tx, meta.principal)
+      if (!builds) await enterRowScope(tx, meta.principal, op.kind === 'query')
 
       const claim =
         op.kind === 'mutation' && meta.idempotencyKey && !op.secretOutput
@@ -102,4 +104,6 @@ export async function execute(
     },
     { accessMode: op.kind === 'query' ? 'read only' : 'read write' },
   )
+  noteSpeed(op.name, performance.now() - started)
+  return response
 }

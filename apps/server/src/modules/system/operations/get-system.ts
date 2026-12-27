@@ -2,6 +2,7 @@ import { System } from '@simple/contracts'
 import { z } from 'zod'
 import { defineOperation } from '../../../kernel/operation'
 import { readSetting } from '../../../platform/settings'
+import { slowest } from '../../../platform/speed'
 import { VERSION } from '../../../version'
 import { checkHealth, diskOf } from '../health'
 import { canUpdate, readTask, readUpdate } from '../state-files'
@@ -37,6 +38,7 @@ export const getSystem = defineOperation({
       health,
       disk,
       settings,
+      speed: slowest(),
     }
   },
 })

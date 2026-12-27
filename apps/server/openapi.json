@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.45.0"
+    "version": "0.46.0"
   },
   "security": [
     {
@@ -51726,6 +51726,33 @@
                         "pushText"
                       ],
                       "additionalProperties": false
+                    },
+                    "speed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "operation": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          },
+                          "usualMs": {
+                            "type": "number"
+                          },
+                          "slowMs": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "count",
+                          "usualMs",
+                          "slowMs"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -51737,7 +51764,8 @@
                     "task",
                     "health",
                     "disk",
-                    "settings"
+                    "settings",
+                    "speed"
                   ],
                   "additionalProperties": false
                 }

@@ -53,11 +53,16 @@ services:
   postgres:
     image: postgres:19-alpine
     restart: unless-stopped
+    command: [sh, /simple/postgres.sh]
+    # Câu truy vấn chạy song song trao đổi qua đây, mức 64 MB mặc định của Docker là không đủ.
+    shm_size: 256m
     environment:
       POSTGRES_USER: simple
       POSTGRES_DB: simple
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Cần POSTGRES_PASSWORD trong .env}
-    volumes: [postgres:/var/lib/postgresql]
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./docker/postgres.sh:/simple/postgres.sh:ro
     healthcheck:
       test: [CMD-SHELL, pg_isready -U simple -d simple -h 127.0.0.1]
       interval: 5s

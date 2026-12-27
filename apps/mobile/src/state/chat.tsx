@@ -43,7 +43,7 @@ export function ChatProvider({ onReady, children }: { onReady: () => void; child
         connect(openSocket, {
           onOpen: () => {
             store.setState({ link: 'online' })
-            void next.sync()
+            void next.online()
           },
           onMessage: (message) => (message.type === 'me' ? check() : next.receive(message)),
           onDown: () => store.setState({ link: 'offline' }),
