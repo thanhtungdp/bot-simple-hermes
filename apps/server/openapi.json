@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.42.0"
+    "version": "0.43.0"
   },
   "security": [
     {
@@ -400,7 +400,8 @@
                           "data.read",
                           "data.write",
                           "data.build",
-                          "data.export"
+                          "data.export",
+                          "chart.edit"
                         ]
                       }
                     }
@@ -2144,7 +2145,8 @@
                                 "agents.manage",
                                 "users.manage",
                                 "data.build",
-                                "data.export"
+                                "data.export",
+                                "chart.edit"
                               ]
                             }
                           },
@@ -2270,7 +2272,8 @@
                         "agents.manage",
                         "users.manage",
                         "data.build",
-                        "data.export"
+                        "data.export",
+                        "chart.edit"
                       ]
                     }
                   },
@@ -2413,7 +2416,8 @@
                         "agents.manage",
                         "users.manage",
                         "data.build",
-                        "data.export"
+                        "data.export",
+                        "chart.edit"
                       ]
                     }
                   },
@@ -3184,7 +3188,8 @@
                           "data.read",
                           "data.write",
                           "data.build",
-                          "data.export"
+                          "data.export",
+                          "chart.edit"
                         ]
                       }
                     },
@@ -46886,7 +46891,8 @@
                         "data.read",
                         "data.write",
                         "data.build",
-                        "data.export"
+                        "data.export",
+                        "chart.edit"
                       ]
                     }
                   },
@@ -46946,7 +46952,8 @@
                               "data.read",
                               "data.write",
                               "data.build",
-                              "data.export"
+                              "data.export",
+                              "chart.edit"
                             ]
                           }
                         },
@@ -47110,7 +47117,8 @@
                                 "data.read",
                                 "data.write",
                                 "data.build",
-                                "data.export"
+                                "data.export",
+                                "chart.edit"
                               ]
                             }
                           },
@@ -47360,6 +47368,7 @@
                         "records.changed",
                         "automation.triggered",
                         "table.changed",
+                        "chart.changed",
                         "webhook.test"
                       ]
                     }
@@ -47415,6 +47424,7 @@
                               "records.changed",
                               "automation.triggered",
                               "table.changed",
+                              "chart.changed",
                               "webhook.test"
                             ]
                           }
@@ -47550,6 +47560,7 @@
                                 "records.changed",
                                 "automation.triggered",
                                 "table.changed",
+                                "chart.changed",
                                 "webhook.test"
                               ]
                             }
@@ -47699,6 +47710,7 @@
                         "records.changed",
                         "automation.triggered",
                         "table.changed",
+                        "chart.changed",
                         "webhook.test"
                       ]
                     }
@@ -47750,6 +47762,7 @@
                           "records.changed",
                           "automation.triggered",
                           "table.changed",
+                          "chart.changed",
                           "webhook.test"
                         ]
                       }
@@ -49598,6 +49611,950 @@
                     "providers"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chart": {
+      "get": {
+        "operationId": "chart.get",
+        "summary": "Đọc sơ đồ tổ chức: ai phụ trách việc gì. Bản nháp chỉ có khi được sửa sơ đồ",
+        "tags": [
+          "chart"
+        ],
+        "x-permission": null,
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "live": {
+                      "type": "object",
+                      "properties": {
+                        "departments": {
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "color": {
+                                "type": "string",
+                                "enum": [
+                                  "slate",
+                                  "blue",
+                                  "green",
+                                  "orange",
+                                  "purple",
+                                  "teal",
+                                  "pink",
+                                  "red"
+                                ]
+                              },
+                              "top": {
+                                "type": "boolean",
+                                "description": "Ban điều hành. Trưởng các bộ phận khác báo cáo cho người đứng đầu ở đây"
+                              },
+                              "x": {
+                                "type": "integer",
+                                "minimum": -100000,
+                                "maximum": 100000
+                              },
+                              "y": {
+                                "type": "integer",
+                                "minimum": -100000,
+                                "maximum": 100000
+                              },
+                              "teams": {
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 60
+                                    },
+                                    "x": {
+                                      "type": "integer",
+                                      "minimum": -100000,
+                                      "maximum": 100000
+                                    },
+                                    "y": {
+                                      "type": "integer",
+                                      "minimum": -100000,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "x",
+                                    "y"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "color",
+                              "top",
+                              "x",
+                              "y",
+                              "teams"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "seats": {
+                          "maxItems": 600,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "departmentId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Trống là ghế chưa thuộc bộ phận nào"
+                              },
+                              "teamId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "goal": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "duties": {
+                                "maxItems": 5,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                }
+                              },
+                              "holderId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Người hoặc bot đang ngồi. Trống là ghế trống"
+                              },
+                              "lead": {
+                                "type": "boolean",
+                                "description": "Đứng đầu bộ phận hoặc tổ. Các ghế còn lại báo cáo cho ghế này"
+                              },
+                              "x": {
+                                "type": "integer",
+                                "minimum": -100000,
+                                "maximum": 100000
+                              },
+                              "y": {
+                                "type": "integer",
+                                "minimum": -100000,
+                                "maximum": 100000
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "departmentId",
+                              "teamId",
+                              "title",
+                              "goal",
+                              "duties",
+                              "holderId",
+                              "lead",
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "departments",
+                        "seats"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "draft": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "departments": {
+                              "maxItems": 60,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 60
+                                  },
+                                  "color": {
+                                    "type": "string",
+                                    "enum": [
+                                      "slate",
+                                      "blue",
+                                      "green",
+                                      "orange",
+                                      "purple",
+                                      "teal",
+                                      "pink",
+                                      "red"
+                                    ]
+                                  },
+                                  "top": {
+                                    "type": "boolean",
+                                    "description": "Ban điều hành. Trưởng các bộ phận khác báo cáo cho người đứng đầu ở đây"
+                                  },
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100000,
+                                    "maximum": 100000
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100000,
+                                    "maximum": 100000
+                                  },
+                                  "teams": {
+                                    "maxItems": 20,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 60
+                                        },
+                                        "x": {
+                                          "type": "integer",
+                                          "minimum": -100000,
+                                          "maximum": 100000
+                                        },
+                                        "y": {
+                                          "type": "integer",
+                                          "minimum": -100000,
+                                          "maximum": 100000
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name",
+                                        "x",
+                                        "y"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "color",
+                                  "top",
+                                  "x",
+                                  "y",
+                                  "teams"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "seats": {
+                              "maxItems": 600,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "departmentId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Trống là ghế chưa thuộc bộ phận nào"
+                                  },
+                                  "teamId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 60
+                                  },
+                                  "goal": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "duties": {
+                                    "maxItems": 5,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 120
+                                    }
+                                  },
+                                  "holderId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Người hoặc bot đang ngồi. Trống là ghế trống"
+                                  },
+                                  "lead": {
+                                    "type": "boolean",
+                                    "description": "Đứng đầu bộ phận hoặc tổ. Các ghế còn lại báo cáo cho ghế này"
+                                  },
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100000,
+                                    "maximum": 100000
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100000,
+                                    "maximum": 100000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "departmentId",
+                                  "teamId",
+                                  "title",
+                                  "goal",
+                                  "duties",
+                                  "holderId",
+                                  "lead",
+                                  "x",
+                                  "y"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "departments",
+                            "seats"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "holders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "person",
+                              "bot"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Tên của những người và bot có trong sơ đồ"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "publishedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "live",
+                    "draft",
+                    "holders",
+                    "version",
+                    "publishedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "chart.save",
+        "summary": "Lưu cả bản nháp sơ đồ tổ chức. Người khác chưa thấy cho tới khi công bố",
+        "tags": [
+          "chart"
+        ],
+        "x-permission": "chart.edit",
+        "x-emits": [
+          "chart.changed"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "draft": {
+                    "type": "object",
+                    "properties": {
+                      "departments": {
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "slate",
+                                "blue",
+                                "green",
+                                "orange",
+                                "purple",
+                                "teal",
+                                "pink",
+                                "red"
+                              ]
+                            },
+                            "top": {
+                              "type": "boolean",
+                              "description": "Ban điều hành. Trưởng các bộ phận khác báo cáo cho người đứng đầu ở đây"
+                            },
+                            "x": {
+                              "type": "integer",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            },
+                            "y": {
+                              "type": "integer",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            },
+                            "teams": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 60
+                                  },
+                                  "x": {
+                                    "type": "integer",
+                                    "minimum": -100000,
+                                    "maximum": 100000
+                                  },
+                                  "y": {
+                                    "type": "integer",
+                                    "minimum": -100000,
+                                    "maximum": 100000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "x",
+                                  "y"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "color",
+                            "top",
+                            "x",
+                            "y",
+                            "teams"
+                          ]
+                        }
+                      },
+                      "seats": {
+                        "maxItems": 600,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "departmentId": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Trống là ghế chưa thuộc bộ phận nào"
+                            },
+                            "teamId": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "goal": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "duties": {
+                              "maxItems": 5,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120
+                              }
+                            },
+                            "holderId": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Người hoặc bot đang ngồi. Trống là ghế trống"
+                            },
+                            "lead": {
+                              "type": "boolean",
+                              "description": "Đứng đầu bộ phận hoặc tổ. Các ghế còn lại báo cáo cho ghế này"
+                            },
+                            "x": {
+                              "type": "integer",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            },
+                            "y": {
+                              "type": "integer",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "departmentId",
+                            "teamId",
+                            "title",
+                            "goal",
+                            "duties",
+                            "holderId",
+                            "lead",
+                            "x",
+                            "y"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "departments",
+                      "seats"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Số phiên bản đọc được từ chart.get"
+                  }
+                },
+                "required": [
+                  "draft",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chart/publish": {
+      "post": {
+        "operationId": "chart.publish",
+        "summary": "Công bố bản nháp sơ đồ tổ chức cho cả công ty",
+        "tags": [
+          "chart"
+        ],
+        "x-permission": "chart.edit",
+        "x-emits": [
+          "chart.changed"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Gửi lại cùng mã thì nhận lại đúng kết quả cũ, không thực hiện hai lần.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "publishedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Gọi quá nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -54018,6 +54975,82 @@
                       "baseId",
                       "tableId",
                       "action"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "withheld": {
+                    "description": "Có mặt khi phần chữ đã bị bỏ trống vì đến từ nơi có dữ liệu gắn nhãn nhạy cảm",
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "timestamp",
+                  "data"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã nhận. Mọi mã 2xx đều được chấp nhận."
+          }
+        }
+      }
+    },
+    "chart.changed": {
+      "post": {
+        "summary": "Sự kiện chart.changed",
+        "description": "Ký theo chuẩn Standard Webhooks.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "chart.changed"
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "saved",
+                          "published"
+                        ]
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "departments": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "seats": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "version",
+                      "departments",
+                      "seats"
                     ],
                     "additionalProperties": false
                   },

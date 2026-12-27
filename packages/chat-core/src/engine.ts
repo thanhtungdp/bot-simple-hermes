@@ -326,7 +326,7 @@ export class ChatEngine {
   }
 
   receive = (event: LiveMessage) => {
-    if (['records', 'tables', 'resync'].includes(event.type)) {
+    if (['records', 'tables', 'chart', 'resync'].includes(event.type)) {
       for (const listener of this.dataListeners) listener(event)
     }
     if (event.type === 'resync') void this.sync()

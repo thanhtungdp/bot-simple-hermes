@@ -18,6 +18,7 @@ import { Shell } from './shell'
 import { isDark } from './use-dark'
 
 const WelcomePage = lazy(() => import('../features/setup/welcome-page'))
+const ChartPage = lazy(() => import('../features/chart/chart-page'))
 const DataPage = lazy(() => import('../features/data/data-page'))
 const FormPage = lazy(() => import('../features/form/form-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
@@ -73,6 +74,7 @@ export function App() {
                       <Route path="/data/:tableId?" element={<DataPage />} />
                       <Route path="/data/b/:baseId" element={<DataPage />} />
                       <Route path="/data/:tableId/r/:recordId" element={<DataPage />} />
+                      <Route path="/chart" element={<ChartPage />} />
                       <Route path="/files" element={<FilesPage />} />
                       <Route path="/approvals" element={<ApprovalsPage />} />
                       <Route path="/settings/:tab?" element={<SettingsPage />} />

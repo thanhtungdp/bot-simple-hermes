@@ -33,6 +33,8 @@ export type LiveMessage =
   | { type: 'records'; tableId: string; ids: string[] | null }
   /** Bộ dữ liệu, bảng, cột, cách xem hoặc quyền vừa đổi. */
   | { type: 'tables' }
+  /** Sơ đồ tổ chức vừa đổi. `published` là bản cả công ty đang thấy cũng đổi. */
+  | { type: 'chart'; version: number; published: boolean }
   /** Vai trò hoặc quyền của chính người này vừa đổi. */
   | { type: 'me' }
   /** Nhịp đều đặn để app biết kết nối còn sống. */

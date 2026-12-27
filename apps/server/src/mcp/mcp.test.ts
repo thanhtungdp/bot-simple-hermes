@@ -55,6 +55,7 @@ describe('MCP', () => {
       'board_list',
       'files_get',
       'agents_list',
+      'chart_get',
     ])
     const denied = await reader.callTool({
       name: 'chat_send_message',

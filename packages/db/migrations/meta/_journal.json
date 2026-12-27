@@ -281,6 +281,13 @@
       "when": 1798304992532,
       "tag": "0039_fancy_sister_grimm",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798347764899,
+      "tag": "0040_magical_george_stacy",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,7 @@ const PERMISSIONS: PermissionGroup['permissions'] = [
   'channels.create',
   'data.build',
   'data.export',
+  'chart.edit',
   'agents.use',
   'approvals.decide',
   'agents.manage',

@@ -62,6 +62,12 @@ export const EVENT_SCHEMAS = {
     tableId: Id.nullable(),
     action: z.enum(['created', 'updated', 'deleted', 'restored']),
   }),
+  'chart.changed': z.object({
+    action: z.enum(['saved', 'published']),
+    version: z.number().int(),
+    departments: z.number().int(),
+    seats: z.number().int(),
+  }),
   'webhook.test': z.object({ webhookId: Id }),
 } as const
 

@@ -1,6 +1,7 @@
 import { accounts } from './vi/accounts'
 import { admin } from './vi/admin'
 import { automation } from './vi/automation'
+import { chart } from './vi/chart'
 import { chat } from './vi/chat'
 import { connect } from './vi/connect'
 import { dashboard } from './vi/dashboard'
@@ -15,6 +16,7 @@ import { usage } from './vi/usage'
 /** Tiếng Việt là bản gốc. Các ngôn ngữ khác phải có đủ đúng những khóa này. */
 export const vi = {
   ...chat,
+  ...chart,
   ...admin,
   ...setup,
   ...accounts,

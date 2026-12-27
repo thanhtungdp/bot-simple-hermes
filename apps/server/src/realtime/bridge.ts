@@ -48,6 +48,7 @@ export function startBridge(services: Services, hub: Hub, log: Logger) {
     }
     if (notice.type === 'conversations') hub.publish(notice.userIds, { type: 'conversations' })
     if (notice.type === 'tables') hub.broadcast({ type: 'tables' })
+    if (notice.type === 'chart') hub.broadcast(notice)
     if (notice.type === 'records') {
       const { baseId, tableId, ids } = notice
       // Báo cho cả người không thấy dòng đó, vì dòng vừa rời khỏi phần của họ thì màn hình phải bỏ

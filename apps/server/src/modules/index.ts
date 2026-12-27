@@ -6,6 +6,7 @@ import { authOperations } from './auth'
 import { automationOperations } from './automations'
 import { boardOperations } from './board'
 import { botApiOperations } from './bot-api'
+import { chartOperations } from './chart'
 import { chatOperations } from './chat'
 import { commentOperations } from './comments'
 import { dashboardOperations } from './dashboards'
@@ -45,6 +46,7 @@ export const operations: readonly AnyOperation[] = [
   ...inboundHookOperations,
   ...notificationOperations,
   ...organizationOperations,
+  ...chartOperations,
   ...mailOperations,
   ...screenOperations,
   ...systemOperations,
