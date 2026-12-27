@@ -27,6 +27,7 @@ function useNavItems(): NavItem[] {
   return [
     { to: '/', icon: 'chat', label: 'nav.chat' },
     ...(readsData ? [{ to: '/data', icon: 'table' as const, label: 'nav.data' as const }] : []),
+    { to: '/chart', icon: 'orgChart', label: 'nav.chart' },
     { to: '/files', icon: 'folder', label: 'nav.files' },
     ...(decides
       ? [{ to: '/approvals', icon: 'shield' as const, label: 'nav.approvals' as const, count }]

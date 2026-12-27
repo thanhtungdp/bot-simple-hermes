@@ -10,6 +10,7 @@ import { APPEARANCES, api, appearance, setAppearance } from '@simple/chat-core'
 import type { Me } from '@simple/contracts'
 import { LOCALES } from '@simple/i18n'
 import Constants from 'expo-constants'
+import { openBrowserAsync } from 'expo-web-browser'
 import { Text, View } from 'react-native'
 import { useStore } from 'zustand'
 import { useAct } from '../../lib/act'
@@ -104,6 +105,14 @@ export function SettingsScreen() {
           </View>
         </View>
       </Card>
+      {/* Nền kéo thả chỉ chạy trên web, nên mở bằng trình duyệt ngay trong app. */}
+      <Button
+        variant="secondary"
+        icon="orgChart"
+        onPress={() => void act(() => openBrowserAsync(`${origin}/chart`))}
+      >
+        {t('chart.open')}
+      </Button>
       <PushCard />
       <Card title={t('appearance.title')}>
         <Choices

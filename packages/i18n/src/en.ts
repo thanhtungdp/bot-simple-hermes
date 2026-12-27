@@ -1,6 +1,7 @@
 import { accounts } from './en/accounts'
 import { admin } from './en/admin'
 import { automation } from './en/automation'
+import { chart } from './en/chart'
 import { chat } from './en/chat'
 import { connect } from './en/connect'
 import { dashboard } from './en/dashboard'
@@ -15,6 +16,7 @@ import type { MessageKey } from './vi'
 
 export const en: Record<MessageKey, string> = {
   ...chat,
+  ...chart,
   ...admin,
   ...setup,
   ...accounts,

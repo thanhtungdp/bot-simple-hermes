@@ -20,6 +20,7 @@ export type LiveNotice =
   | { type: 'conversations'; userIds: string[] }
   | { type: 'records'; baseId: string; tableId: string; ids: string[] | null }
   | { type: 'tables' }
+  | { type: 'chart'; version: number; published: boolean }
   /** Quyền hoặc trạng thái tài khoản vừa đổi, các màn hình đang mở phải kiểm tra lại. */
   | { type: 'access'; userId: string }
 

@@ -20,6 +20,7 @@ const COMMON = [
   'data.write',
   'data.build',
   'data.export',
+  'chart.edit',
 ] as const
 /** Quyền quản trị, chỉ dùng được qua REST API. */
 const ADMIN = [

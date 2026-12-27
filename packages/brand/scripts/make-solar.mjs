@@ -34,6 +34,9 @@ const NAMES = {
   zoomOut: 'magnifier-zoom-out',
   zoomIn: 'magnifier-zoom-in',
   expand: 'maximize',
+  orgChart: 'structure',
+  tidy: 'widget-2',
+  minus: 'minus',
   building: 'buildings',
   server: 'server',
   user: 'user-rounded',
@@ -134,7 +137,7 @@ const SLASHED = ['bellOff']
 /** Luôn tô kín: nút điều khiển và dấu ba chấm, vẽ nét thì khó nhận ra lúc nhỏ. */
 const ALWAYS_SOLID = ['stop', 'play', 'pause', 'more', 'hangUp']
 /** Có thêm bản tô kín cho mục đang mở. */
-const WHEN_ACTIVE = ['chat', 'table', 'folder', 'shield', 'settings']
+const WHEN_ACTIVE = ['chat', 'table', 'folder', 'shield', 'settings', 'orgChart']
 /** Thanh tab của iPhone là thanh gốc, chỉ nhận ảnh. */
 const IPHONE_TABS = ['chat', 'table', 'folder', 'settings']
 

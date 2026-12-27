@@ -1,6 +1,6 @@
 {
   "name": "@simple/web",
-  "version": "0.42.0",
+  "version": "0.43.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,6 +21,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "^6.4.0",
+    "@xyflow/react": "^12.12.1",
     "pdfjs-dist": "^6.5.438",
     "react": "catalog:",
     "react-dom": "catalog:",
