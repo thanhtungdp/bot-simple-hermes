@@ -8,6 +8,8 @@ import {
   RecordSummaryQuery,
   RelatedGroup,
   TableRecord,
+  WholePage,
+  WholeQuery,
 } from '@simple/contracts'
 import { dataChanges } from '@simple/db'
 import { and, desc, eq, lt } from 'drizzle-orm'
@@ -19,6 +21,7 @@ import { seenChanges } from '../history'
 import { findPage, findRows, isVisible, readRecord } from '../records.repo'
 import { findRelated } from '../related'
 import { summarize } from '../summary'
+import { readWhole } from '../whole'
 
 // Đọc dòng dùng POST vì bộ lọc dài, không đặt vừa trên đường dẫn.
 
@@ -44,6 +47,17 @@ export const summarizeRecords = defineOperation({
   http: { method: 'POST', path: '/v1/tables/:tableId/summary' },
   mcp: { expose: true },
   handler: ({ tx, principal }, input) => summarize(tx, principal, input),
+})
+
+export const wholeTable = defineOperation({
+  name: 'records.whole',
+  summary: 'Tải trọn một bảng nhỏ để giữ trên máy, các lần sau chỉ lấy phần đã đổi',
+  kind: 'query',
+  input: WholeQuery,
+  output: WholePage,
+  permission: 'data.read',
+  http: { method: 'POST', path: '/v1/tables/:tableId/whole' },
+  handler: ({ tx, principal }, input) => readWhole(tx, principal, input),
 })
 
 const One = z.object({ tableId: Id, id: Id })

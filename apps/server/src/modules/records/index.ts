@@ -4,6 +4,7 @@ import {
   recordHistory,
   relatedRecords,
   summarizeRecords,
+  wholeTable,
 } from './operations/read'
 import {
   createRecordsOp,
@@ -22,6 +23,7 @@ export const recordOperations = [
   queryRecords,
   summarizeRecords,
   getRecord,
+  wholeTable,
   relatedRecords,
   recordHistory,
   createRecordsOp,

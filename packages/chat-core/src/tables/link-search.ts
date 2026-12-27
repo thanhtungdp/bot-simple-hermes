@@ -3,6 +3,7 @@ import { MAX_LINKS } from '@simple/contracts/table-values'
 import { createStore } from 'zustand/vanilla'
 import { type DataApi, dataApi } from './api'
 import type { DataStore } from './data-store'
+import { localToday } from './values'
 
 /** Trang đầu nhỏ để hiện ngay, các trang sau lớn hơn để cuộn không phải chờ. */
 const FIRST = 60
@@ -47,6 +48,7 @@ export class LinkSearch {
   private turn = 0
   private loading = false
   private timer: ReturnType<typeof setTimeout> | undefined
+  private unuse: (() => void) | undefined
 
   constructor(
     private readonly tableId: string,
@@ -56,10 +58,13 @@ export class LinkSearch {
   ) {}
 
   open() {
+    this.unuse ??= this.data.wholes.of(this.tableId)?.use(() => {})
     this.search('')
   }
 
   close() {
+    this.unuse?.()
+    this.unuse = undefined
     this.turn += 1
     clearTimeout(this.timer)
   }
@@ -101,18 +106,32 @@ export class LinkSearch {
   private async page(limit: number, cursor?: string): Promise<Known> {
     const primary = await this.primary()
     if (!primary) return { items: [], next: null }
-    const { items, nextCursor } = await this.api.query({
-      tableId: this.tableId,
-      search: this.text || undefined,
-      limit,
-      cursor,
-      fields: [primary],
-      format: 'ids',
-    })
+    const { items, nextCursor } =
+      this.nearby(limit, cursor) ??
+      (await this.api.query({
+        tableId: this.tableId,
+        search: this.text || undefined,
+        limit,
+        cursor,
+        fields: [primary],
+        format: 'ids',
+      }))
     return {
       items: items.map(({ id, fields }) => ({ id, title: String(fields[primary] ?? '') })),
       next: nextCursor,
     }
+  }
+
+  /** Bảng kia đang được giữ trọn trên máy thì khỏi hỏi. Con trỏ viết cùng dạng với máy chủ. */
+  private nearby(limit: number, cursor?: string) {
+    if (cursor && !cursor.startsWith('s')) return undefined
+    const question = { search: this.text || undefined, today: localToday() }
+    const found = this.data.wholes.of(this.tableId)?.ask(question)
+    if (!found) return undefined
+    const after = Number(cursor?.slice(1) ?? 0)
+    const left = after ? found.filter(({ seq }) => seq > after) : found
+    const items = left.slice(0, limit)
+    return { items, nextCursor: left.length > limit ? `s${items.at(-1)?.seq}` : null }
   }
 
   private async load() {

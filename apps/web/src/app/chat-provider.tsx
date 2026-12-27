@@ -32,7 +32,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       const store = createChatStore()
       const next = new ChatEngine(api, db, store, userId, expire)
       // Bảng dữ liệu xem lần trước cũng nằm trên máy, để tải lại trang là thấy ngay.
-      await Promise.all([dataStoreOf(next).hydrate(version), next.hydrate()])
+      const data = dataStoreOf(next)
+      // Trình duyệt dùng cùng bộ quy tắc xếp chữ tiếng Việt với PostgreSQL.
+      data.wholes.enable({ most: 10_000, viewer: userId, compare: new Intl.Collator('vi').compare })
+      await Promise.all([data.hydrate(version), next.hydrate()])
       if (disposed) return db.close()
       const connection = connect(openSocket, {
         onOpen: () => {

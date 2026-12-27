@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  bigint,
   boolean,
   index,
   integer,
@@ -292,7 +293,14 @@ export const dataChanges = pgTable(
     changes: jsonb('changes')
       .$type<{ id?: string; field: string; from: string; to: string }[]>()
       .notNull(),
+    /** Các dòng mà lần sửa này gỡ khỏi ô liên kết. Mối nối đã mất nên phải ghi lại ở đây. */
+    unlinked: uuid('unlinked').array(),
+    /** Số của giao dịch đã ghi, để máy người dùng hỏi "từ lần trước tới giờ đổi những gì". */
+    tx: bigint('tx', { mode: 'bigint' }),
     createdAt: createdAt(),
   },
-  (t) => [index('data_changes_record_idx').on(t.recordId, t.id)],
+  (t) => [
+    index('data_changes_record_idx').on(t.recordId, t.id),
+    index('data_changes_tx_idx').on(t.tableId, t.tx).where(sql`${t.tx} is not null`),
+  ],
 )
