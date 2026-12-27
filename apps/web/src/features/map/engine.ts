@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import type { useLocale } from '../../app/locale'
 import { MAX_ZOOM } from './clusters'
 import { workerUrl } from './map-worker'
+import { namedIslands, SEA_NAMES } from './sea-names'
 
 maplibre.setWorkerUrl(workerUrl)
 
@@ -22,25 +23,29 @@ const inLanguage =
   (
     _old: maplibre.StyleSpecification | undefined,
     style: maplibre.StyleSpecification,
-  ): maplibre.StyleSpecification => ({
-    ...style,
-    layers: style.layers.map((layer) => {
+  ): maplibre.StyleSpecification => {
+    const name: maplibre.ExpressionSpecification = [
+      'coalesce',
+      ['get', `name:${locale}`],
+      ['get', 'name:latin'],
+      ['get', 'name'],
+    ]
+    const text: maplibre.ExpressionSpecification =
+      locale === 'vi' ? ['case', ['within', SEA_NAMES.area], '', name] : name
+    const layers = style.layers.map((layer) => {
       if (layer.type !== 'symbol') return layer
       const field = layer.layout?.['text-field']
       if (!field || !JSON.stringify(field).includes('name')) return layer
-      const text: maplibre.ExpressionSpecification = [
-        'coalesce',
-        ['get', `name:${locale}`],
-        ['get', 'name:latin'],
-        ['get', 'name'],
-      ]
       return { ...layer, layout: { ...layer.layout, 'text-field': text } }
-    }),
-  })
+    })
+    return locale === 'vi' ? namedIslands({ ...style, layers }) : { ...style, layers }
+  }
 
 export function paintMap(map: maplibre.Map, dark: boolean, locale: string) {
   map.setStyle(dark ? STYLES.dark : STYLES.light, { transformStyle: inLanguage(locale) })
 }
+
+const NARROW = 600
 
 /** Máy không vẽ được đồ họa thì hàm này ném lỗi. */
 export function createMap(
@@ -53,7 +58,7 @@ export function createMap(
     center: [start.lng, start.lat],
     zoom: start.zoom,
     maxZoom: MAX_ZOOM,
-    attributionControl: { compact: true },
+    attributionControl: false,
     // Bản đồ để xem vị trí, xoay và nghiêng chỉ làm người dùng lạc hướng.
     dragRotate: false,
     pitchWithRotate: false,
@@ -67,6 +72,11 @@ export function createMap(
       'AttributionControl.ToggleAttribution': t('map.source'),
     },
   })
+  // Màn hẹp thì phần dưới dành cho chú thích màu và tấm thông tin.
+  map.addControl(
+    new maplibre.AttributionControl({ compact: true }),
+    container.clientWidth < NARROW ? 'top-left' : 'bottom-right',
+  )
   map.touchZoomRotate.disableRotation()
   map.keyboard.disableRotation()
   return map

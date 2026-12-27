@@ -264,6 +264,7 @@ div.maplibregl-map {
   font: inherit;
 }
 div.maplibregl-ctrl-attrib.maplibregl-compact {
+  font-size: 11px;
   background: var(--s-surface);
   color: var(--s-muted);
 }
