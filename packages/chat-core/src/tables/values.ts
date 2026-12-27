@@ -5,7 +5,9 @@ import {
   type FileInfo,
   foldText,
   formatDate,
+  formatMoney,
   formatNumber,
+  guessCurrency,
   kindOf,
   type LinkedRecord,
   parseCheck,
@@ -79,12 +81,13 @@ export function cellText(
 
 /** Chữ trong ô nhập lúc chưa bấm vào: số có dấu phân cách, ngày theo kiểu ngày/tháng/năm. */
 export function editText(
-  field: Pick<Field, 'type'>,
+  field: Pick<Field, 'type'> & Partial<Pick<Field, 'currency'>>,
   value: CellValue | undefined,
   locale: 'vi' | 'en',
 ) {
   if (value === null || value === undefined) return ''
-  if (field.type === 'number' || field.type === 'money') return formatNumber(Number(value), locale)
+  if (field.type === 'money') return formatMoney(Number(value), field.currency, locale)
+  if (field.type === 'number') return formatNumber(Number(value), locale)
   return field.type === 'date' ? formatDate(String(value)) : String(value)
 }
 
@@ -210,7 +213,7 @@ export function guessType(
   if (every((value) => /^(\+84|0)[\d .-]{8,14}$/.test(value))) return 'phone'
   if (every((value) => parseDate(value) !== null)) return 'date'
   if (every((value) => parseNumber(value) !== null && !/^0\d/.test(value))) {
-    return filled.some((value) => /₫|đ|vnd/i.test(value)) ? 'money' : 'number'
+    return filled.some((value) => guessCurrency([value])) ? 'money' : 'number'
   }
   return 'text'
 }
@@ -227,8 +230,11 @@ export function readPasted(text: string, unnamed: string) {
     return name
   })
   const fields = names.map((name, index) => {
-    const type = guessType(rows.map((row) => row[index] ?? ''))
-    return { name, type: index === 0 && type === 'money' ? ('number' as const) : type }
+    const values = rows.map((row) => row[index] ?? '')
+    const type = guessType(values)
+    if (type !== 'money') return { name, type }
+    const currency = guessCurrency(values)
+    return index === 0 ? { name, type: 'number' as const } : { name, type, currency }
   })
   const records = rows.map((row) =>
     Object.fromEntries(names.map((name, index) => [name, row[index]?.trim() || null])),

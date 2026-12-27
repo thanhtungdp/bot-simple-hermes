@@ -94,6 +94,8 @@ export const data = {
   'data.changeAnyway': 'Vẫn đổi',
   'data.linkTo': 'Liên kết tới bảng',
   'data.linkSingle': 'Chỉ chọn một',
+  'data.currency': 'Đơn vị tiền tệ',
+  'data.currencyAuto': 'Theo các cột đang dùng',
   'data.due': 'Báo quá hạn',
   'data.dueHint': 'Ngày đã qua mà việc chưa xong thì hiện màu đỏ.',
   'data.choices': 'Các lựa chọn',

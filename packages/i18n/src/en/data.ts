@@ -95,6 +95,8 @@ export const data: Record<keyof typeof vi, string> = {
   'data.changeAnyway': 'Change anyway',
   'data.linkTo': 'Link to table',
   'data.linkSingle': 'Only one record',
+  'data.currency': 'Currency',
+  'data.currencyAuto': 'Same as the columns used',
   'data.due': 'Flag when overdue',
   'data.dueHint': 'Past dates turn red until the work is done.',
   'data.choices': 'Choices',

@@ -1,10 +1,11 @@
 import { TYPE_ICONS } from '@simple/chat-core'
-import type { Table } from '@simple/contracts'
+import type { Currency, Table } from '@simple/contracts'
 import { MAX_FORMULA } from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
 import { Icon, TextArea } from '@simple/ui-web'
 import { useLayoutEffect, useRef } from 'react'
 import { useLocale } from '../../../app/locale'
+import { CurrencyPick } from './currency-pick'
 import { FormulaResult, useChecked, useFormulaColumns } from './formula-result'
 import { insertAt, recipesFor, refOf } from './formula-text'
 
@@ -18,6 +19,9 @@ export function FormulaEditor(props: {
   fieldId: string | undefined
   value: string
   onChange: (value: string) => void
+  /** Đơn vị khi kết quả là tiền. */
+  currency: Currency | null
+  onCurrency: (value: Currency | null) => void
 }) {
   const { t } = useLocale()
   const { table, fieldId, value, onChange } = props
@@ -26,6 +30,8 @@ export function FormulaEditor(props: {
   const columns = useFormulaColumns(table.id, fieldId) ?? []
   const text = value.trim()
   const checked = useChecked(table.id, fieldId, text)
+  const own = props.currency === checked?.currency ? null : props.currency
+  const inferred = checked?.currency ? ` (${checked.currency})` : ''
 
   // Đặt lại con trỏ ngay khi ô nhập nhận chữ mới, để gõ tiếp liền tay không bị lệch.
   useLayoutEffect(() => {
@@ -55,7 +61,16 @@ export function FormulaEditor(props: {
         maxLength={MAX_FORMULA}
         boxRef={box}
       />
-      {text && checked && <FormulaResult checked={checked} />}
+      {text && checked && (
+        <FormulaResult checked={{ ...checked, currency: own ?? checked.currency }} />
+      )}
+      {text && checked?.result === 'money' && (
+        <CurrencyPick
+          auto={`${t('data.currencyAuto')}${inferred}`}
+          value={own}
+          onChange={props.onCurrency}
+        />
+      )}
       {!text && recipes.length > 0 && (
         <section>
           <h3 className="mb-2 text-sm font-semibold">{t('data.formulaRecipes')}</h3>

@@ -1,6 +1,6 @@
-import type { RowsQuery, TableRows } from '@simple/chat-core'
+import { amountText, type RowsQuery, type TableRows } from '@simple/chat-core'
 import type { Condition, TableRecord } from '@simple/contracts'
-import { formatNumber } from '@simple/contracts/table-values'
+import { DEFAULT_CURRENCY, formatNumber } from '@simple/contracts/table-values'
 import { cx, IconButton } from '@simple/ui-web'
 import { type DragEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { VList, type VListHandle } from 'virtua'
@@ -10,13 +10,6 @@ import { useRows } from '../use-rows'
 import { RecordCard } from './record-card'
 import { useGrowing } from './use-growing'
 import { cardFields, isRecordDrag, readDrop, startDrag, type ViewProps } from './view-props'
-
-/** Tổng tiền chỉ để ước lượng nhanh: 60 triệu, 7,5 tỷ. */
-const COMPACT = {
-  notation: 'compact',
-  compactDisplay: 'long',
-  maximumFractionDigits: 1,
-} as const
 
 export interface LaneInfo {
   /** Mã lựa chọn hoặc mã người. Trống là các dòng chưa chọn. */
@@ -69,6 +62,7 @@ function Cards(props: LaneProps) {
 
   const [money] = query.measures
   const sum = money ? sums[money] : null
+  const { currency = DEFAULT_CURRENCY } = table.fields.find(({ id }) => id === money) ?? {}
   const fields = useMemo(() => cardFields(table, config, by), [table, config, by])
   return (
     <>
@@ -79,7 +73,7 @@ function Cards(props: LaneProps) {
         </span>
         {Boolean(sum) && (
           <span className="truncate text-[13px] text-muted tabular-nums">
-            {Number(sum).toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US', COMPACT)} đ
+            {amountText(Number(sum), currency ?? null, locale, true)}
           </span>
         )}
         {editable && (

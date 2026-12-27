@@ -3,6 +3,7 @@ import {
   type Field,
   foldText,
   formatDate,
+  formatMoney,
   formatNumber,
   kindOf,
   MAX_CELL_LENGTH,
@@ -64,14 +65,15 @@ export const choiceOf = (field: Pick<Field, 'choices'>, text: string) =>
 
 /** Giá trị đang lưu, viết ra như người đọc nhìn thấy. */
 export function displayValue(
-  field: Pick<Field, 'type' | 'choices' | 'formula'>,
+  field: Pick<Field, 'type' | 'choices' | 'formula' | 'currency'>,
   value: StoredValue | undefined,
   directory: Directory,
 ): string {
   if (value === null || value === undefined || value === '') return ''
   switch (kindOf(field)) {
-    case 'number':
     case 'money':
+      return formatMoney(Number(value), field.currency)
+    case 'number':
       return formatNumber(Number(value))
     case 'date':
       return formatDate(String(value))

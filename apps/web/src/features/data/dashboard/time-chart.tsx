@@ -1,4 +1,4 @@
-import { amountText, bucketText, shortNumber, ticksOf } from '@simple/chat-core'
+import { amountText, bucketText, currencyIn, shortNumber, ticksOf } from '@simple/chat-core'
 import type { WidgetData } from '@simple/contracts'
 import { type KeyboardEvent, type PointerEvent, useState } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -63,7 +63,8 @@ export function TimeChart({ data, name }: { data: WidgetData; name: string }) {
     setActive(Math.min(points.length - 1, Math.max(0, next)))
   }
   const point = active === undefined ? undefined : points[active]
-  const text = (value: number | null) => (value === null ? '–' : amountText(value, money, locale))
+  const text = (value: number | null) =>
+    value === null ? '–' : amountText(value, currencyIn(data), locale)
   return (
     <div ref={ref} className="relative min-h-52 flex-1">
       {width > 0 && (

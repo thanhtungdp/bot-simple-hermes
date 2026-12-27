@@ -7,6 +7,7 @@ import type {
   BaseSharing,
   CellInput,
   Conversation,
+  Currency,
   Field,
   FieldType,
   FileInfo,
@@ -59,6 +60,7 @@ export interface FieldChange {
   choices?: NewChoice[]
   due?: boolean
   auto?: AutoNumber
+  currency?: Currency | null
   formula?: string
   position?: number
   acceptLoss?: boolean

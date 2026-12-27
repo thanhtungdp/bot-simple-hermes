@@ -1,4 +1,4 @@
-import { type CellValue, foldText, kindOf, type TableRecord } from '@simple/contracts'
+import { type CellValue, foldText, formatMoney, kindOf, type TableRecord } from '@simple/contracts'
 import type { StoredField } from '../tables'
 
 const MAX_CELL = 500
@@ -13,7 +13,9 @@ function cellText(field: StoredField, value: CellValue | undefined): string {
   if (value === undefined || value === null) return '…'
   if (typeof value === 'boolean') return value ? '✓' : '✗'
   if (typeof value === 'number') {
-    return `${value.toLocaleString('vi-VN')}${kindOf(field) === 'money' ? ' đ' : ''}`
+    return kindOf(field) === 'money'
+      ? formatMoney(value, field.currency)
+      : value.toLocaleString('vi-VN')
   }
   const text = Array.isArray(value)
     ? value.map((item) => ('title' in item ? item.title : item.name) ?? '…').join(', ')

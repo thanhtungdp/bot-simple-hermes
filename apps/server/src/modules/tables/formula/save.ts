@@ -1,4 +1,4 @@
-import type { FormulaResult } from '@simple/contracts'
+import type { Currency, FormulaResult } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { sql } from 'drizzle-orm'
 import { AppError } from '../../../kernel/errors'
@@ -79,6 +79,7 @@ export async function tryFormula(
 ): Promise<{
   error: string | null
   result: FormulaResult | null
+  currency: Currency | null
   samples: { title: string; value: StoredValue }[]
 }> {
   try {
@@ -86,11 +87,12 @@ export async function tryFormula(
     return {
       error: null,
       result: compiled.result,
+      currency: compiled.currency,
       samples: await sampleRows(tx, table, compiled),
     }
   } catch (error) {
     if (!(error instanceof FormulaError)) throw error
-    return { error: error.message, result: null, samples: [] }
+    return { error: error.message, result: null, currency: null, samples: [] }
   }
 }
 

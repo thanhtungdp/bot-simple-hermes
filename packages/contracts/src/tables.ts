@@ -3,6 +3,7 @@ import { Id, Timestamp } from './common'
 import { FileInfo } from './files'
 import {
   CHOICE_COLORS,
+  CURRENCIES,
   DATE_UNITS,
   FIELD_TYPES,
   FORMULA_RESULTS,
@@ -90,6 +91,10 @@ export const Field = z.object({
   single: z.boolean().describe('Cột liên kết: mỗi dòng chỉ nối tới một dòng'),
   /** Báo quá hạn, chỉ có ở cột ngày. */
   due: z.boolean(),
+  currency: z
+    .enum(CURRENCIES)
+    .nullable()
+    .describe('Đơn vị của cột tiền và của công thức ra tiền. Trống là không có hoặc không rõ'),
   auto: AutoNumber.nullable().describe('Cách viết của cột số tự tăng'),
   formula: Formula.nullable().describe('Chỉ có ở cột công thức'),
   position: z.number().int().describe('Cột đầu tiên là tên của dòng'),
@@ -105,6 +110,13 @@ export const NewField = z.object({
   linkTableId: Id.optional().describe('Bắt buộc với cột liên kết bảng'),
   single: z.boolean().optional().describe('Cột liên kết: mỗi dòng chỉ nối tới một dòng'),
   due: z.boolean().optional().describe('Cột ngày: báo quá hạn khi việc chưa xong'),
+  currency: z
+    .enum(CURRENCIES)
+    .optional()
+    .describe(
+      'Cột tiền: mã đơn vị như VND, USD. Bỏ trống thì theo cột tiền khác trong bảng, không có thì ' +
+        'VND. Công thức: bỏ trống thì theo các cột tiền được dùng',
+    ),
   auto: AutoNumber.optional().describe('Cột số tự tăng, máy tự điền cho cả các dòng đang có'),
   formula: FormulaText.optional(),
 })
@@ -114,6 +126,7 @@ export const FormulaCheck = z.object({ tableId: Id, fieldId: Id.optional(), text
 export const FormulaChecked = z.object({
   error: z.string().nullable(),
   result: z.enum(FORMULA_RESULTS).nullable(),
+  currency: z.enum(CURRENCIES).nullable().describe('Đơn vị khi kết quả là tiền'),
   samples: z.array(
     z.object({
       title: z.string(),

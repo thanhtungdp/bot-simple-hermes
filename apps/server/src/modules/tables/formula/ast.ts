@@ -1,4 +1,4 @@
-import type { FormulaResult } from '@simple/contracts'
+import type { Currency, FormulaResult } from '@simple/contracts'
 import type { SQL } from 'drizzle-orm'
 
 export const AGGREGATES = ['sum', 'count', 'avg', 'min', 'max'] as const
@@ -44,6 +44,7 @@ export type Node =
 /** Công thức đã kiểm tra xong, viết ra SQL được cho bất kỳ cách đặt tên bảng nào. */
 export interface Compiled {
   result: FormulaResult
+  currency: Currency | null
   sql: (prefix: string) => SQL
   /** Số lớp câu con lồng nhau và tổng số phép tính, để chặn công thức quá nặng. */
   depth: number

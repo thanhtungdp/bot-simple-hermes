@@ -1,4 +1,5 @@
 import type {
+  Currency,
   DataLevel,
   Field,
   FieldType,
@@ -11,6 +12,7 @@ import {
   AutoNumber,
   CHOICE_COLORS,
   type ChoiceColor,
+  DEFAULT_CURRENCY,
   foldText,
   MAX_FIELDS,
 } from '@simple/contracts'
@@ -47,6 +49,7 @@ export const toField = (row: FieldRow): StoredField => ({
   linkTableId: row.options.linkTableId ?? null,
   single: row.options.single ?? false,
   due: row.options.due ?? false,
+  currency: (row.options.currency as Currency) ?? (row.type === 'money' ? DEFAULT_CURRENCY : null),
   auto: row.options.auto ?? null,
   formula: null,
   position: row.position,
@@ -224,11 +227,19 @@ export async function assertFieldName(tx: Tx, tableId: string, name: string, exc
   if (taken) throw new AppError('conflict', `Bảng đã có cột ${name}`)
 }
 
+/** Không nói rõ đơn vị thì theo cột tiền đang có trong bảng. */
+export const usualCurrency = (fields: readonly StoredField[]) =>
+  fields.find(({ type }) => type === 'money')?.currency ?? DEFAULT_CURRENCY
+
 /** Phần riêng của từng loại cột. Bảng được liên kết phải là bảng mà người gọi xem được. */
 async function optionsFor(tx: Tx, principal: Principal, tableId: string, field: NewField) {
   const options: FieldOptions = {}
   if (field.type === 'select') options.choices = makeChoices(field.choices ?? [])
   if (field.type === 'date') options.due = field.due ?? false
+  if (field.type === 'money') {
+    options.currency = field.currency ?? usualCurrency(await findFields(tx, [tableId]))
+  }
+  if (field.type === 'formula' && field.currency) options.currency = field.currency
   if (field.type === 'auto') options.auto = AutoNumber.parse(field.auto ?? {})
   if (field.type === 'formula') {
     if (!field.formula) throw new AppError('bad_request', 'Cột công thức cần một công thức')

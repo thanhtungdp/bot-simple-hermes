@@ -9,6 +9,7 @@ const ask = (id: string, type: PublicQuestion['type'], required = false): Public
   required,
   label: id,
   help: '',
+  currency: null,
   choices: [],
 })
 

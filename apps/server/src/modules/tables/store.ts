@@ -1,3 +1,4 @@
+import { decimalsOf } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import { type SQL, sql } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
@@ -55,6 +56,23 @@ export async function addColumn(tx: Tx, tableId: string, type: StoredField['type
     sql`alter table ${storeOf(tableId)} add column ${sql.identifier(column)} ${kind}`,
   )
   return column
+}
+
+/** Cột tiền có từ trước chỉ giữ hai số lẻ. Chuyển sang đơn vị viết ba số lẻ thì phải nới ra. */
+export async function fitCurrency(
+  tx: Tx,
+  { tableId, column }: Pick<StoredField, 'tableId' | 'column'>,
+  currency: string,
+) {
+  if (!column || decimalsOf(currency) <= 2) return
+  const { rows } = await tx.execute<{ scale: number }>(sql`
+    select numeric_scale as scale from information_schema.columns
+    where table_schema = 'data' and table_name = ${storeName(tableId)} and column_name = ${column}`)
+  if ((rows[0]?.scale ?? 4) >= 4) return
+  await alterStore(
+    tx,
+    sql`alter table ${storeOf(tableId)} alter column ${sql.identifier(column)} type numeric(20,4)`,
+  )
 }
 
 export const dropColumn = (tx: Tx, tableId: string, column: string) =>

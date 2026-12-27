@@ -75,7 +75,7 @@ describe('chạy theo thay đổi', () => {
     ])
     await jobs.drain()
     expect(await last()).toMatchObject({
-      text: 'Đơn A1: 1.500.000 đ, giao 31/12/2026 {Không có}',
+      text: 'Đơn A1: 1.500.000 ₫, giao 31/12/2026 {Không có}',
       sender: { kind: 'webhook', name: 'Báo đơn mới' },
     })
     await shop.add(

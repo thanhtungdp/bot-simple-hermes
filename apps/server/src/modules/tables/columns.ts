@@ -26,7 +26,8 @@ const PG_TYPES: Record<Plain, string> = {
   text: TEXT,
   phone: TEXT,
   number: 'numeric',
-  money: 'numeric(20,2)',
+  // Bốn số lẻ, vì có đơn vị viết ba số lẻ và giá lẻ như 0,0035 $. Cột cũ chỉ có hai.
+  money: 'numeric(20,4)',
   select: 'uuid',
   person: 'uuid',
   date: 'date',

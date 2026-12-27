@@ -58,6 +58,7 @@ export const PublicForm = Shape.pick({ title: true, intro: true }).extend({
       help: z.string(),
       required: z.boolean(),
       type: z.enum(FORM_TYPES),
+      currency: z.string().nullable().describe('Đơn vị khi câu hỏi là số tiền'),
       choices: z.array(z.object({ id: Id, name: z.string() })),
     }),
   ),

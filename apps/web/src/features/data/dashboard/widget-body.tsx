@@ -1,6 +1,6 @@
-import { amountText, bucketText, changeOf, rowValueText } from '@simple/chat-core'
+import { amountText, bucketText, changeOf, currencyIn, rowValueText } from '@simple/chat-core'
 import type { WidgetConfig, WidgetData } from '@simple/contracts'
-import { formatNumber } from '@simple/contracts/table-values'
+import { formatNumber, withSymbol } from '@simple/contracts/table-values'
 import { cx, Icon } from '@simple/ui-web'
 import { Link } from 'react-router'
 import { useLocale } from '../../../app/locale'
@@ -15,9 +15,10 @@ const Nothing = () => {
 
 function BigNumber({ data }: Props) {
   const { t, locale } = useLocale()
-  const { value, previous, money, from } = data
+  const { value, previous, from } = data
+  const currency = currencyIn(data)
   const change = changeOf(value, previous)
-  const full = value === null ? undefined : amountText(value, money, locale)
+  const full = value === null ? undefined : amountText(value, currency, locale)
   return (
     <>
       <p
@@ -33,7 +34,7 @@ function BigNumber({ data }: Props) {
             title={
               previous === null
                 ? undefined
-                : t('dash.before', { value: amountText(previous, money, locale) })
+                : t('dash.before', { value: amountText(previous, currency, locale) })
             }
             className="flex min-w-0 items-center gap-1"
           >
@@ -56,7 +57,8 @@ function BigNumber({ data }: Props) {
 
 function Bars({ data }: Props) {
   const { t, locale } = useLocale()
-  const { points, money, rest } = data
+  const { points, rest } = data
+  const currency = currencyIn(data)
   if (points.length === 0) return <Nothing />
   const top = Math.max(...points.map(({ value }) => value ?? 0))
   return (
@@ -69,7 +71,7 @@ function Bars({ data }: Props) {
                 {label || t('dash.blank')}
               </span>
               <span className="font-semibold tabular-nums">
-                {value === null ? '–' : amountText(value, money, locale)}
+                {value === null ? '–' : amountText(value, currency, locale)}
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-r-full bg-accent/12">
@@ -105,7 +107,7 @@ function TopRows({ widget, data }: Props) {
               {title || '–'}
             </span>
             <span className="max-w-1/2 truncate font-semibold tabular-nums">
-              {rowValueText(value, data.money, locale)}
+              {rowValueText(value, currencyIn(data), locale)}
             </span>
           </Link>
         </li>
@@ -117,7 +119,8 @@ function TopRows({ widget, data }: Props) {
 /** Các con số của biểu đồ viết thành bảng, để đọc và chép. */
 export function PointTable({ data }: { data: WidgetData }) {
   const { t, locale } = useLocale()
-  const { points, unit, money } = data
+  const { points, unit } = data
+  const currency = currencyIn(data)
   return (
     <div className="max-h-72 overflow-y-auto">
       <table className="w-full text-left">
@@ -131,7 +134,7 @@ export function PointTable({ data }: { data: WidgetData }) {
                 {t('dash.rows', { count: formatNumber(count, locale) })}
               </td>
               <td className="py-1.5 text-right font-semibold tabular-nums">
-                {value === null ? '–' : formatNumber(value, locale) + (money ? ' đ' : '')}
+                {value === null ? '–' : withSymbol(formatNumber(value, locale), currency, locale)}
               </td>
             </tr>
           ))}

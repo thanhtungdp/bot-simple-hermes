@@ -1,5 +1,9 @@
 /** Đọc và viết giá trị ô, dùng chung cho máy chủ và web. Không cần zod để app tải nhẹ. */
 
+import { MONEY_WORDS } from './currencies'
+
+export * from './currencies'
+
 export const FIELD_TYPES = [
   'text',
   'number',
@@ -188,15 +192,29 @@ function plainNumber(text: string, whole: boolean): string {
   return text.replace(',', '.')
 }
 
-/** Hiểu cách viết thường ngày: `12.500.000`, `12,5 triệu`, `90k`, `1.200 đ`. Không đọc được thì `null`. */
+/** `tr`, `trđ`, `k`, `$`… thành hệ số nhân. Không phải cách viết nào quen thuộc thì `undefined`. */
+function scaleOf(tail: string): number | undefined {
+  if (MONEY_WORDS.has(tail)) return 1
+  const unit = Object.keys(UNITS)
+    .filter((name) => tail.startsWith(name) && MONEY_WORDS.has(tail.slice(name.length)))
+    .sort((a, b) => b.length - a.length)[0]
+  return unit ? UNITS[unit] : undefined
+}
+
+/**
+ * Hiểu cách viết thường ngày: `12.500.000`, `12,5 triệu`, `90k`, `1.200 đ`, `$1,250.50`, `CHF 12`.
+ * Không đọc được thì `null`.
+ */
 export function parseNumber(text: string, whole = false): number | null {
-  const compact = foldText(text).replace(/\s|₫|vnd|dong|usd|\$/g, '')
-  const [, body = '', unit = ''] = /^(-?[\d.,]+)([a-z]*)$/.exec(compact) ?? []
-  if (!body || (unit && unit !== 'd' && !(unit in UNITS))) return null
-  const scaled = Boolean(unit && unit !== 'd')
-  const value = Number(scaled ? body.replace(',', '.') : plainNumber(body, whole))
+  const compact = foldText(text).replace(/\s/g, '')
+  const [, sign = '', head = '', late = '', body = '', tail = ''] =
+    /^(-?)([^\d.,-]*)(-?)([\d.,]+)(\D*)$/.exec(compact) ?? []
+  const scale = scaleOf(tail)
+  if (!body || !scale || !MONEY_WORDS.has(head)) return null
+  const value = Number(scale > 1 ? body.replace(',', '.') : plainNumber(body, whole))
   if (!Number.isFinite(value)) return null
-  return scaled ? Math.round(value * (UNITS[unit] ?? 1)) : value
+  const signed = (sign || late ? -1 : 1) * value
+  return scale > 1 ? Math.round(signed * scale) : signed
 }
 
 const pad = (value: number) => String(value).padStart(2, '0')

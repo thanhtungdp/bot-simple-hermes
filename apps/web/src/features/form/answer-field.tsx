@@ -1,4 +1,5 @@
 import type { PublicQuestion } from '@simple/contracts'
+import { symbolOf } from '@simple/contracts/table-values'
 import { Checkbox, Select, TextArea, TextField } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 
@@ -47,6 +48,7 @@ export function AnswerField(props: {
       inputMode={KEYBOARDS[type]}
       autoComplete={type === 'phone' ? 'tel' : 'off'}
       maxLength={100}
+      {...(question.currency && { trailing: symbolOf(question.currency) })}
     />
   )
 }
