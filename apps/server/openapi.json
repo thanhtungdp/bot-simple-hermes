@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.40.0"
+    "version": "0.41.0"
   },
   "security": [
     {
@@ -19100,6 +19100,10 @@
                             ],
                             "description": "Bảng được liên kết tới"
                           },
+                          "single": {
+                            "type": "boolean",
+                            "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                          },
                           "due": {
                             "type": "boolean"
                           },
@@ -19177,13 +19181,18 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "lookup": {
+                                    "type": "boolean",
+                                    "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                                   }
                                 },
                                 "required": [
                                   "text",
                                   "result",
                                   "tables",
-                                  "error"
+                                  "error",
+                                  "lookup"
                                 ],
                                 "additionalProperties": false
                               },
@@ -19219,6 +19228,7 @@
                           "type",
                           "choices",
                           "linkTableId",
+                          "single",
                           "due",
                           "auto",
                           "formula",
@@ -19866,6 +19876,10 @@
                             ],
                             "description": "Bảng được liên kết tới"
                           },
+                          "single": {
+                            "type": "boolean",
+                            "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                          },
                           "due": {
                             "type": "boolean"
                           },
@@ -19943,13 +19957,18 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "lookup": {
+                                    "type": "boolean",
+                                    "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                                   }
                                 },
                                 "required": [
                                   "text",
                                   "result",
                                   "tables",
-                                  "error"
+                                  "error",
+                                  "lookup"
                                 ],
                                 "additionalProperties": false
                               },
@@ -19985,6 +20004,7 @@
                           "type",
                           "choices",
                           "linkTableId",
+                          "single",
                           "due",
                           "auto",
                           "formula",
@@ -20566,6 +20586,10 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
+                        "single": {
+                          "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng",
+                          "type": "boolean"
+                        },
                         "due": {
                           "description": "Cột ngày: báo quá hạn khi việc chưa xong",
                           "type": "boolean"
@@ -20853,6 +20877,10 @@
                             ],
                             "description": "Bảng được liên kết tới"
                           },
+                          "single": {
+                            "type": "boolean",
+                            "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                          },
                           "due": {
                             "type": "boolean"
                           },
@@ -20930,13 +20958,18 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "lookup": {
+                                    "type": "boolean",
+                                    "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                                   }
                                 },
                                 "required": [
                                   "text",
                                   "result",
                                   "tables",
-                                  "error"
+                                  "error",
+                                  "lookup"
                                 ],
                                 "additionalProperties": false
                               },
@@ -20972,6 +21005,7 @@
                           "type",
                           "choices",
                           "linkTableId",
+                          "single",
                           "due",
                           "auto",
                           "formula",
@@ -21518,6 +21552,10 @@
                             ],
                             "description": "Bảng được liên kết tới"
                           },
+                          "single": {
+                            "type": "boolean",
+                            "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                          },
                           "due": {
                             "type": "boolean"
                           },
@@ -21595,13 +21633,18 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "lookup": {
+                                    "type": "boolean",
+                                    "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                                   }
                                 },
                                 "required": [
                                   "text",
                                   "result",
                                   "tables",
-                                  "error"
+                                  "error",
+                                  "lookup"
                                 ],
                                 "additionalProperties": false
                               },
@@ -21637,6 +21680,7 @@
                           "type",
                           "choices",
                           "linkTableId",
+                          "single",
                           "due",
                           "auto",
                           "formula",
@@ -22233,6 +22277,10 @@
                             ],
                             "description": "Bảng được liên kết tới"
                           },
+                          "single": {
+                            "type": "boolean",
+                            "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                          },
                           "due": {
                             "type": "boolean"
                           },
@@ -22310,13 +22358,18 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "lookup": {
+                                    "type": "boolean",
+                                    "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                                   }
                                 },
                                 "required": [
                                   "text",
                                   "result",
                                   "tables",
-                                  "error"
+                                  "error",
+                                  "lookup"
                                 ],
                                 "additionalProperties": false
                               },
@@ -22352,6 +22405,7 @@
                           "type",
                           "choices",
                           "linkTableId",
+                          "single",
                           "due",
                           "auto",
                           "formula",
@@ -22748,6 +22802,10 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
+                  "single": {
+                    "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng",
+                    "type": "boolean"
+                  },
                   "due": {
                     "description": "Cột ngày: báo quá hạn khi việc chưa xong",
                     "type": "boolean"
@@ -22892,6 +22950,10 @@
                       ],
                       "description": "Bảng được liên kết tới"
                     },
+                    "single": {
+                      "type": "boolean",
+                      "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                    },
                     "due": {
                       "type": "boolean"
                     },
@@ -22969,13 +23031,18 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "lookup": {
+                              "type": "boolean",
+                              "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                             }
                           },
                           "required": [
                             "text",
                             "result",
                             "tables",
-                            "error"
+                            "error",
+                            "lookup"
                           ],
                           "additionalProperties": false
                         },
@@ -23011,6 +23078,7 @@
                     "type",
                     "choices",
                     "linkTableId",
+                    "single",
                     "due",
                     "auto",
                     "formula",
@@ -23173,6 +23241,10 @@
                   "due": {
                     "type": "boolean"
                   },
+                  "single": {
+                    "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng",
+                    "type": "boolean"
+                  },
                   "auto": {
                     "type": "object",
                     "properties": {
@@ -23320,6 +23392,10 @@
                       ],
                       "description": "Bảng được liên kết tới"
                     },
+                    "single": {
+                      "type": "boolean",
+                      "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                    },
                     "due": {
                       "type": "boolean"
                     },
@@ -23397,13 +23473,18 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "lookup": {
+                              "type": "boolean",
+                              "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                             }
                           },
                           "required": [
                             "text",
                             "result",
                             "tables",
-                            "error"
+                            "error",
+                            "lookup"
                           ],
                           "additionalProperties": false
                         },
@@ -23439,6 +23520,7 @@
                     "type",
                     "choices",
                     "linkTableId",
+                    "single",
                     "due",
                     "auto",
                     "formula",
@@ -23719,6 +23801,10 @@
                       ],
                       "description": "Bảng được liên kết tới"
                     },
+                    "single": {
+                      "type": "boolean",
+                      "description": "Cột liên kết: mỗi dòng chỉ nối tới một dòng"
+                    },
                     "due": {
                       "type": "boolean"
                     },
@@ -23796,13 +23882,18 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "lookup": {
+                              "type": "boolean",
+                              "description": "Chỉ lấy nguyên một cột của dòng được liên kết, không tính gì thêm"
                             }
                           },
                           "required": [
                             "text",
                             "result",
                             "tables",
-                            "error"
+                            "error",
+                            "lookup"
                           ],
                           "additionalProperties": false
                         },
@@ -23838,6 +23929,7 @@
                     "type",
                     "choices",
                     "linkTableId",
+                    "single",
                     "due",
                     "auto",
                     "formula",

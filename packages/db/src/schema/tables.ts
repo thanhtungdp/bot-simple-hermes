@@ -100,6 +100,8 @@ const tableId = () =>
 export interface FieldOptions {
   choices?: { id: string; name: string; color: string; done: boolean }[]
   linkTableId?: string
+  /** Cột liên kết: mỗi dòng chỉ nối tới một dòng. */
+  single?: boolean
   due?: boolean
   /** Cây công thức, trỏ tới cột bằng mã. */
   formula?: unknown

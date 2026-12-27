@@ -103,8 +103,13 @@ async function resolveLinks(
         issues.push({ path, message })
       }
     }
+    const ids = [...new Set(linked)]
+    if (field.single && ids.length > 1) {
+      issues.push({ path, message: `Cột ${field.name} chỉ chọn được một dòng` })
+      continue
+    }
     // Không tìm ra dòng nào thì coi như không gửi ô này, để nhập từ file không xóa liên kết cũ.
-    if (linked.length > 0 || wanted.length === 0) cells.links.set(field, [...new Set(linked)])
+    if (ids.length > 0 || wanted.length === 0) cells.links.set(field, ids)
   }
 }
 

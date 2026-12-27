@@ -1,4 +1,4 @@
-import { dataApi } from '@simple/chat-core'
+import { dataApi, toggleLink } from '@simple/chat-core'
 import type { Field, LinkedRecord } from '@simple/contracts'
 import { searchKey } from '@simple/i18n'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
@@ -163,11 +163,13 @@ export function ValuePick({ field, ...rest }: FieldPickProps) {
 export function LinkPick(props: {
   field: Field
   linked: readonly LinkedRecord[]
+  /** Bộ lọc thì luôn chọn được nhiều. */
+  single?: boolean
   onChange: (linked: LinkedRecord[]) => void
   onClose: () => void
 }) {
   const { t } = useLocale()
-  const { field, linked, onChange, onClose } = props
+  const { field, linked, single = false, onChange, onClose } = props
   const { items, searching, search } = useLinkSearch(field.linkTableId)
   const ids = linked.map(({ id }) => id)
   // Đã chọn thì nằm trên cùng, để bỏ chọn được mà không phải tìm lại.
@@ -182,8 +184,9 @@ export function LinkPick(props: {
       onClose={onClose}
       onPick={(id) => {
         const row = shown?.find((item) => item.id === id)
-        if (row)
-          onChange(ids.includes(id) ? linked.filter((item) => item.id !== id) : [...linked, row])
+        if (!row) return
+        onChange(toggleLink({ single }, linked, row))
+        if (single) onClose()
       }}
     />
   )

@@ -1,4 +1,5 @@
 import {
+  columnType,
   editText,
   linksOf,
   NOT_READABLE,
@@ -140,6 +141,7 @@ function PickField({ field, value, onChange }: InputProps) {
           <LinkPick
             field={field}
             linked={linksOf(value)}
+            single={field.single}
             onChange={(next) => onChange(next.length > 0 ? next : null)}
             onClose={close}
           />
@@ -223,7 +225,7 @@ export function FieldInput(props: InputProps) {
   return (
     <View style={styles.field}>
       <View style={styles.label}>
-        <Icon name={TYPE_ICONS[field.type]} size={15} color={muted} />
+        <Icon name={TYPE_ICONS[columnType(field)]} size={15} color={muted} />
         <Txt size={14} tone="muted" numberOfLines={1} style={styles.grow}>
           {field.name}
         </Txt>

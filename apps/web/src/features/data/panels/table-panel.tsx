@@ -1,4 +1,4 @@
-import { dataApi, describeError, TYPE_ICONS, typeLabel } from '@simple/chat-core'
+import { columnType, dataApi, describeError, TYPE_ICONS, typeLabel } from '@simple/chat-core'
 import type { Field, Table } from '@simple/contracts'
 import { Button, Icon, toast } from '@simple/ui-web'
 import { useState } from 'react'
@@ -63,11 +63,11 @@ export function TablePanel(props: {
                 className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left hover:bg-hover"
               >
                 <span className="text-muted">
-                  <Icon name={TYPE_ICONS[field.type]} size={18} />
+                  <Icon name={TYPE_ICONS[columnType(field)]} size={18} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{field.name}</span>
                 <SensitivityMark item={field} />
-                <span className="text-[13px] text-muted">{t(typeLabel(field.type))}</span>
+                <span className="text-[13px] text-muted">{t(typeLabel(columnType(field)))}</span>
               </button>
               <button
                 type="button"

@@ -1,5 +1,7 @@
 import {
   ApiError,
+  type ColumnType,
+  columnType,
   dataApi,
   describeError,
   PRIMARY_TYPES,
@@ -20,12 +22,13 @@ import { useData, useDataStore } from '../use-data'
 import { AutoOptions, FRESH_AUTO } from './auto-options'
 import { ChoicesEditor, freshChoice } from './choices-editor'
 import { FormulaEditor } from './formula-editor'
+import { LookupEditor } from './lookup-editor'
 import { Panel } from './panel'
 
 function TypePicker(props: {
-  value: FieldType
-  options: readonly FieldType[]
-  onChange: (type: FieldType) => void
+  value: ColumnType
+  options: readonly ColumnType[]
+  onChange: (type: ColumnType) => void
 }) {
   const { t } = useLocale()
   return (
@@ -60,11 +63,14 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const { table, field, onClose } = props
   const isPrimary = field !== undefined && table.fields[0]?.id === field.id
   const [name, setName] = useState(field?.name ?? '')
-  const [type, setType] = useState<FieldType>(field?.type ?? 'text')
+  const [shown, setShown] = useState<ColumnType>(field ? columnType(field) : 'text')
+  const type: FieldType = shown === 'lookup' ? 'formula' : shown
   const [auto, setAuto] = useState(field?.auto ?? FRESH_AUTO)
+  const [borrowed, setBorrowed] = useState('')
   const [formula, setFormula] = useState(field?.formula?.text ?? '')
   const [level, setLevel] = useState(field?.sensitivity ?? 'normal')
   const [due, setDue] = useState(field?.due ?? false)
+  const [single, setSingle] = useState(field?.single ?? false)
   const [choices, setChoices] = useState(() =>
     field?.type === 'select'
       ? field.choices.map((choice) => ({ ...choice, key: choice.id }))
@@ -80,11 +86,13 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const { busy, error, run } = useTask()
 
   const converting = field !== undefined && type !== field.type
-  const options = isPrimary
+  const options: readonly ColumnType[] = isPrimary
     ? targetsOf(field.type).filter((item) => PRIMARY_TYPES.includes(item))
-    : field
-      ? targetsOf(field.type)
-      : FIELD_TYPES
+    : field?.type === 'formula'
+      ? ['formula', 'lookup']
+      : field
+        ? targetsOf(field.type)
+        : [...FIELD_TYPES, 'lookup']
 
   const save = async (acceptLoss = false) => {
     const kept = choices
@@ -96,6 +104,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
     if (type === 'date') body.due = due
     if (type === 'auto') body.auto = auto
     if (type === 'formula') body.formula = formula.trim()
+    if (type === 'link') body.single = single
     if (type === 'link' && !field) body.linkTableId = linkTableId
     try {
       const { id } = field
@@ -128,7 +137,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
           required
           autoFocus
         />
-        <TypePicker value={type} options={options} onChange={setType} />
+        <TypePicker value={shown} options={options} onChange={setShown} />
         {isPrimary && <p className="text-[13px] text-muted">{t('data.primaryHint')}</p>}
         {type === 'select' && converting && (
           <p className="text-[13px] text-muted">{t('data.toChoices')}</p>
@@ -144,8 +153,24 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
             onChange={setLinkTableId}
           />
         )}
+        {type === 'link' && (
+          <Switch label={t('data.linkSingle')} checked={single} onChange={setSingle} />
+        )}
         {type === 'auto' && <AutoOptions value={auto} onChange={setAuto} />}
-        {type === 'formula' && (
+        {shown === 'lookup' && (
+          <LookupEditor
+            table={table}
+            fieldId={field?.id}
+            value={formula}
+            onChange={(text, target) => {
+              setFormula(text)
+              // Chưa ai đặt tên thì lấy luôn tên cột bên kia.
+              setName((old) => (old && old !== borrowed ? old : target))
+              setBorrowed(target)
+            }}
+          />
+        )}
+        {shown === 'formula' && (
           <FormulaEditor table={table} fieldId={field?.id} value={formula} onChange={setFormula} />
         )}
         {type === 'date' && (

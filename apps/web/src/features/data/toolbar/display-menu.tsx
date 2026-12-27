@@ -1,4 +1,4 @@
-import { fieldOption, groupFields, TYPE_ICONS } from '@simple/chat-core'
+import { columnType, fieldOption, groupFields, TYPE_ICONS } from '@simple/chat-core'
 import type { Field, View, ViewConfig } from '@simple/contracts'
 import { cx, Icon, PopupButton, Select, Switch } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
@@ -75,13 +75,13 @@ export function DisplayMenu(props: {
           {others.length > 0 && (
             <div>
               <h3 className="text-[13px] font-semibold text-muted">{t('data.shownFields')}</h3>
-              {others.map(({ id, name, type }) => (
+              {others.map(({ id, name, type, formula }) => (
                 <Switch
                   key={id}
                   label={
                     <span className="flex min-w-0 items-center gap-2.5">
                       <span className="text-muted">
-                        <Icon name={TYPE_ICONS[type]} size={18} />
+                        <Icon name={TYPE_ICONS[columnType({ type, formula })]} size={18} />
                       </span>
                       <span className="truncate">{name}</span>
                     </span>

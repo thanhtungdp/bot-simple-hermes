@@ -19,6 +19,18 @@ export type NameOf = (personId: string) => string | undefined
 export const linksOf = (value: CellValue | undefined): LinkedRecord[] =>
   Array.isArray(value) ? value.filter((item): item is LinkedRecord => 'title' in item) : []
 
+/** Bấm một dòng trong bảng chọn: đang chọn thì bỏ. Cột chỉ chọn một thì dòng mới thay dòng cũ. */
+export const toggleLink = (
+  { single }: Pick<Field, 'single'>,
+  linked: readonly LinkedRecord[],
+  row: LinkedRecord,
+): LinkedRecord[] =>
+  linked.some(({ id }) => id === row.id)
+    ? linked.filter(({ id }) => id !== row.id)
+    : single
+      ? [row]
+      : [...linked, row]
+
 export const filesOf = (value: CellValue | undefined): FileInfo[] =>
   Array.isArray(value) ? value.filter((item): item is FileInfo => 'mime' in item) : []
 

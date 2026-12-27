@@ -1,4 +1,4 @@
-import { dataApi, linksOf } from '@simple/chat-core'
+import { dataApi, linksOf, toggleLink } from '@simple/chat-core'
 import type { CellValue, Field, LinkedRecord } from '@simple/contracts'
 import { isFileType } from '@simple/contracts/table-values'
 import { useEffect, useRef, useState } from 'react'
@@ -73,7 +73,7 @@ export function useLinkSearch(tableId: string | null) {
   return { items, searching: text !== '', search: setText }
 }
 
-function LinkPicker({ field, value, onChange }: PickerProps) {
+function LinkPicker({ field, value, onChange, onDone }: PickerProps) {
   const { t } = useLocale()
   const { items, searching, search } = useLinkSearch(field.linkTableId)
   const [linked, setLinked] = useState(linksOf(value))
@@ -85,9 +85,10 @@ function LinkPicker({ field, value, onChange }: PickerProps) {
   const pick = (id: string) => {
     const row = shown?.find((item) => item.id === id)
     if (!row) return
-    const next = ids.includes(id) ? linked.filter((item) => item.id !== id) : [...linked, row]
+    const next = toggleLink(field, linked, row)
     setLinked(next)
     onChange(next.length > 0 ? next : null)
+    if (field.single) onDone()
   }
   return (
     <PickList
