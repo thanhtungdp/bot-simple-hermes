@@ -36,14 +36,17 @@ export function ChatProvider({ onReady, children }: { onReady: () => void; child
       if (disposed) return db.close()
       const store = createChatStore()
       const next = new ChatEngine(api, db, store, userId, expire)
-      void dataStoreOf(next).hydrate(version)
+      const data = dataStoreOf(next)
+      // Máy ảo JS trên điện thoại không xếp chữ giống PostgreSQL, nên xếp theo chữ thì hỏi máy chủ.
+      data.wholes.enable({ most: 3_000, viewer: userId })
+      void data.hydrate(version)
       await next.hydrate()
       if (disposed) return db.close()
       const link = () =>
         connect(openSocket, {
           onOpen: () => {
             store.setState({ link: 'online' })
-            void next.sync()
+            void next.online()
           },
           onMessage: (message) => (message.type === 'me' ? check() : next.receive(message)),
           onDown: () => store.setState({ link: 'offline' }),

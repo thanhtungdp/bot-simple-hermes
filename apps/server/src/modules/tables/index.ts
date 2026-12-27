@@ -44,6 +44,7 @@ export {
   type LoadedTable,
   loadTable,
   loadTableUnchecked,
+  openTableRows,
   publicField,
 } from './tables.repo'
 export { createPurger } from './trash.repo'

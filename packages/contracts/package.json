@@ -1,8 +1,9 @@
 {
   "name": "@simple/contracts",
-  "version": "0.45.0",
+  "version": "0.48.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./file-groups": "./src/file-groups.ts",

@@ -20,7 +20,13 @@ export function rowsOf(
   const key = tableId + lane
   const known =
     shelf.get(key) ??
-    new TableRows(tableId, dataApi, report, lane ? undefined : data.shelfOf(tableId))
+    new TableRows(
+      tableId,
+      dataApi,
+      report,
+      lane ? undefined : data.shelfOf(tableId),
+      data.wholes.of(tableId),
+    )
   shelf.set(key, known)
   return known
 }

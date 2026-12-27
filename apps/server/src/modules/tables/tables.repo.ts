@@ -26,6 +26,7 @@ import {
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { Principal } from '../../kernel/principal'
+import { remembered } from '../../platform/structure'
 import { type Need, requireTable } from './access'
 import type { StoredField } from './columns'
 import type { Node } from './formula/ast'
@@ -81,22 +82,28 @@ export const publicField = ({
 
 export async function findFields(tx: Tx, tableIds: readonly string[]): Promise<StoredField[]> {
   if (tableIds.length === 0) return []
-  const rows = await tx
-    .select()
-    .from(dataFields)
-    .where(and(inArray(dataFields.tableId, [...tableIds]), isNull(dataFields.deletedAt)))
-    .orderBy(asc(dataFields.position), asc(dataFields.id))
-  return attachFormulas(tx, readFields, rows.map(toField))
+  const fields = await remembered(tx, `fields ${[...tableIds].sort()}`, async () => {
+    const rows = await tx
+      .select()
+      .from(dataFields)
+      .where(and(inArray(dataFields.tableId, [...tableIds]), isNull(dataFields.deletedAt)))
+      .orderBy(asc(dataFields.position), asc(dataFields.id))
+    return attachFormulas(tx, readFields, rows.map(toField))
+  })
+  // Mỗi yêu cầu còn ghi thêm vào cột, như cột này có bị khóa không.
+  return fields.map((field) => ({ ...field, formula: field.formula && { ...field.formula } }))
 }
 
-export const findViews = async (tx: Tx, tableId: string): Promise<View[]> =>
-  (
-    await tx
-      .select()
-      .from(dataViews)
-      .where(eq(dataViews.tableId, tableId))
-      .orderBy(asc(dataViews.position), asc(dataViews.id))
-  ).map(toView)
+export const findViews = (tx: Tx, tableId: string): Promise<View[]> =>
+  remembered(tx, `views ${tableId}`, async () =>
+    (
+      await tx
+        .select()
+        .from(dataViews)
+        .where(eq(dataViews.tableId, tableId))
+        .orderBy(asc(dataViews.position), asc(dataViews.id))
+    ).map(toView),
+  )
 
 /**
  * Ghi dòng thì giữ khóa chung, sửa cột thì giữ khóa riêng. Nhờ vậy không ai ghi vào một cột đang
@@ -122,6 +129,15 @@ export interface LoadedTable extends TableRow {
   primary: StoredField
 }
 
+/** Những bảng này, bảng nào đã xóa thì bỏ. */
+export const openTableRows = (tx: Tx, ids: readonly string[]): Promise<TableRow[]> =>
+  remembered(tx, `tables ${[...ids].sort()}`, () =>
+    tx
+      .select()
+      .from(dataTables)
+      .where(and(inArray(dataTables.id, [...ids]), isNull(dataTables.deletedAt))),
+  )
+
 /** Mở một bảng sau khi đã kiểm tra quyền trên bộ dữ liệu chứa nó. */
 export async function loadTable(
   tx: Tx,
@@ -130,10 +146,7 @@ export async function loadTable(
   { need = 'read', lock }: { need?: Need; lock?: 'write' | 'alter' } = {},
 ): Promise<LoadedTable> {
   if (lock) await lockTable(tx, id, lock)
-  const [row] = await tx
-    .select()
-    .from(dataTables)
-    .where(and(eq(dataTables.id, id), isNull(dataTables.deletedAt)))
+  const [row] = await openTableRows(tx, [id])
   if (!row) throw notFound('bảng')
   return withFields(tx, row, await requireTable(tx, principal, row, need))
 }
@@ -315,11 +328,13 @@ export async function insertTable(
 export const findTables = (tx: Tx, baseIds: readonly string[]) =>
   baseIds.length === 0
     ? Promise.resolve([] as TableRow[])
-    : tx
-        .select()
-        .from(dataTables)
-        .where(and(inArray(dataTables.baseId, [...baseIds]), isNull(dataTables.deletedAt)))
-        .orderBy(asc(dataTables.position), asc(dataTables.id))
+    : remembered(tx, `in ${[...baseIds].sort()}`, () =>
+        tx
+          .select()
+          .from(dataTables)
+          .where(and(inArray(dataTables.baseId, [...baseIds]), isNull(dataTables.deletedAt)))
+          .orderBy(asc(dataTables.position), asc(dataTables.id)),
+      )
 
 export async function assertTableName(tx: Tx, baseId: string, name: string, except?: string) {
   const rows = await findTables(tx, [baseId])

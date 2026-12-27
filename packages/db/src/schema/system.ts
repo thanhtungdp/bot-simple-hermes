@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { index, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core'
+import { boolean, index, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core'
 import { at, createdAt, id } from './columns'
 
 /** Cài đặt chung của cả bản cài, mỗi mục một dòng. */
@@ -7,6 +7,15 @@ export const settings = pgTable('settings', {
   key: text('key').primaryKey(),
   value: jsonb('value').notNull(),
   updatedAt: at('updated_at').notNull().defaultNow(),
+})
+
+/**
+ * Đúng một dòng. Trigger đổi mã này mỗi khi cấu trúc bảng, quyền hay danh sách người thay đổi, nên máy
+ * chủ được nhớ các phần đó trong bộ nhớ mà vẫn biết ngay lúc chúng cũ. Xem `platform/structure.ts`.
+ */
+export const structureVersion = pgTable('structure_version', {
+  id: boolean('id').primaryKey().default(true),
+  version: uuid('version').notNull().defaultRandom(),
 })
 
 /** Sự kiện được ghi cùng giao dịch với dữ liệu, Worker đọc ra để gửi webhook. */

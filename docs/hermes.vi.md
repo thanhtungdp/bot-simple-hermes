@@ -136,7 +136,7 @@ ufw allow from "$(docker network inspect simple_default -f '{{(index .IPAM.Confi
 **1. Chuẩn bị**
 
 - Tạo bản ghi DNS loại A cho `hermes.congty.vn`, trỏ về IP của máy Hermes. Nếu dùng Cloudflare thì để đám mây màu xám (DNS only), nếu không thì phần chặn theo IP ở bước 2 sẽ thấy IP của Cloudflare.
-- Mở cổng 80 và 443 trên tường lửa. **Không mở cổng 9120.**
+- Mở cổng 80 và 443 trên tường lửa, thêm cổng 443 loại UDP cho HTTP/3. **Không mở cổng 9120.**
 - Lấy IP của máy chạy Simple. Chạy lệnh này trên máy đó: `curl -4 https://api.ipify.org`
 
 **2. Tạo file cấu hình trên máy Hermes**
@@ -156,7 +156,7 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
-    ports: ["80:80", "443:443"]
+    ports: ["80:80", "443:443", "443:443/udp"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data

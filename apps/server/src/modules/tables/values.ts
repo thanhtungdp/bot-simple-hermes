@@ -12,6 +12,7 @@ import {
   readAuto,
 } from '@simple/contracts'
 import { agents, type Tx, users } from '@simple/db'
+import { remembered } from '../../platform/structure'
 import type { StoredField } from './columns'
 
 /** Giá trị đã đọc xong, đúng dạng lưu trong cột thật. */
@@ -31,7 +32,10 @@ export interface Directory {
   sorted: string[]
 }
 
-export async function loadDirectory(tx: Tx): Promise<Directory> {
+export const loadDirectory = (tx: Tx): Promise<Directory> =>
+  remembered(tx, 'directory', () => readDirectory(tx))
+
+async function readDirectory(tx: Tx): Promise<Directory> {
   const people: PersonEntry[] = [
     ...(await tx.select({ id: users.id, name: users.name, email: users.email }).from(users)),
     ...(await tx.select({ id: agents.id, name: agents.name }).from(agents)).map((agent) => ({

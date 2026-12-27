@@ -57,6 +57,16 @@ export function putIn(blocks: Blocks, row: TableRecord, sorts: readonly Sort[], 
   })
 }
 
+/** Thêm vào cuối danh sách. Khối cuối chưa tải thì thôi, cuộn tới sẽ tải. */
+export function putLast(blocks: Blocks, rows: readonly TableRecord[], count: number) {
+  rows.forEach((row, offset) => {
+    const index = count + offset
+    const block = blocks.get(Math.floor(index / BLOCK)) ?? []
+    if (block.length !== index % BLOCK) return
+    blocks.set(Math.floor(index / BLOCK), [...block, row])
+  })
+}
+
 const MAX_BLOCKS = 40
 
 /** Giữ các khối gần chỗ đang xem nhất, bỏ bớt khối ở xa. */

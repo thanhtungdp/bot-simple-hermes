@@ -1,13 +1,22 @@
 import type { Db, Tx } from '@simple/db'
 import { type SQLWrapper, sql } from 'drizzle-orm'
 import type { Principal } from '../kernel/principal'
+import { readsAt, STRUCTURE } from './structure'
 
 /**
  * Từ đây tới hết giao dịch, PostgreSQL tự bỏ những dòng người này không được xem, kể cả ở câu truy
  * vấn quên lọc. Ai không vướng quy tắc nào thì giao dịch chạy như thường. Bot thì theo người đang
  * hỏi nó. Việc nền không đi qua đây.
  */
-export async function enterRowScope(tx: Tx, { userId }: Principal) {
+export async function enterRowScope(tx: Tx, { userId }: Principal, reads = false) {
+  if (reads) {
+    const enter = userId ? sql`public.simple_enter(${userId}::uuid)` : sql`false`
+    const { rows } = await tx.execute<{ version: string }>(
+      sql`select ${STRUCTURE} as version, ${enter} as entered`,
+    )
+    if (rows[0]) readsAt(tx, rows[0].version)
+    return
+  }
   if (userId) await tx.execute(sql`select public.simple_enter(${userId}::uuid)`)
 }
 

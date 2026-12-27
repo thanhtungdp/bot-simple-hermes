@@ -38,6 +38,8 @@ import type {
   View,
   ViewConfig,
   ViewType,
+  WholePage,
+  WholeQuery,
   Widget,
   WidgetChange,
   WidgetData,
@@ -154,6 +156,9 @@ export const dataApi = {
 
   query: ({ tableId, ...body }: RecordQuery) =>
     request<RecordPage>('POST', `/v1/tables/${tableId}/query`, body),
+  /** Cả bảng nhỏ, hoặc chỉ phần đã đổi khi có `since`. */
+  whole: (tableId: string, query: Omit<WholeQuery, 'tableId'>) =>
+    request<WholePage>('POST', `/v1/tables/${tableId}/whole`, query),
   summary: ({ tableId, ...body }: RecordSummaryQuery) =>
     request<RecordSummary>('POST', `/v1/tables/${tableId}/summary`, body),
   record: (tableId: string, id: string) =>

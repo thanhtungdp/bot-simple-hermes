@@ -354,6 +354,27 @@ export const RecordPage = z.object({
 })
 export type RecordPage = z.infer<typeof RecordPage>
 
+/** Bảng nhiều nhất chừng này dòng thì máy của người dùng giữ được trọn. */
+export const MAX_WHOLE = 10_000
+export const WholeQuery = z.object({
+  tableId: Id,
+  most: z.number().int().min(1).max(MAX_WHOLE).default(MAX_WHOLE),
+  since: z.string().max(200).optional().describe('mark của lần trước, để chỉ lấy phần đã đổi'),
+  after: z.number().int().min(0).optional().describe('next của trang trước'),
+})
+export type WholeQuery = z.input<typeof WholeQuery>
+export const WholePage = z.object({
+  kind: z
+    .enum(['part', 'changes', 'no'])
+    .describe('part là một trang của cả bảng, changes là phần đã đổi, no là bảng không giữ trọn'),
+  mark: z.string().describe('Gửi lại ở since. Khi tải nhiều trang thì dùng mark của trang đầu'),
+  items: z.array(TableRecord),
+  gone: z.array(Id).describe('Các dòng không còn trong bảng'),
+  next: z.number().int().nullable(),
+  watch: z.array(Id).describe('Các bảng khác có dòng đổi thì bảng này cũng có thể đổi theo'),
+})
+export type WholePage = z.infer<typeof WholePage>
+
 export const Measure = z.object({
   field: z.string().min(1).max(80).describe('Cột số hoặc cột tiền'),
   fn: z.enum(['sum', 'avg', 'min', 'max']),

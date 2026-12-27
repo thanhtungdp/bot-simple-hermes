@@ -136,7 +136,7 @@ ufw allow from "$(docker network inspect simple_default -f '{{(index .IPAM.Confi
 **1. Prepare**
 
 - Create a DNS A record for `hermes.example.com` pointing to the IP of the Hermes machine. On Cloudflare, use the grey cloud (DNS only), otherwise the IP rule in step 2 sees Cloudflare instead of Simple.
-- Open ports 80 and 443 in the firewall. **Do not open port 9120.**
+- Open ports 80 and 443 in the firewall, and UDP 443 for HTTP/3. **Do not open port 9120.**
 - Get the IP of the machine running Simple. Run this on that machine: `curl -4 https://api.ipify.org`
 
 **2. Create the config files on the Hermes machine**
@@ -156,7 +156,7 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
-    ports: ["80:80", "443:443"]
+    ports: ["80:80", "443:443", "443:443/udp"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data

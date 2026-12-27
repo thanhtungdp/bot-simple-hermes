@@ -1,6 +1,6 @@
 import type { LinkedRecord } from '@simple/contracts'
-import { dataTables, type Tx } from '@simple/db'
-import { and, inArray, isNull, sql } from 'drizzle-orm'
+import type { Tx } from '@simple/db'
+import { sql } from 'drizzle-orm'
 import type { Principal } from '../../kernel/principal'
 import { aliveRows } from '../../platform/row-scope'
 import {
@@ -12,6 +12,7 @@ import {
   isTextual,
   isVeiled,
   levelIn,
+  openTableRows,
   reachableBases,
   type StoredField,
   type StoredValue,
@@ -33,10 +34,7 @@ export async function openTables(tx: Tx, principal: Principal, tableIds: readonl
   const found = new Map<string, OpenTable>()
   if (tableIds.length === 0) return found
   const bases = new Map((await reachableBases(tx, principal)).map((base) => [base.id, base]))
-  const rows = await tx
-    .select()
-    .from(dataTables)
-    .where(and(inArray(dataTables.id, [...new Set(tableIds)]), isNull(dataTables.deletedAt)))
+  const rows = await openTableRows(tx, [...new Set(tableIds)])
   const fields = await findFields(
     tx,
     rows.map(({ id }) => id),

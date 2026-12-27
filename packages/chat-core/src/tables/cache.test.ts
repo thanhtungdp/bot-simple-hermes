@@ -1,4 +1,4 @@
-import type { TableRecord } from '@simple/contracts'
+import type { Table, TableRecord } from '@simple/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import type { Snapshots } from '../local-db'
 import type { DataApi } from './api'
@@ -114,6 +114,39 @@ describe('nhớ lại dữ liệu đã xem', () => {
     expect(kept()).toHaveLength(1)
     await new DataStore(snapshots).hydrate('2')
     expect(kept()).toHaveLength(0)
+  })
+})
+
+describe('phần không được giữ trên máy', () => {
+  const table = (change: object = {}) =>
+    ({
+      id: 't',
+      sensitivity: 'normal',
+      fields: [{ id: 'name', type: 'text', sensitivity: 'normal', formula: null }],
+      ...change,
+    }) as unknown as Table
+  const viewed = async (shown: Table) => {
+    const { saved, snapshots } = disk()
+    const app = await launch(snapshots, async () => page('Một', 'Hai'))
+    app.store.keep(shown)
+    app.rows.open(QUERY)
+    await vi.waitFor(() => expect(names(app.rows)).toEqual(['Một', 'Hai']))
+    app.rows.close()
+    return { ...app, kept: () => [...saved.keys()].filter((key) => key.startsWith('rows/')) }
+  }
+
+  it('bảng có nhãn Mật thì không cất dòng nào', async () => {
+    expect((await viewed(table())).kept()).toHaveLength(1)
+    expect((await viewed(table({ sensitivity: 'secret' }))).kept()).toHaveLength(0)
+  })
+
+  it('cột bị che đi hoặc vừa gắn nhãn Mật thì bỏ các dòng đã cất', async () => {
+    const hidden = await viewed(table())
+    hidden.store.keep(table({ fields: [] }))
+    await vi.waitFor(() => expect(hidden.kept()).toHaveLength(0))
+    const labelled = await viewed(table())
+    labelled.store.keep(table({ sensitivity: 'secret' }))
+    await vi.waitFor(() => expect(labelled.kept()).toHaveLength(0))
   })
 })
 

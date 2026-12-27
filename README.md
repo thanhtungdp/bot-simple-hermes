@@ -333,6 +333,9 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Org chart as a tab in the mobile app, opens offline, with native menus and sheets
 - [x] Tighter org chart bars in the app, message or call whoever holds a seat
 - [x] Faster tables: links to 500 rows, select all, instant link picker, sort by totals from other tables on 100k rows
+- [x] Tables reopen from the device on the web, cached permissions and structure, PostgreSQL sized to the server's memory, slowest operations in Settings
+- [x] Tables of up to 10,000 rows live on the device (3,000 on phones): search, filter, sort and scroll without waiting, and only changed rows are downloaded
+- [x] Lighter first load of the web app, HTTP/3
 - [ ] Mini apps
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

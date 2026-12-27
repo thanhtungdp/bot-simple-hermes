@@ -14,6 +14,7 @@ import type { Principal } from '../../kernel/principal'
 import { readsBase } from '../../platform/base-readers'
 import { groupsOf } from '../../platform/permissions'
 import { seesTable } from '../../platform/row-scope'
+import { remembered } from '../../platform/structure'
 import { secretVeil } from './sensitivity'
 import { mergeVeils, NO_VEIL, type Reached, type Veil, veilOf } from './veil'
 
@@ -110,12 +111,20 @@ async function withinBot(tx: Tx, agentId: string, levels: ReadonlyMap<string, Re
  * hỏi nó. Đọc lại mỗi lần gọi nên thu quyền là có hiệu lực ngay.
  */
 export async function reachableBases(tx: Tx, principal: Principal, baseId?: string) {
+  const { kind, id, userId, byTool = false } = principal
+  const bases = await remembered(tx, `bases ${kind} ${id} ${userId} ${byTool}`, () =>
+    readReach(tx, principal),
+  )
+  return bases.filter((base) => !baseId || base.id === baseId)
+}
+
+async function readReach(tx: Tx, principal: Principal) {
+  if (!principal.userId) return []
   const bases = await tx
     .select()
     .from(dataBases)
-    .where(and(isNull(dataBases.deletedAt), baseId ? eq(dataBases.id, baseId) : undefined))
+    .where(isNull(dataBases.deletedAt))
     .orderBy(dataBases.id)
-  if (!principal.userId) return []
   let levels = await levelsOfUser(tx, principal.userId, bases)
   if (principal.kind === 'bot') levels = await withinBot(tx, principal.id, levels)
   else if (principal.byTool) levels = without(levels, await secretVeil(tx))

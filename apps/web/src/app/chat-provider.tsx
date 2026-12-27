@@ -1,7 +1,15 @@
-import { api, ChatEngine, type ChatState, connect, createChatStore } from '@simple/chat-core'
+import {
+  api,
+  ChatEngine,
+  type ChatState,
+  connect,
+  createChatStore,
+  dataStoreOf,
+} from '@simple/chat-core'
 import { openLocalDb } from '@simple/chat-core/idb'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
 import { useStore } from 'zustand'
+import { version } from '../../package.json'
 import { useMe, useSession } from './session'
 
 const Context = createContext<ChatEngine | null>(null)
@@ -23,12 +31,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       if (disposed) return db.close()
       const store = createChatStore()
       const next = new ChatEngine(api, db, store, userId, expire)
-      await next.hydrate()
+      // Bảng dữ liệu xem lần trước cũng nằm trên máy, để tải lại trang là thấy ngay.
+      const data = dataStoreOf(next)
+      // Trình duyệt dùng cùng bộ quy tắc xếp chữ tiếng Việt với PostgreSQL.
+      data.wholes.enable({ most: 10_000, viewer: userId, compare: new Intl.Collator('vi').compare })
+      await Promise.all([data.hydrate(version), next.hydrate()])
       if (disposed) return db.close()
       const connection = connect(openSocket, {
         onOpen: () => {
           store.setState({ link: 'online' })
-          void next.sync()
+          void next.online()
         },
         onMessage: (message) => (message.type === 'me' ? void refresh() : next.receive(message)),
         onDown: () => store.setState({ link: 'offline' }),

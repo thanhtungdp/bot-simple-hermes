@@ -22,7 +22,7 @@ import { FilterButton } from './filter-sheet'
 import { inLane, Lanes } from './lanes'
 import { inMonth, MonthBar } from './month-bar'
 import { RecordList } from './record-list'
-import { useData, useLastView, useOpenRows, useTable, useWarmLinks } from './use-data'
+import { useData, useDataStore, useLastView, useOpenRows, useTable, useWarmLinks } from './use-data'
 import { ViewPills } from './view-pills'
 
 const TYPING_MS = 250
@@ -34,12 +34,15 @@ const useStyles = makeStyles(() => ({
 }))
 
 /** Chữ đã ngừng gõ một nhịp. */
-function useSlow(text: string) {
+function useSlow(text: string, tableId: string) {
+  const store = useDataStore()
   const [slow, setSlow] = useState(text)
   useEffect(() => {
-    const timer = setTimeout(() => setSlow(text.trim()), TYPING_MS)
+    // Bảng đang giữ trọn trên máy thì tìm ngay theo từng chữ gõ.
+    const wait = store.wholes.of(tableId)?.isReady ? 0 : TYPING_MS
+    const timer = setTimeout(() => setSlow(text.trim()), wait)
     return () => clearTimeout(timer)
-  }, [text])
+  }, [text, store, tableId])
   return slow
 }
 
@@ -113,7 +116,7 @@ function Shown(props: {
   /** Lọc trên điện thoại chỉ đổi ở máy này, không đổi cách xem chung của mọi người. */
   const [own, setOwn] = useState<Pick<ViewConfig, 'filter' | 'sorts'>>()
   const { filter, sorts } = own ?? view.config
-  const search = useSlow(typed)
+  const search = useSlow(typed, table.id)
   const by = useGroup(table, view)
   const [lane, setLane] = useState(by?.type === 'select' ? (by.choices[0]?.id ?? '') : '')
   const [month, setMonth] = useState(localToday().slice(0, 7))

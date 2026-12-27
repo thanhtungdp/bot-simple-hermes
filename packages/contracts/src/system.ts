@@ -44,6 +44,17 @@ export const HealthItem = z.object({
 })
 export type HealthItem = z.infer<typeof HealthItem>
 
+/** Một thao tác đã chạy bao lâu ở máy chủ này, tính trên những lần gần đây. */
+export const SpeedItem = z.object({
+  operation: z.string(),
+  count: z.number(),
+  /** Một nửa số lần nhanh hơn mức này. */
+  usualMs: z.number(),
+  /** 95 trên 100 lần nhanh hơn mức này. */
+  slowMs: z.number(),
+})
+export type SpeedItem = z.infer<typeof SpeedItem>
+
 export const SystemSettings = z.object({
   nightlyBackup: z.boolean(),
   /** Múi giờ để biết lúc nào là 2 giờ sáng. */
@@ -73,5 +84,7 @@ export const System = z.object({
   health: z.array(HealthItem),
   disk: z.object({ usedBytes: z.number(), totalBytes: z.number() }).nullable(),
   settings: SystemSettings,
+  /** Những thao tác chậm nhất từ lúc máy chủ khởi động. */
+  speed: z.array(SpeedItem),
 })
 export type System = z.infer<typeof System>

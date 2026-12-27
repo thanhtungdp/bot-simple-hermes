@@ -1,5 +1,11 @@
-import { createTranslator, detectLocale, type Locale, type Translate } from '@simple/i18n'
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
+import {
+  type Dictionary,
+  detectLocale,
+  type Locale,
+  type Translate,
+  translatorOf,
+} from '@simple/i18n'
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 
 const KEY = 'simple.locale'
 
@@ -8,33 +14,48 @@ interface LocaleValue {
   t: Translate
   setLocale: (locale: Locale) => void
 }
+export type LocaleWords = Pick<LocaleValue, 'locale' | 't'>
 
-const Context = createContext<LocaleValue | null>(null)
+export const LocaleContext = createContext<LocaleValue | null>(null)
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>(() => {
-    const saved = localStorage.getItem(KEY)
-    return saved === 'vi' || saved === 'en' ? saved : detectLocale(navigator.languages)
-  })
-  useEffect(() => {
-    localStorage.setItem(KEY, locale)
-    document.documentElement.lang = locale
-  }, [locale])
-  const value = useMemo(() => ({ locale, setLocale, t: createTranslator(locale) }), [locale])
-  return <Context value={value}>{children}</Context>
+/** Mỗi ngôn ngữ là một gói riêng, trình duyệt chỉ tải gói đang dùng. */
+const LOADERS: Record<Locale, () => Promise<Dictionary>> = {
+  vi: async () => (await import('@simple/i18n/vi')).vi,
+  en: async () => (await import('@simple/i18n/en')).en,
+}
+const loadWords = async (locale: Locale): Promise<LocaleWords> => ({
+  locale,
+  t: translatorOf(await LOADERS[locale]()),
+})
+
+/** Gọi trước khi vẽ lần đầu, để không có lúc nào màn hình thiếu chữ. */
+export function firstWords(): Promise<LocaleWords> {
+  const saved = localStorage.getItem(KEY)
+  return loadWords(saved === 'vi' || saved === 'en' ? saved : detectLocale(navigator.languages))
 }
 
-/** Ngôn ngữ do nơi khác chọn, dùng cho trang nhúng trong app. */
-export function FixedLocale({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const value = useMemo(
-    () => ({ locale, setLocale: () => {}, t: createTranslator(locale) }),
-    [locale],
-  )
-  return <Context value={value}>{children}</Context>
+export function LocaleProvider({ first, children }: { first: LocaleWords; children: ReactNode }) {
+  const [words, setWords] = useState(first)
+  const [wanted, setWanted] = useState(first.locale)
+  useEffect(() => {
+    let stale = false
+    // Mất mạng lúc đổi ngôn ngữ thì giữ ngôn ngữ đang dùng.
+    const show = (next: LocaleWords) => !stale && setWords(next)
+    loadWords(wanted).then(show, () => {})
+    return () => {
+      stale = true
+    }
+  }, [wanted])
+  useEffect(() => {
+    localStorage.setItem(KEY, words.locale)
+    document.documentElement.lang = words.locale
+  }, [words])
+  const setLocale = useCallback((locale: Locale) => setWanted(locale), [])
+  return <LocaleContext value={{ ...words, setLocale }}>{children}</LocaleContext>
 }
 
 export function useLocale(): LocaleValue {
-  const value = useContext(Context)
+  const value = useContext(LocaleContext)
   if (!value) throw new Error('Thiếu LocaleProvider')
   return value
 }

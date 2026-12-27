@@ -11,15 +11,21 @@ import { CallProvider } from '../features/call/call-provider'
 import { ChatPage } from '../features/chat/chat-page'
 import { FilesPage } from '../features/library/files-page'
 import { ChatProvider } from './chat-provider'
-import { LocaleProvider, useLocale } from './locale'
+import { LocaleProvider, type LocaleWords, useLocale } from './locale'
 import { OrganizationProvider } from './organization'
 import { SessionProvider, useSession } from './session'
 import { Shell } from './shell'
 import { isDark } from './use-dark'
 
+const WARM_MS = 4_000
 const WelcomePage = lazy(() => import('../features/setup/welcome-page'))
 const ChartPage = lazy(() => import('../features/chart/chart-page'))
-const DataPage = lazy(() => import('../features/data/data-page'))
+const loadData = () => import('../features/data/data-page')
+// Tải lại trang ngay ở mục Dữ liệu thì lấy phần mã của nó song song với việc mở phiên.
+if (location.pathname.startsWith('/data')) void loadData()
+// Còn lại thì đợi máy rảnh rồi lấy trước, để bấm sang Dữ liệu là mở ngay.
+else setTimeout(() => void loadData().catch(() => {}), WARM_MS)
+const DataPage = lazy(loadData)
 const FormPage = lazy(() => import('../features/form/form-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
 
@@ -49,9 +55,9 @@ function SignedIn() {
   )
 }
 
-export function App() {
+export function App({ words }: { words: LocaleWords }) {
   return (
-    <LocaleProvider>
+    <LocaleProvider first={words}>
       <ToastProvider>
         <BrowserRouter>
           <OrganizationProvider>

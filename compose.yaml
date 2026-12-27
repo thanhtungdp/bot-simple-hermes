@@ -53,11 +53,16 @@ services:
   postgres:
     image: postgres:19-alpine
     restart: unless-stopped
+    command: [sh, /simple/postgres.sh]
+    # Câu truy vấn chạy song song trao đổi qua đây, mức 64 MB mặc định của Docker là không đủ.
+    shm_size: 256m
     environment:
       POSTGRES_USER: simple
       POSTGRES_DB: simple
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Cần POSTGRES_PASSWORD trong .env}
-    volumes: [postgres:/var/lib/postgresql]
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./docker/postgres.sh:/simple/postgres.sh:ro
     healthcheck:
       test: [CMD-SHELL, pg_isready -U simple -d simple -h 127.0.0.1]
       interval: 5s
@@ -124,6 +129,8 @@ services:
     ports:
       - "${HTTP_PORT:-8080}:80"
       - "${HTTPS_PORT:-8443}:443"
+      # HTTP/3 đi bằng UDP. Tường lửa chưa mở thì trình duyệt tự dùng đường TCP ở trên.
+      - "${HTTPS_PORT:-8443}:443/udp"
     volumes: [caddy-data:/data, caddy-config:/config]
     depends_on:
       api: { condition: service_healthy }

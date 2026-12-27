@@ -5,10 +5,16 @@ import type { ChatEngine } from '../engine'
 import type { Snapshots } from '../local-db'
 import { dataApi } from './api'
 import { reuse } from './reuse'
+import { shapeOf } from './rows-of'
 import { type RowShelf, rowShelf, rowsPrefix } from './shelf'
+import { WholeTables } from './whole-tables'
 
 const BASES = 'bases'
 const VERSION = 'version'
+
+const holdsSecret = (table: Table | null | undefined) =>
+  table?.sensitivity === 'secret' ||
+  Boolean(table?.fields.some(({ sensitivity }) => sensitivity === 'secret'))
 
 export interface DataState {
   /** `null` là chưa tải xong. */
@@ -22,13 +28,23 @@ export interface DataState {
 export class DataStore {
   readonly store = createStore<DataState>(() => ({ bases: null, tables: {}, error: undefined }))
 
-  /** Có khi app muốn nhớ xuống máy. Web thì chỉ nhớ trong lúc trang còn mở. */
+  /** Chỉ có khi đã gọi `hydrate`. Trang nhúng thì chỉ nhớ trong lúc còn mở. */
   private ready: Promise<void> | undefined
 
   /** Phần bình luận của các dòng cũng phải bỏ theo bảng. */
   onDrop: ((tableId: string) => void) | undefined
 
-  constructor(private readonly snapshots: Snapshots) {}
+  /** Các bảng nhỏ được giữ trọn trên máy. */
+  readonly wholes: WholeTables
+
+  constructor(private readonly snapshots: Snapshots) {
+    this.wholes = new WholeTables({
+      tableOf: (id) => this.store.getState().tables[id],
+      allowed: (id) => !holdsSecret(this.store.getState().tables[id]),
+      snapshots: () => (this.ready ? this.snapshots : undefined),
+      refresh: (id) => this.refreshTable(id),
+    })
+  }
 
   /** Lấy lại những gì đã xem lần trước. App đổi phiên bản thì bỏ, vì cấu trúc có thể đã khác. */
   hydrate(version: string): Promise<void> {
@@ -40,7 +56,7 @@ export class DataStore {
     const { snapshots } = this
     if ((await snapshots.snapshots(VERSION)).get(VERSION) !== version) {
       await Promise.all(
-        ['rows/', 'table/', 'room/', 'chart', BASES].map((prefix) =>
+        ['rows/', 'whole', 'table/', 'room/', 'chart', BASES].map((prefix) =>
           snapshots.dropSnapshots(prefix),
         ),
       )
@@ -82,7 +98,15 @@ export class DataStore {
 
   shelfOf(tableId: string): RowShelf | undefined {
     const { ready } = this
-    return ready && rowShelf(this.snapshots, tableId, () => ready)
+    return (
+      ready &&
+      rowShelf(
+        this.snapshots,
+        tableId,
+        () => ready,
+        () => !holdsSecret(this.store.getState().tables[tableId]),
+      )
+    )
   }
 
   refreshBases = async () => {
@@ -119,16 +143,24 @@ export class DataStore {
     const before = this.store.getState().tables[next.id]
     const table = reuse(before, next)
     if (table !== before) this.remember(`table/${table.id}`, table)
+    let redone = false
+    // Đổi cột, che cột hay gắn nhãn Mật thì các dòng đã cất không còn được giữ.
+    if (before && (shapeOf(before) !== shapeOf(table) || holdsSecret(table))) {
+      this.discard(rowsPrefix(table.id))
+      redone = true
+    }
     this.store.setState(({ tables }) => ({
       tables: table === before ? tables : { ...tables, [table.id]: table },
       error: undefined,
     }))
+    if (redone) this.wholes.reset(table.id)
   }
 
   /** Không còn được xem thì không để lại gì trên máy. */
   private drop(id: string) {
     this.discard(`table/${id}`)
     this.discard(rowsPrefix(id))
+    this.wholes.reset(id)
     this.onDrop?.(id)
   }
 
@@ -140,7 +172,10 @@ export class DataStore {
 
 const stores = new WeakMap<ChatEngine, DataStore>()
 export function dataStoreOf(engine: ChatEngine): DataStore {
-  const known = stores.get(engine) ?? new DataStore(engine.snapshots)
-  stores.set(engine, known)
-  return known
+  const known = stores.get(engine)
+  if (known) return known
+  const store = new DataStore(engine.snapshots)
+  engine.onData(store.wholes.receive)
+  stores.set(engine, store)
+  return store
 }

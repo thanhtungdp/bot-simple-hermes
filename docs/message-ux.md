@@ -153,3 +153,17 @@ không bắt được lỗi này.
 
 - Chưa ai xác nhận trên iPhone thật: vuốt quay lại, nhất là khi tin có bảng hoặc đoạn mã cuộn ngang.
 - Lần mở phòng đầu tiên sau khi bật app còn chậm hơn những lần sau.
+
+## Bảng dữ liệu giữ trên máy (0.46 tới 0.48)
+
+- Bảng tới 10.000 dòng trên web, 3.000 trên app, được giữ trọn (`tables/whole-table.ts`). `RowSource` hỏi bản
+  trên máy trước, `askLocally` trả về `undefined` thì mới hỏi máy chủ. Thêm phép lọc hay loại cột mới ở máy chủ
+  thì sửa cả `tables/local-query.ts` và thêm trường hợp vào `apps/server/test/local-query.test.ts`. Chưa chắc
+  giống thì để máy chủ trả lời, đừng đoán.
+- Xếp theo chữ trên app vẫn hỏi máy chủ, vì `Intl.Collator` của Hermes không cùng bộ quy tắc với PostgreSQL.
+- Bảng có nhãn Mật không để lại dòng nào trên máy, cả ở `rows/` lẫn `whole/`.
+- `records.whole` lấy phần đã đổi theo số giao dịch (`data_changes.tx`), không theo giờ: giao dịch ghi lâu có thể
+  xong sau nhưng mang giờ cũ. Đường ghi dòng nào mới cũng phải đi qua `record()`, nếu không máy người dùng sẽ sót.
+- Gỡ một mối nối thì ghi lại dòng bị gỡ ở `unlinked`, vì tổng của khách cũ cũng đổi mà mối nối không còn để lần theo.
+- Đừng nâng `work_mem` chung lên 32 MB: PostgreSQL đổi cách gom và cột tính từ bảng khác chậm hơn hai lần.
+- Web chỉ tải ngôn ngữ đang dùng. Mã của web không được gọi `createTranslator`, nó kéo theo cả hai ngôn ngữ.

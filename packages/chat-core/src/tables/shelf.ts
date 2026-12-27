@@ -20,8 +20,11 @@ export const rowShelf = (
   snapshots: Snapshots,
   tableId: string,
   ready: () => Promise<unknown>,
+  /** Bảng có phần gắn nhãn Mật thì không để lại gì trên máy. */
+  allowed: () => boolean = () => true,
 ): RowShelf => ({
   load: async (key) => {
+    if (!allowed()) return undefined
     try {
       await ready()
       const id = rowsPrefix(tableId) + key
@@ -32,6 +35,7 @@ export const rowShelf = (
     }
   },
   save: (key, snapshot) => {
+    if (!allowed()) return
     snapshots
       .saveSnapshot(rowsPrefix(tableId) + key, JSON.stringify(snapshot))
       .then(() => snapshots.trimSnapshots('rows/', KEPT))

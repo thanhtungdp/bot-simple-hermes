@@ -13,13 +13,18 @@ export const LOCALES: { id: Locale; name: string }[] = [
 export type Params = Record<string, string | number>
 export type Translate = (key: MessageKey, params?: Params) => string
 
-const DICTIONARIES: Record<Locale, Record<MessageKey, string>> = { vi, en }
+export type Dictionary = Record<MessageKey, string>
 
-export function createTranslator(locale: Locale): Translate {
-  const dictionary = DICTIONARIES[locale]
-  return (key, params) =>
+/** Web chỉ tải ngôn ngữ đang dùng rồi gọi hàm này. */
+export const translatorOf =
+  (dictionary: Dictionary): Translate =>
+  (key, params) =>
     dictionary[key].replace(/\{(\w+)\}/g, (whole, name: string) => String(params?.[name] ?? whole))
-}
+
+const DICTIONARIES: Record<Locale, Dictionary> = { vi, en }
+
+/** Có sẵn mọi ngôn ngữ, dùng cho máy chủ và app. */
+export const createTranslator = (locale: Locale): Translate => translatorOf(DICTIONARIES[locale])
 
 /** Dựng bộ định dạng ngày rất tốn trên điện thoại, nên mỗi kiểu chỉ dựng một lần. */
 const formatters = new Map<string, Intl.DateTimeFormat>()

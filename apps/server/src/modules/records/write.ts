@@ -46,6 +46,7 @@ interface Extra {
   changes?: ReadonlyMap<string, Change[]>
   changed?: { recordId: string; fieldIds: string[] }[]
   imported?: boolean | undefined
+  unlinked?: ReadonlyMap<string, string[]>
 }
 
 /** Ghi lịch sử, báo webhook và báo các màn hình đang mở. */
@@ -54,7 +55,7 @@ export async function record(
   table: LoadedTable,
   action: Action,
   ids: readonly string[],
-  { changes = new Map(), changed, imported }: Extra = {},
+  { changes = new Map(), changed, imported, unlinked }: Extra = {},
 ) {
   if (ids.length === 0) return
   forgetKeys()
@@ -77,6 +78,8 @@ export async function record(
       action,
       ...actor,
       changes: changes.get(recordId) ?? [],
+      unlinked: unlinked?.get(recordId) ?? null,
+      tx: sql`pg_current_xact_id()::text::bigint`,
     })),
   )
   const { id: tableId, baseId } = table
@@ -298,6 +301,7 @@ export async function updateRecords(
     }
   })
 
+  const unlinked = new Map<string, string[]>()
   await writeValues(ctx, table, valueEdits)
   if (linkEdits.length > 0) {
     const nameOf = await linkNames(
@@ -307,6 +311,8 @@ export async function updateRecords(
     )
     for (const { id, field, before, after } of linkEdits) {
       note(id, field, nameOf(before), nameOf(after))
+      const left = before.filter((item) => !after.includes(item))
+      if (!isFileType(field.type)) unlinked.set(id, [...(unlinked.get(id) ?? []), ...left])
       await ctx.tx
         .delete(dataLinks)
         .where(and(eq(dataLinks.fieldId, field.id), eq(dataLinks.fromId, id)))
@@ -325,6 +331,7 @@ export async function updateRecords(
   }
   await record(ctx, table, 'updated', [...changes.keys()], {
     changes,
+    unlinked,
     changed: [...touchedFields].map(([recordId, fieldIds]) => ({ recordId, fieldIds })),
     imported: target.imported,
   })

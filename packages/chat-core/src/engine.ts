@@ -41,6 +41,7 @@ export class ChatEngine {
   readonly trail: Trail
   readonly outbox: Outbox
   private readonly dataListeners = new Set<(event: LiveMessage) => void>()
+  private wasOnline = false
   private expiryTimer: ReturnType<typeof setInterval> | undefined
 
   constructor(
@@ -114,6 +115,13 @@ export class ChatEngine {
     if (pending.length === 0 && !this.retryTimer) this.failures = 0
     const ids = new Set(pending.map((item) => item.conversationId))
     for (const id of ids) this.outbox.flush(id)
+  }
+
+  /** Vừa nối được. Nối lại sau khi đứt thì mục Dữ liệu cũng có thể đã lỡ thay đổi của người khác. */
+  online() {
+    if (this.wasOnline) for (const listener of this.dataListeners) listener({ type: 'resync' })
+    this.wasOnline = true
+    return this.sync()
   }
 
   close() {
