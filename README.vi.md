@@ -109,7 +109,7 @@ Ai từng dùng Airtable là biết dùng ngay: bộ dữ liệu, bảng, cột 
 | Làm việc với AI    | AI của Airtable, và [MCP](https://www.airtable.com/platform/mcp) cho công cụ như Claude, ChatGPT                                                                                                                                                            | **Bot của riêng bạn, gọi bằng @ ngay trên dòng hoặc trong nhóm, có cả MCP. Bot không thấy nhiều hơn người hỏi** |
 | Trao đổi công việc | Bình luận trên dòng                                                                                                                                                                                                                                         | **Bình luận trên dòng, cùng cả ứng dụng chat nhóm có gọi bot, file và topic**                                   |
 
-**Airtable hơn ở đâu:** cách xem Timeline và Gantt, công cụ tự dựng giao diện, script và tiện ích mở rộng, đồng bộ hai chiều với dịch vụ khác, và không phải tự lo máy chủ. Cột tiền của Simple hiện chỉ có đồng Việt Nam, tiền khác thì tạm dùng cột số.
+**Airtable hơn ở đâu:** cách xem Timeline, nối việc trước với việc sau trong Gantt, công cụ tự dựng giao diện, script và tiện ích mở rộng, đồng bộ hai chiều với dịch vụ khác, và không phải tự lo máy chủ.
 
 <sub>Gói, giá và giới hạn của Airtable lấy từ trang trợ giúp của họ ngày 27/12/2026, có thể đã thay đổi. Airtable là nhãn hiệu của chủ sở hữu, Simple không liên kết với họ.</sub>
 
@@ -164,9 +164,13 @@ Bản 0.48 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 |                              |                                                                                                                  |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Bảng dữ liệu**             | Bộ dữ liệu, bảng và mười bốn loại cột, có cả tệp đính kèm, hình ảnh và số tự tăng                                |
+| **Bảng dữ liệu**             | Bộ dữ liệu, bảng và mười lăm loại cột, có cả tệp đính kèm, hình ảnh và số tự tăng                                |
 | **Triệu dòng vẫn nhanh**     | Mở, sắp xếp, lọc và cuộn bảng một triệu dòng mà không phải chờ                                                   |
-| **Bốn kiểu xem**             | Lưới, Kanban, Thư viện và Lịch. Kéo thẻ là đổi trạng thái hoặc đổi ngày                                          |
+| **Sáu kiểu xem**             | Lưới, Kanban, Thư viện, Lịch, Gantt và Bản đồ. Kéo thẻ hoặc kéo thanh là đổi trạng thái, đổi ngày                |
+| **Bản đồ khách hàng**        | Các điểm gần nhau gom thành cụm, phóng to thì tách ra. Bấm một điểm để xem nhanh rồi mở dòng                     |
+| **Cột vị trí**               | Chọn trên bản đồ, nhập tọa độ, hoặc dán link Google Maps                                                         |
+| **Nhiều loại tiền**          | Mỗi cột tiền một đơn vị riêng, có 60 loại, đúng ký hiệu và số lẻ của từng loại                                   |
+| **Nhóm nhiều cấp**           | Gom dòng theo tối đa ba cột lồng nhau, cấp nào cũng có số dòng và tổng                                           |
 | **Bộ mẫu theo ngành**        | Dịch vụ B2B, sản xuất nông sản, gạo, bánh mì, agency, thương mại phân phối, thi công lắp đặt, có sẵn các bảng    |
 | **Bình luận trên từng dòng** | Gọi tên đồng nghiệp hoặc bot. Bot đọc dòng đó rồi trả lời ngay tại chỗ                                           |
 | **Công thức**                | Thành tiền, công nợ, tồn kho, cộng được qua bảng liên kết, thấy kết quả ngay khi gõ                              |
@@ -367,6 +371,7 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Chia sẻ một bộ hoặc một bảng cho nhóm hay từng người
 - [x] Sơ đồ tổ chức kéo thả, có cả trong app
 - [x] Bảng tới 10.000 dòng nằm trọn trên máy (3.000 trên điện thoại), tìm và lọc ra ngay
+- [x] Cách xem Gantt và Bản đồ, cột vị trí, 60 loại tiền, nhóm dòng theo tối đa ba cột
 - [ ] Mini app
 - [ ] Ứng dụng Android và iOS bằng React Native (Android đang chạy thử)
 - [ ] Nối thêm agent khác ngoài Hermes
@@ -437,4 +442,4 @@ Kiểm thử tự tạo cơ sở dữ liệu tạm trên máy chủ ở `TEST_DA
 
 ---
 
-<sub>Ảnh chụp dùng dữ liệu mẫu. Simple là dự án độc lập, không liên kết với WhatsApp, Zalo, Messenger, Telegram, Airtable hay Nous Research. Bộ icon là [Solar](https://www.figma.com/community/file/1166831539721848736) của 480 Design, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
+<sub>Ảnh chụp dùng dữ liệu mẫu. Simple là dự án độc lập, không liên kết với WhatsApp, Zalo, Messenger, Telegram, Airtable hay Nous Research. Bộ icon là [Solar](https://www.figma.com/community/file/1166831539721848736) của 480 Design, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bản đồ của [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, dữ liệu [OpenStreetMap](https://www.openstreetmap.org/copyright).</sub>

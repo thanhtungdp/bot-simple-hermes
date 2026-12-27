@@ -1,4 +1,4 @@
-import type { StyleSpecification } from 'maplibre-gl'
+import type { StyleSpecification, SymbolLayerSpecification } from 'maplibre-gl'
 
 /**
  * Dữ liệu OpenStreetMap ghi các đảo ở Hoàng Sa và Trường Sa bằng tên phiên âm tiếng Trung. Bản tiếng Việt
@@ -24,11 +24,14 @@ export const SEA_NAMES = {
 }
 
 export function namedIslands(style: StyleSpecification): StyleSpecification {
-  const layers = style.layers.flatMap((layer) =>
-    layer.type === 'symbol' ? [layer.layout?.['text-font']] : [],
+  // Mượn chữ của một nhãn nơi chốn để hợp với cả nền sáng lẫn nền tối.
+  const like = style.layers.find(
+    (layer): layer is SymbolLayerSpecification =>
+      layer.type === 'symbol' &&
+      layer['source-layer'] === 'place' &&
+      Array.isArray(layer.layout?.['text-font']),
   )
-  const font = layers.find((item): item is string[] => Array.isArray(item) && item.length === 1)
-  if (!font || !style.glyphs) return style
+  if (!like) return style
   return {
     ...style,
     sources: {
@@ -54,15 +57,11 @@ export function namedIslands(style: StyleSpecification): StyleSpecification {
         minzoom: 3.5,
         layout: {
           'text-field': ['get', 'name'],
-          'text-font': font,
+          'text-font': like.layout?.['text-font'],
           'text-size': 13,
           'text-max-width': 7,
         },
-        paint: {
-          'text-color': 'hsl(215, 45%, 32%)',
-          'text-halo-color': 'hsla(0, 0%, 100%, 0.85)',
-          'text-halo-width': 1.2,
-        },
+        paint: like.paint,
       },
     ],
   }

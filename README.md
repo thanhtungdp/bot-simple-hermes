@@ -109,7 +109,7 @@ If you know Airtable, you already know how this works: bases, tables, linked rec
 | Working with AI        | Airtable's own AI, and [MCP](https://www.airtable.com/platform/mcp) for tools such as Claude and ChatGPT                                                                                                                                                          | **Your own bots, called with @ on a row or in the group chat, plus MCP. A bot never sees more than the person asking** |
 | Talking about the work | Comments on records                                                                                                                                                                                                                                               | **Comments on rows, and a full team chat with calls to bots, files and topics**                                        |
 
-**Where Airtable is ahead:** Timeline and Gantt views, a builder for custom interfaces, scripts and extensions, two-way sync with other services, and nothing to host yourself. In Simple the money column is in Vietnamese dong only, so other currencies use a number column for now.
+**Where Airtable is ahead:** a Timeline view, links between tasks in Gantt, a builder for custom interfaces, scripts and extensions, two-way sync with other services, and nothing to host yourself.
 
 <sub>Airtable plans, prices and limits were read from its own help pages on 27 December 2026 and may have changed since. Airtable is a trademark of its owner, and Simple is not affiliated with it.</sub>
 
@@ -164,9 +164,13 @@ Version 0.48 works end to end, from install to finished file.
 
 |                            |                                                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Data tables**            | Bases, tables and fourteen column types, including attachments, images and auto numbers                              |
+| **Data tables**            | Bases, tables and fifteen column types, including attachments, images and auto numbers                               |
 | **Fast at a million rows** | Open, sort, filter and scroll a table of one million rows without waiting                                            |
-| **Four views**             | Grid, Kanban, Gallery and Calendar. Drag a card to change its status or its date                                     |
+| **Six views**              | Grid, Kanban, Gallery, Calendar, Gantt and Map. Drag a card or a bar to change its status or its dates               |
+| **Map of your customers**  | Nearby pins gather into clusters that open as you zoom. Tap a pin for a card, then open the row                      |
+| **Location column**        | Pick a point on the map, type the coordinates, or paste a Google Maps link                                           |
+| **Any currency**           | Each money column has its own currency, 60 to choose from, with the right symbol and decimals                        |
+| **Groups within groups**   | Group a grid by up to three columns, with counts and totals at every level                                           |
 | **Industry templates**     | Start from B2B services, farm produce, rice milling, bakery, agency, distribution or installation, with tables ready |
 | **Comments on a row**      | Tag colleagues or a bot. The bot reads the row and replies right there                                               |
 | **Formulas**               | Line totals, receivables or stock, summed across linked tables, with the result shown while you type                 |
@@ -380,6 +384,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Tables reopen from the device on the web, cached permissions and structure, PostgreSQL sized to the server's memory, slowest operations in Settings
 - [x] Tables of up to 10,000 rows live on the device (3,000 on phones): search, filter, sort and scroll without waiting, and only changed rows are downloaded
 - [x] Lighter first load of the web app, HTTP/3
+- [x] Gantt and Map views, a location column, 60 currencies, and grouping by up to three columns
 - [ ] Mini apps
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes
@@ -450,4 +455,4 @@ Tests create temporary databases on the server in `TEST_DATABASE_URL`, by defaul
 
 ---
 
-<sub>Screenshots use sample data. Simple is an independent project and is not affiliated with WhatsApp, Zalo, Messenger, Telegram, Airtable or Nous Research. Icons come from [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).</sub>
+<sub>Screenshots use sample data. Simple is an independent project and is not affiliated with WhatsApp, Zalo, Messenger, Telegram, Airtable or Nous Research. Icons come from [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Maps come from [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, data from [OpenStreetMap](https://www.openstreetmap.org/copyright).</sub>

@@ -26,6 +26,8 @@ export function GanttBoard(props: {
   onOpen: (id: string) => void
   onAdd: (cells: Record<string, CellInput>) => void
 }) {
+  // Dòng nằm ngoài React: để React Compiler tự nhớ thì nó bỏ `version`, dòng vừa tải về không hiện ra.
+  'use no memo'
   const { locale } = useLocale()
   const nameOf = useNameOf()
   const { bottom } = useSafeAreaInsets()

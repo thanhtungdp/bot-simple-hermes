@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { Id } from './common'
+import { Measure } from './table-queries'
 import { DATE_UNITS, PERIODS, WIDGET_TYPES } from './table-values'
-import { CellValue, Filter, Measure } from './tables'
+import { CellValue, Filter } from './tables'
 
 export const MAX_WIDGETS = 30
 const FieldRef = z.string().min(1).max(80)

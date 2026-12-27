@@ -71,11 +71,11 @@ describe('chạy theo thay đổi', () => {
       actions: [say('Đơn {mã đơn}: {Giá trị}, giao {Hạn giao} {Không có}@{Phụ trách}')],
     })
     await shop.add(shop.orders.id, [
-      { 'Mã đơn': 'A1', 'Giá trị': 1_500_000, 'Hạn giao': '2026-12-31' },
+      { 'Mã đơn': 'A1', 'Giá trị': 1_500_000, 'Hạn giao': '2036-12-31' },
     ])
     await jobs.drain()
     expect(await last()).toMatchObject({
-      text: 'Đơn A1: 1.500.000 ₫, giao 31/12/2026 {Không có}',
+      text: 'Đơn A1: 1.500.000 ₫, giao 31/12/2036 {Không có}',
       sender: { kind: 'webhook', name: 'Báo đơn mới' },
     })
     await shop.add(

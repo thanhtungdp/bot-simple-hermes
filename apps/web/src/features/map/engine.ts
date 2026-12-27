@@ -46,6 +46,14 @@ export function paintMap(map: maplibre.Map, dark: boolean, locale: string) {
 }
 
 const NARROW = 600
+const SOURCE_MS = 5000
+
+/** Thu dòng ghi nguồn về nút chữ i, bấm vào vẫn mở ra được. */
+const foldSource = (container: HTMLElement) => {
+  const source = container.querySelector('.maplibregl-ctrl-attrib')
+  source?.classList.remove('maplibregl-compact-show')
+  source?.removeAttribute('open')
+}
 
 /** Máy không vẽ được đồ họa thì hàm này ném lỗi. */
 export function createMap(
@@ -73,10 +81,12 @@ export function createMap(
     },
   })
   // Màn hẹp thì phần dưới dành cho chú thích màu và tấm thông tin.
+  const narrow = container.clientWidth < NARROW
   map.addControl(
     new maplibre.AttributionControl({ compact: true }),
-    container.clientWidth < NARROW ? 'top-left' : 'bottom-right',
+    narrow ? 'top-left' : 'bottom-right',
   )
+  if (narrow) map.once('idle', () => window.setTimeout(foldSource, SOURCE_MS, container))
   map.touchZoomRotate.disableRotation()
   map.keyboard.disableRotation()
   return map
