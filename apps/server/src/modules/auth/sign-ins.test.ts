@@ -1,7 +1,8 @@
 import { users } from '@simple/db'
 import { createTranslator, type MessageKey } from '@simple/i18n'
-import { eq, sql } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, expect, it } from 'vitest'
+import { clearUsers } from '../../../test/clear-users'
 import { createHarness, type Harness } from '../../../test/harness'
 import { operations } from '../index'
 import { createSetupLink } from './one-time-links'
@@ -13,7 +14,7 @@ const PASSWORD = 'mat-khau-du-dai'
 let h: Harness
 beforeAll(async () => {
   h = await createHarness()
-  await h.services.db.execute(sql`truncate ${users} cascade`)
+  await clearUsers(h.services.db)
   const { hash } = new URL(await createSetupLink(h.services.db, ORIGIN))
   const token = hash.slice(1)
   await post('/auth/setup', {

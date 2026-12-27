@@ -1,5 +1,6 @@
 import { dataApi, toggleLink } from '@simple/chat-core'
 import type { Field, LinkedRecord } from '@simple/contracts'
+import { VIEWER } from '@simple/contracts/table-values'
 import { searchKey } from '@simple/i18n'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
@@ -137,14 +138,18 @@ function useLinkSearch(tableId: string | null) {
 
 interface FieldPickProps {
   field: Field
+  /** Bộ lọc thì chọn được cả "chính người đang xem". */
+  viewed?: boolean
   selected: readonly string[]
   onPick: (id: string) => void
   onClose: () => void
 }
 
 /** Chọn giá trị cho cột Chọn một và cột Người. */
-export function ValuePick({ field, ...rest }: FieldPickProps) {
-  const people = usePeopleItems()
+export function ValuePick({ field, viewed = false, ...rest }: FieldPickProps) {
+  const { t } = useLocale()
+  const everyone = usePeopleItems()
+  const people = viewed ? [{ id: VIEWER, label: t('data.viewer') }, ...everyone] : everyone
   const choices = useMemo(
     () =>
       field.choices.map((choice) => ({

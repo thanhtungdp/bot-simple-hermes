@@ -1,6 +1,6 @@
 import type { Permission, PermissionGroup } from '@simple/contracts'
 import { permissionGroupMembers, permissionGroups, type Tx, users } from '@simple/db'
-import { asc, desc, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { usableAgents } from '../../platform/agent-access'
@@ -12,9 +12,10 @@ export async function findGroups(tx: Tx): Promise<PermissionGroup[]> {
   const rows = await tx
     .select()
     .from(permissionGroups)
+    .where(isNull(permissionGroups.personId))
     .orderBy(desc(permissionGroups.isDefault), asc(permissionGroups.name))
   const members = await tx.select().from(permissionGroupMembers)
-  return rows.map(({ createdAt: _, ...row }) => ({
+  return rows.map(({ createdAt: _, personId: _person, ...row }) => ({
     ...row,
     permissions: row.permissions as PermissionGroup['permissions'],
     memberIds: members.filter(({ groupId }) => groupId === row.id).map(({ userId }) => userId),
@@ -25,7 +26,7 @@ export async function getGroup(tx: Tx, id: string): Promise<GroupRow> {
   const [row] = await tx
     .select()
     .from(permissionGroups)
-    .where(eq(permissionGroups.id, id))
+    .where(and(eq(permissionGroups.id, id), isNull(permissionGroups.personId)))
     .for('update')
   if (!row) throw notFound('nhóm quyền')
   return row

@@ -12,6 +12,7 @@ import { BasePanel } from './panels/base-panel'
 import { DeleteDialog, type Doomed } from './panels/delete-dialog'
 import { NewBaseDialog } from './panels/new-base-dialog'
 import { NewTableDialog } from './panels/new-table-dialog'
+import { SharePanel } from './panels/share-panel'
 import { Sidebar } from './sidebar'
 import { useSidebarOpen } from './sidebar-store'
 import { TableView } from './table-view'
@@ -90,9 +91,11 @@ export default function DataPage() {
     { newBase: true } | { newTable: string } | { importTo: string }
   >()
   const [settingsId, setSettingsId] = useState<string>()
+  const [shareId, setShareId] = useState<string>()
   const [doomed, setDoomed] = useState<Doomed>()
   const sidebar = useSidebarOpen()
   const settings = bases?.find(({ id }) => id === settingsId)
+  const shared = bases?.find(({ id }) => id === shareId)
 
   useEffect(() => {
     void store.refreshBases()
@@ -117,8 +120,16 @@ export default function DataPage() {
       onNewBase={() => setDialog({ newBase: true })}
       onNewTable={(newTable) => setDialog({ newTable })}
       onImport={(importTo) => setDialog({ importTo })}
-      onBaseSettings={setSettingsId}
-      onTableSettings={(id) => navigate(`/data/${id}`, { state: { settings: true } })}
+      onBaseSettings={(id) => {
+        setShareId(undefined)
+        setSettingsId(id)
+      }}
+      onBaseShare={(id) => {
+        setSettingsId(undefined)
+        setShareId(id)
+      }}
+      onTableSettings={(id) => navigate(`/data/${id}`, { state: { side: 'table' } })}
+      onTableShare={(id) => navigate(`/data/${id}`, { state: { side: 'share' } })}
       onDelete={setDoomed}
     />
   )
@@ -142,6 +153,7 @@ export default function DataPage() {
         </main>
       )}
       <FileViewer />
+      {shared && <SharePanel key={shared.id} base={shared} onClose={() => setShareId(undefined)} />}
       {settings && (
         <BasePanel
           key={settings.id}

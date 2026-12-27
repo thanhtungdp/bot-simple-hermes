@@ -17,6 +17,12 @@ export const useCanBuild = () => useMe().permissions.includes('data.build')
 export const isBuildable = ({ level, partial }: { level: DataLevel; partial: boolean }) =>
   level === 'edit' && !partial
 
+/** Chia sẻ là việc của cả bộ, nên người chỉ được một bảng thì không chia sẻ tiếp được. */
+export function useCanShare(baseId: string) {
+  const base = useData((state) => state.bases?.find(({ id }) => id === baseId))
+  return useCanBuild() && base !== undefined && isBuildable(base)
+}
+
 /** Tên của người hoặc bot trong cột Người. */
 export function useNameOf(): NameOf {
   const people = useChat((state) => state.people)

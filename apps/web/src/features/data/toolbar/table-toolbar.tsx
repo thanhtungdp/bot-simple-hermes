@@ -2,10 +2,10 @@ import type { Table, View, ViewConfig } from '@simple/contracts'
 import { Icon, IconButton } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../../app/locale'
-import { useColumns } from '../../../lib/use-media'
 import { DisplayMenu } from './display-menu'
 import { FilterMenu } from './filter-menu'
 import { SortMenu } from './sort-menu'
+import { useIsTight } from './tight'
 import { ViewTabs } from './view-tabs'
 
 function SearchBox(props: { value: string; onChange: (text: string) => void; wide?: boolean }) {
@@ -29,7 +29,7 @@ function SearchBox(props: { value: string; onChange: (text: string) => void; wid
   )
 }
 
-/** Kiểu xem, lọc, sắp xếp, hiển thị và ô tìm. Điện thoại gom hết vào một hàng. */
+/** Kiểu xem, lọc, sắp xếp, hiển thị và ô tìm. Luôn nằm một hàng, khung hẹp thì chỉ còn icon. */
 export function TableToolbar(props: {
   table: Table
   view: View
@@ -41,11 +41,11 @@ export function TableToolbar(props: {
 }) {
   const { t } = useLocale()
   const { table, view, config, onConfig, search, onSearch } = props
-  const compact = useColumns() === 1
+  const compact = useIsTight()
   const [searching, setSearching] = useState(false)
   if (compact && searching) {
     return (
-      <div className="flex items-center gap-1 pr-1.5 pb-2 pl-3">
+      <div className="flex items-center gap-1 pr-1.5 pb-2 pl-3 min-[600px]:pl-5">
         <SearchBox wide value={search} onChange={onSearch} />
         <IconButton
           icon="close"
@@ -77,7 +77,7 @@ export function TableToolbar(props: {
   const views = <ViewTabs table={table} view={view} config={config} onPick={props.onView} />
   if (compact) {
     return (
-      <div className="flex items-center gap-1 px-3 pb-2">
+      <div className="flex items-center gap-1 px-3 pb-2 min-[600px]:pl-5">
         <div className="min-w-0 flex-1">{views}</div>
         {menus}
         <IconButton
@@ -90,9 +90,9 @@ export function TableToolbar(props: {
     )
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-3">
-      {views}
-      <div className="ml-auto flex flex-wrap items-center">
+    <div className="flex items-center gap-3 px-5 pb-2">
+      <div className="min-w-0 flex-1">{views}</div>
+      <div className="flex shrink-0 items-center">
         {menus}
         <SearchBox value={search} onChange={onSearch} />
       </div>

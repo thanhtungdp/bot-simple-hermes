@@ -197,6 +197,9 @@ export const View = z.object({
   type: ViewKind,
   config: ViewConfig,
   position: z.number().int(),
+  limited: z.boolean().describe('Chỉ vài nhóm được thấy, và chỉ người dựng bảng sửa được'),
+  groupIds: z.array(Id).describe('Những nhóm được thấy khi có giới hạn'),
+  userIds: z.array(Id).describe('Những người được thấy khi có giới hạn'),
 })
 export type View = z.infer<typeof View>
 

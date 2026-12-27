@@ -2,9 +2,10 @@ import type { Base, Look, Table } from '@simple/contracts'
 import type { Tx } from '@simple/db'
 import type { Principal } from '../../kernel/principal'
 import { type BaseRow, levelIn, type Reach } from './access'
+import { viewsFor } from './audience'
 import { describeFormulas } from './formula/load'
 import { countRows } from './store'
-import { findTables, findViews, loadTable, publicField, readFields } from './tables.repo'
+import { findTables, loadTable, publicField, readFields } from './tables.repo'
 import { viewFor } from './view-config'
 
 export async function describeBases(tx: Tx, bases: readonly (BaseRow & Reach)[]): Promise<Base[]> {
@@ -54,6 +55,6 @@ export async function describeTable(tx: Tx, principal: Principal, id: string): P
     level: table.level,
     partial: table.partial || table.all.length > table.fields.length,
     fields: table.fields.map(publicField),
-    views: (await findViews(tx, id)).map((view) => viewFor(table, view)),
+    views: (await viewsFor(tx, principal, table)).map((view) => viewFor(table, view)),
   }
 }

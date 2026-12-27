@@ -10,23 +10,26 @@ import {
   dataTables,
   permissionGroups,
   type Tx,
+  users,
 } from '@simple/db'
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, isNotNull, isNull, or } from 'drizzle-orm'
 import { z } from 'zod'
 import { AppError, notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { requireBase } from '../access'
 import { announce } from '../announce'
-import { saveLimits } from '../limits'
+import { dropStrayRules, saveLimits } from '../limits'
 import { saveRules } from '../row-rules'
 import { findFields, findTables } from '../tables.repo'
 
-async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
+export async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
   const groups = await tx
     .select({
       id: permissionGroups.id,
       name: permissionGroups.name,
       isDefault: permissionGroups.isDefault,
+      personId: permissionGroups.personId,
+      person: users.name,
       level: dataBaseGroups.level,
     })
     .from(permissionGroups)
@@ -34,7 +37,13 @@ async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
       dataBaseGroups,
       and(eq(dataBaseGroups.groupId, permissionGroups.id), eq(dataBaseGroups.baseId, baseId)),
     )
-    .orderBy(desc(permissionGroups.isDefault), permissionGroups.name)
+    .leftJoin(users, eq(users.id, permissionGroups.personId))
+    .where(or(isNull(permissionGroups.personId), isNotNull(dataBaseGroups.level)))
+    .orderBy(
+      desc(permissionGroups.isDefault),
+      desc(isNull(permissionGroups.personId)),
+      asc(permissionGroups.name),
+    )
   const bots = await tx
     .select({
       id: agents.id,
@@ -66,8 +75,9 @@ async function readAccess(tx: Tx, baseId: string): Promise<BaseSharing> {
     .innerJoin(dataTables, eq(dataTables.id, dataFields.tableId))
     .where(and(inBase, isNull(dataFields.deletedAt)))
   return {
-    groups: groups.map((group) => ({
+    groups: groups.map(({ person, ...group }) => ({
       ...group,
+      name: person ?? group.name,
       limits: {
         tables: tableLimits.flatMap(({ limit: { groupId, tableId, level } }) =>
           groupId === group.id ? [{ tableId, level }] : [],
@@ -123,6 +133,7 @@ export const setBaseAccess = defineOperation({
             .insert(dataBaseGroups)
             .values([...rows].map(([groupId, level]) => ({ baseId: id, groupId, level })))
         }
+        await dropStrayRules(tx, id)
       }
       if (bots) {
         await tx.delete(dataBaseAgents).where(eq(dataBaseAgents.baseId, id))

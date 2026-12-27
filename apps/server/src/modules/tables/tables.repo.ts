@@ -62,6 +62,9 @@ export const toView = (row: typeof dataViews.$inferSelect): View => ({
   type: row.type as View['type'],
   config: row.config as View['config'],
   position: row.position,
+  limited: row.limited,
+  groupIds: [],
+  userIds: [],
 })
 
 export const readFields = readFieldRows(toField)

@@ -1,6 +1,6 @@
 import { columnType, dataApi, describeError, TYPE_ICONS, typeLabel } from '@simple/chat-core'
 import type { Field, Table } from '@simple/contracts'
-import { Button, Icon, toast } from '@simple/ui-web'
+import { Button, Icon, IconButton, toast } from '@simple/ui-web'
 import { useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { SensitivityMark, SensitivityPick } from '../sensitivity'
@@ -13,6 +13,8 @@ import { Panel } from './panel'
 export function TablePanel(props: {
   table: Table
   onClose: () => void
+  /** Trống khi không được chia sẻ. */
+  onShare: (() => void) | undefined
   onField: (field: Field | undefined) => void
   onDeleted: () => void
 }) {
@@ -31,7 +33,20 @@ export function TablePanel(props: {
     }
   }
   return (
-    <Panel title={table.name} onClose={onClose}>
+    <Panel
+      title={table.name}
+      onClose={onClose}
+      actions={
+        props.onShare && (
+          <IconButton
+            icon="users"
+            label={t('data.share')}
+            onClick={props.onShare}
+            className="text-muted"
+          />
+        )
+      }
+    >
       <NameSection
         key={table.name}
         label={t('data.tableName')}

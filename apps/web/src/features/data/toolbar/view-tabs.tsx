@@ -15,10 +15,11 @@ import {
 import { type FormEvent, useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { copyText } from '../../../lib/copy'
-import { useColumns } from '../../../lib/use-media'
-import { useDataStore } from '../use-data'
+import { isBuildable, useCanBuild, useCanShare, useDataStore } from '../use-data'
 import { ViewIcon } from '../view-icon'
+import { AudiencePick } from './audience-pick'
 import { NewViewDialog } from './new-view-dialog'
+import { useIsNarrow } from './tight'
 
 function NameForm(props: { label: string; value: string; onSave: (name: string) => void }) {
   const { t } = useLocale()
@@ -44,7 +45,21 @@ function NameForm(props: { label: string; value: string; onSave: (name: string) 
   )
 }
 
-/** Trên điện thoại chỉ hiện cách xem đang mở, bấm vào thì thấy hết. */
+function LimitedMark() {
+  const { t } = useLocale()
+  return (
+    <span
+      role="img"
+      aria-label={t('data.audienceMark')}
+      title={t('data.audienceMark')}
+      className="text-muted"
+    >
+      <Icon name="eye" size={16} />
+    </span>
+  )
+}
+
+/** Khung hẹp như điện thoại chỉ hiện cách xem đang mở, bấm vào thì thấy hết. */
 function ViewPicker(props: {
   views: readonly View[]
   view: View
@@ -130,9 +145,12 @@ export function ViewTabs(props: {
   const { table, view, config, onPick } = props
   const [adding, setAdding] = useState(false)
   const [renaming, setRenaming] = useState<View>()
+  const [showing, setShowing] = useState<View>()
   const bar = useRef<HTMLDivElement>(null)
-  const compact = useColumns() === 1
+  const compact = useIsNarrow()
   const editable = table.level === 'edit'
+  const builds = useCanBuild() && isBuildable(table)
+  const shares = useCanShare(table.baseId)
   const tabOf = (id: string) => bar.current?.querySelector(`[data-view="${id}"]`) ?? bar.current
   const run = async (task: () => Promise<void>) => {
     try {
@@ -168,19 +186,30 @@ export function ViewTabs(props: {
         onClick: () => void copyText(t, link, t('data.linkCopied')),
       },
     ]
-    if (editable) {
+    // Cách xem dành riêng cho vài người thì chỉ người dựng bảng sửa được.
+    const mayChange = editable && (builds || !item.limited)
+    if (shares) {
+      actions.push({
+        icon: 'eye',
+        label: t('data.audience'),
+        onClick: () => setShowing(item),
+      })
+    }
+    if (mayChange) {
       actions.unshift({
         icon: 'pencil',
         label: t('data.rename'),
         onClick: () => setRenaming(item),
       })
+    }
+    if (editable) {
       actions.push({
         icon: 'duplicate',
         label: t('data.duplicate'),
         onClick: () => void duplicate(item),
       })
     }
-    if (editable && table.views.length > 1) {
+    if (mayChange && table.views.length > 1) {
       actions.push({
         icon: 'trash',
         label: t('data.deleteView'),
@@ -226,6 +255,7 @@ export function ViewTabs(props: {
           >
             <ViewIcon type={item.type} />
             <span className="max-w-48 truncate">{item.name}</span>
+            {builds && item.limited && <LimitedMark />}
           </button>
         ))}
       {!compact && editable && (
@@ -255,6 +285,15 @@ export function ViewTabs(props: {
               void run(async () => void (await dataApi.updateView(renaming.id, { name })))
             }}
           />
+        </Popup>
+      )}
+      {showing && (
+        <Popup
+          label={t('data.audience')}
+          anchor={tabOf(showing.id)}
+          onClose={() => setShowing(undefined)}
+        >
+          <AudiencePick baseId={table.baseId} tableId={table.id} view={showing} />
         </Popup>
       )}
       {adding && (

@@ -17,12 +17,15 @@ interface PickerProps {
   onDone: () => void
 }
 
-/** Người trong công ty và các bot. */
-export function usePeopleItems() {
+/** Người trong công ty, kèm các bot nếu cần. */
+export function usePeopleItems(withBots = true) {
   const people = useChat((state) => state.people)
   const agents = useChat((state) => state.agents)
   const me = useMe()
-  const all = [...Object.values({ ...people, [me.id]: { id: me.id, name: me.name } }), ...agents]
+  const all = [
+    ...Object.values({ ...people, [me.id]: { id: me.id, name: me.name } }),
+    ...(withBots ? agents : []),
+  ]
   return all.map(({ id, name }) => ({ id, label: name, view: <PersonChip id={id} /> }))
 }
 

@@ -7,12 +7,11 @@ import {
 } from '@simple/chat-core'
 import type { Field, Table, View } from '@simple/contracts'
 import { kindOf } from '@simple/contracts/table-values'
-import { Button, IconButton } from '@simple/ui-web'
+import { IconButton } from '@simple/ui-web'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
-import { useColumns } from '../../lib/use-media'
 import { AutomationsPanel } from './automations/automations-panel'
 import { FormsPanel } from './forms/forms-panel'
 import { Grid } from './grid/grid'
@@ -20,12 +19,14 @@ import type { HeaderActions } from './grid/grid-header'
 import { MainHeader } from './main-header'
 import { FieldPanel } from './panels/field-panel'
 import { RecordPanel } from './panels/record-panel'
+import { SharePanel } from './panels/share-panel'
 import { TablePanel } from './panels/table-panel'
 import { SensitivityMark } from './sensitivity'
 import { TableToolbar } from './toolbar/table-toolbar'
+import { RoomContext, useRoom } from './toolbar/tight'
 import { ImportDialog } from './transfer/import-dialog'
 import { TransferMenu } from './transfer/transfer-menu'
-import { isBuildable, useCanBuild, useData } from './use-data'
+import { isBuildable, useCanBuild, useCanShare, useData } from './use-data'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
 import { useViewConfig } from './use-view-config'
@@ -46,6 +47,7 @@ const measuresOf = ({ fields, count }: Table) =>
 
 type Side =
   | { kind: 'table' }
+  | { kind: 'share' }
   | { kind: 'automations' }
   | { kind: 'forms' }
   | { kind: 'field'; field: Field | undefined }
@@ -53,23 +55,24 @@ type Side =
 export function TableView(props: { table: Table; view: View; onBack: (() => void) | undefined }) {
   const { t } = useLocale()
   const navigate = useNavigate()
-  const compact = useColumns() === 1
+  const { ref: pane, room } = useRoom()
   const { recordId } = useParams()
   const [, setParams] = useSearchParams()
   const { table, view, onBack } = props
   const base = useData((state) => state.bases?.find(({ id }) => id === table.baseId))
   const editable = table.level === 'edit'
   const builds = useCanBuild() && isBuildable(table)
+  const shares = useCanShare(table.baseId)
   const { config, change } = useViewConfig(table, view)
   const [search, setSearch] = useState('')
   const [typed, setTyped] = useState('')
   const [importing, setImporting] = useState(false)
   const [side, setSide] = useState<Side>()
-  // Bấm Cài đặt bảng từ thanh bên. Đọc xong thì xóa, để tải lại trang không tự mở ra nữa.
+  // Bấm Cài đặt bảng hay Chia sẻ từ thanh bên. Đọc xong thì xóa, để tải lại trang không tự mở ra nữa.
   const { state: asked, pathname, search: params } = useLocation()
   useEffect(() => {
-    if (!asked?.settings) return
-    setSide({ kind: 'table' })
+    if (!asked?.side) return
+    setSide({ kind: asked.side })
     navigate(pathname + params, { replace: true, state: null })
   }, [asked, pathname, params, navigate])
 
@@ -135,7 +138,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   const CardView = CARD_VIEWS[view.type === 'grid' ? 'gallery' : view.type]
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div ref={pane} className="flex min-w-0 flex-1 flex-col">
         <MainHeader
           title={table.name}
           look={tableLook(table)}
@@ -159,6 +162,14 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
             onImport={editable ? () => setImporting(true) : undefined}
             onForms={builds ? () => show({ kind: 'forms' }) : undefined}
           />
+          {shares && room !== 'narrow' && (
+            <IconButton
+              icon="users"
+              label={t('data.share')}
+              onClick={() => show({ kind: 'share' })}
+              className="text-muted"
+            />
+          )}
           {builds && (
             <IconButton
               icon="bolt"
@@ -175,28 +186,27 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
               className="text-muted"
             />
           )}
-          {editable &&
-            (compact ? (
-              <IconButton
-                filled
-                icon="plus"
-                label={t('data.addRow')}
-                onClick={() => void add()}
-                className="size-10"
-              />
-            ) : (
-              <Button onClick={() => void add()}>{t('data.addRow')}</Button>
-            ))}
+          {editable && (
+            <IconButton
+              filled
+              icon="plus"
+              label={t('data.addRow')}
+              onClick={() => void add()}
+              className="size-10"
+            />
+          )}
         </MainHeader>
-        <TableToolbar
-          table={table}
-          view={view}
-          config={config}
-          onConfig={change}
-          onView={(id) => setParams({ v: id }, { replace: true })}
-          search={typed}
-          onSearch={setTyped}
-        />
+        <RoomContext value={room}>
+          <TableToolbar
+            table={table}
+            view={view}
+            config={config}
+            onConfig={change}
+            onView={(id) => setParams({ v: id }, { replace: true })}
+            search={typed}
+            onSearch={setTyped}
+          />
+        </RoomContext>
         {view.type === 'grid' ? (
           <Grid
             table={table}
@@ -263,10 +273,14 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           onClose={() => setSide(undefined)}
         />
       )}
+      {!recordId && side?.kind === 'share' && base && (
+        <SharePanel base={base} table={table} onClose={() => setSide(undefined)} />
+      )}
       {!recordId && side?.kind === 'table' && (
         <TablePanel
           table={table}
           onClose={() => setSide(undefined)}
+          onShare={shares ? () => setSide({ kind: 'share' }) : undefined}
           onField={(field) => setSide({ kind: 'field', field })}
           onDeleted={() => navigate('/data')}
         />

@@ -13,6 +13,13 @@ export const permissionGroups = pgTable(
     permissions: text('permissions').array().notNull(),
     /** Các bot giới hạn mà nhóm được dùng thêm. */
     agentIds: uuid('agent_ids').array().notNull().default([]),
+    /**
+     * Nhóm riêng của đúng một người, máy tự tạo khi chia sẻ dữ liệu cho người đó. Nhờ vậy quy tắc xem
+     * dòng, bảng và cột chỉ có một cách tính. Không hiện ở mục Nhóm quyền và không cho quyền nào.
+     */
+    personId: uuid('person_id')
+      .unique()
+      .references(() => users.id, { onDelete: 'cascade' }),
     createdAt: createdAt(),
   },
   (t) => [

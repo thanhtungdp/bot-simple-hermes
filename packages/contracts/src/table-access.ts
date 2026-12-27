@@ -3,8 +3,13 @@ import { Id } from './common'
 import { MAX_FIELDS } from './table-values'
 import { DataLevel, Sensitivity } from './tables'
 
+export const GrantLevel = z
+  .enum(['none', 'read', 'edit'])
+  .describe('none: chỉ thấy những bảng được cấp riêng')
+export type GrantLevel = z.infer<typeof GrantLevel>
+
 export const BaseAccess = z.object({
-  groups: z.array(z.object({ id: Id, level: DataLevel })).max(200),
+  groups: z.array(z.object({ id: Id, level: GrantLevel })).max(1_000),
   agents: z
     .array(
       z.object({
@@ -48,14 +53,28 @@ export const TableLabels = z.object({
 })
 export type TableLabels = z.input<typeof TableLabels>
 
-/** Mọi nhóm quyền và bot, kèm mức đang được cấp. `level` trống là không thấy bộ dữ liệu. */
+/** Chia sẻ cả bộ, hoặc chỉ một bảng, cho một nhóm hay một người. */
+export const Share = z.object({
+  groupId: Id.optional(),
+  userId: Id.optional(),
+  tableId: Id.optional().describe('Trống là cả bộ dữ liệu'),
+  level: z
+    .enum(['none', 'some', 'read', 'edit'])
+    .describe(
+      'none: thôi chia sẻ. some: chỉ thấy những bảng được chia sẻ riêng, không dùng cho bảng',
+    ),
+})
+export type Share = z.infer<typeof Share>
+
+/** Mọi nhóm quyền, người được cấp riêng và bot, kèm mức đang được cấp. `level` trống là không thấy bộ dữ liệu. */
 export const BaseSharing = z.object({
   groups: z.array(
     z.object({
       id: Id,
       name: z.string(),
       isDefault: z.boolean(),
-      level: DataLevel.nullable(),
+      personId: Id.nullable().describe('Có thì đây là quyền cấp riêng cho một người'),
+      level: GrantLevel.nullable(),
       rules: z.array(RowRule).describe('Bảng không có mặt ở đây thì nhóm thấy mọi dòng'),
       limits: GroupLimits,
     }),

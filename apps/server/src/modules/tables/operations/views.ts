@@ -4,7 +4,9 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { AppError, notFound } from '../../../kernel/errors'
 import { defineOperation, type OperationContext } from '../../../kernel/operation'
+import { requireTable } from '../access'
 import { announce } from '../announce'
+import { viewsFor } from '../audience'
 import { findViews, insertView, loadTable, toView } from '../tables.repo'
 import { keepUnseen, viewConfig, viewFor } from '../view-config'
 
@@ -15,7 +17,16 @@ async function openView(ctx: OperationContext, id: string) {
   const [row] = await ctx.tx.select().from(dataViews).where(eq(dataViews.id, id)).for('update')
   if (!row) throw notFound('cách xem')
   const table = await loadTable(ctx.tx, ctx.principal, row.tableId, { need: 'edit' })
-  return { view: toView(row), table }
+  const view = (await viewsFor(ctx.tx, ctx.principal, table)).find((item) => item.id === id)
+  if (!view) throw notFound('cách xem')
+  // Cách xem dành riêng cho vài nhóm thì bộ lọc của nó là do người chia sẻ đặt.
+  if (view.limited) {
+    if (!ctx.principal.permissions.has('data.build')) {
+      throw new AppError('forbidden', 'Cách xem này do người dựng bảng đặt nên bạn không sửa được')
+    }
+    await requireTable(ctx.tx, ctx.principal, table, 'build')
+  }
+  return { view: { ...toView(row), groupIds: view.groupIds, userIds: view.userIds }, table }
 }
 
 export const createView = defineOperation({
@@ -76,7 +87,7 @@ export const updateView = defineOperation({
       .returning()
     if (!row) throw notFound('cách xem')
     await announce(ctx, { baseId: table.baseId, tableId: table.id }, 'updated')
-    return viewFor(table, toView(row))
+    return viewFor(table, { ...toView(row), groupIds: view.groupIds, userIds: view.userIds })
   },
 })
 

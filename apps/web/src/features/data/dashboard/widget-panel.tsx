@@ -186,6 +186,7 @@ export function WidgetPanel(props: {
               key={table.id}
               fields={fields}
               filter={widget.filter}
+              viewed
               onChange={(filter) => change({ filter })}
               empty={t('automation.everyRow')}
             />
