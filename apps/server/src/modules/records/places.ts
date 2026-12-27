@@ -1,4 +1,5 @@
 import {
+  boxAround,
   locationOf,
   MAX_PLACES,
   type MapBox,
@@ -24,18 +25,6 @@ const CELL_PX = 24
 const WORLD_PX = 512
 /** Chưa biết đang xem khung nào thì chia vùng có điểm thành chừng này ô mỗi chiều. */
 const CELLS_ACROSS = 64
-
-const boxOf = (places: readonly Pick<RecordPlace, 'lat' | 'lng'>[]): MapBox | null => {
-  if (places.length === 0) return null
-  const box = { south: 90, west: 180, north: -90, east: -180 }
-  for (const { lat, lng } of places) {
-    box.south = Math.min(box.south, lat)
-    box.north = Math.max(box.north, lat)
-    box.west = Math.min(box.west, lng)
-    box.east = Math.max(box.east, lng)
-  }
-  return box
-}
 
 /** Điểm nằm trong khung. Khung vắt qua đường đổi ngày thì tách làm hai. */
 function insideOf(point: SQL, { south, west, north, east }: MapBox): SQL {
@@ -83,13 +72,13 @@ export async function findPlaces(
       const own = { id: row.id, title: nameOf(row.title), count: 1, tint: row.tint }
       return at ? [{ ...own, ...at }] : []
     })
-    return { exact: !box, box: boxOf(places), places }
+    return { exact: !box, box: boxAround(places), places }
   }
 
   // Chưa biết khung thì ước theo các điểm vừa đọc. Ước hụt mà ra quá nhiều ô thì chia thưa hơn.
   let step = (360 * CELL_PX) / (WORLD_PX * 2 ** zoom)
   if (!box) {
-    const known = boxOf(single.rows.flatMap(({ at }) => locationOf(at) ?? []))
+    const known = boxAround(single.rows.flatMap(({ at }) => locationOf(at) ?? []))
     const span = known ? Math.max(known.north - known.south, known.east - known.west) : 0
     step = Math.max(span, 0.001) / CELLS_ACROSS
   }
@@ -121,5 +110,5 @@ export async function findPlaces(
       tint: one ? (row.tint ?? null) : null,
     }
   })
-  return { exact: false, box: boxOf(places), places }
+  return { exact: false, box: boxAround(places), places }
 }

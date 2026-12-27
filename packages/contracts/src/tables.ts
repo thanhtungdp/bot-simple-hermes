@@ -519,7 +519,9 @@ export const RecordPlaces = z.object({
   exact: z
     .boolean()
     .describe(`Đã đủ mọi điểm. Quá ${MAX_PLACES} điểm thì các điểm gần nhau được gom lại`),
-  box: MapBox.nullable().describe('Khung vừa ôm hết các điểm trả về'),
+  box: MapBox.extend({ east: z.number().min(-180).max(360) })
+    .nullable()
+    .describe('Khung vừa ôm hết các điểm trả về. `east` lớn hơn 180 là khung vắt qua 180°'),
   places: z.array(RecordPlace),
 })
 export type RecordPlaces = z.infer<typeof RecordPlaces>

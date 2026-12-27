@@ -1,4 +1,4 @@
-import { isComplete, isGroupable, type RowsQuery } from '@simple/chat-core'
+import { ganttFields, isComplete, isGroupable, type RowsQuery } from '@simple/chat-core'
 import type { CellInput, Sort, Table, View, ViewConfig } from '@simple/contracts'
 import { isFixed, kindOf } from '@simple/contracts/table-values'
 import { useMemo } from 'react'
@@ -29,17 +29,20 @@ export function useTableQuery(props: {
     const rest = sorts.filter(
       ({ field }) => fieldOf(field) && !grouped.some((group) => group.field === field),
     )
+    const startId = view.type === 'gantt' ? ganttFields(table.fields, config)?.start.id : undefined
     return {
       filter: {
         ...filter,
         conditions: filter.conditions.filter((item) => fieldOf(item.field) && isComplete(item)),
       },
-      sorts: [...grouped, ...rest],
+      // Gantt chưa chọn cách xếp thì việc bắt đầu trước đứng trước, như bậc thang.
+      sorts:
+        rest.length > 0 || !startId ? [...grouped, ...rest] : [{ field: startId, desc: false }],
       search,
       measures: measuresOf(table),
       ...(grouped.length > 0 && { groups: grouped }),
     }
-  }, [table, view.type, config.filter, config.sorts, config.groups, search])
+  }, [table, view.type, config.filter, config.sorts, config.groups, config.by, search])
 }
 
 /** Dòng thêm vào một nhóm thì điền sẵn giá trị của nhóm đó. */

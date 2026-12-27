@@ -245,3 +245,28 @@
     }
   }
 }
+
+/* Khung thông tin và dòng ghi nguồn của bản đồ, theo màu của giao diện đang dùng. */
+.map-popup.maplibregl-popup .maplibregl-popup-content {
+  border: 1px solid var(--s-line);
+  border-radius: 18px;
+  background: var(--s-surface);
+  padding: 6px;
+  box-shadow: var(--shadow-pop);
+  font: inherit;
+  animation: var(--animate-pop);
+}
+.map-popup .maplibregl-popup-tip {
+  display: none;
+}
+/* Kiểu của thư viện nạp sau nên phải nêu rõ hơn mới thắng. */
+div.maplibregl-map {
+  font: inherit;
+}
+div.maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--s-surface);
+  color: var(--s-muted);
+}
+.maplibregl-ctrl-attrib a {
+  color: inherit;
+}

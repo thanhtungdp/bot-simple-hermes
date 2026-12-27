@@ -8,16 +8,33 @@ import {
   toClipboard,
 } from '@simple/chat-core'
 import type { CellInput, Field, TableRecord } from '@simple/contracts'
-import { isFileType, isFixed, maxFilesOf } from '@simple/contracts/table-values'
+import { isFileType, isFixed, maxFilesOf, shortMapLink } from '@simple/contracts/table-values'
 import { toast } from '@simple/ui-web'
 import type { ClipboardEvent } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useUploadFiles } from '../files/use-cell-files'
+import { readLocation } from '../place-picker'
 import { useNameOf } from '../use-data'
 import { boxOf, type Selection } from './selection'
 
 /** Chép dán nhiều hơn mức này thì nên nhập bằng file. */
 const MAX_ROWS = 5_000
+const MAX_LINKS_OPENED = 100
+
+/** Link Google Maps rút gọn phải mở ra mới biết tọa độ. Không mở được thì để máy chủ báo ô đó sai. */
+async function openLinks(grid: string[][], columns: readonly Field[]) {
+  const cells = grid.flatMap((row) =>
+    row.flatMap((cell, col) =>
+      columns[grid.length === 1 && row.length === 1 ? 0 : col]?.type === 'location' &&
+      shortMapLink(cell)
+        ? [{ row, col, cell }]
+        : [],
+    ),
+  )
+  for (const { row, col, cell } of cells.slice(0, MAX_LINKS_OPENED)) {
+    row[col] = (await readLocation(cell).catch(() => null)) ?? cell
+  }
+}
 
 /** Chép và dán qua lại với Excel, Google Sheets. */
 export function useClipboard(props: {
@@ -75,6 +92,7 @@ export function useClipboard(props: {
     const height = fill ? Math.min(bottom - top + 1, MAX_ROWS) : grid.length
     const width = fill ? right - left + 1 : Math.max(...grid.map((row) => row.length))
     const columns = fields.slice(left, left + width)
+    await openLinks(grid, columns)
     const cellsAt = (row: number) =>
       Object.fromEntries(
         // Cột file và cột không sửa được không nhận chữ dán vào.

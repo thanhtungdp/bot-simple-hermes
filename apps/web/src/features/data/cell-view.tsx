@@ -71,6 +71,15 @@ export function CellView(props: { field: Field; value: CellValue | undefined; ov
         </span>
       )
     }
+    case 'location':
+      return (
+        <span className="flex min-w-0 items-center gap-1.5 tabular-nums">
+          <span className="text-accent">
+            <Icon name="map" size={16} />
+          </span>
+          <span className="truncate">{String(value)}</span>
+        </span>
+      )
     case 'file':
     case 'image':
     case 'images':

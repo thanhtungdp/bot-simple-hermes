@@ -117,3 +117,27 @@ export const shortMapLink = (text: string): string | undefined =>
 /** Mở đúng chỗ này trong Google Maps. */
 export const mapLink = ({ lat, lng }: Location) =>
   `https://www.google.com/maps/search/?api=1&query=${rounded(lat)}%2C${rounded(lng)}`
+
+/** Chỉ đường tới chỗ này trong Google Maps. */
+export const directionsLink = ({ lat, lng }: Location) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${rounded(lat)}%2C${rounded(lng)}`
+
+/**
+ * Khung nhỏ nhất ôm hết các điểm. Các điểm nằm hai bên đường đổi ngày thì khung vắt qua đường đó và
+ * `east` lớn hơn 180, để bản đồ không phải thu nhỏ cả thế giới.
+ */
+export function boxAround(places: readonly Location[]) {
+  if (places.length === 0) return null
+  const box = { south: 90, west: 180, north: -90, east: -180 }
+  let [west, east] = [360, 0]
+  for (const { lat, lng } of places) {
+    box.south = Math.min(box.south, lat)
+    box.north = Math.max(box.north, lat)
+    box.west = Math.min(box.west, lng)
+    box.east = Math.max(box.east, lng)
+    const turned = lng < 0 ? lng + 360 : lng
+    west = Math.min(west, turned)
+    east = Math.max(east, turned)
+  }
+  return east - west < box.east - box.west ? { ...box, west, east } : box
+}

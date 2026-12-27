@@ -1,7 +1,7 @@
 import { freshCondition, type GroupNode, localToday, tableLook } from '@simple/chat-core'
 import type { CellInput, Field, Table, View } from '@simple/contracts'
-import { IconButton } from '@simple/ui-web'
-import { useEffect, useRef, useState } from 'react'
+import { IconButton, Spinner } from '@simple/ui-web'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
@@ -25,14 +25,24 @@ import { useWarmLinks } from './use-link-search'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
 import { groupValues, useTableQuery } from './use-table-query'
+import { useUndoKey } from './use-undo-key'
 import { useViewConfig } from './use-view-config'
 import { Calendar } from './views/calendar'
 import { CardArea } from './views/card-area'
 import { Gallery } from './views/gallery'
+import { Gantt } from './views/gantt'
 import { Kanban } from './views/kanban'
 
 const NO_GROUPS: never[] = []
-const CARD_VIEWS = { kanban: Kanban, gallery: Gallery, calendar: Calendar }
+// Thư viện bản đồ nặng, chỉ tải khi có người mở.
+const MapView = lazy(() => import('./views/map'))
+const CARD_VIEWS = {
+  kanban: Kanban,
+  gallery: Gallery,
+  calendar: Calendar,
+  gantt: Gantt,
+  map: MapView,
+}
 
 type Side =
   | { kind: 'table' }
@@ -79,6 +89,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   useWarmLinks(editable ? table : undefined)
   const count = useStore(rows.store, (state) => state.count)
   const canUndo = useStore(rows.store, (state) => state.canUndo)
+  useUndoKey(rows, canUndo && view.type !== 'grid')
 
   const path = `/data/${table.id}`
   const keepView = (to: string) => navigate({ pathname: to, search: `?v=${view.id}` })
@@ -209,16 +220,20 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
           />
         ) : (
           <CardArea actionsOf={actions.menu}>
-            <CardView
-              table={table}
-              rows={rows}
-              query={query}
-              config={config}
-              editable={editable}
-              openedId={recordId}
-              pathOf={(id) => `${path}/r/${id}?v=${view.id}`}
-              onAdd={(fields) => void add(fields)}
-            />
+            <Suspense fallback={<Spinner size={28} />}>
+              <CardView
+                table={table}
+                viewId={view.id}
+                rows={rows}
+                query={query}
+                config={config}
+                onConfig={change}
+                editable={editable}
+                openedId={recordId}
+                pathOf={(id) => `${path}/r/${id}?v=${view.id}`}
+                onAdd={(fields) => void add(fields)}
+              />
+            </Suspense>
           </CardArea>
         )}
       </div>

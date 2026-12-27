@@ -74,6 +74,8 @@ export default defineConfig({
           '**/pdf*',
           '**/pdf/**',
           '**/sheet*',
+          // Bản đồ nặng gần 1 MB, chỉ tải khi có người mở.
+          '**/{maplibre,map,pick-map}*',
           '**/{novnc,rfb,screen-panel}*',
           // Kiểu chữ tùy chọn, chỉ tải khi có người chọn.
           '**/{lexend,roboto,noto-serif}-*.woff2',
@@ -93,5 +95,17 @@ export default defineConfig({
     },
   },
   worker: { format: 'es' },
-  build: { target: 'es2023' },
+  build: {
+    target: 'es2023',
+    rolldownOptions: {
+      // Đặt tên riêng cho phần bản đồ để `globIgnores` nhận ra và không tải sẵn.
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'maplibre', test: /node_modules[\\/](maplibre-gl|supercluster|kdbush)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 })

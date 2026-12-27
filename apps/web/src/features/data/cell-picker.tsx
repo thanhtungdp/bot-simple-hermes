@@ -10,6 +10,7 @@ import { ChoiceChip } from './choice-chip'
 import { FileEditor } from './files/file-editor'
 import { PersonChip } from './person-chip'
 import { PickList } from './pick-list'
+import { PlacePicker } from './place-picker'
 import { useLinkSearch } from './use-link-search'
 
 interface PickerProps {
@@ -97,11 +98,14 @@ function LinkPicker({ field, value, onChange, onDone }: PickerProps) {
   )
 }
 
-/** Bảng chọn cho cột Chọn một, Người, Liên kết và các cột file. */
+/** Bảng chọn cho cột Chọn một, Người, Liên kết, Vị trí và các cột file. */
 export function CellPicker(props: PickerProps) {
   const { field, value, onChange, onDone } = props
   if (field.type === 'person') return <PersonPicker {...props} />
   if (field.type === 'link') return <LinkPicker {...props} />
+  if (field.type === 'location') {
+    return <PlacePicker field={field} value={value} onChange={onChange} />
+  }
   if (isFileType(field.type)) {
     return (
       <div className="max-h-90 w-72 max-w-full overflow-y-auto p-3">
@@ -127,4 +131,4 @@ export function CellPicker(props: PickerProps) {
 }
 
 export const isPicked = ({ type }: Pick<Field, 'type'>) =>
-  type === 'select' || type === 'person' || type === 'link' || isFileType(type)
+  ['select', 'person', 'link', 'location'].includes(type) || isFileType(type)
