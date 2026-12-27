@@ -129,6 +129,10 @@ Nút chính và ô nhập ở mọi màn hình phải nằm trên bàn phím, k�
 - Danh sách chỉ dựng một đoạn quanh chỗ đang xem (`Span`), dài ra ở cả hai đầu khi cuộn tới. Kéo tay cầm bên phải
   thì dựng đoạn mới ở chỗ đó, nên tới dòng thứ 900.000 cũng nhanh như dòng đầu.
 - Dòng chưa tải thì vẽ khung xám cao gần bằng thẻ thật, không để trắng.
+- Web dùng chung cách nhớ này (`rowsOf`): đổi bảng hay đổi cách xem rồi quay lại là có dòng ngay.
+- Ô chọn dòng liên kết (`LinkSearch`) hiện phần đã nhớ và lọc ngay trên máy khi gõ, máy chủ trả lời sau thì thay vào.
+  Bấm chọn thì dòng đứng yên, chỉ lần mở sau dòng đã chọn mới lên đầu.
+- Bấm chọn liền nhiều dòng thì các lần ghi đang chờ được gộp lại (`RowWrites`), và chỉ tải lại khi đã ghi xong hết.
 
 ## Cách kiểm tra
 

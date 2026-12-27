@@ -1,21 +1,27 @@
-import { dataApi, describeError, type RowsQuery, TableRows } from '@simple/chat-core'
+import { describeError, type RowsQuery, rowsOf, shapeOf, type TableRows } from '@simple/chat-core'
 import type { Table } from '@simple/contracts'
 import { toast } from '@simple/ui-web'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { useDataStore } from './use-data'
 
 /** Giữ các dòng của một bảng đang mở, nghe thay đổi của người khác. */
 export function useRows(table: Table, query: RowsQuery): TableRows {
   const { t } = useLocale()
-  const [rows] = useState(
-    () => new TableRows(table.id, dataApi, (error) => toast(describeError(t, error))),
-  )
+  const data = useDataStore()
+  const [rows] = useState(() => {
+    const lane = query.also && JSON.stringify(query.also)
+    return rowsOf(data, table.id, (error) => toast(describeError(t, error)), lane)
+  })
   const key = JSON.stringify(query)
-  // Chỉ hỏi lại máy chủ khi nội dung câu hỏi thật sự đổi.
-  useEffect(() => rows.open(JSON.parse(key), table.count), [rows, key])
+  const shape = shapeOf(table)
+  // Chỉ hỏi lại máy chủ khi nội dung câu hỏi thật sự đổi. Mở trước khi vẽ để không loé dòng của cách
+  // xem trước đó.
+  useLayoutEffect(() => rows.open(JSON.parse(key), table.count), [rows, key])
+  useEffect(() => rows.fit(shape), [rows, shape])
   useTableChanges(table, () => rows.refresh())
-  useEffect(() => () => rows.close(), [rows])
+  useLayoutEffect(() => () => rows.close(), [rows])
   return rows
 }
 

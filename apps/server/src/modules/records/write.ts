@@ -21,6 +21,7 @@ import {
   storeOf,
 } from '../tables'
 import { type Cells, readCells } from './cells'
+import { forgetKeys } from './heavy'
 import { linkedIds, openTables, titlesOf } from './links'
 import { findRows } from './records.repo'
 
@@ -56,6 +57,7 @@ export async function record(
   { changes = new Map(), changed, imported }: Extra = {},
 ) {
   if (ids.length === 0) return
+  forgetKeys()
   const { principal, tx } = ctx
   const isBot = principal.kind === 'bot'
   const actor = {

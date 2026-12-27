@@ -4,7 +4,17 @@ import type { DataApi, RecordWrite } from './api'
 import { reuse } from './reuse'
 import { BLOCK, batches, keepNear, putIn, swapIn, takeOut } from './row-blocks'
 import { RowMemory } from './row-memory'
-import { type Cells, inputs, merged, type RowsQuery, type RowsState } from './row-types'
+import {
+  type Cells,
+  inputs,
+  merged,
+  type RowsQuery,
+  type RowsState,
+  stepped,
+  WHOLE,
+} from './row-types'
+import { UndoSteps } from './row-undo'
+import { PendingCells, RowWrites } from './row-writes'
 import type { RowShelf } from './shelf'
 import { localToday, toInput } from './values'
 
@@ -26,12 +36,7 @@ export class TableRows {
     canUndo: false,
     failed: false,
   }))
-  private query: RowsQuery = {
-    filter: { match: 'all', conditions: [] },
-    sorts: [],
-    search: '',
-    measures: [],
-  }
+  private query = WHOLE
   private blocks = new Map<number, TableRecord[]>()
   private readonly memory: RowMemory
   private stale = new Set<number>()
@@ -42,14 +47,27 @@ export class TableRows {
   /** Đang có thẻ được dời đi. `moves` tăng mỗi lần dời, để bỏ các câu trả lời hỏi từ trước đó. */
   private holds = 0
   private moves = 0
-  private pending = new Map<string, Cells>()
-  private tail: Promise<unknown> = Promise.resolve()
-  private undos: (() => Promise<void>)[] = []
+  private readonly pending = new PendingCells()
+  /** Có người vừa đổi dữ liệu trong lúc đang ghi: ghi xong mới tải lại, một lần cho tất cả. */
+  private owed = false
+  /** Cuộn tới đâu thì tải sẵn khối kế tiếp. Người khác vừa sửa thì chỉ tải lại chỗ đang xem. */
+  private ahead = true
+  private shape: string | undefined
+  private readonly writes = new RowWrites({
+    onSaving: (step) => {
+      this.store.setState(({ saving }) => ({ saving: saving + step }))
+      if (this.store.getState().saving > 0 || !this.owed) return
+      this.owed = false
+      if (!this.closed) this.refresh()
+    },
+    write: (id, cells, before) => this.write(id, cells, before),
+  })
   private timers: {
     rows?: ReturnType<typeof setTimeout>
     sums?: ReturnType<typeof setTimeout>
   } = {}
   private closed = false
+  private readonly undos: UndoSteps
 
   constructor(
     readonly tableId: string,
@@ -59,6 +77,7 @@ export class TableRows {
     shelf?: RowShelf,
   ) {
     this.memory = new RowMemory(shelf)
+    this.undos = new UndoSteps((canUndo) => this.store.setState({ canUndo }), report)
   }
 
   open(query: RowsQuery, estimate?: number) {
@@ -71,6 +90,8 @@ export class TableRows {
     this.stale.clear()
     this.loading.clear()
     this.shown = [0, BLOCK - 1]
+    this.ahead = true
+    this.owed = false
     if (kept) this.putHead(kept.head)
     this.store.setState(({ version }) => ({
       count: kept?.count ?? (this.isPlain && estimate !== undefined ? estimate : null),
@@ -94,7 +115,7 @@ export class TableRows {
     if (rows.length === 0) return
     this.blocks.set(
       0,
-      rows.map((row) => this.withPending(row)),
+      rows.map((row) => this.pending.on(row)),
     )
     if (!this.loading.has(0)) this.stale.add(0)
   }
@@ -157,7 +178,15 @@ export class TableRows {
   show(from: number, to: number) {
     if (this.shown[0] === from && this.shown[1] === to) return
     this.shown = [from, to]
+    this.ahead = true
     this.pump()
+  }
+
+  /** Đổi kiểu cột làm giá trị đang giữ trên máy không còn đúng. */
+  fit(shape: string) {
+    const changed = this.shape !== undefined && this.shape !== shape
+    this.shape = shape
+    if (changed) this.refresh()
   }
 
   /** Cuộn nhanh qua thì chỉ tải chỗ dừng lại, không tải mọi khối đi ngang. */
@@ -171,6 +200,9 @@ export class TableRows {
       if (this.loading.has(block)) continue
       if (!this.blocks.has(block) || this.stale.has(block)) void this.load(block)
     }
+    const next = last + 1
+    if (!this.ahead || this.loading.size > 0 || next * BLOCK >= (count ?? 0)) return
+    if (!this.blocks.has(next)) void this.load(next)
   }
 
   private page(offset: number, limit: number) {
@@ -199,7 +231,7 @@ export class TableRows {
         this.stale.add(block)
         return this.pump()
       }
-      const fresh = items.map((row) => this.withPending(row))
+      const fresh = items.map((row) => this.pending.on(row))
       const before = this.blocks.get(block)
       const rows = reuse(before, fresh)
       this.blocks.set(block, rows)
@@ -222,11 +254,6 @@ export class TableRows {
     }
     this.loading.delete(block)
     this.pump()
-  }
-
-  private withPending(row: TableRecord): TableRecord {
-    const cells = this.pending.get(row.id)
-    return cells ? merged(row, cells) : row
   }
 
   private async loadSums() {
@@ -281,12 +308,7 @@ export class TableRows {
     this.store.setState(({ version, sums }) => ({
       version: version + 1,
       count: count + step,
-      sums: Object.fromEntries(
-        Object.entries(sums).map(([id, sum]) => [
-          id,
-          (sum ?? 0) + step * Number(row.fields[id] ?? 0),
-        ]),
-      ),
+      sums: stepped(sums, row, step),
     }))
   }
 
@@ -297,6 +319,11 @@ export class TableRows {
       this.timers.rows = undefined
       // Vừa có thẻ được dời: dời xong sẽ tự tải lại.
       if (this.holds > 0) return
+      if (this.store.getState().saving > 0) {
+        this.owed = true
+        return
+      }
+      this.ahead = false
       const [from, to] = this.shown
       for (const block of this.blocks.keys()) {
         const visible = (block + 1) * BLOCK > from && block * BLOCK <= to
@@ -308,7 +335,8 @@ export class TableRows {
     const wait = (this.store.getState().count ?? 0) > BIG ? 2_500 : 300
     this.timers.sums ??= setTimeout(() => {
       this.timers.sums = undefined
-      if (this.holds === 0) void this.loadSums()
+      if (this.store.getState().saving > 0) this.owed = true
+      else if (this.holds === 0) void this.loadSums()
     }, wait)
   }
 
@@ -317,67 +345,39 @@ export class TableRows {
     this.store.setState(({ version }) => ({ version: version + 1 }))
   }
 
-  /** Các lần ghi đi lần lượt, để lần sau không tới trước lần trước. */
-  private send<T>(task: () => Promise<T>): Promise<T> {
-    this.store.setState(({ saving }) => ({ saving: saving + 1 }))
-    const run = this.tail.then(task).finally(() => {
-      this.store.setState(({ saving }) => ({ saving: saving - 1 }))
-    })
-    this.tail = run.catch(() => {})
-    return run
-  }
-
-  private remember(undo: () => Promise<void>) {
-    this.undos = [...this.undos.slice(-49), undo]
-    this.store.setState({ canUndo: true })
-  }
-
-  undo = async () => {
-    const last = this.undos.pop()
-    this.store.setState({ canUndo: this.undos.length > 0 })
-    if (!last) return
-    try {
-      await last()
-    } catch (error) {
-      this.report(error)
-    }
-  }
+  undo = () => this.undos.undo()
 
   /** Sửa vài ô của một dòng. Trả về `false` khi máy chủ không nhận. */
   async edit(row: TableRecord, cells: Cells, undoable = true): Promise<boolean> {
     const before = Object.fromEntries(
       Object.keys(cells).map((key) => [key, row.fields[key] ?? null]),
     )
-    this.pending.set(row.id, { ...this.pending.get(row.id), ...cells })
+    this.pending.add(row.id, cells)
     this.replace([merged(this.find(row.id) ?? row, cells)])
-    try {
-      const { items } = await this.send(() =>
-        this.api.updateRecords(this.tableId, [{ id: row.id, fields: inputs(cells) }]),
-      )
-      this.settle(row.id, cells)
-      this.replace(items.map((item) => this.withPending(item)))
-    } catch (error) {
-      this.settle(row.id, cells)
-      const current = this.find(row.id)
-      if (current) this.replace([merged(current, before)])
-      this.report(error)
-      return false
-    }
+    if (!(await this.writes.edit(row, cells, before))) return false
     if (undoable) {
-      this.remember(async () => {
+      this.undos.add(async () => {
         await this.edit(this.find(row.id) ?? row, before, false)
       })
     }
-    this.refresh()
     return true
   }
 
-  private settle(id: string, cells: Cells) {
-    const left = Object.entries(this.pending.get(id) ?? {}).filter(
-      ([key, value]) => cells[key] !== value,
-    )
-    if (left.length > 0) this.pending.set(id, Object.fromEntries(left))
-    else this.pending.delete(id)
+  private async write(id: string, cells: Cells, before: Cells): Promise<boolean> {
+    try {
+      const { items } = await this.api.updateRecords(this.tableId, [{ id, fields: inputs(cells) }])
+      this.pending.settle(id, cells)
+      this.replace(items.map((item) => this.pending.on(item)))
+      return true
+    } catch (error) {
+      this.pending.settle(id, cells)
+      const current = this.find(id)
+      if (current) this.replace([this.pending.on(merged(current, before))])
+      this.report(error)
+      return false
+    } finally {
+      this.refresh()
+    }
   }
 
   /** Đọc các dòng trong một khoảng, kể cả phần chưa tải về máy. */
@@ -408,7 +408,9 @@ export class TableRows {
     const created: string[] = []
     try {
       for (const part of batches(edits)) {
-        const { items } = await this.send(() => this.api.updateRecords(this.tableId, [...part]))
+        const { items } = await this.writes.send(() =>
+          this.api.updateRecords(this.tableId, [...part]),
+        )
         updated.push(...items.map(({ id }) => id))
         this.replace(items)
       }
@@ -417,14 +419,14 @@ export class TableRows {
       if (updated.length + created.length > 0) {
         const before = old.filter(({ id }) => updated.includes(id))
         const keys = Object.keys(edits[0]?.fields ?? {})
-        this.remember(async () => {
+        this.undos.add(async () => {
           await this.removeAll(created)
           for (const part of batches(before)) {
             const records = part.map((row) => ({
               id: row.id,
               fields: Object.fromEntries(keys.map((key) => [key, toInput(row.fields[key])])),
             }))
-            await this.send(() => this.api.updateRecords(this.tableId, records))
+            await this.writes.send(() => this.api.updateRecords(this.tableId, records))
           }
           this.refresh()
         })
@@ -437,7 +439,9 @@ export class TableRows {
   private async create(records: readonly RecordWrite['fields'][]): Promise<string[]> {
     const ids: string[] = []
     for (const part of batches(records)) {
-      const { items } = await this.send(() => this.api.createRecords(this.tableId, [...part]))
+      const { items } = await this.writes.send(() =>
+        this.api.createRecords(this.tableId, [...part]),
+      )
       ids.push(...items.map(({ id }) => id))
       if (this.isPlain) this.append(items)
     }
@@ -460,7 +464,7 @@ export class TableRows {
   async add(fields: Record<string, CellInput> = {}): Promise<string | undefined> {
     try {
       const [id] = await this.create([fields])
-      if (id) this.remember(() => this.removeAll([id]))
+      if (id) this.undos.add(() => this.removeAll([id]))
       this.refresh()
       return id
     } catch (error) {
@@ -471,7 +475,7 @@ export class TableRows {
 
   private async removeAll(ids: readonly string[]) {
     for (const part of batches(ids)) {
-      await this.send(() => this.api.deleteRecords(this.tableId, [...part]))
+      await this.writes.send(() => this.api.deleteRecords(this.tableId, [...part]))
     }
     this.refresh()
   }
@@ -483,9 +487,9 @@ export class TableRows {
       this.report(error)
       return false
     }
-    this.remember(async () => {
+    this.undos.add(async () => {
       for (const part of batches(ids)) {
-        await this.send(() => this.api.restoreRecords(this.tableId, [...part]))
+        await this.writes.send(() => this.api.restoreRecords(this.tableId, [...part]))
       }
       this.refresh()
     })

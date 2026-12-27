@@ -66,6 +66,8 @@ export const GROUP_TYPES: Record<'kanban' | 'calendar', readonly FieldType[]> = 
   calendar: ['date'],
 }
 
+/** Một ô nối được tới nhiều nhất chừng này dòng. */
+export const MAX_LINKS = 500
 export const MAX_CELL_LENGTH = 10_000
 export const MAX_RECORDS_PER_CALL = 500
 export const MAX_PAGE = 200

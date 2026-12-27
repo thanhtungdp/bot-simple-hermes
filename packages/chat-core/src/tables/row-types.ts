@@ -10,6 +10,12 @@ export interface RowsQuery {
   /** Các cột cần tính tổng ở chân bảng. */
   measures: string[]
 }
+export const WHOLE: RowsQuery = {
+  filter: { match: 'all', conditions: [] },
+  sorts: [],
+  search: '',
+  measures: [],
+}
 export interface RowsState {
   /** `null` là chưa biết. */
   count: number | null
@@ -34,3 +40,9 @@ export const merged = (row: TableRecord, cells: Cells): TableRecord => {
 
 export const inputs = (cells: Cells) =>
   Object.fromEntries(Object.entries(cells).map(([key, value]) => [key, toInput(value)]))
+
+/** Tổng của các cột sau khi thêm hoặc bớt một dòng. */
+export const stepped = (sums: RowsState['sums'], row: TableRecord, step: 1 | -1) =>
+  Object.fromEntries(
+    Object.entries(sums).map(([id, sum]) => [id, (sum ?? 0) + step * Number(row.fields[id] ?? 0)]),
+  )

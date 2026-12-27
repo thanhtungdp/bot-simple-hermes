@@ -27,6 +27,7 @@ import { RoomContext, useRoom } from './toolbar/tight'
 import { ImportDialog } from './transfer/import-dialog'
 import { TransferMenu } from './transfer/transfer-menu'
 import { isBuildable, useCanBuild, useCanShare, useData } from './use-data'
+import { useWarmLinks } from './use-link-search'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
 import { useViewConfig } from './use-view-config'
@@ -38,7 +39,7 @@ import { Kanban } from './views/kanban'
 const CARD_VIEWS = { kanban: Kanban, gallery: Gallery, calendar: Calendar }
 
 /** Trên bảng lớn, cộng một công thức đi qua bảng khác phải tính lại từng dòng nên bỏ qua. */
-const MAX_JOINED_SUM = 20_000
+const MAX_JOINED_SUM = 200_000
 const measuresOf = ({ fields, count }: Table) =>
   fields
     .filter((field) => kindOf(field) === 'money')
@@ -95,11 +96,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
     }
   }, [table.fields, config.filter, config.sorts, search])
   const rows = useRows(table, query)
-  // Đổi kiểu cột làm giá trị đang giữ trên máy không còn đúng.
-  const shape = table.fields
-    .map(({ id, type, formula }) => id + type + (formula?.text ?? ''))
-    .join()
-  useEffect(() => rows.refresh(), [rows, shape])
+  useWarmLinks(editable ? table : undefined)
   const count = useStore(rows.store, (state) => state.count)
   const canUndo = useStore(rows.store, (state) => state.canUndo)
 

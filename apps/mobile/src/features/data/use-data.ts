@@ -1,12 +1,14 @@
 import {
   type DataState,
-  type DataStore,
-  dataApi,
   dataStoreOf,
   describeError,
+  linkTargets,
   type NameOf,
   type RowsQuery,
-  TableRows,
+  rowsOf,
+  shapeOf,
+  type TableRows,
+  warmLinks,
 } from '@simple/chat-core'
 import type { Table } from '@simple/contracts'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
@@ -51,8 +53,6 @@ export function useTable(id: string): Table | null | undefined {
 /** Cách xem đang chọn ở từng bảng, để ra ngoài rồi vào lại vẫn đúng chỗ. */
 export const useLastView = create<Record<string, string>>(() => ({}))
 
-const shelves = new WeakMap<DataStore, Map<string, TableRows>>()
-
 /**
  * Các dòng đang giữ của một bảng. Danh sách và trang của từng dòng dùng chung một bản, nên sửa xong
  * quay lại là danh sách đã đổi.
@@ -60,20 +60,10 @@ const shelves = new WeakMap<DataStore, Map<string, TableRows>>()
 export function useTableRows(tableId: string): TableRows {
   const store = useDataStore()
   const { t } = useLocale()
-  return useMemo(() => {
-    const shelf = shelves.get(store) ?? new Map<string, TableRows>()
-    shelves.set(store, shelf)
-    const known =
-      shelf.get(tableId) ??
-      new TableRows(
-        tableId,
-        dataApi,
-        (error) => toast(describeError(t, error)),
-        store.shelfOf(tableId),
-      )
-    shelf.set(tableId, known)
-    return known
-  }, [store, tableId, t])
+  return useMemo(
+    () => rowsOf(store, tableId, (error) => toast(describeError(t, error))),
+    [store, tableId, t],
+  )
 }
 
 const dependsOn = ({ id, fields }: Table, changed: string) =>
@@ -102,13 +92,20 @@ export function useOpenRows(table: Table, query: RowsQuery): TableRows {
   const key = JSON.stringify(query)
   // biome-ignore lint/correctness/useExhaustiveDependencies: số dòng ước lượng đổi thì không mở lại
   useEffect(() => rows.open(JSON.parse(key), table.count), [rows, key])
-  // Đổi kiểu cột làm giá trị đang giữ trên máy không còn đúng.
-  const shape = table.fields
-    .map(({ id, type, formula }) => id + type + (formula?.text ?? ''))
-    .join()
-  // biome-ignore lint/correctness/useExhaustiveDependencies: chạy lại khi các cột đổi
-  useEffect(() => rows.refresh(), [rows, shape])
+  const shape = shapeOf(table)
+  useEffect(() => rows.fit(shape), [rows, shape])
   useTableChanges(table, () => rows.refresh())
   useEffect(() => () => rows.close(), [rows])
   return rows
+}
+
+/** Lấy sẵn các dòng để chọn vào cột liên kết, sau khi bảng đã hiện xong. */
+export function useWarmLinks(table: Table) {
+  const store = useDataStore()
+  const targets = table.level === 'edit' ? linkTargets(table) : ''
+  useEffect(() => {
+    if (!targets) return
+    const timer = setTimeout(() => warmLinks(store, targets.split(',')), 700)
+    return () => clearTimeout(timer)
+  }, [store, targets])
 }

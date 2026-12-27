@@ -31,12 +31,16 @@ const SPRING = { damping: 30, stiffness: 320, mass: 0.8, overshootClamping: true
 /** Kéo xuống quá chừng này, hoặc hất nhanh xuống, là đóng. */
 const CLOSE_AT = 70
 const FLING = 700
+/** Còn cách cuối chừng này điểm thì báo để vẽ thêm. */
+const NEAR_END = 900
 
 export interface SheetProps {
   title?: string
   /** Các nút ở góc phải, ngang hàng với tên. */
   actions?: ReactNode
   onClose: () => void
+  /** Sắp cuộn hết nội dung. */
+  onEnd?: (() => void) | undefined
   children: ReactNode
 }
 interface Entry extends SheetProps {
@@ -90,7 +94,7 @@ const useStyles = makeStyles((look) => ({
  * Tấm trượt lên từ đáy, trong tầm ngón cái. Nơi mở chỉ khai nội dung, còn tấm được vẽ ở lớp trên
  * cùng của app: không mở cửa sổ mới của hệ điều hành nên không giật, và đóng lúc nào cũng trượt êm.
  */
-export function Sheet({ title, actions, onClose, children }: SheetProps) {
+export function Sheet({ title, actions, onClose, onEnd, children }: SheetProps) {
   const id = useId()
   useLayoutEffect(() => {
     Keyboard.dismiss()
@@ -98,13 +102,13 @@ export function Sheet({ title, actions, onClose, children }: SheetProps) {
   }, [id])
   // Nội dung đổi theo mỗi lần nơi mở vẽ lại, nên lần nào cũng gửi lên.
   useLayoutEffect(() =>
-    put({ id, onClose, children, actions, leaving: false, ...(title && { title }) }),
+    put({ id, onClose, onEnd, children, actions, leaving: false, ...(title && { title }) }),
   )
   return null
 }
 
 function Panel({ entry }: { entry: Entry }) {
-  const { id, title, actions, onClose, children, leaving } = entry
+  const { id, title, actions, onClose, onEnd, children, leaving } = entry
   const { t } = useLocale()
   const styles = useStyles()
   const { bottom } = useSafeAreaInsets()
@@ -181,6 +185,13 @@ function Panel({ entry }: { entry: Entry }) {
             contentContainerStyle={{ paddingBottom: bottom + 8 }}
             bounces={false}
             keyboardShouldPersistTaps="handled"
+            {...(onEnd && {
+              scrollEventThrottle: 60,
+              onScroll: ({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+                const left = contentSize.height - contentOffset.y - layoutMeasurement.height
+                if (left < NEAR_END) onEnd()
+              },
+            })}
           >
             {children}
           </ScrollView>

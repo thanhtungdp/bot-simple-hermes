@@ -134,7 +134,9 @@ export async function linkedIds(
     order by position`)
   for (const row of rows) {
     const byRecord = found.get(row.field_id) ?? new Map<string, string[]>()
-    byRecord.set(row.from_id, [...(byRecord.get(row.from_id) ?? []), row.to_id])
+    const linked = byRecord.get(row.from_id)
+    if (linked) linked.push(row.to_id)
+    else byRecord.set(row.from_id, [row.to_id])
     found.set(row.field_id, byRecord)
   }
   return found

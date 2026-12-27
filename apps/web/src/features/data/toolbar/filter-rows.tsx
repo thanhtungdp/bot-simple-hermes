@@ -14,9 +14,10 @@ import { MAX_CONDITIONS, VIEWER } from '@simple/contracts/table-values'
 import { Button, cx, IconButton, PopupButton, Select } from '@simple/ui-web'
 import { useEffect, useState } from 'react'
 import { useLocale } from '../../../app/locale'
-import { useLinkSearch, usePeopleItems } from '../cell-picker'
+import { usePeopleItems } from '../cell-picker'
 import { ChoiceChip } from '../choice-chip'
 import { PickList } from '../pick-list'
+import { useLinkSearch } from '../use-link-search'
 
 const listOf = (value: Condition['value']) =>
   (Array.isArray(value) ? value : value === undefined ? [] : [value]).map(String)
@@ -26,13 +27,14 @@ function ManyValues({ field, value, viewed, onChange }: ValueProps) {
   const { t } = useLocale()
   const everyone = usePeopleItems()
   const people = viewed ? [{ id: VIEWER, label: t('data.viewer') }, ...everyone] : everyone
-  const { items: linked, search } = useLinkSearch(field.type === 'link' ? field.linkTableId : null)
+  const isLink = field.type === 'link'
+  const { items: linked, links } = useLinkSearch(isLink ? field.linkTableId : null)
   const [names, setNames] = useState<Record<string, string>>({})
   const ids = listOf(value)
   const items =
     field.type === 'person'
       ? people
-      : field.type === 'link'
+      : isLink
         ? linked?.map(({ id, title }) => ({ id, label: title ?? '' }))
         : field.choices.map((choice) => ({
             id: choice.id,
@@ -60,7 +62,7 @@ function ManyValues({ field, value, viewed, onChange }: ValueProps) {
           label={field.name}
           items={items}
           selected={ids}
-          onSearch={field.type === 'link' ? search : undefined}
+          {...(isLink && { onSearch: links.search, onEnd: links.more })}
           onPick={(id) => {
             setNames({ ...names, [id]: labelOf(id) })
             onChange(ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id])

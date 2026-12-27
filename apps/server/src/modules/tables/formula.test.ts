@@ -143,6 +143,39 @@ describe('cộng từ bảng khác', () => {
     expect(file.body).toContain('Đại Phát,1200')
   })
 
+  it('gom một lượt cho cả bảng vẫn ra đúng như tính từng dòng', async () => {
+    const { customers, orders } = shop
+    await formula(orders.id, 'Nợ của khách', '{Khách.Còn nợ}')
+    await formula(customers.id, 'Đơn lớn', 'SUM({Đơn hàng.Giá trị}, {Đơn hàng.Giá trị} > 600) + 1')
+    const names = (tableId: string, body: object) =>
+      column(tableId, tableId === orders.id ? 'Mã đơn' : 'Tên', body)
+    const desc = (name: string) => [{ field: name, desc: true }]
+    expect(await names(orders.id, { sorts: desc('Nợ của khách') })).toEqual(['A', 'B', 'C'])
+    expect(await names(orders.id, { sorts: [{ field: 'Nợ của khách' }] })).toEqual(['C', 'A', 'B'])
+    expect(await column(customers.id, 'Đơn lớn', { sorts: desc('Đơn lớn') })).toEqual([1001, 1])
+    const search = { sorts: desc('Còn nợ'), search: 'sao' }
+    expect(await names(customers.id, search)).toEqual(['Sao Mai'])
+    const either = [
+      { field: 'Còn nợ', op: 'gt', value: 1000 },
+      { field: 'Tên', op: 'contains', value: 'sao' },
+    ]
+    for (const [match, found] of [
+      ['any', ['Đại Phát', 'Sao Mai']],
+      ['all', []],
+    ] as const) {
+      const body = { filter: { match, conditions: either } }
+      expect(await names(customers.id, { ...body, sorts: desc('Còn nợ') })).toEqual(found)
+      const { total } = await shop.ok('POST', `/v1/tables/${customers.id}/summary`, body)
+      expect(total.count).toBe(found.length)
+    }
+    // Khách chưa có đơn nào thì tổng là 0, không phải ô trống.
+    const [fresh] = await shop.add(customers.id, [{ Tên: 'Mới Mở' }])
+    expect(await names(customers.id, { sorts: [{ field: 'Còn nợ' }], limit: 1 })).toEqual([
+      'Mới Mở',
+    ])
+    await shop.ok('POST', `/v1/tables/${customers.id}/records/delete`, { ids: [fresh?.id] })
+  })
+
   it('không đi vòng tròn, không ghi vào được, dòng đã xóa không được tính', async () => {
     const fields: Field[] = (await shop.ok('GET', `/v1/tables/${shop.customers.id}`)).fields
     const bought = fields.find(({ name }) => name === 'Đã mua')

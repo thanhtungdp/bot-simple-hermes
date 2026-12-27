@@ -7,6 +7,9 @@ import { ChoiceChip } from './choice-chip'
 import { FileStrip } from './files/file-strip'
 import { PersonChip } from './person-chip'
 
+/** Ô nối tới hàng trăm dòng thì vẽ vài tên đầu và ghi số dòng, để lưới cuộn vẫn nhẹ. */
+const MAX_CHIPS = 8
+
 /** Ô đánh dấu, chỉ để nhìn. Nơi chứa nó lo việc bấm. */
 export function CheckMark({ on }: { on: boolean }) {
   return (
@@ -46,10 +49,14 @@ export function CellView(props: { field: Field; value: CellValue | undefined; ov
     }
     case 'person':
       return <PersonChip id={String(value)} />
-    case 'link':
+    case 'link': {
+      const links = linksOf(value)
       return (
         <span className="flex min-w-0 gap-1.5 overflow-hidden">
-          {linksOf(value).map(({ id, title }) => (
+          {links.length > MAX_CHIPS && (
+            <span className="shrink-0 text-[14px] text-muted tabular-nums">{links.length}</span>
+          )}
+          {links.slice(0, MAX_CHIPS).map(({ id, title }) => (
             <span
               key={id}
               className="max-w-full shrink-0 truncate rounded-lg border border-line bg-surface px-2 text-[14px]"
@@ -59,6 +66,7 @@ export function CellView(props: { field: Field; value: CellValue | undefined; ov
           ))}
         </span>
       )
+    }
     case 'file':
     case 'image':
     case 'images':

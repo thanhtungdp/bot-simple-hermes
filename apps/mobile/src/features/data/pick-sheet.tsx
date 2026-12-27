@@ -1,9 +1,10 @@
-import { dataApi, toggleLink } from '@simple/chat-core'
+import { describeError, linkSearchOf, pickable, toggleAll, toggleLink } from '@simple/chat-core'
 import type { Field, LinkedRecord } from '@simple/contracts'
-import { VIEWER } from '@simple/contracts/table-values'
+import { MAX_LINKS, VIEWER } from '@simple/contracts/table-values'
 import { searchKey } from '@simple/i18n'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
+import { useStore } from 'zustand'
 import { useChat } from '../../state/chat'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
@@ -13,7 +14,9 @@ import { Press } from '../../ui/press'
 import { SearchBox } from '../../ui/search-box'
 import { Sheet } from '../../ui/sheet'
 import { Txt } from '../../ui/text'
+import { toast } from '../../ui/toast'
 import { ChoiceChip, PersonChip } from './chips'
+import { useDataStore } from './use-data'
 
 export interface PickItem {
   id: string
@@ -22,8 +25,8 @@ export interface PickItem {
   view?: ReactNode
 }
 
-/** Vẽ nhiều nhất chừng này mục. Còn nữa thì gõ để tìm. */
-const MAX_SHOWN = 60
+/** Vẽ từng đợt chừng này mục, cuộn gần hết thì vẽ thêm. */
+const STEP = 60
 /** Ít mục thì nhìn là thấy, không cần ô tìm. */
 const SEARCH_FROM = 8
 
@@ -33,6 +36,12 @@ const ROW = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: 12,
+} as const
+const BAR = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  paddingHorizontal: 22,
 } as const
 
 /** Tấm trượt để chọn từ danh sách, có ô tìm khi danh sách dài. */
@@ -44,37 +53,53 @@ export function PickSheet(props: {
   onClose: () => void
   /** Có thì nơi gọi tự tìm, danh sách chỉ hiện kết quả. */
   onSearch?: ((text: string) => void) | undefined
+  /** Danh sách đang có sắp hết. */
+  onEnd?: (() => void) | undefined
+  /** Hàng nằm giữa ô tìm và danh sách. */
+  bar?: ReactNode
   /** Lời hiện khi không có gì để chọn. */
   none?: string
 }) {
   const { t } = useLocale()
   const { accent } = useLook()
   const [text, setText] = useState('')
-  const { title, items, selected, onPick, onClose, onSearch } = props
+  const [drawn, setDrawn] = useState(STEP)
+  const { title, items, onPick, onClose, onSearch, onEnd } = props
+  const selected = new Set(props.selected)
   const wanted = searchKey(text.trim())
   const found = onSearch
     ? items
     : items?.filter(({ label }) => !wanted || searchKey(label).includes(wanted))
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet
+      title={title}
+      onClose={onClose}
+      onEnd={() => {
+        const total = found?.length ?? 0
+        if (drawn < total) setDrawn(drawn + STEP)
+        if (drawn + STEP >= total) onEnd?.()
+      }}
+    >
       {(onSearch || (items && items.length > SEARCH_FROM)) && (
         <SearchBox
           label={t('data.pickSearch')}
           value={text}
           onChange={(next) => {
             setText(next)
+            setDrawn(STEP)
             onSearch?.(next.trim())
           }}
         />
       )}
+      {props.bar}
       {!found && <ActivityIndicator color={accent} style={{ padding: 24 }} />}
       {found?.length === 0 && (
         <Txt tone="muted" style={{ textAlign: 'center', padding: 24 }}>
           {(items?.length === 0 && props.none) || t('data.pickNone')}
         </Txt>
       )}
-      {found?.slice(0, MAX_SHOWN).map(({ id, label, view }) => {
-        const checked = selected.includes(id)
+      {found?.slice(0, drawn).map(({ id, label, view }) => {
+        const checked = selected.has(id)
         return (
           <Press
             key={id}
@@ -103,39 +128,17 @@ function usePeopleItems(): PickItem[] {
   return all.map(({ id, name }) => ({ id, label: name, view: <PersonChip id={id} size={16} /> }))
 }
 
-/** Tìm dòng ở bảng kia. Bảng lớn nên máy chủ tìm, mỗi lần chỉ lấy vài chục dòng. */
+/** Tìm dòng ở bảng kia. Bảng lớn nên máy chủ tìm, cuộn tới đâu lấy tới đó. */
 function useLinkSearch(tableId: string | null) {
-  const [items, setItems] = useState<LinkedRecord[]>()
-  const [text, setText] = useState('')
+  const data = useDataStore()
+  const links = useMemo(() => linkSearchOf(data, tableId ?? ''), [data, tableId])
   useEffect(() => {
     if (!tableId) return
-    let current = true
-    const find = async () => {
-      const { fields } = await dataApi.table(tableId)
-      const primary = fields[0]?.id ?? ''
-      const { items: rows } = await dataApi.query({
-        tableId,
-        search: text || undefined,
-        limit: 30,
-        fields: [primary],
-        format: 'ids',
-      })
-      return rows.map(({ id, fields: cells }) => ({ id, title: String(cells[primary] ?? '') }))
-    }
-    const timer = setTimeout(
-      () =>
-        find().then(
-          (rows) => current && setItems(rows),
-          () => current && setItems([]),
-        ),
-      text ? 220 : 0,
-    )
-    return () => {
-      current = false
-      clearTimeout(timer)
-    }
-  }, [tableId, text])
-  return { items, searching: text !== '', search: setText }
+    links.open()
+    return () => links.close()
+  }, [links, tableId])
+  const state = useStore(links.store)
+  return { links, ...state }
 }
 
 interface FieldPickProps {
@@ -177,24 +180,49 @@ export function LinkPick(props: {
 }) {
   const { t } = useLocale()
   const { field, linked, single = false, onChange, onClose } = props
-  const { items, searching, search } = useLinkSearch(field.linkTableId)
+  const { links, items, more, searching } = useLinkSearch(field.linkTableId)
+  const [first] = useState(linked)
+  const shown = pickable({ items, searching }, first, linked)
   const ids = linked.map(({ id }) => id)
-  // Đã chọn thì nằm trên cùng, để bỏ chọn được mà không phải tìm lại.
-  const shown =
-    items && (searching ? items : [...linked, ...items.filter(({ id }) => !ids.includes(id))])
+  const isAll = !more && Boolean(items?.length) && items?.every(({ id }) => ids.includes(id))
+  const save = (next: LinkedRecord[]) => {
+    if (next.length > MAX_LINKS) return toast(t('data.tooManyLinks', { count: MAX_LINKS }))
+    onChange(next)
+    if (single) onClose()
+  }
+  const pickAll = async () => {
+    try {
+      save(toggleAll(linked, await links.all()))
+    } catch (error) {
+      toast(describeError(t, error))
+    }
+  }
   return (
     <PickSheet
       title={field.name}
       items={shown?.map(({ id, title }) => ({ id, label: title || t('data.unnamed') }))}
       selected={ids}
-      onSearch={search}
+      onSearch={links.search}
+      onEnd={links.more}
       onClose={onClose}
       onPick={(id) => {
         const row = shown?.find((item) => item.id === id)
-        if (!row) return
-        onChange(toggleLink({ single }, linked, row))
-        if (single) onClose()
+        if (row) save(toggleLink({ single }, linked, row))
       }}
+      bar={
+        !single && items?.length ? (
+          <View style={BAR}>
+            <Txt size={14} tone="muted">
+              {t('data.picked', { count: ids.length })}
+            </Txt>
+            <Press onPress={() => void pickAll()} style={{ paddingVertical: 10 }}>
+              <Txt size={15} weight={600} tone="accent">
+                {t(isAll ? 'data.unpickAll' : 'data.pickAll')}
+              </Txt>
+            </Press>
+          </View>
+        ) : undefined
+      }
     />
   )
 }

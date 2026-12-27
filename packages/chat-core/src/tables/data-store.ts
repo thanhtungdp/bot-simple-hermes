@@ -101,6 +101,11 @@ export class DataStore {
     }
   }
 
+  /** Con trỏ vừa đưa tới tên bảng: lấy sẵn khung của nó, bấm vào chỉ còn phải tải dòng. */
+  glance(id: string) {
+    if (!(id in this.store.getState().tables)) void this.refreshTable(id)
+  }
+
   refreshTable = async (id: string) => {
     try {
       this.keep(await dataApi.table(id))
