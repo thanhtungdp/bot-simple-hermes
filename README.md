@@ -19,9 +19,9 @@ If your team can text, your team can run AI agents.
 
 <img src="docs/images/hero-en.jpg" alt="A group chat where a bot delivers a quote with a spreadsheet, and a phone showing the bot asking for approval">
 
-|   100 people   |       300 groups       | 3.26 million messages |   0.07 seconds  |
+|   100 people   |       300 groups       | 3.26 million messages |  0.07 seconds   |
 | :------------: | :--------------------: | :-------------------: | :-------------: |
-| online at once | a year of data in each |   searched in 0.24 s  | to open a group |
+| online at once | a year of data in each |  searched in 0.24 s   | to open a group |
 
 <sub>Measured on two CPU cores. 95% of requests were this fast or faster.</sub>
 
@@ -89,7 +89,7 @@ If you know Airtable, you already know how this works: bases, tables, linked rec
 </tr>
 </table>
 
-|   1,000,000 rows  |    Search    | Jump to the last row | Sort by any column |
+|  1,000,000 rows   |    Search    | Jump to the last row | Sort by any column |
 | :---------------: | :----------: | :------------------: | :----------------: |
 | in a single table | 0.01 seconds |     0.07 seconds     |    0.1 seconds     |
 

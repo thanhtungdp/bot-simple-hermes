@@ -19,7 +19,7 @@ Cả công ty chỉ cần biết nhắn tin.
 
 <img src="docs/images/hero-vi.jpg" alt="Nhóm chat có bot gửi báo giá kèm file Excel, và điện thoại đang hiện lời xin duyệt của bot">
 
-|     100 người     |         300 nhóm         |      3,26 triệu tin     |   0,07 giây    |
+|     100 người     |         300 nhóm         |     3,26 triệu tin      |   0,07 giây    |
 | :---------------: | :----------------------: | :---------------------: | :------------: |
 | cùng dùng một lúc | mỗi nhóm một năm dữ liệu | tìm tin trong 0,24 giây | để mở một nhóm |
 
@@ -89,7 +89,7 @@ Ai từng dùng Airtable là biết dùng ngay: bộ dữ liệu, bảng, cột 
 </tr>
 </table>
 
-| 1.000.000 dòng |  Tìm kiếm | Nhảy tới dòng cuối | Sắp xếp theo cột |
+| 1.000.000 dòng | Tìm kiếm  | Nhảy tới dòng cuối | Sắp xếp theo cột |
 | :------------: | :-------: | :----------------: | :--------------: |
 | trong một bảng | 0,01 giây |     0,07 giây      |     0,1 giây     |
 
