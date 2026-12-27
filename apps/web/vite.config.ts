@@ -34,11 +34,32 @@ const pdfAssets = (): Plugin => ({
   },
 })
 
+/** Tải tiếng Việt song song với mã app, thay vì đợi mã chạy rồi mới hỏi. */
+const preloadWords = (): Plugin => ({
+  name: 'preload-words',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_html, { bundle = {} }) =>
+      Object.values(bundle).flatMap((file) =>
+        file.type === 'chunk' && file.facadeModuleId?.endsWith('/i18n/src/vi.ts')
+          ? [
+              {
+                tag: 'link',
+                attrs: { rel: 'modulepreload', href: `/${file.fileName}`, crossorigin: true },
+              },
+            ]
+          : [],
+      ),
+  },
+})
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     pdfAssets(),
+    preloadWords(),
     VitePWA({
       registerType: 'autoUpdate',
       // Máy chủ tự làm manifest, vì tên và biểu tượng app theo từng tổ chức.

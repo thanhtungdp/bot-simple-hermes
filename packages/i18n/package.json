@@ -1,10 +1,13 @@
 {
   "name": "@simple/i18n",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./en": "./src/en.ts",
+    "./vi": "./src/vi.ts"
   },
   "scripts": {
     "typecheck": "tsc",

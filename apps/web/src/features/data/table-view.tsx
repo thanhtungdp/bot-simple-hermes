@@ -26,7 +26,7 @@ import { TableToolbar } from './toolbar/table-toolbar'
 import { RoomContext, useRoom } from './toolbar/tight'
 import { ImportDialog } from './transfer/import-dialog'
 import { TransferMenu } from './transfer/transfer-menu'
-import { isBuildable, useCanBuild, useCanShare, useData } from './use-data'
+import { isBuildable, useCanBuild, useCanShare, useData, useDataStore } from './use-data'
 import { useWarmLinks } from './use-link-search'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
@@ -61,6 +61,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   const [, setParams] = useSearchParams()
   const { table, view, onBack } = props
   const base = useData((state) => state.bases?.find(({ id }) => id === table.baseId))
+  const store = useDataStore()
   const editable = table.level === 'edit'
   const builds = useCanBuild() && isBuildable(table)
   const shares = useCanShare(table.baseId)
@@ -78,9 +79,11 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   }, [asked, pathname, params, navigate])
 
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(typed.trim()), 200)
+    // Bảng đang giữ trọn trên máy thì tìm ngay theo từng chữ gõ.
+    const wait = store.wholes.of(table.id)?.isReady ? 0 : 200
+    const timer = setTimeout(() => setSearch(typed.trim()), wait)
     return () => clearTimeout(timer)
-  }, [typed])
+  }, [typed, store, table.id])
 
   const query = useMemo<RowsQuery>(() => {
     const alive = ({ field }: { field: string }) => table.fields.some(({ id }) => id === field)
