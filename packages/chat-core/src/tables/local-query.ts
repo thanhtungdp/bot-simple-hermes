@@ -196,12 +196,28 @@ function searchOf(search: string | undefined, asker: Asker): Test | undefined {
 
 type Order = (a: TableRecord, b: TableRecord) => number
 
-function orderOf(id: string, desc: boolean, { table, compare }: Asker): Order | undefined {
+/** Cột liên kết xếp theo tên của dòng đầu tiên được nối. Tên không phải chữ thì để máy chủ xếp. */
+function titleOrder(field: Field, desc: boolean, { tableOf, compare }: Asker): Order | undefined {
+  const primary = tableOf(field.linkTableId ?? '')?.fields[0]
+  if (!primary || !compare || !TEXT.includes(primary.type)) return undefined
+  const titleOf = (row: TableRecord) => linksOf(row.fields[field.id])[0]?.title || null
+  return (a, b) => {
+    const [one, two] = [titleOf(a), titleOf(b)]
+    if (one === two) return 0
+    if (one === null) return 1
+    if (two === null) return -1
+    return (desc ? -1 : 1) * (compare(one, two) || (one < two ? -1 : 1))
+  }
+}
+
+function orderOf(id: string, desc: boolean, asker: Asker): Order | undefined {
+  const { table, compare } = asker
   const field = table.fields.find((item) => item.id === id)
   if (!field) return undefined
   const kind = kindOf(field)
+  if (kind === 'link') return titleOrder(field, desc, asker)
   // Người được xếp theo tên trong danh bạ của máy chủ, kể cả người đã nghỉ.
-  if (kind === 'link' || kind === 'person' || isFileType(kind)) return undefined
+  if (kind === 'person' || isFileType(kind)) return undefined
   const isText = TEXT.includes(kind)
   if (isText && !compare) return undefined
   const places = new Map(field.choices.map((choice, index) => [choice.id, index]))

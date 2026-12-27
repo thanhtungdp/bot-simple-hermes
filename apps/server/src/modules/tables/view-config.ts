@@ -1,4 +1,4 @@
-import { GROUP_TYPES, type View, type ViewConfig } from '@simple/contracts'
+import { GROUP_TYPES, type Sort, type View, type ViewConfig } from '@simple/contracts'
 import { AppError } from '../../kernel/errors'
 import type { StoredField } from './columns'
 import { EMPTY_VIEW, findField, type LoadedTable } from './tables.repo'
@@ -27,7 +27,7 @@ const unseenOf = ({ fields, all }: Seen) =>
 export function viewFor(table: Seen, view: View): View {
   const unseen = unseenOf(table)
   if (unseen.size === 0) return view
-  const { filter, sorts, hidden, widths, by } = view.config
+  const { filter, sorts, groups, hidden, widths, by } = view.config
   const seen = ({ field }: { field: string }) => !unseen.has(field)
   const lost = by ? unseen.has(by) : false
   return {
@@ -36,6 +36,7 @@ export function viewFor(table: Seen, view: View): View {
     config: {
       filter: { ...filter, conditions: filter.conditions.filter(seen) },
       sorts: sorts.filter(seen),
+      ...(groups && { groups: groups.filter(seen) }),
       hidden: hidden.filter((id) => !unseen.has(id)),
       widths: Object.fromEntries(Object.entries(widths).filter(([id]) => !unseen.has(id))),
       by: lost ? null : by,
@@ -49,6 +50,8 @@ export function keepUnseen(table: Seen, saved: ViewConfig, next: ViewConfig): Vi
   if (unseen.size === 0) return next
   const kept = <T extends { field: string }>(items: readonly T[]) =>
     items.filter(({ field }) => unseen.has(field))
+  const both = (mine: readonly Sort[] = [], theirs: readonly Sort[] = []) =>
+    [...mine.filter(({ field }) => !unseen.has(field)), ...kept(theirs)].slice(0, 3)
   const ours = (ids: readonly string[]) => ids.filter((id) => !unseen.has(id))
   const widths = Object.entries(saved.widths).filter(([id]) => unseen.has(id))
   return {
@@ -60,10 +63,8 @@ export function keepUnseen(table: Seen, saved: ViewConfig, next: ViewConfig): Vi
         ...kept(saved.filter.conditions),
       ],
     },
-    sorts: [...next.sorts.filter(({ field }) => !unseen.has(field)), ...kept(saved.sorts)].slice(
-      0,
-      3,
-    ),
+    sorts: both(next.sorts, saved.sorts),
+    groups: both(next.groups, saved.groups),
     hidden: [...ours(next.hidden), ...saved.hidden.filter((id) => unseen.has(id))],
     widths: { ...next.widths, ...Object.fromEntries(widths) },
   }
@@ -78,7 +79,7 @@ export function viewConfig(
   all: StoredField[] = fields,
 ): ViewConfig {
   const idOf = (ref: string) => findField(fields, ref).id
-  const { filter, sorts } = config
+  const { filter, sorts, groups } = config
   const kept = all.find(({ id }) => id === saved.by)?.id
   return {
     ...saved,
@@ -89,6 +90,7 @@ export function viewConfig(
         conditions: filter.conditions.map((item) => ({ ...item, field: idOf(item.field) })),
       },
     }),
+    ...(groups && { groups: groups.map((item) => ({ ...item, field: idOf(item.field) })) }),
     ...(sorts && { sorts: sorts.map((item) => ({ ...item, field: idOf(item.field) })) }),
     by: groupField(type, config.by ?? kept, config.by ? fields : all),
   }

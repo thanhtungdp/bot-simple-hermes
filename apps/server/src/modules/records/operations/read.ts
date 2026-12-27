@@ -2,6 +2,8 @@ import {
   Id,
   RecordChange,
   RecordFormat,
+  RecordGroups,
+  RecordGroupsQuery,
   RecordPage,
   RecordQuery,
   RecordSummary,
@@ -17,6 +19,7 @@ import { z } from 'zod'
 import { notFound } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { loadTable } from '../../tables'
+import { groupRecords } from '../groups'
 import { seenChanges } from '../history'
 import { findPage, findRows, isVisible, readRecord } from '../records.repo'
 import { findRelated } from '../related'
@@ -47,6 +50,18 @@ export const summarizeRecords = defineOperation({
   http: { method: 'POST', path: '/v1/tables/:tableId/summary' },
   mcp: { expose: true },
   handler: ({ tx, principal }, input) => summarize(tx, principal, input),
+})
+
+export const groupedRecords = defineOperation({
+  name: 'records.groups',
+  summary: 'Gom dòng theo nhiều cột lồng nhau: mỗi nhóm có mấy dòng và tổng bao nhiêu',
+  kind: 'query',
+  input: RecordGroupsQuery,
+  output: RecordGroups,
+  permission: 'data.read',
+  http: { method: 'POST', path: '/v1/tables/:tableId/groups' },
+  mcp: { expose: true },
+  handler: ({ tx, principal }, input) => groupRecords(tx, principal, input),
 })
 
 export const wholeTable = defineOperation({

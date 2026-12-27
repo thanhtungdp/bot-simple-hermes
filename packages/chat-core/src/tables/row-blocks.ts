@@ -69,10 +69,25 @@ export function putLast(blocks: Blocks, rows: readonly TableRecord[], count: num
 
 const MAX_BLOCKS = 40
 
+/** Các đoạn dòng đang nằm trên màn hình. Lưới có nhóm thu gọn thì có nhiều đoạn rời nhau. */
+export type Spans = readonly (readonly [number, number])[]
+
+export const blocksIn = (spans: Spans, count: number | null): number[] => {
+  const last = (count ?? BLOCK) - 1
+  const found = new Set<number>()
+  for (const [from, to] of spans) {
+    const end = Math.floor(Math.min(to, last) / BLOCK)
+    for (let at = Math.floor(Math.max(0, from) / BLOCK); at <= end; at += 1) found.add(at)
+  }
+  return [...found]
+}
+
 /** Giữ các khối gần chỗ đang xem nhất, bỏ bớt khối ở xa. */
-export function keepNear(blocks: Map<number, TableRecord[]>, middle: number) {
+export function keepNear(blocks: Map<number, TableRecord[]>, spans: Spans) {
   if (blocks.size <= MAX_BLOCKS) return
-  const farthest = [...blocks.keys()].sort((a, b) => Math.abs(b - middle) - Math.abs(a - middle))
+  const away = (block: number) =>
+    Math.min(...spans.map(([from, to]) => Math.abs(block - (from + to) / 2 / BLOCK)))
+  const farthest = [...blocks.keys()].sort((a, b) => away(b) - away(a))
   for (const block of farthest.slice(0, blocks.size - MAX_BLOCKS)) blocks.delete(block)
 }
 

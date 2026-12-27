@@ -29,7 +29,7 @@ import {
 import { filesInCells } from './cell-files'
 import { type FilterContext, whereOf, wordsOf } from './filters'
 import { pageKeys } from './heavy'
-import { linkedRecords, recordsLinkedTo } from './links'
+import { linkedRecords, recordsLinkedTo, titlesFor } from './links'
 
 export type StoredRow = Record<string, StoredValue> & {
   id: string
@@ -88,6 +88,7 @@ export async function resolveScope(
   }
   const sorts = input.sorts ?? saved?.config.sorts.filter(alive) ?? []
   const given = input.filter && { match: 'all' as const, ...input.filter }
+  context.titles = await titlesFor(tx, principal, table, sorts)
   const linked = await recordsLinkedTo(tx, principal, table.fields, wordsOf(input.search))
   const hint = await hintOf(tx, principal, table)
   const conditionsOf = (main: Filter | undefined, also: readonly Condition[]) => {

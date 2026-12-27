@@ -1,5 +1,6 @@
 import {
   getRecord,
+  groupedRecords,
   queryRecords,
   recordHistory,
   relatedRecords,
@@ -22,6 +23,7 @@ export { createRecords } from './write'
 export const recordOperations = [
   queryRecords,
   summarizeRecords,
+  groupedRecords,
   getRecord,
   wholeTable,
   relatedRecords,

@@ -42,6 +42,12 @@ export function wantedIndexes(
   for (const { config } of views) {
     const group = fields.find(({ id }) => id === config.by)
     if (group) add([sql`(${sortKey(group)})`])
+    // Lưới có nhóm thì mỗi lần cuộn chỉ đọc trong một nhóm.
+    const levels = (config.groups ?? []).map((item) => fields.find(({ id }) => id === item.field))
+    const stored = levels.filter((field) => field !== undefined && isStored(field.type))
+    if (stored.length > 0 && stored.length === levels.length) {
+      add(stored.map((field) => sql`(${sortKey(field as StoredField)})`))
+    }
     const { match, conditions } = config.filter
     const equal = match === 'all' ? equalField(fields, conditions) : undefined
     const [first] = config.sorts

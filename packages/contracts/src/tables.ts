@@ -189,9 +189,18 @@ export type Sort = z.infer<typeof Sort>
 
 export const ViewKind = z.enum(VIEW_TYPES)
 
+/** Lưới gom dòng theo nhiều nhất chừng này cột, lồng nhau. */
+export const MAX_GROUP_LEVELS = 3
+const MAX_SORTS = 3
+
 export const ViewConfig = z.object({
   filter: Filter,
-  sorts: z.array(Sort).max(3),
+  sorts: z.array(Sort).max(MAX_SORTS),
+  groups: z
+    .array(Sort)
+    .max(MAX_GROUP_LEVELS)
+    .optional()
+    .describe('Lưới: gom dòng theo các cột này, cột đầu ở ngoài cùng'),
   hidden: z.array(Id).max(MAX_FIELDS).describe('Các cột đang ẩn'),
   widths: z.record(Id, z.number().int().min(60).max(800)),
   by: z
@@ -311,7 +320,11 @@ export const RecordScope = z.object({
 })
 
 export const RecordQuery = RecordScope.extend({
-  sorts: z.array(Sort).max(3).optional().describe('Bỏ trống thì theo thứ tự tạo'),
+  sorts: z
+    .array(Sort)
+    .max(MAX_SORTS + MAX_GROUP_LEVELS)
+    .optional()
+    .describe('Bỏ trống thì theo thứ tự tạo'),
   limit: z.number().int().min(1).max(MAX_PAGE).default(100),
   offset: z.number().int().min(0).max(100_000_000).optional().describe('Nhảy tới dòng thứ mấy'),
   cursor: z
@@ -428,6 +441,33 @@ export const RecordSummary = z.object({
   groups: z.array(SummaryRow).describe('Theo thứ tự đã chọn ở order'),
 })
 export type RecordSummary = z.infer<typeof RecordSummary>
+
+/** Nhiều nhóm hơn mức này thì không ai đọc hết, và cũng nặng máy. */
+export const MAX_GROUPS_SHOWN = 5_000
+export const RecordGroupsQuery = RecordScope.extend({
+  groups: z.array(Sort).min(1).max(MAX_GROUP_LEVELS).describe('Cột đầu ở ngoài cùng'),
+  measures: z.array(z.string().min(1).max(80)).max(20).default([]).describe('Cột cần cộng'),
+})
+export type RecordGroupsQuery = z.input<typeof RecordGroupsQuery>
+export const RecordGroup = z.object({
+  keys: z
+    .array(z.string().nullable())
+    .describe('Một giá trị cho mỗi tầng: mã lựa chọn, mã người, ngày, chữ, tên dòng được nối'),
+  count: z.number().int(),
+  values: z.array(z.number().nullable()).describe('Tổng, theo thứ tự của measures'),
+})
+export type RecordGroup = z.infer<typeof RecordGroup>
+export const RecordGroups = z.object({
+  levels: z
+    .number()
+    .int()
+    .describe(
+      `Số tầng tính được. Quá ${MAX_GROUPS_SHOWN} nhóm thì bớt tầng trong cùng, có thể còn 0`,
+    ),
+  exact: z.boolean().describe('Lọc đúng bằng keys thì ra đúng các dòng của nhóm'),
+  groups: z.array(RecordGroup).describe('Theo đúng thứ tự dòng khi sắp xếp theo groups'),
+})
+export type RecordGroups = z.infer<typeof RecordGroups>
 
 export const RecordIds = z.array(Id).min(1).max(MAX_RECORDS_PER_CALL)
 

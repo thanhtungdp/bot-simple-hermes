@@ -7,11 +7,14 @@ import {
   columnOf,
   type Directory,
   displayValue,
+  findField,
   findFields,
   isJoined,
   isTextual,
   isVeiled,
+  type LoadedTable,
   levelIn,
+  linkTitle,
   openTableRows,
   reachableBases,
   type StoredField,
@@ -66,6 +69,25 @@ export async function titlesOf(
     select id, ${columnOf(primary)} as title from ${storeOf(id)}
     where id = any(${sql.param([...recordIds])}::uuid[]) and deleted_at is null`)
   return new Map(rows.map((row) => [row.id, displayValue(primary, row.title, directory)]))
+}
+
+/** Tên dòng được nối cho các cột liên kết dùng để sắp xếp. Bảng kia không xem được thì tên là trống. */
+export async function titlesFor(
+  tx: Tx,
+  principal: Principal,
+  { fields }: Pick<LoadedTable, 'fields'>,
+  sorts: readonly { field: string }[],
+): Promise<Map<string, StoredField>> {
+  const links = sorts.flatMap(({ field: ref }) => {
+    const field = findField(fields, ref)
+    return field.type === 'link' ? [field] : []
+  })
+  const ids = links.flatMap(({ linkTableId }) => linkTableId ?? [])
+  const tables =
+    ids.length > 0 ? await openTables(tx, principal, ids) : new Map<string, OpenTable>()
+  return new Map(
+    links.map((link) => [link.id, linkTitle(link, tables.get(link.linkTableId ?? '')?.primary)]),
+  )
 }
 
 /** Nhiều hơn mức này thì chữ tìm quá chung, chỉ lấy phần đầu để vẫn nhanh. */

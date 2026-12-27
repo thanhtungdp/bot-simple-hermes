@@ -23,6 +23,8 @@ import type {
   Period,
   RecordChange,
   RecordExport,
+  RecordGroups,
+  RecordGroupsQuery,
   RecordImported,
   RecordPage,
   RecordQuery,
@@ -163,6 +165,8 @@ export const dataApi = {
     request<WholePage>('POST', `/v1/tables/${tableId}/whole`, query),
   summary: ({ tableId, ...body }: RecordSummaryQuery) =>
     request<RecordSummary>('POST', `/v1/tables/${tableId}/summary`, body),
+  groups: ({ tableId, ...body }: RecordGroupsQuery) =>
+    request<RecordGroups>('POST', `/v1/tables/${tableId}/groups`, body),
   record: (tableId: string, id: string) =>
     request<TableRecord>('GET', `/v1/tables/${tableId}/records/${id}`),
   history: (tableId: string, id: string, before?: string) =>

@@ -1,5 +1,5 @@
-import { filesOf, type TableRows } from '@simple/chat-core'
-import type { Table, ViewConfig } from '@simple/contracts'
+import { type Folded, filesOf, type GroupNode, type TableRows } from '@simple/chat-core'
+import type { Sort, Table, ViewConfig } from '@simple/contracts'
 import { isComputed, isFileType, isFixed } from '@simple/contracts/table-values'
 import { Button, type HoldAction, Icon, toast } from '@simple/ui-web'
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
@@ -13,9 +13,12 @@ import { ADD, HEAD, layoutColumns, ROW } from './geometry'
 import { GridFooter } from './grid-footer'
 import { GridHeader, type HeaderActions } from './grid-header'
 import { GridRow, type LeaveKey, type RowActions } from './grid-row'
+import { GroupRow } from './group-row'
+import { PinnedGroup, type PinnedHandle } from './pinned-group'
 import { boxOf, moved, type Selection, single } from './selection'
 import { useClipboard } from './use-clipboard'
 import { useGridMenu } from './use-grid-menu'
+import { keptIn, useLines } from './use-lines'
 import { useWindow } from './use-window'
 
 export interface GridProps {
@@ -26,6 +29,13 @@ export interface GridProps {
   openedId: string | undefined
   onOpen: (id: string) => void
   onAddRow: () => void
+  /** Các cột đang gom nhóm, tầng ngoài đứng trước. */
+  groups: readonly Sort[]
+  /** Cột được cộng cho từng nhóm. */
+  measures: readonly string[]
+  folded: Folded
+  onToggleGroup: (id: string) => void
+  onAddIn: (node: GroupNode) => void
   actionsOf: (id: string, extra: HoldAction[]) => HoldAction[]
   header: HeaderActions
 }
@@ -39,7 +49,7 @@ const cellAt = (target: EventTarget | null) => {
 /** Lưới kiểu ARIA: chỉ vẽ phần đang nhìn thấy nên không dùng thẻ `table`, và giữ tiêu điểm chung. */
 export function Grid(props: GridProps) {
   const { t } = useLocale()
-  const { table, rows, config, editable, openedId, onOpen } = props
+  const { table, rows, config, editable, openedId, onOpen, groups } = props
   const state = useStore(rows.store)
   const count = state.count ?? 0
   const scroller = useRef<HTMLDivElement>(null)
@@ -49,14 +59,29 @@ export function Grid(props: GridProps) {
     () => layoutColumns(table.fields, config, compact),
     [table.fields, config, compact],
   )
+  const { lines, total } = useLines(state, props.folded, groups.length > 0)
+  const pinned = useRef<PinnedHandle>(null)
   // Thêm một hàng cho nút Thêm dòng.
-  const { range, height, place, reveal } = useWindow(scroller, layer, count + 1, columns)
+  const { range, height, place, reveal, topLine } = useWindow(scroller, layer, total + 1, columns)
   const [selection, setSelection] = useState<Selection | null>(null)
   const [editing, setEditing] = useState<'open' | 'fresh' | null>(null)
   const openFile = useOpenLoose()
   const box = selection && boxOf(selection)
 
-  useEffect(() => rows.show(range.from, Math.max(range.from, range.to)), [rows, range, count])
+  useEffect(() => {
+    if (lines) rows.showAll(lines.spans(range.from, range.to))
+    else rows.show(range.from, Math.max(range.from, range.to))
+  }, [rows, range, count, lines])
+
+  // Dòng đang chọn vừa bị thu gọn, hoặc bị chen bởi chỗ thu gọn: bỏ chọn cho khỏi sửa nhầm.
+  useEffect(() => {
+    if (!lines) return
+    setSelection((old) => {
+      const next = old && keptIn(lines, old, old)
+      const same = next?.anchor.row === old?.anchor.row && next?.focus.row === old?.focus.row
+      return same ? old : null
+    })
+  }, [lines])
 
   // Số dòng giờ trỏ vào dòng khác, giữ vùng chọn cũ là dễ xóa nhầm.
   useEffect(() => {
@@ -65,10 +90,15 @@ export function Grid(props: GridProps) {
     reveal(0, 0)
   }, [state.round])
 
-  const select = (next: Selection) => {
+  const select = (wanted: Selection) => {
+    const next = keptIn(lines, selection, wanted)
+    if (!next) return
     setSelection(next)
     setEditing(null)
-    reveal(next.focus.row, next.focus.col)
+    const line = lines ? lines.lineOf(next.focus.row) : next.focus.row
+    // Tên nhóm ghim ở đầu khung không được che dòng đang chọn.
+    if (lines && line > 0) reveal(line - 1, 0)
+    reveal(line, next.focus.col)
   }
   const active = selection?.anchor
   const activeField = active && columns.fields[active.col]
@@ -187,14 +217,15 @@ export function Grid(props: GridProps) {
     if (event.buttons !== 1 || !selection || editing || event.pointerType === 'touch') return
     const cell = cellAt(event.target)
     if (!cell || (cell.row === selection.focus.row && cell.col === selection.focus.col)) return
-    setSelection({ anchor: selection.anchor, focus: cell })
+    setSelection(keptIn(lines, selection, { anchor: selection.anchor, focus: cell }))
   }
   const { onCopy, onPaste } = useClipboard({
     rows,
     fields: columns.fields,
     selection,
     editable,
-    onPasted: setSelection,
+    lines,
+    onPasted: (next) => setSelection(keptIn(lines, selection, next)),
   })
 
   const picked = box ? box.bottom - box.top + 1 : 0
@@ -215,8 +246,12 @@ export function Grid(props: GridProps) {
     onRemovePicked: () => void removePicked(),
     actionsOf: props.actionsOf,
   })
-  const lines: number[] = []
-  for (let row = range.from; row <= Math.min(range.to, count - 1); row += 1) lines.push(row)
+  const shown: number[] = []
+  for (let line = range.from; line <= Math.min(range.to, total - 1); line += 1) shown.push(line)
+  const groupFields = useMemo(
+    () => groups.map(({ field }) => table.fields.find(({ id }) => id === field)),
+    [groups, table.fields],
+  )
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div
@@ -224,9 +259,12 @@ export function Grid(props: GridProps) {
         role="grid"
         tabIndex={0}
         aria-label={table.name}
-        aria-rowcount={count + 1}
+        aria-rowcount={total + 1}
         aria-colcount={columns.fields.length + 1}
-        onScroll={place}
+        onScroll={() => {
+          place()
+          pinned.current?.at(topLine())
+        }}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -257,6 +295,7 @@ export function Grid(props: GridProps) {
           right={range.right}
           actions={props.header}
         />
+        {lines && <PinnedGroup ref={pinned} lines={lines} fields={groupFields} />}
         <div
           className="relative overflow-clip"
           style={{
@@ -266,14 +305,34 @@ export function Grid(props: GridProps) {
           }}
         >
           <div ref={layer} className="absolute top-0 left-0">
-            {lines.map((row) => {
+            {shown.map((line) => {
+              const top = (line - range.base) * ROW
+              const item = lines ? lines.at(line) : { row: line }
+              if (!item) return null
+              if ('head' in item) {
+                return (
+                  <GroupRow
+                    key={item.head.id}
+                    node={item.head}
+                    field={groupFields[item.head.level]}
+                    top={top}
+                    columns={columns}
+                    left={range.left}
+                    right={range.right}
+                    measures={props.measures}
+                    onToggle={props.onToggleGroup}
+                    onAdd={editable && !compact ? props.onAddIn : undefined}
+                  />
+                )
+              }
+              const { row } = item
               const record = rows.rowAt(row)
               const inside = box && row >= box.top && row <= box.bottom
               return (
                 <GridRow
                   key={row}
                   index={row}
-                  top={(row - range.base) * ROW}
+                  top={top}
                   record={record}
                   columns={columns}
                   fields={table.fields}
@@ -289,12 +348,12 @@ export function Grid(props: GridProps) {
                 />
               )
             })}
-            {range.to >= count && state.count !== null && editable && (
+            {range.to >= total && state.count !== null && editable && (!lines || state.groups) && (
               <button
                 type="button"
                 onClick={props.onAddRow}
                 className="absolute left-0 flex items-center gap-2 px-5 text-muted hover:text-ink"
-                style={{ top: (count - range.base) * ROW, height: ROW }}
+                style={{ top: (total - range.base) * ROW, height: ROW }}
               >
                 <Icon name="plus" size={18} />
                 <span className="whitespace-nowrap">{t('data.addRow')}</span>

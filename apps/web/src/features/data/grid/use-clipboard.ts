@@ -2,6 +2,7 @@ import {
   cellText,
   describeError,
   filesOf,
+  type GroupLines,
   parseClipboard,
   type TableRows,
   toClipboard,
@@ -24,12 +25,14 @@ export function useClipboard(props: {
   fields: readonly Field[]
   selection: Selection | null
   editable: boolean
+  /** Đang gom nhóm thì dán xuống các dòng đang hiện, không đè lên dòng trong nhóm thu gọn. */
+  lines: GroupLines | undefined
   onPasted: (selection: Selection) => void
 }) {
   const { t, locale } = useLocale()
   const nameOf = useNameOf()
   const upload = useUploadFiles()
-  const { rows, fields, selection, editable } = props
+  const { rows, fields, selection, editable, lines } = props
 
   const onCopy = (event: ClipboardEvent) => {
     if (!selection) return
@@ -82,7 +85,11 @@ export function useClipboard(props: {
         ),
       )
     const count = rows.store.getState().count ?? 0
-    const old = await rows.read(top, Math.min(top + height, count) - 1)
+    const spans: [number, number][] = lines?.shownFrom(top, height) ?? [
+      [top, Math.min(top + height, count) - 1],
+    ]
+    const old: TableRecord[] = []
+    for (const [from, to] of spans) old.push(...(await rows.read(from, to)))
     const edits = old.map((record, row) => ({ id: record.id, fields: cellsAt(row) }))
     const added = []
     for (let row = old.length; row < height; row += 1) added.push(cellsAt(row))

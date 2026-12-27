@@ -10,11 +10,12 @@ const SAVE_MS = 700
 /** Bỏ các chỗ còn nhắc tới cột vừa bị xóa, nếu không thì máy chủ không nhận cả lần lưu. */
 function alive(config: ViewConfig, fields: readonly Field[]): ViewConfig {
   const has = (id: string) => fields.some((field) => field.id === id)
-  const { filter, sorts, by } = config
+  const { filter, sorts, groups, by } = config
   return {
     ...config,
     filter: { ...filter, conditions: filter.conditions.filter(({ field }) => has(field)) },
     sorts: sorts.filter(({ field }) => has(field)),
+    groups: groups?.filter(({ field }) => has(field)),
     by: by && has(by) ? by : undefined,
   }
 }

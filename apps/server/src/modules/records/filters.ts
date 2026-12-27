@@ -31,6 +31,8 @@ export interface FilterContext {
   viewer?: string | null
   /** Có cột bị che với người gọi, nên ô tìm phải bỏ qua chữ của những cột đó. */
   veiled?: boolean
+  /** Tên của dòng đầu tiên được nối, để xếp và gom theo cột liên kết. */
+  titles?: ReadonlyMap<string, StoredField>
 }
 
 const COMPARE = { gt: '>', gte: '>=', lt: '<', lte: '<=' } as const
@@ -205,18 +207,31 @@ export function whereOf(
   return sql.join(parts, sql` and `)
 }
 
+/** Biểu thức xếp thứ tự của một cột, khi giá trị của cột đã có sẵn trong `value`. */
+export function rankOf(
+  { directory }: Pick<FilterContext, 'directory'>,
+  field: StoredField,
+  value: SQL,
+): SQL {
+  const order = field.type === 'select' ? field.choices.map(({ id }) => id) : undefined
+  const ids = field.type === 'person' ? directory.sorted : order
+  return ids ? sql`array_position(${sql.param(ids)}::uuid[], ${value})` : value
+}
+
+/** Cột dùng để sắp xếp. Cột liên kết thì là tên của dòng đầu tiên được nối. */
+export function sortField({ fields, titles }: FilterContext, ref: string): StoredField {
+  const field = findField(fields, ref)
+  if (!isJoined(field.type)) return field
+  const title = titles?.get(field.id)
+  if (title) return title
+  throw new AppError('bad_request', `Không sắp xếp được theo cột ${field.name}`)
+}
+
 /** Ô trống luôn đứng cuối. Dòng bằng nhau thì theo thứ tự tạo, nên cuộn không bị nhảy. */
 export function orderOf(context: FilterContext, sorts: readonly Sort[]): SQL {
   const parts = sorts.map(({ field: ref, desc }) => {
-    const field = findField(context.fields, ref)
-    if (isJoined(field.type)) {
-      throw new AppError('bad_request', `Không sắp xếp được theo cột ${field.name}`)
-    }
-    const order = field.type === 'select' ? field.choices.map(({ id }) => id) : undefined
-    const ids = field.type === 'person' ? context.directory.sorted : order
-    const key = ids
-      ? sql`array_position(${sql.param(ids)}::uuid[], ${columnOf(field, 't.')})`
-      : sortKey(field, 't.')
+    const field = sortField(context, ref)
+    const key = rankOf(context, field, sortKey(field, 't.'))
     return sql`${key} ${sql.raw(desc ? 'desc' : 'asc')} nulls last`
   })
   return sql.join([...parts, sql`t.seq`], sql`, `)
