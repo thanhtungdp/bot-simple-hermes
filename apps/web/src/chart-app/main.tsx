@@ -74,6 +74,17 @@ function Page() {
   )
 }
 
+/**
+ * Mở bàn phím ở ô tìm thì iPhone tự đẩy cả trang lên, trong khi app đã báo mép dưới mới. Trả trang về chỗ
+ * cũ, nếu không danh sách chui xuống dưới đầu trang của app.
+ */
+const stay = () => {
+  if (window.scrollY !== 0 || window.visualViewport?.offsetTop) window.scrollTo(0, 0)
+}
+window.addEventListener('scroll', stay)
+window.visualViewport?.addEventListener('scroll', stay)
+window.visualViewport?.addEventListener('resize', stay)
+
 const root = document.getElementById('root')
 if (!root) throw new Error('Thiếu phần tử #root')
 createRoot(root).render(<Page />)
