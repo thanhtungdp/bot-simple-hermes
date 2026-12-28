@@ -275,7 +275,7 @@ Chat, file, gọi thoại và tạo bot đều đi qua đường này. Xem màn 
 Gỡ khỏi máy:
 
 ```bash
-~/.simple-connector/node/bin/node ~/.simple-connector/connector.cjs uninstall
+~/.simple-connector/simple-connector uninstall
 ```
 
 Có sự cố thì xem nhật ký ở `~/.simple-connector/connector.log` trên Mac, hoặc `journalctl --user -u simple-connector` trên Linux.

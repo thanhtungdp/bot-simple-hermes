@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, userInfo } from 'node:os'
 import { dirname, join } from 'node:path'
 import { searchPath } from '../drivers/run'
-import { HOME, PROGRAM, SERVICE_ENV } from '../home'
+import { HOME, launchCommand, SERVICE_ENV } from '../home'
 import { ok, type Service } from './service'
 
 const NAME = 'simple-connector.service'
@@ -20,7 +20,7 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=${[process.execPath, PROGRAM].map(quote).join(' ')} run
+ExecStart=${launchCommand().map(quote).join(' ')} run
 Environment=${quote(`PATH=${searchPath().join(':')}`)}
 Environment=${quote(`HOME=${homedir()}`)}
 Environment=${quote(`SIMPLE_CONNECTOR_HOME=${HOME}`)}

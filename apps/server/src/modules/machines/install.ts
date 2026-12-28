@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { notFound } from '../../kernel/errors'
 
+/** Khớp với `target` khi dựng gói connector. */
+const MIN_NODE = 22
+/** Bản tải về khi máy chưa có Node.js dùng được. */
 const NODE = 'v24.24.0'
 /** Lấy từ https://nodejs.org/dist/v24.24.0/SHASUMS256.txt, đổi cùng lúc với `NODE`. */
 const NODE_SHA256 = {
@@ -45,6 +48,64 @@ NODE='${NODE}'
 
 fail() { echo "Error: $1" >&2; exit 1; }
 
+# A Node.js that can run the connector.
+works() { "$1" -e 'process.exit(parseInt(process.versions.node) >= ${MIN_NODE} ? 0 : 1)' </dev/null >/dev/null 2>&1; }
+
+# Sets NODE_BIN to the Node.js already on this machine.
+find_node() {
+  for FOUND in "$HOME_DIR/node/bin/node" "$(command -v node || true)" /opt/homebrew/bin/node /usr/local/bin/node; do
+    [ -n "$FOUND" ] && works "$FOUND" || continue
+    # fnm, asdf và volta đưa ra lối tắt chỉ sống trong Terminal này, nên lấy file thật. Homebrew và snap
+    # thì ngược lại: file thật nằm trong thư mục của từng phiên bản và mất khi nâng cấp.
+    REAL=$("$FOUND" -p process.execPath </dev/null)
+    case "$REAL" in
+      */Cellar/* | /snap/*) NODE_BIN=$FOUND ;;
+      *) NODE_BIN=$REAL ;;
+    esac
+    return 0
+  done
+  return 1
+}
+
+download_node() {
+  echo 'Downloading Node.js (about 50 MB)...'
+  NAME="node-$NODE-$OS-$CPU"
+  curl -fsSL "https://nodejs.org/dist/$NODE/$NAME.tar.gz" -o "$HOME_DIR/node.tar.gz" ||
+    fail 'could not download Node.js from nodejs.org.'
+  if command -v sha256sum >/dev/null 2>&1; then
+    GOT=$(sha256sum "$HOME_DIR/node.tar.gz" | cut -d' ' -f1)
+  else
+    GOT=$(shasum -a 256 "$HOME_DIR/node.tar.gz" | cut -d' ' -f1)
+  fi
+  [ "$GOT" = "$SHA" ] || fail 'the Node.js download is damaged. Run the command again.'
+  rm -rf "$HOME_DIR/node.new" "$HOME_DIR/node"
+  mkdir "$HOME_DIR/node.new"
+  tar -xzf "$HOME_DIR/node.tar.gz" -C "$HOME_DIR/node.new" --strip-components=1
+  mv "$HOME_DIR/node.new" "$HOME_DIR/node"
+  rm -f "$HOME_DIR/node.tar.gz"
+  "$HOME_DIR/node/bin/node" --version >/dev/null 2>&1 ||
+    fail 'Node.js does not run here. macOS 13.5 or newer is needed.'
+  NODE_BIN="$HOME_DIR/node/bin/node"
+}
+
+# Dịch vụ chạy qua file này, để gỡ hay đổi phiên bản Node.js của máy không làm Connector chết theo.
+write_launcher() {
+  cat > "$HOME_DIR/simple-connector.new" <<END
+#!/bin/sh
+export SIMPLE_CONNECTOR_HOME='$HOME_DIR'
+for NODE in '$NODE_BIN' '$HOME_DIR/node/bin/node' node; do
+  if "\\$NODE" -e 'process.exit(parseInt(process.versions.node) >= ${MIN_NODE} ? 0 : 1)' >/dev/null 2>&1; then
+    exec "\\$NODE" '$HOME_DIR/connector.cjs' "\\$@"
+  fi
+done
+echo 'Node.js ${MIN_NODE} or newer was not found. Run the command from Simple again.' >&2
+sleep 60
+exit 1
+END
+  chmod 700 "$HOME_DIR/simple-connector.new"
+  mv "$HOME_DIR/simple-connector.new" "$HOME_DIR/simple-connector"
+}
+
 main() {
   CODE="\${1:-}"
   [ -n "$CODE" ] || fail 'the code is missing. Copy the whole command from Simple.'
@@ -73,30 +134,17 @@ ${Object.entries(NODE_SHA256)
   umask 077
   mkdir -p "$HOME_DIR"
   chmod 700 "$HOME_DIR"
-  if [ "$("$HOME_DIR/node/bin/node" --version 2>/dev/null || true)" != "$NODE" ]; then
-    echo 'Downloading Node.js (about 50 MB)...'
-    NAME="node-$NODE-$OS-$CPU"
-    curl -fsSL "https://nodejs.org/dist/$NODE/$NAME.tar.gz" -o "$HOME_DIR/node.tar.gz" ||
-      fail 'could not download Node.js from nodejs.org.'
-    if command -v sha256sum >/dev/null 2>&1; then
-      GOT=$(sha256sum "$HOME_DIR/node.tar.gz" | cut -d' ' -f1)
-    else
-      GOT=$(shasum -a 256 "$HOME_DIR/node.tar.gz" | cut -d' ' -f1)
-    fi
-    [ "$GOT" = "$SHA" ] || fail 'the Node.js download is damaged. Run the command again.'
-    rm -rf "$HOME_DIR/node.new" "$HOME_DIR/node"
-    mkdir "$HOME_DIR/node.new"
-    tar -xzf "$HOME_DIR/node.tar.gz" -C "$HOME_DIR/node.new" --strip-components=1
-    mv "$HOME_DIR/node.new" "$HOME_DIR/node"
-    rm -f "$HOME_DIR/node.tar.gz"
-    "$HOME_DIR/node/bin/node" --version >/dev/null 2>&1 ||
-      fail 'Node.js does not run here. macOS 13.5 or newer is needed.'
+  if find_node; then
+    echo "Using Node.js $("$NODE_BIN" --version) on this machine."
+  else
+    download_node
   fi
 
   curl -fsSL "$SERVER/connect/connector.cjs" -o "$HOME_DIR/connector.new" ||
     fail "could not reach $SERVER."
   mv "$HOME_DIR/connector.new" "$HOME_DIR/connector.cjs"
-  SIMPLE_CONNECTOR_HOME="$HOME_DIR" "$HOME_DIR/node/bin/node" "$HOME_DIR/connector.cjs" connect "$SERVER" "$CODE" </dev/null
+  write_launcher
+  "$HOME_DIR/simple-connector" connect "$SERVER" "$CODE" </dev/null
 }
 
 # Gọi ở dòng cuối để tải dở thì không chạy gì.
