@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -6,6 +6,9 @@ import { z } from 'zod'
 /** Mọi thứ của Connector nằm trong một thư mục, xóa thư mục là sạch. */
 export const HOME = process.env.SIMPLE_CONNECTOR_HOME ?? join(homedir(), '.simple-connector')
 export const PROGRAM = join(HOME, 'connector.cjs')
+const LAUNCHER = join(HOME, 'simple-connector')
+/** Lệnh bật Connector. File chạy do lệnh cài tạo ra tự tìm Node.js khác khi bản đang dùng bị gỡ. */
+export const launchCommand = () => (existsSync(LAUNCHER) ? [LAUNCHER] : [process.execPath, PROGRAM])
 export const LOG = join(HOME, 'connector.log')
 /** Trình quản lý dịch vụ đặt biến này, để biết có ai chạy lại chương trình khi nó dừng hay không. */
 export const SERVICE_ENV = 'SIMPLE_CONNECTOR_SERVICE'

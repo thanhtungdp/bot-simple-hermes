@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { openSync, rmSync, statSync, truncateSync } from 'node:fs'
 import { dial } from './dial'
 import { createDrivers } from './drivers'
-import { HOME, LOG, PROGRAM, readConfig, SERVICE_ENV } from './home'
+import { HOME, LOG, launchCommand, PROGRAM, readConfig, SERVICE_ENV } from './home'
 import { pair } from './pair'
 import { service } from './service/service'
 import { updateFrom } from './update'
@@ -77,7 +77,7 @@ async function connect(server: string, code: string) {
   else {
     runDetached()
     console.log(`Connected as "${name}". No service manager here, so after a restart run:`)
-    console.log(`  ${process.execPath} ${PROGRAM} run`)
+    console.log(`  ${launchCommand().join(' ')} run`)
   }
   if (usable.length > 0) console.log('Go back to Simple to choose your bots.')
   else if (found.some((agent) => agent?.problem === 'outdated')) {

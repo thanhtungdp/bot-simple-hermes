@@ -275,7 +275,7 @@ Chat, files, voice calls and creating bots all go through this connection. Watch
 To remove it from the machine:
 
 ```bash
-~/.simple-connector/node/bin/node ~/.simple-connector/connector.cjs uninstall
+~/.simple-connector/simple-connector uninstall
 ```
 
 If something goes wrong, read `~/.simple-connector/connector.log` on a Mac, or `journalctl --user -u simple-connector` on Linux.

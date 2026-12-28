@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { searchPath } from '../drivers/run'
-import { HOME, LOG, PROGRAM, SERVICE_ENV } from '../home'
+import { HOME, LOG, launchCommand, SERVICE_ENV } from '../home'
 import { ok, type Service } from './service'
 
 const LABEL = 'com.simple.connector'
@@ -19,7 +19,7 @@ export const plist = () => `<?xml version="1.0" encoding="UTF-8"?>
 <dict>
   <key>Label</key>${string(LABEL)}
   <key>ProgramArguments</key>
-  <array>${[process.execPath, PROGRAM, 'run'].map(string).join('')}</array>
+  <array>${[...launchCommand(), 'run'].map(string).join('')}</array>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>${string(searchPath().join(':'))}
