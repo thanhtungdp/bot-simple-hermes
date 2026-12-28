@@ -30,6 +30,8 @@ export const topics = pgTable(
     icon: text('icon').notNull(),
     /** Topic chung của kênh, có sẵn khi bật topic và không xóa được. */
     general: boolean('general').notNull().default(false),
+    /** Việc giao cho bot ở chế độ Làm việc, không hiện trong Nhắn tin. */
+    task: boolean('task').notNull().default(false),
     pinned: boolean('pinned').notNull().default(false),
     closed: boolean('closed').notNull().default(false),
     lastSeq: bigint('last_seq', { mode: 'number' }).notNull().default(0),

@@ -1,3 +1,4 @@
+import type { Run } from '@simple/contracts'
 import type { ChatStore } from './chat-store'
 import { forgetRooms } from './rooms'
 
@@ -63,5 +64,17 @@ export class OpenRooms {
       old.filter((id) => !this.beside.includes(id)),
     )
     return ids.slice(-KEEP)
+  }
+
+  /** Nơi không đang mở chỉ cần biết việc đang chạy, để danh sách hiện đúng trạng thái của bot. */
+  keepActiveRuns(active: Run[]) {
+    const { runs } = this.store.getState()
+    const opened = this.visible.filter((id) => runs[id])
+    const next = Object.fromEntries(opened.map((id) => [id, runs[id] ?? []]))
+    for (const run of active) {
+      if (opened.includes(run.conversationId)) continue
+      next[run.conversationId] = [...(next[run.conversationId] ?? []), run]
+    }
+    this.store.setState({ runs: next })
   }
 }

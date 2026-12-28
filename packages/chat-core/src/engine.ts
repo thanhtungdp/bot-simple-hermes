@@ -1,7 +1,7 @@
 import type { Conversation, LiveMessage, Message, Run } from '@simple/contracts'
 import { type Api, ApiError } from './api'
 import { BoardStore } from './board-store'
-import type { ChatStore } from './chat-store'
+import type { ChatStore, Place } from './chat-store'
 import { Drafts } from './drafts'
 import { concealIn } from './expiry'
 import { History, PAGE } from './history'
@@ -57,6 +57,7 @@ export class ChatEngine {
     this.history = new History(api, store, {
       inOrder: (id, task) => this.inOrder(`sync:${id}`, task),
       guard: (task) => this.guard(task),
+      recall: (id) => this.recall(id),
     })
     this.board = new BoardStore(api, store)
     this.drafts = new Drafts(store)
@@ -158,7 +159,7 @@ export class ChatEngine {
     const before = this.store.getState().conversations
     this.store.setState({ conversations: items, agents: agents.items, ready: true })
     await Promise.all(losingTopics(before, items).map((id) => this.reload(id)))
-    this.keepActiveRuns(active.items)
+    this.rooms.keepActiveRuns(active.items)
     await this.db.saveConversations(items)
   }
 
@@ -214,6 +215,18 @@ export class ChatEngine {
       await this.recall(id)
       await this.loadRoom(id)
     })
+  }
+
+  /**
+   * Vừa chạm vào một thread: hỏi luôn trang cuối của nó cùng lúc với việc đồng bộ. Thread cũ thường
+   * không còn tin nào trong phần cuối của cuộc trò chuyện, chờ đồng bộ xong mới hỏi thì chậm gấp đôi.
+   */
+  openPlace = (place: Place) => {
+    void this.history.prime(place)
+    // Đổi thread trong cuộc trò chuyện đang mở thì phần chung vẫn đang được cập nhật, khỏi tải lại.
+    const id = place.conversationId
+    const live = this.rooms.current === id && this.store.getState().tails[id]
+    return live ? Promise.resolve() : this.open(id)
   }
 
   /** Các nơi đang mở cạnh nhau, để có mạng trở lại thì khung nào cũng được đồng bộ. */
@@ -296,18 +309,6 @@ export class ChatEngine {
 
   setSearch(search: string) {
     this.store.setState({ search })
-  }
-
-  /** Nơi không đang mở chỉ cần biết việc đang chạy, để danh sách hiện đúng trạng thái của bot. */
-  private keepActiveRuns(active: Run[]) {
-    const { runs } = this.store.getState()
-    const opened = this.rooms.visible.filter((id) => runs[id])
-    const next = Object.fromEntries(opened.map((id) => [id, runs[id] ?? []]))
-    for (const run of active) {
-      if (opened.includes(run.conversationId)) continue
-      next[run.conversationId] = [...(next[run.conversationId] ?? []), run]
-    }
-    this.store.setState({ runs: next })
   }
 
   private async loadMembers(id: string) {

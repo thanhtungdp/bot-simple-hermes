@@ -1,10 +1,11 @@
 import { BOT_COLORS } from '@simple/brand'
 import {
   activeRun,
+  chatPlace,
+  chatRuns,
+  chatUnread,
   describeError,
   runLabel,
-  setWorkMode,
-  unreadOf,
   workMode,
 } from '@simple/chat-core'
 import type { Agent } from '@simple/contracts'
@@ -23,7 +24,7 @@ import { CreateChannelDialog } from '../channels/create-channel-dialog'
 import { PushInvite } from '../notifications/push-invite'
 import { NewChatDialog } from '../people/new-chat-dialog'
 import { PersonRow } from '../people/person-row'
-import { Segments } from '../work/segments'
+import { ModeSwitch } from '../work/mode-switch'
 import { WorkList } from '../work/work-list'
 import { Dots } from './activity-line'
 import { ConversationFace } from './conversation-face'
@@ -49,7 +50,7 @@ function ConversationRow({ id }: { id: string }) {
   const navigate = useNavigate()
   const { id: current } = useParams()
   const item = useChat((state) => state.conversations.find((c) => c.id === id))
-  const run = useChat((state) => activeRun(state.runs[id]))
+  const run = useChat((state) => activeRun(chatRuns(item, state.runs[id])))
   const activity = useActivity({ conversationId: id })
   const draft = useChat((state) => state.drafts[id])
   if (!item) return null
@@ -66,7 +67,7 @@ function ConversationRow({ id }: { id: string }) {
     : (item.agent?.role ?? t('person.direct'))
   const lastText = last && (last.erased ? t('message.erased') : sender + previewOf(last, t))
   const preview = lastText ?? subtitle
-  const unread = unreadOf(item)
+  const unread = chatUnread(item)
   return (
     <NavLink
       to={`/c/${id}`}
@@ -75,7 +76,7 @@ function ConversationRow({ id }: { id: string }) {
         const plain = !event.metaKey && !event.ctrlKey && !event.shiftKey
         if (!plain || current === id) return
         event.preventDefault()
-        navigate(placePath(engine.trail.placeOf(id)))
+        navigate(placePath(chatPlace(item, engine.trail.placeOf(id))))
       }}
       className={({ isActive }) => cx(rowClass, isActive ? 'row-selected' : 'hover:bg-hover')}
     >
@@ -215,7 +216,7 @@ export function ConversationList() {
       aria-label={t('chat.list')}
       className="pane flex h-full min-w-0 flex-col overflow-hidden border-line sm:border-r"
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 pr-3 pb-2 pl-4 min-[1180px]:min-h-16 sm:pl-5">
+      <div className="flex min-h-16 items-center gap-2 py-2 pr-2 pl-3">
         {/* Màn hình rộng thì ảnh này nằm ở góc trái dưới. */}
         <Link
           to="/settings/profile"
@@ -225,19 +226,9 @@ export function ConversationList() {
         >
           <MyFace size={36} />
         </Link>
-        <h1 className="flex-1 text-2xl font-bold">{t('nav.chat')}</h1>
-        {!empty && (
-          <Segments
-            label={t('work.mode')}
-            className="max-[1179px]:min-[600px]:order-last max-[1179px]:min-[600px]:mr-1 max-[1179px]:min-[600px]:-ml-1 max-[1179px]:min-[600px]:w-full"
-            options={[
-              { value: 'chat', label: t('work.chat') },
-              { value: 'work', label: t('work.work') },
-            ]}
-            value={working ? 'work' : 'chat'}
-            onChange={(value) => setWorkMode({ on: value === 'work' })}
-          />
-        )}
+        <h1 className="sr-only">{t('nav.chat')}</h1>
+        {!empty && <ModeSwitch />}
+        <span className="flex-1" />
         {!working && (
           <IconButton icon="plus" label={t('chat.new')} onClick={() => setCreating('chat')} />
         )}

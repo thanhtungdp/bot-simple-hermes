@@ -1,10 +1,18 @@
 import { type Conversation, MessageTtl, type Person } from '@simple/contracts'
-import { agents, conversations, members, messages, type Tx, users } from '@simple/db'
+import { agents, conversations, members, messages, type Tx, topics, users } from '@simple/db'
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
 import { addAgents, addMembers, agentsHere, agentsOfChannels, countMembers } from './channel.repo'
 import { toMessages } from './chat.repo'
 import { topicsOf } from './topics.repo'
+
+/** Tin cuối cho Nhắn tin: bỏ qua tin nằm trong các thread của chế độ Làm việc. */
+const lastChatSeq = sql`case when ${conversations.topicsEnabled} then (
+  select m.seq from ${messages} m where m.conversation_id = ${conversations.id}
+    and (m.topic_id is null or m.topic_id not in (
+      select t.id from ${topics} t where t.conversation_id = ${conversations.id} and t.task))
+  order by m.seq desc limit 1
+) else ${conversations.lastSeq} end`
 
 const newestFirst = sql`coalesce(${messages.createdAt}, ${conversations.createdAt}) desc`
 
@@ -42,7 +50,7 @@ export async function findConversations(
     .leftJoin(agents, eq(agents.id, conversations.agentId))
     .leftJoin(
       messages,
-      and(eq(messages.conversationId, conversations.id), eq(messages.seq, conversations.lastSeq)),
+      and(eq(messages.conversationId, conversations.id), eq(messages.seq, lastChatSeq)),
     )
     .where(
       and(
@@ -64,7 +72,7 @@ export async function findConversations(
     if (conversation.recordId) bots.set(conversation.id, await agentsHere(tx, conversation.id))
   }
   const counts = await countMembers(tx, channels)
-  const topics = await topicsOf(
+  const topicLists = await topicsOf(
     tx,
     userId,
     rows.flatMap(({ conversation }) => (conversation.topicsEnabled ? conversation.id : [])),
@@ -93,7 +101,7 @@ export async function findConversations(
     look: conversation.look,
     avatar: conversation.avatar,
     topicsEnabled: conversation.topicsEnabled,
-    topics: topics.get(conversation.id) ?? [],
+    topics: topicLists.get(conversation.id) ?? [],
     record:
       conversation.tableId && conversation.recordId
         ? { tableId: conversation.tableId, id: conversation.recordId }

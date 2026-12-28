@@ -104,3 +104,24 @@ it('chỉ giữ tin của vài cuộc trò chuyện mở gần nhất, mở lạ
   await engine.open(ROOM)
   expect(seqs()).toEqual(upTo(4951, 5000))
 })
+
+it('mở một thread cũ: hỏi trang cuối cùng lúc với đồng bộ, có tin mới vẫn liền mạch', async () => {
+  server = createServer()
+  server.state.topicsEnabled = true
+  for (let i = 1; i <= 300; i++) server.post(`việc ${i}`).topicId = TOPIC
+  for (let i = 301; i <= 900; i++) server.post(`tin ${i}`)
+  const thread = { ...PLACE, topicId: TOPIC }
+  engine = new ChatEngine(server.api, db, createChatStore(), ME, () => {})
+  await engine.sync()
+  await engine.openPlace(thread)
+  await expect.poll(() => seqs(thread)[0]).toBe(251)
+  const { messages } = engine.store.getState()
+  expect(messages[ROOM]?.filter(({ topicId }) => topicId === TOPIC)).toHaveLength(50)
+
+  // Mở lại lần nữa thì đã có sẵn, không hỏi lại trang đó.
+  const before = server.state.calls
+  await engine.history.prime(thread)
+  expect(server.state.calls).toBe(before)
+  await engine.history.older(thread)
+  expect(seqs(thread)[0]).toBe(201)
+})

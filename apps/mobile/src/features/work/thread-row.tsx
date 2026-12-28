@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics'
 import { ActivityIndicator, View } from 'react-native'
 import { useLocale } from '../../state/locale'
 import { makeStyles, OnSelected, useLook } from '../../state/theme'
+import { IconButton } from '../../ui/button'
 import { BotFace } from '../../ui/faces'
 import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
@@ -16,13 +17,15 @@ const useStyles = makeStyles((look) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 14,
+    paddingLeft: 14,
+    paddingRight: 52,
   },
   /** Thẳng hàng với tên của tấm trượt. */
-  alone: { paddingHorizontal: 22 },
+  alone: { paddingLeft: 22 },
   /** Thẳng hàng với tên bot ở dòng trên. */
-  under: { paddingLeft: 56 },
+  under: { paddingLeft: 68 },
   open: { backgroundColor: look.selected },
+  more: { position: 'absolute', right: 6, top: 0, bottom: 0, justifyContent: 'center' },
   title: { flex: 1, minWidth: 0 },
   wait: {
     borderRadius: 11,
@@ -33,7 +36,7 @@ const useStyles = makeStyles((look) => ({
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: look.accent },
 }))
 
-function Mark({ state }: { state: ThreadState }) {
+export function Mark({ state }: { state: ThreadState }) {
   const { t } = useLocale()
   const { accent, danger } = useLook()
   const styles = useStyles()
@@ -67,52 +70,61 @@ export function ThreadRow(props: {
   open: boolean
   onPressIn?: () => void
   onPress: () => void
-  onHold?: () => void
+  /** Mở bảng tùy chọn: bấm nút ba chấm hoặc giữ tay. */
+  onMore: () => void
 }) {
   const { t } = useLocale()
   const { muted } = useLook()
   const styles = useStyles()
-  const { thread, showBot, under, open, onHold } = props
+  const { thread, showBot, under, open, onMore } = props
   const { state, topic, conversation } = thread
   const { agent } = conversation
-  const title = thread.title ?? t('topic.general')
+  const title = thread.title
   const fresh = state === 'wait' || state === 'done'
   return (
-    <Press
-      accessibilityLabel={`${title}, ${showBot && agent ? `${agent.name}, ` : ''}${t(`work.${state}`)}`}
-      accessibilityState={{ selected: open }}
-      onPressIn={props.onPressIn}
-      onPress={props.onPress}
-      {...(onHold && {
-        onLongPress: () => {
+    <View>
+      <Press
+        accessibilityLabel={`${title}, ${showBot && agent ? `${agent.name}, ` : ''}${t(`work.${state}`)}`}
+        accessibilityState={{ selected: open }}
+        onPressIn={props.onPressIn}
+        onPress={props.onPress}
+        onLongPress={() => {
           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-          onHold()
-        },
-      })}
-      style={[
-        styles.row,
-        under && styles.under,
-        !under && !showBot && styles.alone,
-        open && styles.open,
-      ]}
-    >
-      <OnSelected when={open}>
-        {showBot && agent && (
-          <BotFace
-            color={agent.color}
-            shape={agent.shape}
-            avatar={agent.avatar}
-            mood={state === 'wait' ? 'ask' : 'idle'}
-            size={32}
-          />
-        )}
-        <Txt size={15.5} weight={fresh || open ? 600 : 400} numberOfLines={1} style={styles.title}>
-          {title}
-        </Txt>
-        {topic?.pinned && <Icon name="pin" size={13} color={muted} />}
-        {/* Nằm trong nhóm Chờ bạn thì tên nhóm đã nói rồi. */}
-        {!showBot && <Mark state={state} />}
-      </OnSelected>
-    </Press>
+          onMore()
+        }}
+        style={[
+          styles.row,
+          under && styles.under,
+          !under && !showBot && styles.alone,
+          open && styles.open,
+        ]}
+      >
+        <OnSelected when={open}>
+          {showBot && agent && (
+            <BotFace
+              color={agent.color}
+              shape={agent.shape}
+              avatar={agent.avatar}
+              mood={state === 'wait' ? 'ask' : 'idle'}
+              size={32}
+            />
+          )}
+          <Txt
+            size={15.5}
+            weight={fresh || open ? 600 : 400}
+            numberOfLines={1}
+            style={styles.title}
+          >
+            {title}
+          </Txt>
+          {topic.pinned && <Icon name="pin" size={13} color={muted} />}
+          {/* Nằm trong nhóm Chờ bạn thì tên nhóm đã nói rồi. */}
+          {!showBot && <Mark state={state} />}
+        </OnSelected>
+      </Press>
+      <View style={styles.more}>
+        <IconButton icon="more" faint label={t('work.actions', { name: title })} onPress={onMore} />
+      </View>
+    </View>
   )
 }

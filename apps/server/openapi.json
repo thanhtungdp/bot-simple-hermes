@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simple API",
-    "version": "0.53.0"
+    "version": "0.54.0"
   },
   "security": [
     {
@@ -4217,6 +4217,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -4257,6 +4261,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",
@@ -5284,6 +5289,10 @@
                                   "type": "boolean",
                                   "description": "Topic chung: tin ở đây có topicId rỗng."
                                 },
+                                "task": {
+                                  "type": "boolean",
+                                  "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                                },
                                 "pinned": {
                                   "type": "boolean"
                                 },
@@ -5324,6 +5333,7 @@
                                 "title",
                                 "icon",
                                 "general",
+                                "task",
                                 "pinned",
                                 "closed",
                                 "createdBy",
@@ -6383,6 +6393,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -6423,6 +6437,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",
@@ -10967,6 +10982,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -11007,6 +11026,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",
@@ -12331,6 +12351,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -12371,6 +12395,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",
@@ -13455,6 +13480,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -13495,6 +13524,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",
@@ -15439,6 +15469,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -15479,6 +15513,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",
@@ -15646,6 +15681,11 @@
                     "maxLength": 16,
                     "pattern": "^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\p{M}\\p{Cf}\\p{Sk}]*$",
                     "description": "Một biểu tượng cảm xúc"
+                  },
+                  "task": {
+                    "default": false,
+                    "description": "Mở thành thread của chế độ Làm việc.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -15684,6 +15724,10 @@
                     "general": {
                       "type": "boolean",
                       "description": "Topic chung: tin ở đây có topicId rỗng."
+                    },
+                    "task": {
+                      "type": "boolean",
+                      "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
                     },
                     "pinned": {
                       "type": "boolean"
@@ -15725,6 +15769,7 @@
                     "title",
                     "icon",
                     "general",
+                    "task",
                     "pinned",
                     "closed",
                     "createdBy",
@@ -15832,6 +15877,10 @@
                     "type": "boolean"
                   },
                   "closed": {
+                    "type": "boolean"
+                  },
+                  "task": {
+                    "description": "Chuyển giữa Nhắn tin và Làm việc.",
                     "type": "boolean"
                   }
                 },
@@ -35548,6 +35597,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -35588,6 +35641,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",
@@ -45997,6 +46051,10 @@
                             "type": "boolean",
                             "description": "Topic chung: tin ở đây có topicId rỗng."
                           },
+                          "task": {
+                            "type": "boolean",
+                            "description": "Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin."
+                          },
                           "pinned": {
                             "type": "boolean"
                           },
@@ -46037,6 +46095,7 @@
                           "title",
                           "icon",
                           "general",
+                          "task",
                           "pinned",
                           "closed",
                           "createdBy",

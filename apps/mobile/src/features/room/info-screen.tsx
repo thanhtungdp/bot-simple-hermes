@@ -1,4 +1,4 @@
-import { activeRun, api, canManageChannel, runLabel } from '@simple/chat-core'
+import { activeRun, api, canManageChannel, runLabel, taskIds } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
@@ -91,7 +91,8 @@ function Info({ conversation }: { conversation: Conversation }) {
         )}
       </View>
       <QuickActions conversation={conversation} />
-      {!peer && (
+      {/* Gộp lại thì tin của mọi thread sẽ tràn vào Nhắn tin, nên còn thread thì không cho tắt. */}
+      {!peer && taskIds(conversation).size === 0 && (
         <View style={styles.part}>
           <Toggle
             label={t('topic.section')}

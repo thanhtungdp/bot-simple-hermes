@@ -1,5 +1,7 @@
 import { View } from 'react-native'
-import { makeStyles, OnSelected } from '../state/theme'
+import { useLocale } from '../state/locale'
+import { makeStyles, OnSelected, useLook } from '../state/theme'
+import { Icon, type IconName } from './icon'
 import { Press } from './press'
 import { Txt } from './text'
 
@@ -23,17 +25,35 @@ const useStyles = makeStyles((look) => ({
   short: { minHeight: 36, paddingHorizontal: 9 },
   on: { backgroundColor: look.selected },
   word: { textAlign: 'center' },
+  pair: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  news: {
+    position: 'absolute',
+    top: 4,
+    right: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: look.accent,
+  },
 }))
 
 /** Vài mục nằm cạnh nhau, chọn một. */
 export function Segments<T extends string>(props: {
   value: T
-  items: { value: T; label: string }[]
+  items: {
+    value: T
+    label: string
+    icon?: IconName | undefined
+    /** Có mục mới ở lựa chọn đang khuất. */
+    news?: boolean
+  }[]
   flush?: boolean
   small?: boolean
   label?: string
   onChange: (value: T) => void
 }) {
+  const { t } = useLocale()
+  const { accent, muted } = useLook()
   const styles = useStyles()
   return (
     <View
@@ -41,13 +61,14 @@ export function Segments<T extends string>(props: {
       accessibilityLabel={props.label}
       style={[styles.tabs, props.flush && styles.flush, props.small && styles.small]}
     >
-      {props.items.map(({ value, label }) => {
+      {props.items.map(({ value, label, icon, news }) => {
         const selected = value === props.value
         return (
           <View key={value} style={!props.small && styles.fit}>
             <Press
               accessibilityRole="tab"
               accessibilityState={{ selected }}
+              accessibilityLabel={news ? t('work.news', { name: label }) : label}
               onPress={() => props.onChange(value)}
               style={styles.tab}
             >
@@ -60,16 +81,20 @@ export function Segments<T extends string>(props: {
                 ]}
               >
                 <OnSelected when={selected}>
-                  <Txt
-                    size={props.small ? 13.5 : 14}
-                    weight={600}
-                    tone={selected ? 'accent' : 'muted'}
-                    numberOfLines={1}
-                    style={styles.word}
-                  >
-                    {label}
-                  </Txt>
+                  <View style={icon && styles.pair}>
+                    {icon && <Icon name={icon} size={17} color={selected ? accent : muted} />}
+                    <Txt
+                      size={props.small ? 13.5 : 14}
+                      weight={600}
+                      tone={selected ? 'accent' : 'muted'}
+                      numberOfLines={1}
+                      style={styles.word}
+                    >
+                      {label}
+                    </Txt>
+                  </View>
                 </OnSelected>
+                {news && <View style={styles.news} />}
               </View>
             </Press>
           </View>

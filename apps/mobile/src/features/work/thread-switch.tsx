@@ -12,12 +12,15 @@ export function ThreadSwitch({
   conversation,
   topicId,
   onInfo,
+  onMore,
   onClose,
 }: {
   conversation: Conversation
   /** Thread đang mở. */
   topicId: string | null
   onInfo: () => void
+  /** Mở bảng tùy chọn của một thread. */
+  onMore: (topicId: string) => void
   onClose: () => void
 }) {
   const { t } = useLocale()
@@ -31,6 +34,10 @@ export function ThreadSwitch({
           key={thread.key}
           thread={thread}
           open={thread.topicId === topicId}
+          onMore={() => {
+            onClose()
+            onMore(thread.topic.id)
+          }}
           onPress={() => {
             onClose()
             if (thread.topicId !== topicId) {

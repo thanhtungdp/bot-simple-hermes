@@ -3,10 +3,11 @@ import { conversations, members, topics, users } from '@simple/db'
 import { createTranslator } from '@simple/i18n'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
+import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
 import { assertChannelManager, getTopicRoom } from '../channel.repo'
 import { getConversation } from '../conversations.repo'
-import { insertTopic, notifyMembers } from '../topics.repo'
+import { hasTasks, insertTopic, notifyMembers } from '../topics.repo'
 
 export const setTopics = defineOperation({
   name: 'chat.setTopics',
@@ -21,6 +22,9 @@ export const setTopics = defineOperation({
     const { tx, userId } = ctx
     const channel = await getTopicRoom(ctx, id)
     assertChannelManager(ctx, channel)
+    // Gộp lại thì tin của mọi thread sẽ tràn vào Nhắn tin.
+    if (!enabled && (await hasTasks(tx, id)))
+      throw new AppError('bad_request', 'Đang có thread ở Làm việc nên chưa tắt topic được')
     if (channel.topicsEnabled !== enabled) {
       await tx.update(conversations).set({ topicsEnabled: enabled }).where(eq(conversations.id, id))
       const [general] = await tx

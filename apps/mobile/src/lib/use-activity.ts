@@ -1,4 +1,4 @@
-import { findRoom, isWorking, type Place } from '@simple/chat-core'
+import { chatRuns, findRoom, isWorking, type Place } from '@simple/chat-core'
 import type { AgentLook, Run } from '@simple/contracts'
 import { useChat } from '../state/chat'
 import { useLocale } from '../state/locale'
@@ -16,11 +16,12 @@ export function useActivity({ conversationId, threadId, topicId }: Scope): strin
     const people = state.typing
       .filter((item) => item.conversationId === conversationId && here(item))
       .map(({ user }) => user.name)
-    const working = (state.runs[conversationId] ?? []).filter(
-      (run: Run) => isWorking(run) && here(run),
-    )
-    if (working.length === 0) return people.length > 0 ? `t${people.join(', ')}` : ''
     const room = findRoom(state, conversationId)
+    const runs = state.runs[conversationId]
+    // Cả cuộc trò chuyện thì chỉ tính phần Nhắn tin, thread đã có dấu riêng ở Làm việc.
+    const scoped = threadId || topicId !== undefined ? (runs ?? []) : chatRuns(room, runs)
+    const working = scoped.filter((run: Run) => isWorking(run) && here(run))
+    if (working.length === 0) return people.length > 0 ? `t${people.join(', ')}` : ''
     const bots = (room?.agents ?? [])
       .filter(({ id }) => working.some(({ agentId }) => agentId === id))
       .map(({ name }) => name)

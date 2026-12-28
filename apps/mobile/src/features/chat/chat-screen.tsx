@@ -1,4 +1,14 @@
-import { activeRun, canManageChannel, runLabel, topicAt, topicKey } from '@simple/chat-core'
+import {
+  activeRun,
+  api,
+  canManageChannel,
+  chatTopics,
+  runLabel,
+  setWorkMode,
+  sideOf,
+  topicAt,
+  topicKey,
+} from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -15,6 +25,8 @@ import { IconButton } from '../../ui/button'
 import { ConversationFace } from '../../ui/faces'
 import { Txt } from '../../ui/text'
 import { CallButton } from '../call/call-provider'
+import { TopicForm } from '../topics/topic-form'
+import { TopicMenu } from '../topics/topic-menu'
 import { TopicRail } from '../topics/topic-rail'
 import { ThreadSwitch } from '../work/thread-switch'
 import { useWorkRoom } from '../work/use-work'
@@ -94,19 +106,30 @@ function Room({ conversation }: { conversation: Conversation }) {
   const engine = useEngine()
   const go = useGo()
   const { wide } = usePanes()
-  const work = useWorkRoom(conversation)
   const [switching, setSwitching] = useState(false)
+  const [adding, setAdding] = useState(false)
+  /** Thread đang mở bảng tùy chọn. */
+  const [heldId, setHeldId] = useState<string>()
   const { id, title, agent, peer, agents, memberCount } = conversation
   const topic = topicAt(conversation, topicParam || null)
   const topicId = topicKey(topic)
+  const work = useWorkRoom(conversation, topicId)
+  const side = sideOf(conversation, topic)
+  const railTopics = work ? [] : chatTopics(conversation)
+  const held = conversation.topics.find((item) => item.id === heldId)
   const place = useMemo(() => ({ conversationId: id, threadId: null, topicId }), [id, topicId])
   const jump = useMemo(() => (at ? { seq: Number(at), key } : undefined), [at, key])
   const run = useChat((state) => activeRun(state.runs[id], topic && topicId))
   const activity = useActivity({ conversationId: id, topicId: topic && topicId })
   useMarkRead(conversation, topic?.id, topic?.unread ?? 0)
   useEffect(() => {
-    void engine.open(id)
-  }, [engine, id])
+    void engine.openPlace(place)
+  }, [engine, place])
+  // Mở từ thông báo hay kết quả tìm thì danh sách cũng chuyển sang đúng chế độ của nơi này.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ chạy khi đổi nơi đang mở
+  useEffect(() => {
+    if (side) setWorkMode({ on: side === 'work' })
+  }, [side, topic?.id])
   useFocusEffect(useCallback(() => engine.trail.visit(place), [engine, place]))
 
   const showInfo = () => router.push({ pathname: '/info/[id]', params: { id } })
@@ -120,10 +143,16 @@ function Room({ conversation }: { conversation: Conversation }) {
         place={place}
         jump={jump}
         locked={
-          topic?.closed && !canManageChannel(me, conversation) ? t('topic.closed') : undefined
+          topic?.closed && !canManageChannel(me, conversation)
+            ? t(work ? 'work.closed' : 'topic.closed')
+            : undefined
         }
         empty={
-          topic ? <Txt tone="muted">{t('topic.empty')}</Txt> : <Empty conversation={conversation} />
+          topic ? (
+            <Txt tone="muted">{t(work ? 'work.empty' : 'topic.empty')}</Txt>
+          ) : (
+            <Empty conversation={conversation} />
+          )
         }
         header={
           <Header
@@ -139,12 +168,12 @@ function Room({ conversation }: { conversation: Conversation }) {
               <>
                 <CallButton conversation={conversation} topicId={topicId} />
                 {agent ? (
-                  // Thông tin bot đã mở được khi bấm vào tên, nên góc này dành cho thread mới.
+                  // Thông tin bot đã mở được khi bấm vào tên, nên góc này dành cho thread mới hay topic mới.
                   me.permissions.includes('chat.write') && (
                     <IconButton
                       icon="plus"
-                      label={t('work.newThread')}
-                      onPress={() => go.newThread(id)}
+                      label={t(work ? 'work.newThread' : 'topic.new')}
+                      onPress={() => (work ? go.newThread(id) : setAdding(true))}
                     />
                   )
                 ) : (
@@ -158,14 +187,34 @@ function Room({ conversation }: { conversation: Conversation }) {
             }
           />
         }
-        rail={topic && !work && <TopicRail conversation={conversation} current={topic} />}
+        rail={
+          topic &&
+          railTopics.length > 0 && (
+            <TopicRail conversation={conversation} topics={railTopics} current={topic} />
+          )
+        }
       />
       {work && switching && (
         <ThreadSwitch
           conversation={conversation}
           topicId={topicId}
           onInfo={showInfo}
+          onMore={setHeldId}
           onClose={() => setSwitching(false)}
+        />
+      )}
+      {held && (
+        <TopicMenu conversation={conversation} topic={held} onClose={() => setHeldId(undefined)} />
+      )}
+      {adding && (
+        <TopicForm
+          conversationId={id}
+          prepare={async () => {
+            if (conversation.topicsEnabled) return
+            await engine.changeConversation(api.setTopics(id, true))
+          }}
+          onClose={() => setAdding(false)}
+          onCreated={(made) => router.setParams({ topic: made.id, at: '', key: '' })}
         />
       )}
     </>

@@ -1,5 +1,6 @@
 import {
   type ChatEngine,
+  chatPlace,
   type ForwardSource,
   type GalleryItem,
   gallery,
@@ -36,6 +37,13 @@ export const useOpenRoom = () => {
   return screen && ROOMS.includes(screen) ? id : undefined
 }
 
+/** Bot đang được soạn thread mới. */
+export const useDraftRoom = () => {
+  const { id } = useGlobalSearchParams<{ id?: string }>()
+  const [, screen] = useSegments() as string[]
+  return screen === 'new-thread' ? id : undefined
+}
+
 /** Thread đang mở, để tô đậm trong danh sách của chế độ làm việc. */
 export const useOpenThread = () => {
   const { id, topic } = useGlobalSearchParams<{ id?: string; topic?: string }>()
@@ -69,7 +77,10 @@ export function useGo() {
     chat,
     /** Mở lại đúng topic đang xem dở lần trước. */
     room: (conversationId: string) => {
-      if (room !== conversationId) chat(engine.trail.placeOf(conversationId))
+      if (room === conversationId) return
+      const { conversations } = engine.store.getState()
+      const conversation = conversations.find(({ id }) => id === conversationId)
+      chat(chatPlace(conversation, engine.trail.placeOf(conversationId)))
     },
     /** Ô soạn thread mới. Hai cột thì nó thay khung bên phải. */
     newThread: (conversationId: string) => {

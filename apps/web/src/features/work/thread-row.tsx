@@ -3,6 +3,7 @@ import { BotFace, cx, Icon, IconButton, Spinner, useHold } from '@simple/ui-web'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useStore } from 'zustand'
+import { useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { TopicMenu } from '../topics/topic-menu'
 import { addBeside, MAX_PANES, panes, type Spot, setPanes, spotKey, spotPath } from './panes'
@@ -10,7 +11,7 @@ import { addBeside, MAX_PANES, panes, type Spot, setPanes, spotKey, spotPath } f
 /** Thẳng hàng với tên bot. Cột danh sách hẹp thì lùi vào ít hơn, để còn chỗ cho tên thread. */
 export const INDENT = 'pl-12 max-[1179px]:min-[600px]:pl-5'
 
-function StateMark({ state }: { state: ThreadState }) {
+export function StateMark({ state }: { state: ThreadState }) {
   const { t } = useLocale()
   const label = t(`work.${state}`)
   if (state === 'old') return null
@@ -38,6 +39,7 @@ function StateMark({ state }: { state: ThreadState }) {
 /** Một thread trong danh sách. Bấm là mở, bấm chuột phải hoặc giữ tay là ghim, đổi tên, xóa. */
 export function ThreadRow({ thread, showBot }: { thread: BotThread; showBot: boolean }) {
   const { t } = useLocale()
+  const engine = useEngine()
   const navigate = useNavigate()
   const { conversation, topic, topicId, state } = thread
   const { agent } = conversation
@@ -48,7 +50,7 @@ export function ThreadRow({ thread, showBot }: { thread: BotThread; showBot: boo
   const canSplit = useStore(panes, ({ room }) => room > 1)
   const row = useRef<HTMLLIElement>(null)
   const [open, setOpen] = useState(false)
-  const gestures = useHold({ onHold: () => topic && setOpen(true) })
+  const gestures = useHold({ onHold: () => setOpen(true) })
   const beside = () => {
     const { room, ...now } = panes.getState()
     setPanes(addBeside(now, spot, Math.min(room, MAX_PANES)))
@@ -60,10 +62,13 @@ export function ThreadRow({ thread, showBot }: { thread: BotThread; showBot: boo
         to={spotPath(spot)}
         aria-current={active ? 'page' : undefined}
         className={cx(
-          'flex min-h-10 items-center gap-2 rounded-xl py-1.5 pr-2.5 holdable max-[599px]:min-h-12',
+          'flex min-h-10 items-center gap-2 rounded-xl py-1.5 pr-2.5 holdable [@media(hover:none)]:pr-12 max-[599px]:min-h-12',
           showBot ? 'pl-3' : INDENT,
           active ? 'row-selected' : shown ? 'bg-secondary' : 'hover:bg-hover',
         )}
+        onMouseEnter={() =>
+          engine.history.peek({ conversationId: conversation.id, topicId, threadId: null })
+        }
         {...gestures}
       >
         {showBot && agent && (
@@ -75,24 +80,33 @@ export function ThreadRow({ thread, showBot }: { thread: BotThread; showBot: boo
             (active || state === 'wait' || state === 'done') && 'font-semibold',
           )}
         >
-          {thread.title ?? t('topic.general')}
+          {thread.title}
         </span>
-        {topic?.pinned && (
+        {topic.pinned && (
           <span className="text-muted">
             <Icon name="pin" size={12} />
           </span>
         )}
         <StateMark state={state} />
       </Link>
-      {canSplit && !shown && (
+      <span className="absolute top-1/2 right-1 flex -translate-y-1/2 rounded-full opacity-0 group-focus-within/thread:opacity-100 group-hover/thread:bg-surface group-hover/thread:opacity-100 [@media(hover:none)]:opacity-100">
+        {canSplit && !shown && (
+          <IconButton
+            icon="panel"
+            label={t('work.beside')}
+            onClick={beside}
+            className="size-8! [&>svg]:size-4.5 [@media(hover:none)]:hidden"
+          />
+        )}
         <IconButton
-          icon="panel"
-          label={t('work.beside')}
-          onClick={beside}
-          className="absolute! top-1/2 right-1 size-8! -translate-y-1/2 bg-surface! opacity-0 shadow-pop group-hover/thread:opacity-100 focus-visible:opacity-100 [&>svg]:size-4.5 [@media(hover:none)]:hidden"
+          icon="more"
+          label={t('work.actions', { name: thread.title })}
+          aria-haspopup="menu"
+          onClick={() => setOpen(true)}
+          className="size-8! text-muted! [&>svg]:size-4.5 [@media(hover:none)]:size-11!"
         />
-      )}
-      {open && topic && (
+      </span>
+      {open && (
         <TopicMenu
           conversation={conversation}
           topic={topic}

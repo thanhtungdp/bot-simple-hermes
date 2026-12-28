@@ -152,9 +152,11 @@ function Inside({ conversation, topic, active, top }: Parameters<typeof Item>[0]
 /** Thanh topic, như trên web: cột bên trái hoặc hàng ngang dưới đầu khung chat. Giữ vào một topic để đổi tên, ghim, tắt báo. */
 export function TopicRail({
   conversation,
+  topics,
   current,
 }: {
   conversation: Conversation
+  topics: Topic[]
   current: Topic
 }) {
   const { t } = useLocale()
@@ -172,7 +174,7 @@ export function TopicRail({
     box && scroll.current?.scrollTo(top ? { x: box.x - 60 } : { y: box.y - 60 })
   // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ cuộn khi đổi topic
   useEffect(() => void show(boxes.current[current.id]), [current.id])
-  const { id, topics } = conversation
+  const { id } = conversation
   const topic = topics.find((item) => item.id === held)
   return (
     <>
