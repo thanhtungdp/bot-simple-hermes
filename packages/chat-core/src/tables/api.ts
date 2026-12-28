@@ -7,6 +7,7 @@ import type {
   BaseSharing,
   CellInput,
   Conversation,
+  Currency,
   Field,
   FieldType,
   FileInfo,
@@ -22,8 +23,12 @@ import type {
   Period,
   RecordChange,
   RecordExport,
+  RecordGroups,
+  RecordGroupsQuery,
   RecordImported,
   RecordPage,
+  RecordPlaces,
+  RecordPlacesQuery,
   RecordQuery,
   RecordSummary,
   RecordSummaryQuery,
@@ -59,6 +64,7 @@ export interface FieldChange {
   choices?: NewChoice[]
   due?: boolean
   auto?: AutoNumber
+  currency?: Currency | null
   formula?: string
   position?: number
   acceptLoss?: boolean
@@ -161,6 +167,12 @@ export const dataApi = {
     request<WholePage>('POST', `/v1/tables/${tableId}/whole`, query),
   summary: ({ tableId, ...body }: RecordSummaryQuery) =>
     request<RecordSummary>('POST', `/v1/tables/${tableId}/summary`, body),
+  groups: ({ tableId, ...body }: RecordGroupsQuery) =>
+    request<RecordGroups>('POST', `/v1/tables/${tableId}/groups`, body),
+  places: ({ tableId, ...body }: RecordPlacesQuery) =>
+    request<RecordPlaces>('POST', `/v1/tables/${tableId}/places`, body),
+  resolveMapLink: (link: string) =>
+    request<{ location: string | null }>('POST', '/v1/places/resolve', { link }),
   record: (tableId: string, id: string) =>
     request<TableRecord>('GET', `/v1/tables/${tableId}/records/${id}`),
   history: (tableId: string, id: string, before?: string) =>

@@ -24,6 +24,7 @@ import { CellView, CheckMark } from './cell-view'
 import { DateBox } from './date-box'
 import { FileField } from './file-field'
 import { LinkPick, ValuePick } from './pick-sheet'
+import { PlaceField } from './place-field'
 import { SensitivityMark } from './sensitivity-mark'
 import { TypeBox } from './type-box'
 
@@ -213,6 +214,9 @@ function Input(given: InputProps) {
   }
   if (field.type === 'select' || field.type === 'person' || field.type === 'link') {
     return <PickField {...props} />
+  }
+  if (field.type === 'location') {
+    return <PlaceField field={field} value={value} onChange={onChange} onBad={props.onBad} />
   }
   return <TextField {...props} />
 }

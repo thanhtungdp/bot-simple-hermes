@@ -3,7 +3,7 @@ import { Id, Timestamp } from './common'
 import { FileInfo } from './files'
 import {
   CHOICE_COLORS,
-  DATE_UNITS,
+  CURRENCIES,
   FIELD_TYPES,
   FORMULA_RESULTS,
   LOOK_ICONS,
@@ -90,6 +90,10 @@ export const Field = z.object({
   single: z.boolean().describe('Cột liên kết: mỗi dòng chỉ nối tới một dòng'),
   /** Báo quá hạn, chỉ có ở cột ngày. */
   due: z.boolean(),
+  currency: z
+    .enum(CURRENCIES)
+    .nullable()
+    .describe('Đơn vị của cột tiền và của công thức ra tiền. Trống là không có hoặc không rõ'),
   auto: AutoNumber.nullable().describe('Cách viết của cột số tự tăng'),
   formula: Formula.nullable().describe('Chỉ có ở cột công thức'),
   position: z.number().int().describe('Cột đầu tiên là tên của dòng'),
@@ -105,6 +109,13 @@ export const NewField = z.object({
   linkTableId: Id.optional().describe('Bắt buộc với cột liên kết bảng'),
   single: z.boolean().optional().describe('Cột liên kết: mỗi dòng chỉ nối tới một dòng'),
   due: z.boolean().optional().describe('Cột ngày: báo quá hạn khi việc chưa xong'),
+  currency: z
+    .enum(CURRENCIES)
+    .optional()
+    .describe(
+      'Cột tiền: mã đơn vị như VND, USD. Bỏ trống thì theo cột tiền khác trong bảng, không có thì ' +
+        'VND. Công thức: bỏ trống thì theo các cột tiền được dùng',
+    ),
   auto: AutoNumber.optional().describe('Cột số tự tăng, máy tự điền cho cả các dòng đang có'),
   formula: FormulaText.optional(),
 })
@@ -114,6 +125,7 @@ export const FormulaCheck = z.object({ tableId: Id, fieldId: Id.optional(), text
 export const FormulaChecked = z.object({
   error: z.string().nullable(),
   result: z.enum(FORMULA_RESULTS).nullable(),
+  currency: z.enum(CURRENCIES).nullable().describe('Đơn vị khi kết quả là tiền'),
   samples: z.array(
     z.object({
       title: z.string(),
@@ -176,9 +188,18 @@ export type Sort = z.infer<typeof Sort>
 
 export const ViewKind = z.enum(VIEW_TYPES)
 
+/** Lưới gom dòng theo nhiều nhất chừng này cột, lồng nhau. */
+export const MAX_GROUP_LEVELS = 3
+const MAX_SORTS = 3
+
 export const ViewConfig = z.object({
   filter: Filter,
-  sorts: z.array(Sort).max(3),
+  sorts: z.array(Sort).max(MAX_SORTS),
+  groups: z
+    .array(Sort)
+    .max(MAX_GROUP_LEVELS)
+    .optional()
+    .describe('Lưới: gom dòng theo các cột này, cột đầu ở ngoài cùng'),
   hidden: z.array(Id).max(MAX_FIELDS).describe('Các cột đang ẩn'),
   widths: z.record(Id, z.number().int().min(60).max(800)),
   by: z
@@ -187,7 +208,24 @@ export const ViewConfig = z.object({
     .max(80)
     .nullable()
     .optional()
-    .describe('Kanban: cột chọn một hoặc cột người để chia nhóm. Lịch: cột ngày. Mã hoặc tên cột'),
+    .describe(
+      'Cột mà kiểu xem dựng quanh, mã hoặc tên. Kanban: cột chọn một hoặc cột người. Lịch: cột ngày. ' +
+        'Gantt: cột ngày bắt đầu. Bản đồ: cột vị trí',
+    ),
+  until: z
+    .string()
+    .min(1)
+    .max(80)
+    .nullable()
+    .optional()
+    .describe('Gantt: cột ngày kết thúc, mã hoặc tên. null là mỗi việc một ngày'),
+  tint: z
+    .string()
+    .min(1)
+    .max(80)
+    .nullable()
+    .optional()
+    .describe('Gantt, Bản đồ: tô màu theo cột chọn một này, mã hoặc tên. null là một màu'),
 })
 export type ViewConfig = z.infer<typeof ViewConfig>
 
@@ -298,7 +336,11 @@ export const RecordScope = z.object({
 })
 
 export const RecordQuery = RecordScope.extend({
-  sorts: z.array(Sort).max(3).optional().describe('Bỏ trống thì theo thứ tự tạo'),
+  sorts: z
+    .array(Sort)
+    .max(MAX_SORTS + MAX_GROUP_LEVELS)
+    .optional()
+    .describe('Bỏ trống thì theo thứ tự tạo'),
   limit: z.number().int().min(1).max(MAX_PAGE).default(100),
   offset: z.number().int().min(0).max(100_000_000).optional().describe('Nhảy tới dòng thứ mấy'),
   cursor: z
@@ -374,47 +416,6 @@ export const WholePage = z.object({
   watch: z.array(Id).describe('Các bảng khác có dòng đổi thì bảng này cũng có thể đổi theo'),
 })
 export type WholePage = z.infer<typeof WholePage>
-
-export const Measure = z.object({
-  field: z.string().min(1).max(80).describe('Cột số hoặc cột tiền'),
-  fn: z.enum(['sum', 'avg', 'min', 'max']),
-})
-export type Measure = z.infer<typeof Measure>
-export const RecordSummaryQuery = RecordScope.extend({
-  groupBy: z
-    .string()
-    .min(1)
-    .max(80)
-    .optional()
-    .describe('Cột chọn một, người, liên kết, đánh dấu hoặc ngày'),
-  unit: z.enum(DATE_UNITS).default('day').describe('Cách gom khi groupBy là ngày'),
-  measures: z.array(Measure).max(20).default([]),
-  order: z
-    .enum(['count', 'value', 'key'])
-    .default('count')
-    .describe('Nhóm nào trước: đông dòng nhất, measures đầu tiên lớn nhất, hoặc mới nhất'),
-  top: z.number().int().min(1).max(200).default(200).describe('Nhiều nhất bao nhiêu nhóm'),
-})
-export type RecordSummaryQuery = z.input<typeof RecordSummaryQuery>
-
-export const SummaryRow = z.object({
-  key: z
-    .string()
-    .nullable()
-    .describe(
-      'Mã lựa chọn, mã người, mã dòng được liên kết, true/false hoặc ngày. Trống là ô trống',
-    ),
-  label: z.string(),
-  count: z.number().int(),
-  values: z.array(z.number().nullable()).describe('Theo đúng thứ tự của measures'),
-})
-export type SummaryRow = z.infer<typeof SummaryRow>
-
-export const RecordSummary = z.object({
-  total: SummaryRow,
-  groups: z.array(SummaryRow).describe('Theo thứ tự đã chọn ở order'),
-})
-export type RecordSummary = z.infer<typeof RecordSummary>
 
 export const RecordIds = z.array(Id).min(1).max(MAX_RECORDS_PER_CALL)
 

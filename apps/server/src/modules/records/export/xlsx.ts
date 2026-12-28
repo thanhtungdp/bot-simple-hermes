@@ -1,8 +1,8 @@
-import { type Field, type FieldType, kindOf } from '@simple/contracts'
+import { decimalsOf, type Field, type FieldType, kindOf, symbolOf } from '@simple/contracts'
 import { zip } from './zip'
 
 export type Cell = string | number | boolean | null
-export type Column = Pick<Field, 'name' | 'type' | 'formula'>
+export type Column = Pick<Field, 'name' | 'type' | 'formula' | 'currency'>
 type Rows = AsyncIterable<readonly (readonly Cell[])[]>
 
 /** Excel chỉ chứa được chừng này dòng, kể cả dòng tên cột. */
@@ -14,18 +14,42 @@ const DOC = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const PACKAGE = 'http://schemas.openxmlformats.org/package/2006'
 const KIND = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
 
-/** Thứ tự kiểu trong `STYLES` bên dưới. */
-const STYLE = { plain: 0, head: 1, date: 2, whole: 3, cents: 4 } as const
+/** Thứ tự kiểu trong `stylesOf` bên dưới. Từ `money` trở đi là từng đơn vị tiền có trong bảng. */
+const STYLE = { plain: 0, head: 1, date: 2, money: 3 } as const
 
-const STYLES = `${HEAD}<styleSheet xmlns="${MAIN}">
-<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>
+const currenciesOf = (columns: readonly Column[]) => [
+  ...new Set(columns.flatMap((column) => (kindOf(column) === 'money' ? [column.currency] : []))),
+]
+/** Tiền vẫn là số thật, chỉ hiện kèm ký hiệu: `1.250 ₫`, `$1,250.00`. */
+function moneyFormat(currency: string | null) {
+  if (!currency) return '#,##0.00'
+  const decimals = decimalsOf(currency)
+  const number = decimals ? `#,##0.${'0'.repeat(decimals)}` : '#,##0'
+  const symbol = `"${symbolOf(currency)}"`
+  return decimals ? `${symbol}${number}` : `${number}\\ ${symbol}`
+}
+
+const FIRST_FORMAT = 165
+function stylesOf(columns: readonly Column[]) {
+  const formats = currenciesOf(columns).map((currency, index) => ({
+    id: FIRST_FORMAT + index,
+    code: escapeXml(moneyFormat(currency)),
+  }))
+  const extra = formats.map(({ id, code }) => `<numFmt numFmtId="${id}" formatCode="${code}"/>`)
+  const cells = formats.map(
+    ({ id }) =>
+      `<xf numFmtId="${id}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`,
+  )
+  return `${HEAD}<styleSheet xmlns="${MAIN}">
+<numFmts count="${1 + formats.length}"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/>${extra.join('')}</numFmts>
 <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
 <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
 <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+<cellXfs count="${3 + cells.length}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>${cells.join('')}</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`
+}
 
 const WIDTHS: Partial<Record<FieldType, number>> = {
   number: 13,
@@ -70,11 +94,10 @@ function serialOf(iso: string): number | null {
 const textCell = (at: string, text: string, style: number) =>
   `<c r="${at}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(text.slice(0, EXCEL_TEXT))}</t></is></c>`
 
-function cellXml(at: string, value: Cell | undefined, type: FieldType): string {
+function cellXml(at: string, value: Cell | undefined, type: FieldType, money: number): string {
   if (value === null || value === undefined || value === '') return ''
   if (typeof value === 'boolean') return `<c r="${at}" t="b"><v>${value ? 1 : 0}</v></c>`
   if (typeof value === 'number') {
-    const money = Number.isInteger(value) ? STYLE.whole : STYLE.cents
     return `<c r="${at}" s="${type === 'money' ? money : STYLE.plain}"><v>${value}</v></c>`
   }
   const serial = type === 'date' ? serialOf(value) : null
@@ -86,6 +109,8 @@ function cellXml(at: string, value: Cell | undefined, type: FieldType): string {
 async function* sheet(columns: readonly Column[], rows: Rows): AsyncGenerator<string> {
   const names = columns.map((_, index) => columnName(index))
   const types = columns.map(kindOf)
+  const currencies = currenciesOf(columns)
+  const money = columns.map(({ currency }) => STYLE.money + currencies.indexOf(currency))
   const widths = types.map((type, index) => {
     const at = index + 1
     return `<col min="${at}" max="${at}" width="${WIDTHS[type] ?? 20}" customWidth="1"/>`
@@ -97,7 +122,9 @@ async function* sheet(columns: readonly Column[], rows: Rows): AsyncGenerator<st
     let text = ''
     for (const row of batch) {
       line += 1
-      const cells = types.map((type, i) => cellXml(`${names[i]}${line}`, row[i], type))
+      const cells = types.map((type, i) =>
+        cellXml(`${names[i]}${line}`, row[i], type, money[i] ?? 0),
+      )
       text += `<row r="${line}">${cells.join('')}</row>`
     }
     yield text
@@ -132,6 +159,6 @@ export const xlsx = (title: string, columns: readonly Column[], rows: Rows) =>
         `${HEAD}<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="rId1" Type="${DOC}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${DOC}/styles" Target="styles.xml"/></Relationships>`,
       ],
     },
-    { name: 'xl/styles.xml', content: [STYLES] },
+    { name: 'xl/styles.xml', content: [stylesOf(columns)] },
     { name: 'xl/worksheets/sheet1.xml', content: sheet(columns, rows) },
   ])

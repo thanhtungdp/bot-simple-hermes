@@ -158,7 +158,7 @@ describe('dòng của bảng', () => {
     expect(items).toHaveLength(3)
     expect(items.flatMap((i: { changes: unknown[] }) => i.changes)).toEqual(
       expect.arrayContaining([
-        { field: 'Giá trị', from: '', to: '3.000.000' },
+        { field: 'Giá trị', from: '', to: '3.000.000 ₫' },
         { field: 'Khách', from: '', to: 'Đại lý Sáu' },
       ]),
     )

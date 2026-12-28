@@ -3,15 +3,15 @@ import type { Chart } from '@simple/contracts'
 import * as Haptics from 'expo-haptics'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from 'zustand'
+import { usePageFile } from '../../lib/use-page-file'
 import { useDark } from '../../state/appearance'
 import { useLocale } from '../../state/locale'
 import { useMe } from '../../state/session'
 import { toast } from '../../ui/toast'
+import { type FrameHandle, WebFrame } from '../../ui/web-frame'
 import type { ChartSpace } from './chart-space'
 import { faceOf } from './faces'
 import { useEditing, useHolders, useShownChart, useSpace } from './use-chart'
-import { usePageFile } from './use-page-file'
-import { type FrameHandle, WebFrame } from './web-frame'
 
 /** Nghe trang: mọi thứ trang muốn mở đều là tấm trượt của app. */
 function hearPage(space: ChartSpace, message: FromPage, seen: { rev: number; shown?: Chart }) {
@@ -51,7 +51,7 @@ function hearPage(space: ChartSpace, message: FromPage, seen: { rev: number; sho
 export function ChartCanvas(props: { top: number; bottom: number; onDrawn: () => void }) {
   const { top, bottom, onDrawn } = props
   const space = useSpace()
-  const uri = usePageFile()
+  const uri = usePageFile('chart')
   const frame = useRef<FrameHandle>(null)
   /** Trang đang chạy lần thứ mấy. 0 là chưa sẵn sàng. */
   const [ready, setReady] = useState(0)

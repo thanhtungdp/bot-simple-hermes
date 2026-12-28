@@ -108,5 +108,7 @@ export function useWindow(
     },
     [scroller, goTo, columns],
   )
-  return { range, height, place, reveal }
+  /** Hàng đang nằm trên cùng khung nhìn. */
+  const topLine = useCallback(() => Math.floor(at.current.top / ROW), [])
+  return { range, height, place, reveal, topLine }
 }

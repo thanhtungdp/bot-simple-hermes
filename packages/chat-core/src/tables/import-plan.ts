@@ -1,9 +1,10 @@
-import type { Choice, Field, FieldType, NewChoice, NewField } from '@simple/contracts'
+import type { Choice, Currency, Field, FieldType, NewChoice, NewField } from '@simple/contracts'
 import {
   CHOICE_COLORS,
   foldText,
   formatDate,
   formatNumber,
+  guessCurrency,
   isFileType,
   isFixed,
   MAX_CELL_LENGTH,
@@ -32,6 +33,7 @@ export const IMPORT_TYPES: readonly FieldType[] = [
   'date',
   'check',
   'phone',
+  'location',
 ]
 const PRIMARY: readonly FieldType[] = ['text', 'number', 'date', 'phone']
 const MAX_CHOICES = 200
@@ -171,6 +173,8 @@ export function missingChoices(
 export function newFields(
   rows: readonly SheetRow[],
   columns: readonly ImportColumn[],
+  /** Đơn vị cho cột tiền mà trong file không có ký hiệu nào. */
+  usual?: Currency,
 ): Map<number, NewField> {
   const made = new Map<number, NewField>()
   columns.forEach(({ name, target }, index) => {
@@ -181,7 +185,11 @@ export function newFields(
       // Quá nhiều kiểu khác nhau thì để dạng chữ.
       if (field.choices.length === 0) field.type = 'text'
     }
-    made.set(index, field.type === 'select' ? field : { name, type: field.type })
+    if (target.create === 'money') {
+      field.currency =
+        guessCurrency(rows.slice(0, SAMPLE).map((row) => textOf(row[index]))) ?? usual
+    }
+    made.set(index, field.type === 'text' ? { name, type: 'text' } : field)
   })
   return made
 }

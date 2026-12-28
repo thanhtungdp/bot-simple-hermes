@@ -131,6 +131,12 @@ const NAMES = {
   listNumber: 'list-ordered',
   upload: 'upload-minimalistic',
   formula: 'calculator-minimalistic',
+  group: 'list-indent-increase',
+  gantt: 'chart-gantt',
+  mapView: 'streets-map-point',
+  locate: 'gps',
+  foldAll: 'list-collapse',
+  route: 'route',
 }
 /** Chuông tắt của Solar là chữ z nhỏ, ở cỡ 14 không đọc được, nên gạch chéo như các icon tắt khác. */
 const SLASHED = ['bellOff']

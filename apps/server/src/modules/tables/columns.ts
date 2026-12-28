@@ -26,11 +26,14 @@ const PG_TYPES: Record<Plain, string> = {
   text: TEXT,
   phone: TEXT,
   number: 'numeric',
-  money: 'numeric(20,2)',
+  // Bốn số lẻ, vì có đơn vị viết ba số lẻ và giá lẻ như 0,0035 $. Cột cũ chỉ có hai.
+  money: 'numeric(20,4)',
   select: 'uuid',
   person: 'uuid',
   date: 'date',
   check: 'boolean not null default false',
+  // Vĩ độ, kinh độ viết thành chữ. Bản đồ đổi sang `point` bằng `pointOf`.
+  location: 'text collate "C"',
 }
 /** Kiểu của mảng tham số khi ghi nhiều dòng một lượt. */
 export const ARRAY_TYPES: Record<Plain, string> = {
@@ -42,6 +45,7 @@ export const ARRAY_TYPES: Record<Plain, string> = {
   person: 'uuid[]',
   date: 'date[]',
   check: 'boolean[]',
+  location: 'text[]',
 }
 
 const hex = (id: string) => id.replaceAll('-', '')
@@ -90,6 +94,10 @@ export const columnOf = (field: StoredField, prefix = ''): SQL => {
   if (!field.column) throw new Error(`Cột ${field.id} không có chỗ lưu`)
   return sql`${sql.raw(prefix)}${sql.identifier(field.column)}`
 }
+
+/** Điểm `(vĩ độ, kinh độ)` của một cột vị trí. Viết giống hệt trong chỉ mục nên bản đồ dùng được nó. */
+export const pointOf = (field: StoredField, prefix = ''): SQL =>
+  sql`((${columnOf(field, prefix)})::point)`
 
 export const isTextual = (field: Pick<Field, 'type' | 'formula'>) =>
   ['text', 'phone'].includes(kindOf(field))

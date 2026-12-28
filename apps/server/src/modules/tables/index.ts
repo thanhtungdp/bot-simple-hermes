@@ -25,6 +25,7 @@ export {
   isJoined,
   isStored,
   isTextual,
+  pointOf,
   type StoredField,
   searchText,
   slotOf,
@@ -32,6 +33,7 @@ export {
   storeOf,
 } from './columns'
 export { Lift, lifting } from './formula/lift'
+export { linkTitle } from './formula/title'
 export { assertReadOnly, keepInside, type OwnValue, ownValues, startWriting } from './row-rules'
 export { createSweeper } from './sweep'
 export {

@@ -1,18 +1,21 @@
 import type { RowsQuery, TableRows } from '@simple/chat-core'
-import type { Field, Table, TableRecord, ViewConfig } from '@simple/contracts'
+import type { CellInput, Field, Table, TableRecord, ViewConfig } from '@simple/contracts'
 import type { DragEvent } from 'react'
 
 /** Những gì mọi kiểu xem dạng thẻ đều cần. */
 export interface ViewProps {
   table: Table
+  viewId: string
   /** Dòng của cả bảng. Mọi lần sửa đi qua đây để hoàn tác được. */
   rows: TableRows
   query: RowsQuery
   config: ViewConfig
+  /** Đổi cách hiện, ví dụ kéo cột tên của Gantt rộng ra. */
+  onConfig: (part: Partial<ViewConfig>) => void
   editable: boolean
   openedId: string | undefined
   pathOf: (id: string) => string
-  onAdd: (fields?: Record<string, string>) => void
+  onAdd: (fields?: Record<string, CellInput>) => void
 }
 
 /** Các cột hiện trên thẻ: bỏ cột tên, cột đang ẩn và cột dùng để chia nhóm. */

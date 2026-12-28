@@ -21,10 +21,10 @@ const FRESH_MS = 2_000
 const COOL = 5
 const MAX_CACHED = 500
 
-type Raw = { key: string | null; count: string } & Record<string, string | null>
+export type Raw = { count: string } & Record<string, string | null>
 const recent = new Map<string, { until: number; rows: Raw[] }>()
 
-async function cached(tx: Tx, statement: SQL, viewer: string | null): Promise<Raw[]> {
+export async function cached(tx: Tx, statement: SQL, viewer: string | null): Promise<Raw[]> {
   const { sql: text, params } = new PgDialect().sqlToQuery(statement)
   const key = JSON.stringify([viewer, text, params])
   const known = recent.get(key)
@@ -129,8 +129,8 @@ export async function summarize(
   return {
     total,
     groups: rows.map((row) => ({
-      key: row.key,
-      label: labelOf(row.key),
+      key: row.key ?? null,
+      label: labelOf(row.key ?? null),
       count: Number(row.count),
       values: values(row),
     })),

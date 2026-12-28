@@ -167,3 +167,13 @@ không bắt được lỗi này.
 - Gỡ một mối nối thì ghi lại dòng bị gỡ ở `unlinked`, vì tổng của khách cũ cũng đổi mà mối nối không còn để lần theo.
 - Đừng nâng `work_mem` chung lên 32 MB: PostgreSQL đổi cách gom và cột tính từ bảng khác chậm hơn hai lần.
 - Web chỉ tải ngôn ngữ đang dùng. Mã của web không được gọi `createTranslator`, nó kéo theo cả hai ngôn ngữ.
+
+## Bản đồ, Gantt và trang web nhúng trong app (0.49)
+
+- Trang bản đồ, Gantt và sơ đồ là file nằm sẵn trong app (`pnpm --filter @simple/mobile build`). App giữ dữ liệu, trang
+  chỉ vẽ. Android có thể tắt trang để lấy bộ nhớ, nên phải dựng lại được từ đúng những gì app đang giữ.
+- React Compiler bỏ qua phụ thuộc mà thân `useMemo` không đọc tới. Muốn tính lại khi một số phiên bản đổi thì thân
+  hàm phải đọc số đó, hoặc đặt `'use no memo'` như `gantt-board.tsx`. Lỗi này chỉ lộ khi mạng chậm.
+- Lỗi lúc vẽ không đi qua `ErrorUtils`: iPhone đóng hẳn app, Android còn màn hình trắng. Muốn đọc được lỗi thì tạm
+  xuất `ErrorBoundary` ở `app/_layout.tsx`.
+- Kéo ngang trên bản đồ và Gantt là dời khung nhìn, nên ở đó chỉ vuốt từ mép mới quay lại.

@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { Id } from './common'
+import { Measure } from './table-queries'
 import { DATE_UNITS, PERIODS, WIDGET_TYPES } from './table-values'
-import { CellValue, Filter, Measure } from './tables'
+import { CellValue, Filter } from './tables'
 
 export const MAX_WIDGETS = 30
 const FieldRef = z.string().min(1).max(80)
@@ -60,6 +61,7 @@ export const WidgetData = z.object({
   from: z.string().nullable().describe('Kỳ đang tính. Trống là mọi thời gian'),
   to: z.string().nullable(),
   money: z.boolean().describe('Các con số là tiền'),
+  currency: z.string().nullable().describe('Đơn vị khi các con số là tiền'),
   value: Amount.describe('Con số của cả kỳ. list: số dòng khớp'),
   previous: Amount.describe('Cùng con số ở kỳ ngay trước. Trống là không so được'),
   unit: z.enum(DATE_UNITS).nullable(),

@@ -1,11 +1,15 @@
 import {
   describeError,
+  type GanttFields,
+  ganttFields,
   groupFields,
   isComplete,
+  isGroupable,
   localToday,
   type RowsQuery,
+  type TableRows,
 } from '@simple/chat-core'
-import type { CellInput, Table, View as TableViewInfo, ViewConfig } from '@simple/contracts'
+import type { CellInput, Field, Table, View as TableViewInfo, ViewConfig } from '@simple/contracts'
 import { useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
@@ -19,7 +23,9 @@ import { Screen } from '../../ui/screen'
 import { SearchBox } from '../../ui/search-box'
 import { Txt } from '../../ui/text'
 import { FilterButton } from './filter-sheet'
+import { GanttBoard } from './gantt-board'
 import { inLane, Lanes } from './lanes'
+import { MapBoard } from './map-board'
 import { inMonth, MonthBar } from './month-bar'
 import { RecordList } from './record-list'
 import { useData, useDataStore, useLastView, useOpenRows, useTable, useWarmLinks } from './use-data'
@@ -122,31 +128,56 @@ function Shown(props: {
   const [month, setMonth] = useState(localToday().slice(0, 7))
   const lanes = view.type === 'kanban' ? by : undefined
   const calendar = view.type === 'calendar' ? by : undefined
+  const gantt = useMemo(
+    () => (view.type === 'gantt' ? ganttFields(table.fields, view.config) : undefined),
+    [view, table.fields],
+  )
+  const groups = useMemo(
+    () =>
+      (view.type === 'grid' ? (view.config.groups ?? []) : []).flatMap((group) => {
+        const field = table.fields.find(({ id }) => id === group.field)
+        return field && isGroupable(field) ? [{ ...group, by: field }] : []
+      }),
+    [view, table.fields],
+  )
 
   const query = useMemo<RowsQuery>(() => {
     const alive = ({ field }: { field: string }) => table.fields.some(({ id }) => id === field)
+    const sortsOf = () => {
+      if (calendar) return [{ field: calendar.id, desc: false }]
+      const own = sorts.filter(alive)
+      // Gantt chưa chọn cách xếp thì việc bắt đầu trước đứng trước, như bậc thang.
+      if (gantt && own.length === 0) return [{ field: gantt.start.id, desc: false }]
+      const grouped = groups.map(({ field, desc }) => ({ field, desc }))
+      return [...grouped, ...own.filter(({ field }) => !groups.some((one) => one.field === field))]
+    }
     return {
       filter: {
         ...filter,
         conditions: filter.conditions.filter((item) => alive(item) && isComplete(item)),
       },
-      sorts: calendar ? [{ field: calendar.id, desc: false }] : sorts.filter(alive),
+      sorts: sortsOf(),
       search,
       measures: [],
       ...(lanes && { also: inLane(lanes.id, lane) }),
       ...(calendar && { also: inMonth(calendar.id, month) }),
     }
-  }, [table.fields, filter, sorts, search, lanes, lane, calendar, month])
+  }, [table.fields, filter, sorts, search, lanes, lane, calendar, month, gantt, groups])
   const rows = useOpenRows(table, query)
   useWarmLinks(table)
-  const fields = useMemo(
-    () =>
-      table.fields
-        .slice(1)
-        .filter(({ id }) => id !== lanes?.id && id !== calendar?.id)
-        .filter(({ id }) => !view.config.hidden.includes(id)),
-    [table.fields, view.config.hidden, lanes, calendar],
+  const heads = useMemo(
+    () => (calendar ? [calendar] : groups.map((group) => group.by)),
+    [calendar, groups],
   )
+  const fields = useMemo(() => {
+    // Giá trị đã nằm ở tiêu đề nhóm hoặc ngay trên bản đồ thì thẻ không nhắc lại.
+    const told = new Set(
+      [...heads, lanes, view.type === 'map' ? by : undefined].map((one) => one?.id),
+    )
+    return table.fields
+      .slice(1)
+      .filter(({ id }) => !told.has(id) && !view.config.hidden.includes(id))
+  }, [table.fields, view, heads, lanes, by])
   const { record: openRecord } = go
   // biome-ignore lint/correctness/useExhaustiveDependencies: giữ nguyên hàm để các thẻ không vẽ lại
   const open = useCallback((id: string) => openRecord({ tableId: table.id, id }), [table.id])
@@ -190,15 +221,61 @@ function Shown(props: {
       </View>
       {lanes && <Lanes table={table} by={lanes} query={query} lane={lane} onLane={setLane} />}
       {calendar && <MonthBar month={month} onMonth={setMonth} />}
-      <RecordList
+      <Body
         table={table}
+        view={view}
         rows={rows}
+        query={query}
+        by={by}
+        gantt={gantt}
         fields={fields}
-        gallery={view.type === 'gallery'}
-        dayBy={calendar?.id}
-        narrowed={search !== '' || query.filter.conditions.length > 0 || Boolean(query.also)}
+        groupBy={heads}
         onOpen={open}
+        onAdd={(cells) => go.newRecord(table.id, cells)}
       />
     </Screen>
+  )
+}
+
+/** Phần dữ liệu của từng kiểu xem. */
+function Body(props: {
+  table: Table
+  view: TableViewInfo
+  rows: TableRows
+  query: RowsQuery
+  by: Field | undefined
+  gantt: GanttFields | undefined
+  fields: readonly Field[]
+  groupBy: readonly Field[]
+  onOpen: (id: string) => void
+  onAdd: (cells: Record<string, CellInput>) => void
+}) {
+  const { t } = useLocale()
+  const styles = useStyles()
+  const { table, view, rows, query, by, gantt, fields, groupBy, onOpen, onAdd } = props
+  const { type, id: viewId, config } = view
+  const common = { table, rows, viewId, onOpen, onAdd }
+  if (type === 'gantt' && gantt) return <GanttBoard {...common} by={gantt} />
+  if (type === 'map' && by) {
+    const tint = table.fields.find((field) => field.id === config.tint && field.type === 'select')
+    return <MapBoard {...common} query={query} by={by} tint={tint} fields={fields} />
+  }
+  if (type === 'gantt' || type === 'map') {
+    return (
+      <Txt tone="muted" style={styles.note}>
+        {t(`data.needs.${type}`)}
+      </Txt>
+    )
+  }
+  return (
+    <RecordList
+      table={table}
+      rows={rows}
+      fields={fields}
+      gallery={type === 'gallery'}
+      groupBy={groupBy}
+      narrowed={query.search !== '' || query.filter.conditions.length > 0 || Boolean(query.also)}
+      onOpen={onOpen}
+    />
   )
 }

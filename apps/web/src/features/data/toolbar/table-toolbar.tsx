@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { DisplayMenu } from './display-menu'
 import { FilterMenu } from './filter-menu'
+import { GroupMenu } from './group-menu'
 import { SortMenu } from './sort-menu'
 import { useIsTight } from './tight'
 import { ViewTabs } from './view-tabs'
@@ -35,6 +36,7 @@ export function TableToolbar(props: {
   view: View
   config: ViewConfig
   onConfig: (part: Partial<ViewConfig>) => void
+  onFoldAll: (all: boolean) => void
   onView: (id: string) => void
   search: string
   onSearch: (text: string) => void
@@ -71,6 +73,14 @@ export function TableToolbar(props: {
         sorts={config.sorts}
         onChange={(sorts) => onConfig({ sorts })}
       />
+      {view.type === 'grid' && (
+        <GroupMenu
+          fields={table.fields}
+          groups={config.groups ?? []}
+          onChange={(groups) => onConfig({ groups })}
+          onFoldAll={props.onFoldAll}
+        />
+      )}
       <DisplayMenu view={view} fields={table.fields} config={config} onChange={onConfig} />
     </>
   )

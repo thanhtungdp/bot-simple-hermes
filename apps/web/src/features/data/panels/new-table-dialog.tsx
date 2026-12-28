@@ -7,7 +7,7 @@ import {
   typeLabel,
 } from '@simple/chat-core'
 import type { FieldType } from '@simple/contracts'
-import { formatNumber } from '@simple/contracts/table-values'
+import { currencyFor, formatNumber } from '@simple/contracts/table-values'
 import { Button, Dialog, Select, TextArea, TextField } from '@simple/ui-web'
 import { type FormEvent, useMemo, useState } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -38,13 +38,16 @@ export function NewTableDialog(props: {
     ...field,
     type: types[index] ?? field.type,
   }))
+  const typed = fields.map((field) =>
+    field.type === 'money' ? { ...field, currency: field.currency ?? currencyFor(locale) } : field,
+  )
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     void run(async () => {
       const table = await dataApi.createTable(props.baseId, {
         name: name.trim(),
-        fields: text.trim() ? fields : [{ name: t('data.firstField'), type: 'text' }],
+        fields: text.trim() ? typed : [{ name: t('data.firstField'), type: 'text' }],
         viewName: t('data.allRows'),
       })
       try {

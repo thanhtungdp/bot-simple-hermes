@@ -1,4 +1,4 @@
-import type { CellInput, RecordFields } from '@simple/contracts'
+import { type CellInput, currencyFor, type RecordFields } from '@simple/contracts'
 import type { OperationContext } from '../../kernel/operation'
 import { buildDashboard } from '../dashboards'
 import { contextFor, createRecords } from '../records'
@@ -21,10 +21,19 @@ export const inLocale =
 const dayFromNow = (days: number) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(Date.now() + days * DAY)
 
-function rowsOf({ fields, rows }: TemplateTable, say: Say, userId: string): RecordFields[] {
+/** Số tiền trong mẫu viết bằng đồng. Bản tiếng Anh dùng đô la nên phải đổi về cỡ hợp lý. */
+const VND_PER_USD = 25_000
+
+function rowsOf(
+  { fields, rows }: TemplateTable,
+  { say, locale, userId }: { say: Say; locale: 'vi' | 'en'; userId: string },
+): RecordFields[] {
   const cell = (value: Sample, type: string | undefined): CellInput => {
     if (value === ME) return userId
     if (typeof value === 'number' && type === 'date') return dayFromNow(value)
+    if (typeof value === 'number' && type === 'money' && locale === 'en') {
+      return Math.round((value * 100) / VND_PER_USD) / 100
+    }
     if (typeof value === 'string') return say(value)
     return Array.isArray(value) ? value.map(say) : (value as CellInput)
   }
@@ -64,6 +73,7 @@ export async function build(
         }),
         ...(to && { linkTableId: made.get(to) }),
         ...(due && { due }),
+        ...(type === 'money' && { currency: currencyFor(options.locale) }),
       })),
     })
     made.set(item.name, tableId)
@@ -88,7 +98,11 @@ export async function build(
     }
     if (options.samples) {
       const { directory } = await contextFor(tx, table)
-      await createRecords(ctx, { table, directory, imported: true }, rowsOf(item, say, ctx.userId))
+      await createRecords(
+        ctx,
+        { table, directory, imported: true },
+        rowsOf(item, { say, locale: options.locale, userId: ctx.userId }),
+      )
     }
   }
   for (const { table, name, formula } of template.formulas ?? []) {

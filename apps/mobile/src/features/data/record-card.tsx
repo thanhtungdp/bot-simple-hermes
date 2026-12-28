@@ -1,5 +1,5 @@
-import { cellText, filesOf, isOverdue, type TableRows } from '@simple/chat-core'
-import type { Field } from '@simple/contracts'
+import { cellText, filesOf, isOverdue, type NameOf, type TableRows } from '@simple/chat-core'
+import type { CellValue, Field, TableRecord } from '@simple/contracts'
 import { formatDate, kindOf } from '@simple/contracts/table-values'
 import { Image } from 'expo-image'
 import { memo } from 'react'
@@ -27,6 +27,7 @@ const useStyles = makeStyles((look) => ({
     backgroundColor: look.surface,
     justifyContent: 'center',
   },
+  flat: { borderWidth: 0 },
   /** Cao gần bằng thẻ thật, để dữ liệu về thì danh sách không nhảy. */
   waiting: { minHeight: 94, gap: 12, padding: 14 },
   bar: { height: 12, borderRadius: 6, backgroundColor: look.secondary },
@@ -46,6 +47,99 @@ const isBare = (field: Field, shown: readonly Field[]) => {
   return alike && shown.filter((item) => kindOf(item) === kind).length > 1
 }
 
+interface FaceProps {
+  /** Mọi cột của bảng, cột đầu là tên dòng. */
+  all: readonly Field[]
+  record: TableRecord
+  fields: readonly Field[]
+  /** Ảnh đầu tiên hiện to phía trên. */
+  gallery?: boolean
+  /** Nằm trong một tấm khác thì không cần viền. */
+  flat?: boolean
+  onOpen: (id: string) => void
+}
+
+/** Tên, ảnh và các giá trị của một dòng. */
+export function CardFace({ all, record, fields, gallery, flat, onOpen }: FaceProps) {
+  const { t, locale } = useLocale()
+  const nameOf = useNameOf()
+  const styles = useStyles()
+  const [primary] = all
+  const title = primary && cellText(primary, record.fields[primary.id], nameOf, locale)
+  const pictures = fields.filter(({ type }) => type === 'image' || type === 'images')
+  const cover = pictures.flatMap(({ id }) => filesOf(record.fields[id])).find(isPicture)
+  const filled = fields.filter((field) => {
+    const value = record.fields[field.id]
+    return !pictures.includes(field) && value !== undefined && value !== null && value !== false
+  })
+  return (
+    <Press onPress={() => onOpen(record.id)} style={[styles.card, flat && styles.flat]}>
+      {gallery && cover && (
+        <Image
+          source={remoteSource(cover.id, cover.hasPreview ? '?preview=true' : '')}
+          recyclingKey={cover.id}
+          cachePolicy="memory-disk"
+          contentFit="cover"
+          style={styles.cover}
+        />
+      )}
+      <View style={styles.body}>
+        <View style={styles.words}>
+          <Txt weight={700} numberOfLines={2}>
+            {title || t('data.unnamed')}
+          </Txt>
+          {filled.length > 0 && (
+            <View style={styles.values}>
+              {filled.slice(0, MAX_VALUES).map((field) => (
+                <View key={field.id} style={styles.value}>
+                  {isBare(field, fields) && (
+                    <Txt size={14} tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
+                      {field.name}
+                    </Txt>
+                  )}
+                  <CellView
+                    short
+                    field={field}
+                    value={record.fields[field.id]}
+                    overdue={isOverdue(field, record, all)}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+        {!gallery && cover && <FileThumb file={cover} size={THUMB} />}
+      </View>
+    </Press>
+  )
+}
+
+const sameGroup = (a: CellValue | undefined, b: CellValue | undefined) =>
+  a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+
+function GroupHead(props: {
+  field: Field
+  value: CellValue | undefined
+  level: number
+  nameOf: NameOf
+}) {
+  const { t, locale } = useLocale()
+  const styles = useStyles()
+  const { field, value, level, nameOf } = props
+  const text = field.type === 'date' && value ? formatDate(String(value)) : ''
+  return (
+    <Txt
+      size={level === 0 ? 16 : 14}
+      weight={700}
+      tone={level === 0 ? 'ink' : 'muted'}
+      numberOfLines={1}
+      style={styles.day}
+    >
+      {text || cellText(field, value, nameOf, locale) || t('data.laneEmpty')}
+    </Txt>
+  )
+}
+
 /** Một dòng của bảng. Tự nghe đúng dòng của mình nên người khác sửa thì chỉ thẻ đó vẽ lại. */
 export const RecordCard = memo(function RecordCard(props: {
   /** Mọi cột của bảng, cột đầu là tên dòng. */
@@ -55,19 +149,22 @@ export const RecordCard = memo(function RecordCard(props: {
   fields: readonly Field[]
   /** Ảnh đầu tiên hiện to phía trên. */
   gallery: boolean
-  /** Cột ngày đang chia nhóm: dòng đầu của mỗi ngày có thêm tiêu đề. */
-  dayBy: string | undefined
+  /** Các cột đang chia nhóm: dòng đầu của mỗi nhóm có thêm tiêu đề. */
+  groupBy: readonly Field[]
   onOpen: (id: string) => void
 }) {
-  const { t, locale } = useLocale()
-  const nameOf = useNameOf()
   const styles = useStyles()
-  const { all, rows, index, fields, gallery, dayBy, onOpen } = props
+  const { all, rows, index, fields, gallery, groupBy, onOpen } = props
   const record = useStore(rows.store, () => rows.rowAt(index))
-  const day = dayBy && record ? String(record.fields[dayBy]) : undefined
-  const before = useStore(rows.store, () =>
-    dayBy && index > 0 ? String(rows.rowAt(index - 1)?.fields[dayBy]) : undefined,
-  )
+  const nameOf = useNameOf()
+  // Chỉ tiêu đề đổi thì thẻ mới vẽ lại, nên so bằng một chuỗi.
+  const changed = useStore(rows.store, () => {
+    const now = rows.rowAt(index)
+    if (!now || groupBy.length === 0) return -1
+    const above = index > 0 ? rows.rowAt(index - 1) : undefined
+    if (index > 0 && !above) return -1
+    return groupBy.findIndex(({ id }) => !above || !sameGroup(now.fields[id], above.fields[id]))
+  })
   if (!record) {
     return (
       <View style={styles.wrap}>
@@ -78,59 +175,21 @@ export const RecordCard = memo(function RecordCard(props: {
       </View>
     )
   }
-  const [primary] = all
-  const title = primary && cellText(primary, record.fields[primary.id], nameOf, locale)
-  const pictures = fields.filter(({ type }) => type === 'image' || type === 'images')
-  const cover = pictures.flatMap(({ id }) => filesOf(record.fields[id])).find(isPicture)
-  const filled = fields.filter((field) => {
-    const value = record.fields[field.id]
-    return !pictures.includes(field) && value !== undefined && value !== null && value !== false
-  })
   return (
     <View style={styles.wrap}>
-      {day && day !== before && (
-        <Txt size={14} weight={700} tone="muted" style={styles.day}>
-          {formatDate(day)}
-        </Txt>
-      )}
-      <Press onPress={() => onOpen(record.id)} style={styles.card}>
-        {gallery && cover && (
-          <Image
-            source={remoteSource(cover.id, cover.hasPreview ? '?preview=true' : '')}
-            recyclingKey={cover.id}
-            cachePolicy="memory-disk"
-            contentFit="cover"
-            style={styles.cover}
-          />
-        )}
-        <View style={styles.body}>
-          <View style={styles.words}>
-            <Txt weight={700} numberOfLines={2}>
-              {title || t('data.unnamed')}
-            </Txt>
-            {filled.length > 0 && (
-              <View style={styles.values}>
-                {filled.slice(0, MAX_VALUES).map((field) => (
-                  <View key={field.id} style={styles.value}>
-                    {isBare(field, fields) && (
-                      <Txt size={14} tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
-                        {field.name}
-                      </Txt>
-                    )}
-                    <CellView
-                      short
-                      field={field}
-                      value={record.fields[field.id]}
-                      overdue={isOverdue(field, record, all)}
-                    />
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-          {!gallery && cover && <FileThumb file={cover} size={THUMB} />}
-        </View>
-      </Press>
+      {changed >= 0 &&
+        groupBy
+          .slice(changed)
+          .map((field, step) => (
+            <GroupHead
+              key={field.id}
+              field={field}
+              value={record.fields[field.id]}
+              level={changed + step}
+              nameOf={nameOf}
+            />
+          ))}
+      <CardFace all={all} record={record} fields={fields} gallery={gallery} onOpen={onOpen} />
     </View>
   )
 })

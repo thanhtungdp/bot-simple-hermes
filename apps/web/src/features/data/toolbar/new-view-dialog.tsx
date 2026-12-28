@@ -1,12 +1,13 @@
-import { dataApi, describeError, fieldOption, groupFields } from '@simple/chat-core'
+import { dataApi, describeError, groupFields } from '@simple/chat-core'
 import type { Table, View, ViewConfig, ViewType } from '@simple/contracts'
-import { VIEW_TYPES } from '@simple/contracts/table-values'
-import { Button, cx, Dialog, Icon, Select, TextField } from '@simple/ui-web'
+import { isBuilt, VIEW_TYPES } from '@simple/contracts/table-values'
+import { Button, cx, Dialog, Icon, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../../app/locale'
 import { useTask } from '../../../lib/use-task'
 import { useDataStore } from '../use-data'
 import { ViewIcon } from '../view-icon'
+import { BuiltFields } from './built-fields'
 
 /** Đặt tên, chọn kiểu xem, và chọn cột để chia nhóm khi kiểu đó cần. */
 export function NewViewDialog(props: {
@@ -21,12 +22,10 @@ export function NewViewDialog(props: {
   const { table, config, onClose } = props
   const [type, setType] = useState<ViewType>('grid')
   const [name, setName] = useState('')
-  const [picked, setPicked] = useState('')
+  const [built, setBuilt] = useState<Pick<ViewConfig, 'by' | 'until' | 'tint'>>({})
   const { busy, error, run } = useTask()
-  const groups = groupFields(type, table.fields)
-  const by = groups.find(({ id }) => id === picked) ?? groups[0]
   const missing = (kind: ViewType) =>
-    (kind === 'kanban' || kind === 'calendar') && groupFields(kind, table.fields).length === 0
+    isBuilt(kind) && groupFields(kind, table.fields).length === 0
       ? t(`data.needs.${kind}`)
       : undefined
   const submit = (event: FormEvent) => {
@@ -36,7 +35,7 @@ export function NewViewDialog(props: {
       const view = await dataApi.createView(table.id, {
         name: name.trim() || t(`data.view.${type}`),
         type,
-        config: { filter, sorts, hidden, ...(by && { by: by.id }) },
+        config: { filter, sorts, hidden, ...(isBuilt(type) && built) },
       })
       await store.refreshTable(table.id)
       props.onCreated(view)
@@ -63,7 +62,10 @@ export function NewViewDialog(props: {
                 type="button"
                 aria-pressed={kind === type}
                 disabled={Boolean(missing(kind))}
-                onClick={() => setType(kind)}
+                onClick={() => {
+                  setType(kind)
+                  setBuilt({})
+                }}
                 className={cx(
                   'flex min-h-13 items-center gap-3 rounded-2xl border-2 px-4 text-left disabled:opacity-55',
                   kind === type ? 'border-accent' : 'border-line',
@@ -85,14 +87,12 @@ export function NewViewDialog(props: {
             ))}
           </div>
         </fieldset>
-        {by && (
-          <Select
-            label={t(type === 'calendar' ? 'data.dateBy' : 'data.groupBy')}
-            options={groups.map(fieldOption)}
-            value={by.id}
-            onChange={setPicked}
-          />
-        )}
+        <BuiltFields
+          type={type}
+          fields={table.fields}
+          value={built}
+          onChange={(part) => setBuilt((old) => ({ ...old, ...part }))}
+        />
         <Button type="submit" loading={busy} className="self-start">
           {t('data.createView')}
         </Button>

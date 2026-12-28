@@ -11,6 +11,7 @@ import { describeFormulas } from '../formula/load'
 import { readFormula } from '../formula/save'
 import { assertNotRuling } from '../row-rules'
 import { assertSingle } from '../single-link'
+import { fitCurrency } from '../store'
 import { requestSweep } from '../sweep'
 import {
   assertFieldName,
@@ -21,6 +22,7 @@ import {
   makeChoices,
   publicField,
   readFields,
+  usualCurrency,
 } from '../tables.repo'
 
 const Name = z.string().trim().min(1).max(80)
@@ -94,6 +96,11 @@ export const updateField = defineOperation({
       .describe('Thay cho danh sách cũ. Giữ nguyên id của lựa chọn cũ, thiếu id là lựa chọn mới'),
     due: z.boolean().optional(),
     single: NewField.shape.single,
+    currency: NewField.shape.currency
+      .unwrap()
+      .nullable()
+      .optional()
+      .describe('Đơn vị của cột tiền. Đổi đơn vị không đổi con số. null: công thức tự suy ra lại'),
     auto: AutoNumber.optional(),
     formula: NewField.shape.formula,
     position: z.number().int().min(0).optional().describe('0 là cột tên, không đổi được'),
@@ -108,7 +115,8 @@ export const updateField = defineOperation({
   mcp: { expose: true },
   emits: ['table.changed'],
   handler: async (ctx, input) => {
-    const { id, name, type, choices, due, single, auto, formula, position, acceptLoss } = input
+    const { id, name, type, choices, due, single, currency, auto, formula, position, acceptLoss } =
+      input
     const { table, field: before } = await openField(ctx, id)
     let field = before
     if (name && name !== field.name) {
@@ -138,6 +146,11 @@ export const updateField = defineOperation({
       if (single && !field.single) await assertSingle(ctx.tx, table, field)
       options.single = single
     }
+    if (field.type === 'money' && (currency || type === 'money')) {
+      options.currency = currency ?? usualCurrency(table.fields)
+      await fitCurrency(ctx.tx, field, options.currency)
+    }
+    if (field.type === 'formula' && currency !== undefined) options.currency = currency
     if (auto && field.type === 'auto') options.auto = auto
     if (formula && field.type === 'formula') {
       options.formula = await readFormula(ctx.tx, ctx.principal, table, formula, id)

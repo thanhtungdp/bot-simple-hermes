@@ -5,7 +5,15 @@ import { eq, isNull, type SQL, sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import type { Logger } from '../../platform/logger'
 import type { Services } from '../../platform/services'
-import { isStored, isTextual, type StoredField, sortKey, storeName, storeOf } from './columns'
+import {
+  isStored,
+  isTextual,
+  pointOf,
+  type StoredField,
+  sortKey,
+  storeName,
+  storeOf,
+} from './columns'
 import { countRows } from './store'
 import { findFields, toView } from './tables.repo'
 
@@ -41,7 +49,14 @@ export function wantedIndexes(
   if (isLinked && fields[0] && isTextual(fields[0])) add([sql`(${sortKey(fields[0])})`])
   for (const { config } of views) {
     const group = fields.find(({ id }) => id === config.by)
-    if (group) add([sql`(${sortKey(group)})`])
+    if (group?.type === 'location') wanted.add(`using gist (${asText(pointOf(group))})`)
+    else if (group) add([sql`(${sortKey(group)})`])
+    // Lưới có nhóm thì mỗi lần cuộn chỉ đọc trong một nhóm.
+    const levels = (config.groups ?? []).map((item) => fields.find(({ id }) => id === item.field))
+    const stored = levels.filter((field) => field !== undefined && isStored(field.type))
+    if (stored.length > 0 && stored.length === levels.length) {
+      add(stored.map((field) => sql`(${sortKey(field as StoredField)})`))
+    }
     const { match, conditions } = config.filter
     const equal = match === 'all' ? equalField(fields, conditions) : undefined
     const [first] = config.sorts
@@ -98,7 +113,7 @@ async function tuneTable(db: Db, tableId: string, log: Logger) {
     for (const [name, definition] of missing) {
       const started = Date.now()
       await client.query(
-        `create index concurrently if not exists "${name}" on ${asText(storeOf(tableId))} (${definition}) where deleted_at is null`,
+        `create index concurrently if not exists "${name}" on ${asText(storeOf(tableId))} ${definition.startsWith('using ') ? definition : `(${definition})`} where deleted_at is null`,
       )
       log.info({ tableId, ms: Date.now() - started }, 'đã tạo chỉ mục cho bảng dữ liệu')
     }

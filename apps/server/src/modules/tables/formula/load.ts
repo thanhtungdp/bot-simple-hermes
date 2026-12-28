@@ -81,6 +81,9 @@ export async function attachFormulas(tx: Tx, read: ReadFields, fields: StoredFie
     if (!field.node) continue
     resolve(field.id)
     field.uses = usedBy(known, field.node)
+    // Người dùng chọn đơn vị thì theo họ, ví dụ khi đã nhân với tỉ giá.
+    field.currency =
+      field.compiled?.result === 'money' ? (field.currency ?? field.compiled.currency) : null
     field.formula = {
       text: '',
       result: field.compiled?.result ?? 'text',

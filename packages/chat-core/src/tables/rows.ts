@@ -2,22 +2,36 @@ import type { CellInput, TableRecord } from '@simple/contracts'
 import { createStore } from 'zustand/vanilla'
 import type { DataApi, RecordWrite } from './api'
 import { reuse } from './reuse'
-import { BLOCK, batches, keepNear, putIn, putLast, swapIn, takeOut } from './row-blocks'
+import {
+  BLOCK,
+  batches,
+  blocksIn,
+  keepNear,
+  putIn,
+  putLast,
+  type Spans,
+  swapIn,
+  takeOut,
+} from './row-blocks'
 import { RowMemory } from './row-memory'
 import { RowSource } from './row-source'
 import {
   type Cells,
+  FRESH,
   inputs,
+  isPlain,
+  keyOf,
   merged,
   type RowsQuery,
   type RowsState,
+  restored,
   stepped,
+  type Timers,
   WHOLE,
 } from './row-types'
 import { UndoSteps } from './row-undo'
 import { PendingCells, RowWrites } from './row-writes'
 import type { RowShelf } from './shelf'
-import { toInput } from './values'
 import type { WholeTable } from './whole-table'
 
 const AT_ONCE = 3
@@ -29,15 +43,7 @@ const BIG = 50_000
  * Sửa thì hiện ngay rồi mới gửi, máy chủ từ chối thì trả lại như cũ.
  */
 export class TableRows {
-  readonly store = createStore<RowsState>(() => ({
-    count: null,
-    sums: {},
-    version: 0,
-    round: 0,
-    saving: 0,
-    canUndo: false,
-    failed: false,
-  }))
+  readonly store = createStore<RowsState>(() => FRESH)
   private query = WHOLE
   private blocks = new Map<number, TableRecord[]>()
   private readonly memory: RowMemory
@@ -47,7 +53,7 @@ export class TableRows {
   private loading = new Set<number>()
   /** Đổi bộ lọc là sang lượt mới, kết quả của lượt cũ về trễ thì bỏ. */
   private round = 0
-  private shown: [number, number] = [0, 0]
+  private shown: Spans = [[0, 0]]
   /** Đang có thẻ được dời đi. `moves` tăng mỗi lần dời, để bỏ các câu trả lời hỏi từ trước đó. */
   private holds = 0
   private moves = 0
@@ -66,10 +72,7 @@ export class TableRows {
     },
     write: (id, cells, before) => this.write(id, cells, before),
   })
-  private timers: {
-    rows?: ReturnType<typeof setTimeout>
-    sums?: ReturnType<typeof setTimeout>
-  } = {}
+  private timers: Timers = {}
   private closed = false
   private readonly undos: UndoSteps
 
@@ -97,13 +100,14 @@ export class TableRows {
     this.blocks.clear()
     this.stale.clear()
     this.loading.clear()
-    this.shown = [0, BLOCK - 1]
+    this.shown = [[0, BLOCK - 1]]
     this.ahead = true
     this.owed = false
     if (kept) this.putHead(kept.head)
     this.store.setState(({ version }) => ({
-      count: kept?.count ?? (this.isPlain && estimate !== undefined ? estimate : null),
+      count: kept?.count ?? (isPlain(this.query) && estimate !== undefined ? estimate : null),
       sums: kept?.sums ?? {},
+      groups: kept?.groups ?? null,
       version: version + 1,
       round: this.round,
       failed: false,
@@ -114,8 +118,7 @@ export class TableRows {
   }
 
   private get key() {
-    const { filter, also, sorts, search } = this.query
-    return JSON.stringify([filter, also ?? [], sorts, search])
+    return keyOf(this.query)
   }
 
   /** Dòng cũ hiện trước cho khỏi trống, bản mới về thì thay vào. */
@@ -130,8 +133,8 @@ export class TableRows {
 
   private keep() {
     const head = this.blocks.get(0)
-    const { count, sums } = this.store.getState()
-    if (head && count !== null) this.memory.keep(this.key, { head, count, sums })
+    const { count, sums, groups } = this.store.getState()
+    if (head && count !== null) this.memory.keep(this.key, { head, count, sums, groups })
   }
 
   /** Lấy bản cất trên máy. Máy chủ trả lời trước thì thôi. */
@@ -168,10 +171,8 @@ export class TableRows {
     this.timers = {}
   }
 
-  /** Không lọc, không sắp xếp: dòng mới luôn nằm cuối bảng. */
-  private get isPlain() {
-    const { filter, also, sorts, search } = this.query
-    return filter.conditions.length === 0 && !also?.length && sorts.length === 0 && !search
+  private fetch(offset: number, limit: number) {
+    return this.source.page(this.query, offset, limit, this.store.getState().groups)
   }
 
   rowAt = (index: number): TableRecord | undefined =>
@@ -185,9 +186,12 @@ export class TableRows {
     return undefined
   }
 
-  show(from: number, to: number) {
-    if (this.shown[0] === from && this.shown[1] === to) return
-    this.shown = [from, to]
+  show = (from: number, to: number) => this.showAll([[from, to]])
+
+  /** Như `show`, cho màn hình có các đoạn dòng rời nhau vì có nhóm đang thu gọn. */
+  showAll(spans: Spans) {
+    if (String(this.shown) === String(spans)) return
+    this.shown = spans
     this.ahead = true
     this.pump()
   }
@@ -202,15 +206,14 @@ export class TableRows {
   /** Cuộn nhanh qua thì chỉ tải chỗ dừng lại, không tải mọi khối đi ngang. */
   private pump() {
     if (this.holds > 0) return
-    const [from, to] = this.shown
     const { count } = this.store.getState()
-    const last = Math.floor(Math.min(to, (count ?? BLOCK) - 1) / BLOCK)
-    for (let block = Math.floor(Math.max(0, from) / BLOCK); block <= last; block += 1) {
+    const wanted = blocksIn(this.shown, count)
+    for (const block of wanted) {
       if (this.loading.size >= AT_ONCE) return
       if (this.loading.has(block)) continue
       if (!this.blocks.has(block) || this.stale.has(block)) void this.load(block)
     }
-    const next = last + 1
+    const next = (wanted.at(-1) ?? -1) + 1
     if (!this.ahead || this.loading.size > 0 || next * BLOCK >= (count ?? 0)) return
     if (!this.blocks.has(next)) void this.load(next)
   }
@@ -220,7 +223,7 @@ export class TableRows {
     this.loading.add(block)
     this.stale.delete(block)
     try {
-      const { items } = await this.source.page(this.query, block * BLOCK, BLOCK)
+      const { items } = await this.fetch(block * BLOCK, BLOCK)
       if (round !== this.round || this.closed) return
       if (moves !== this.moves) {
         this.loading.delete(block)
@@ -231,7 +234,7 @@ export class TableRows {
       const before = this.blocks.get(block)
       const rows = reuse(before, fresh)
       this.blocks.set(block, rows)
-      keepNear(this.blocks, (this.shown[0] + this.shown[1]) / 2 / BLOCK)
+      keepNear(this.blocks, this.shown)
       // Khối cuối cho biết luôn số dòng, không đợi lần đếm riêng để danh sách khỏi thiếu hay thừa.
       const isLast = items.length < BLOCK && (items.length > 0 || block === 0)
       this.store.setState(({ version, count }) => ({
@@ -255,9 +258,9 @@ export class TableRows {
   private async loadSums() {
     const { round, moves, query } = this
     try {
-      const { count, sums } = await this.source.total(query)
+      const { count, sums, groups } = await this.source.total(query)
       if (round !== this.round || moves !== this.moves || this.closed) return
-      this.store.setState({ count, sums })
+      this.store.setState({ count, sums, groups })
       this.pump()
     } catch (error) {
       if (round === this.round && !this.closed) this.report(error)
@@ -330,10 +333,9 @@ export class TableRows {
   private reloadRows() {
     if (this.waits) return
     this.ahead = false
-    const [from, to] = this.shown
+    const visible = blocksIn(this.shown, Number.POSITIVE_INFINITY)
     for (const block of this.blocks.keys()) {
-      const visible = (block + 1) * BLOCK > from && block * BLOCK <= to
-      if (visible) this.stale.add(block)
+      if (visible.includes(block)) this.stale.add(block)
       else this.blocks.delete(block)
     }
     this.pump()
@@ -394,7 +396,7 @@ export class TableRows {
         index += 1
         continue
       }
-      const { items } = await this.source.page(this.query, index, Math.min(200, to - index + 1))
+      const { items } = await this.fetch(index, Math.min(200, to - index + 1))
       if (items.length === 0) break
       rows.push(...items)
       index += items.length
@@ -427,11 +429,7 @@ export class TableRows {
         this.undos.add(async () => {
           await this.removeAll(created)
           for (const part of batches(before)) {
-            const records = part.map((row) => ({
-              id: row.id,
-              fields: Object.fromEntries(keys.map((key) => [key, toInput(row.fields[key])])),
-            }))
-            await this.writes.send(() => this.api.updateRecords(this.tableId, records))
+            await this.writes.send(() => this.api.updateRecords(this.tableId, restored(part, keys)))
           }
           this.refresh()
         })
@@ -449,7 +447,7 @@ export class TableRows {
       )
       ids.push(...items.map(({ id }) => id))
       this.whole?.put(items)
-      if (this.isPlain) this.append(items)
+      if (isPlain(this.query)) this.append(items)
     }
     return ids
   }

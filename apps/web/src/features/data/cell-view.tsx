@@ -1,6 +1,6 @@
 import { filesOf, linksOf, shownAs } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
-import { formatDate, formatNumber } from '@simple/contracts/table-values'
+import { formatDate, formatMoney, formatNumber } from '@simple/contracts/table-values'
 import { cx, Icon } from '@simple/ui-web'
 import { useLocale } from '../../app/locale'
 import { ChoiceChip } from './choice-chip'
@@ -35,7 +35,11 @@ export function CellView(props: { field: Field; value: CellValue | undefined; ov
     case 'number':
       return <span className="truncate tabular-nums">{formatNumber(Number(value), locale)}</span>
     case 'money':
-      return <span className="truncate tabular-nums">{formatNumber(Number(value), locale)} đ</span>
+      return (
+        <span className="truncate tabular-nums">
+          {formatMoney(Number(value), field.currency, locale)}
+        </span>
+      )
     case 'date':
       return (
         <span className={cx('truncate tabular-nums', overdue && 'text-danger')}>
@@ -67,6 +71,15 @@ export function CellView(props: { field: Field; value: CellValue | undefined; ov
         </span>
       )
     }
+    case 'location':
+      return (
+        <span className="flex min-w-0 items-center gap-1.5 tabular-nums">
+          <span className="text-accent">
+            <Icon name="map" size={16} />
+          </span>
+          <span className="truncate">{String(value)}</span>
+        </span>
+      )
     case 'file':
     case 'image':
     case 'images':

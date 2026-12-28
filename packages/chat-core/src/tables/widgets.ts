@@ -1,11 +1,13 @@
 import type { IconName } from '@simple/brand'
-import type { CellValue, Field, Widget, WidgetConfig } from '@simple/contracts'
+import type { CellValue, Field, Widget, WidgetConfig, WidgetData } from '@simple/contracts'
 import {
   type DateUnit,
+  DEFAULT_CURRENCY,
   formatDate,
   formatNumber,
   kindOf,
   type WidgetType,
+  withSymbol,
 } from '@simple/contracts/table-values'
 import type { MessageKey, Translate } from '@simple/i18n'
 import { isSortable } from './field-types'
@@ -53,16 +55,27 @@ export function shortNumber(value: number, locale: Locale): string {
 }
 const round = (value: number) => Math.round(value * 100) / 100
 
+/** Đơn vị của các con số trong một ô. Máy chủ bản cũ không gửi đơn vị thì là tiền Việt. */
+export const currencyIn = ({
+  money,
+  currency = DEFAULT_CURRENCY,
+}: Pick<WidgetData, 'money'> & Partial<Pick<WidgetData, 'currency'>>) => (money ? currency : null)
+
 /** Số trên ô lớn: từ một tỷ trở lên thì viết gọn, còn lại viết đủ. */
-export function amountText(value: number, money: boolean, locale: Locale, short = false): string {
+export function amountText(
+  value: number,
+  currency: string | null,
+  locale: Locale,
+  short = false,
+): string {
   const small = !short && Math.abs(value) < 1e9
   const text = small ? formatNumber(round(value), locale) : shortNumber(value, locale)
-  return money ? `${text} đ` : text
+  return withSymbol(text, currency, locale)
 }
 
 /** Giá trị trong danh sách đứng đầu. */
-export function rowValueText(value: CellValue, money: boolean, locale: Locale): string {
-  if (typeof value === 'number') return amountText(value, money, locale)
+export function rowValueText(value: CellValue, currency: string | null, locale: Locale): string {
+  if (typeof value === 'number') return amountText(value, currency, locale)
   if (typeof value === 'boolean') return value ? '✓' : ''
   if (typeof value !== 'string') return ''
   return /^\d{4}-\d\d-\d\d$/.test(value) ? formatDate(value) : value

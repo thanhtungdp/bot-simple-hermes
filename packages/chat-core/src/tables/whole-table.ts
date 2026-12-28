@@ -65,6 +65,9 @@ export class WholeTable {
   get isReady() {
     return this.ready
   }
+  get fields() {
+    return this.host.asker()?.table.fields
+  }
   get isUsed() {
     return this.listeners.size > 0
   }

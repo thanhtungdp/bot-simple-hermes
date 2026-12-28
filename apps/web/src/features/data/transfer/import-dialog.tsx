@@ -7,7 +7,7 @@ import {
   planColumns,
 } from '@simple/chat-core'
 import type { Table } from '@simple/contracts'
-import { formatNumber } from '@simple/contracts/table-values'
+import { currencyFor, formatNumber } from '@simple/contracts/table-values'
 import { Button, Dialog, Select, TextField } from '@simple/ui-web'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -100,7 +100,13 @@ export function ImportDialog(props: {
       // Chạy dở thì đi tiếp, không tạo bảng hay cột thêm lần nữa.
       if (!run.current) {
         const ready = await prepareImport(
-          { sheet, header: loaded.header, columns: loaded.columns, keyId: key },
+          {
+            sheet,
+            header: loaded.header,
+            columns: loaded.columns,
+            keyId: key,
+            currency: currencyFor(locale),
+          },
           'table' in into
             ? { table: into.table, canCreate: builds }
             : { baseId: into.baseId, name: name.trim(), viewName: t('data.allRows') },

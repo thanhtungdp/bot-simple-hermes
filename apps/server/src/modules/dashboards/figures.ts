@@ -35,10 +35,12 @@ export async function figuresOf(
 ): Promise<WidgetData> {
   const { type, measure, by, dateField, filter } = widget
   const range = dateField ? rangeOf(period, today) : null
+  const fieldOf = (id: string | null | undefined) => table.fields.find((item) => item.id === id)
   const kind = (id: string | null | undefined) => {
-    const field = table.fields.find((item) => item.id === id)
+    const field = fieldOf(id)
     return field && kindOf(field)
   }
+  const shown = fieldOf(type === 'list' ? by : measure?.field)
   const scope = (also: Condition[]): RecordSummaryQuery => ({
     tableId: table.id,
     filter,
@@ -52,7 +54,8 @@ export async function figuresOf(
   const data: WidgetData = {
     from: range?.now.from ?? null,
     to: range?.now.to ?? null,
-    money: kind(type === 'list' ? by : measure?.field) === 'money',
+    money: shown !== undefined && kindOf(shown) === 'money',
+    currency: shown?.currency ?? null,
     value: null,
     previous: null,
     unit: null,
@@ -94,13 +97,13 @@ export async function figuresOf(
       order: measure ? 'value' : 'count',
       top: TOP,
     })
-    const shown = groups.reduce((sum, { count }) => sum + count, 0)
+    const counted = groups.reduce((sum, { count }) => sum + count, 0)
     return {
       ...data,
       value: amount(total),
       points: groups.map((group) => ({ ...group, value: amount(group) })),
       // Một dòng nối tới nhiều nhóm được đếm nhiều lần, nên phần còn lại không tính được.
-      rest: kind(by) === 'link' ? 0 : Math.max(0, total.count - shown),
+      rest: kind(by) === 'link' ? 0 : Math.max(0, total.count - counted),
     }
   }
 

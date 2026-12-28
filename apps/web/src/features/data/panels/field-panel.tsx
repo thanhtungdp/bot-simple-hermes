@@ -9,8 +9,8 @@ import {
   targetsOf,
   typeLabel,
 } from '@simple/chat-core'
-import type { Field, FieldType, NewField, Table } from '@simple/contracts'
-import { FIELD_TYPES } from '@simple/contracts/table-values'
+import type { Currency, Field, FieldType, NewField, Table } from '@simple/contracts'
+import { currencyFor, DEFAULT_CURRENCY, FIELD_TYPES } from '@simple/contracts/table-values'
 import { Button, cx, Icon, Select, Switch, TextField } from '@simple/ui-web'
 import { type FormEvent, useState } from 'react'
 import { useLocale } from '../../../app/locale'
@@ -21,6 +21,7 @@ import { SensitivityPick } from '../sensitivity'
 import { useData, useDataStore } from '../use-data'
 import { AutoOptions, FRESH_AUTO } from './auto-options'
 import { ChoicesEditor, freshChoice } from './choices-editor'
+import { CurrencyPick } from './currency-pick'
 import { FormulaEditor } from './formula-editor'
 import { LookupEditor } from './lookup-editor'
 import { Panel } from './panel'
@@ -57,7 +58,7 @@ function TypePicker(props: {
 
 /** Thêm một cột, hoặc sửa cột đang có. */
 export function FieldPanel(props: { table: Table; field: Field | undefined; onClose: () => void }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const store = useDataStore()
   const bases = useData((state) => state.bases) ?? []
   const { table, field, onClose } = props
@@ -69,6 +70,13 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
   const [borrowed, setBorrowed] = useState('')
   const [formula, setFormula] = useState(field?.formula?.text ?? '')
   const [level, setLevel] = useState(field?.sensitivity ?? 'normal')
+  const [currency, setCurrency] = useState<Currency | null>(
+    field?.type === 'money'
+      ? (field.currency ?? DEFAULT_CURRENCY)
+      : (table.fields.find((item) => item.type === 'money')?.currency ?? currencyFor(locale)),
+  )
+  // Công thức ra tiền: trống là theo các cột tiền được dùng, chỉ gửi lên khi người dùng tự chọn.
+  const [chosen, setChosen] = useState<Currency | null>()
   const [due, setDue] = useState(field?.due ?? false)
   const [single, setSingle] = useState(field?.single ?? false)
   const [choices, setChoices] = useState(() =>
@@ -102,14 +110,22 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
     // Đổi từ chữ sang lựa chọn thì các chữ đang có tự thành lựa chọn.
     if (type === 'select' && !converting) body.choices = kept
     if (type === 'date') body.due = due
+    if (type === 'money' && currency) body.currency = currency
     if (type === 'auto') body.auto = auto
     if (type === 'formula') body.formula = formula.trim()
     if (type === 'link') body.single = single
     if (type === 'link' && !field) body.linkTableId = linkTableId
     try {
       const { id } = field
-        ? await dataApi.updateField(field.id, { ...body, acceptLoss })
-        : await dataApi.createField(table.id, body)
+        ? await dataApi.updateField(field.id, {
+            ...body,
+            ...(type === 'formula' && chosen !== undefined && { currency: chosen }),
+            acceptLoss,
+          })
+        : await dataApi.createField(table.id, {
+            ...body,
+            ...(type === 'formula' && chosen && { currency: chosen }),
+          })
       if (level !== (field?.sensitivity ?? 'normal')) {
         await dataApi.setLabels(table.id, { fields: [{ fieldId: id, level }] })
       }
@@ -156,6 +172,7 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
         {type === 'link' && (
           <Switch label={t('data.linkSingle')} checked={single} onChange={setSingle} />
         )}
+        {type === 'money' && <CurrencyPick value={currency} onChange={setCurrency} />}
         {type === 'auto' && <AutoOptions value={auto} onChange={setAuto} />}
         {shown === 'lookup' && (
           <LookupEditor
@@ -171,7 +188,14 @@ export function FieldPanel(props: { table: Table; field: Field | undefined; onCl
           />
         )}
         {shown === 'formula' && (
-          <FormulaEditor table={table} fieldId={field?.id} value={formula} onChange={setFormula} />
+          <FormulaEditor
+            table={table}
+            fieldId={field?.id}
+            value={formula}
+            onChange={setFormula}
+            currency={chosen ?? field?.currency ?? null}
+            onCurrency={setChosen}
+          />
         )}
         {type === 'date' && (
           <Switch

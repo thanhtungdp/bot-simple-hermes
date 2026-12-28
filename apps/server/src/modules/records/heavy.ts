@@ -16,8 +16,8 @@ const FRESH_MS = 2_000
 const MAX_KEPT = 50
 
 const passes = (scope: RecordScope, ref: string) => {
-  const { formula } = findField(scope.context.fields, ref)
-  return Boolean(formula?.tables.length)
+  const { type, formula } = findField(scope.context.fields, ref)
+  return type === 'link' || Boolean(formula?.tables.length)
 }
 
 /** Cùng bộ lọc, nhưng phần tính từ bảng khác được gom một lượt thay vì tính riêng từng dòng. */

@@ -1,5 +1,6 @@
-import type { Table, TableRecord, WholePage } from '@simple/contracts'
+import type { Condition, RecordGroups, Table, TableRecord, WholePage } from '@simple/contracts'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { groupLocally } from '../../../packages/chat-core/src/tables/local-groups'
 import {
   askLocally,
   type Question,
@@ -169,7 +170,7 @@ describe('hỏi trên máy và hỏi máy chủ', () => {
 
   it('sắp xếp cho cùng thứ tự, kể cả chữ tiếng Việt', async () => {
     const names = ['Mã đơn', 'Giá trị', 'Số lượng', 'Trạng thái', 'Hạn giao', 'Đã xuất hóa đơn']
-    names.push('Số', 'Thành tiền')
+    names.push('Số', 'Thành tiền', 'Khách')
     for (const [i, name] of names.entries()) {
       for (const desc of [false, true]) {
         const second = { field: idOf(pick(names, i + 3)), desc: !desc }
@@ -180,6 +181,47 @@ describe('hỏi trên máy và hỏi máy chủ', () => {
           expect(local({ sorts, today }), name).toEqual(await ask(orders, { sorts, today }))
         }
       }
+    }
+  })
+
+  it('gom nhóm nhiều tầng ra cùng một cây, và khớp với thứ tự các dòng', async () => {
+    const cases = [
+      ['Trạng thái'],
+      ['Trạng thái', 'Hạn giao'],
+      ['Khách', 'Trạng thái'],
+      ['Đã xuất hóa đơn', 'Trạng thái', 'Hạn giao'],
+      ['Số lượng', 'Đã xuất hóa đơn'],
+      ['Mã đơn'],
+    ]
+    const measures = [idOf('Giá trị')]
+    for (const names of cases) {
+      for (const desc of [false, true]) {
+        const groups = names.map((name, i) => ({ field: idOf(name), desc: i % 2 ? !desc : desc }))
+        const url = `/v1/tables/${orders.id}/groups`
+        const theirs = (await shop.ok('POST', url, { groups, measures, today })) as RecordGroups
+        const rows = askLocally(whole.items, { sorts: groups, today }, asker()) ?? []
+        const mine = groupLocally(rows, groups, measures, orders.fields)
+        expect(theirs.levels).toBe(names.length)
+        expect(mine?.groups, names.join()).toEqual(theirs.groups)
+        expect(theirs.groups.reduce((sum, { count }) => sum + count, 0)).toBe(150)
+      }
+    }
+  })
+
+  it('đọc riêng trong một nhóm ra đúng đoạn của cả danh sách', async () => {
+    const groups = ['Trạng thái', 'Hạn giao'].map((name) => ({ field: idOf(name), desc: false }))
+    const all = await ask(orders, { sorts: groups, today })
+    const url = `/v1/tables/${orders.id}/groups`
+    const tree = (await shop.ok('POST', url, { groups, today })) as RecordGroups
+    expect(tree.exact).toBe(true)
+    let first = 0
+    for (const { keys, count } of tree.groups) {
+      const also = keys.map((key, i) => {
+        const field = groups[i]?.field ?? ''
+        return key === null ? { field, op: 'empty' } : { field, op: 'is', value: key }
+      }) as Condition[]
+      expect(await ask(orders, { also, sorts: [], today })).toEqual(all.slice(first, first + count))
+      first += count
     }
   })
 

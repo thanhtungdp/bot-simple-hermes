@@ -1,6 +1,6 @@
 import { filesOf, linksOf, shownAs } from '@simple/chat-core'
 import type { CellValue, Field } from '@simple/contracts'
-import { formatDate, formatNumber } from '@simple/contracts/table-values'
+import { formatDate, formatMoney, formatNumber } from '@simple/contracts/table-values'
 import { View } from 'react-native'
 import { useLocale } from '../../state/locale'
 import { makeStyles, useLook } from '../../state/theme'
@@ -71,7 +71,7 @@ export function CellView(props: {
     case 'number':
       return <Txt {...text}>{formatNumber(Number(value), locale)}</Txt>
     case 'money':
-      return <Txt {...text}>{`${formatNumber(Number(value), locale)} đ`}</Txt>
+      return <Txt {...text}>{formatMoney(Number(value), field.currency, locale)}</Txt>
     case 'date':
       return (
         <Txt {...text} tone={overdue ? 'danger' : 'ink'}>

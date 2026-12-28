@@ -41,6 +41,7 @@ export const toPublic = (table: LoadedTable, form: NewForm): PublicForm => ({
             help,
             required,
             type: field.type,
+            currency: field.currency,
             choices: field.choices.map(({ id, name }) => ({ id, name })),
           },
         ]

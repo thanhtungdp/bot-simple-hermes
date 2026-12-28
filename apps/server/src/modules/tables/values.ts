@@ -3,11 +3,14 @@ import {
   type Field,
   foldText,
   formatDate,
+  formatLocation,
+  formatMoney,
   formatNumber,
   kindOf,
   MAX_CELL_LENGTH,
   parseCheck,
   parseDate,
+  parseLocation,
   parseNumber,
   readAuto,
 } from '@simple/contracts'
@@ -64,14 +67,15 @@ export const choiceOf = (field: Pick<Field, 'choices'>, text: string) =>
 
 /** Giá trị đang lưu, viết ra như người đọc nhìn thấy. */
 export function displayValue(
-  field: Pick<Field, 'type' | 'choices' | 'formula'>,
+  field: Pick<Field, 'type' | 'choices' | 'formula' | 'currency'>,
   value: StoredValue | undefined,
   directory: Directory,
 ): string {
   if (value === null || value === undefined || value === '') return ''
   switch (kindOf(field)) {
-    case 'number':
     case 'money':
+      return formatMoney(Number(value), field.currency)
+    case 'number':
       return formatNumber(Number(value))
     case 'date':
       return formatDate(String(value))
@@ -118,6 +122,14 @@ export function readValue(field: StoredField, input: CellInput, directory: Direc
       return value
         ? { value }
         : { problem: `${quoted(text)} không phải là ngày. Ví dụ: 31/12/2026` }
+    }
+    case 'location': {
+      const value = parseLocation(text)
+      return value
+        ? { value: formatLocation(value) }
+        : {
+            problem: `${quoted(text)} không phải là vị trí. Ví dụ: 10.7769, 106.7009 hoặc link Google Maps đầy đủ`,
+          }
     }
     case 'select': {
       const choice = choiceOf(field, text)

@@ -5,11 +5,15 @@ import {
   type FileInfo,
   foldText,
   formatDate,
+  formatLocation,
+  formatMoney,
   formatNumber,
+  guessCurrency,
   kindOf,
   type LinkedRecord,
   parseCheck,
   parseDate,
+  parseLocation,
   parseNumber,
   type TableRecord,
 } from '@simple/contracts'
@@ -79,12 +83,13 @@ export function cellText(
 
 /** Chữ trong ô nhập lúc chưa bấm vào: số có dấu phân cách, ngày theo kiểu ngày/tháng/năm. */
 export function editText(
-  field: Pick<Field, 'type'>,
+  field: Pick<Field, 'type'> & Partial<Pick<Field, 'currency'>>,
   value: CellValue | undefined,
   locale: 'vi' | 'en',
 ) {
   if (value === null || value === undefined) return ''
-  if (field.type === 'number' || field.type === 'money') return formatNumber(Number(value), locale)
+  if (field.type === 'money') return formatMoney(Number(value), field.currency, locale)
+  if (field.type === 'number') return formatNumber(Number(value), locale)
   return field.type === 'date' ? formatDate(String(value)) : String(value)
 }
 
@@ -120,6 +125,10 @@ export function readTyped(
     return parseNumber(trimmed, field.type === 'money') ?? NOT_READABLE
   }
   if (field.type === 'date') return parseDate(trimmed) ?? NOT_READABLE
+  if (field.type === 'location') {
+    const found = parseLocation(trimmed)
+    return found ? formatLocation(found) : NOT_READABLE
+  }
   return trimmed
 }
 
@@ -162,6 +171,7 @@ const WIDTHS: Record<Field['type'], number> = {
   link: 220,
   check: 150,
   phone: 150,
+  location: 210,
   file: 220,
   image: 130,
   images: 190,
@@ -200,17 +210,22 @@ const clip = (text: string) => (/[\t\n"]/.test(text) ? `"${text.replaceAll('"', 
 export const toClipboard = (rows: readonly string[][]) =>
   rows.map((row) => row.map(clip).join('\t')).join('\n')
 
+/** Hai số có nhiều số lẻ hoặc link bản đồ. `12, 5` thì chưa chắc là vị trí. */
+const looksLikeLocation = (value: string) =>
+  /^https?:|\.\d{3,}.*\.\d{3,}|°/.test(value) && parseLocation(value) !== null
+
 /** Đoán loại cột từ các giá trị dán vào, để không phải chọn tay. */
 export function guessType(
   values: readonly string[],
-): 'text' | 'number' | 'money' | 'date' | 'phone' {
+): 'text' | 'number' | 'money' | 'date' | 'phone' | 'location' {
   const filled = values.map((value) => value.trim()).filter(Boolean)
   if (filled.length === 0) return 'text'
   const every = (test: (value: string) => boolean) => filled.every(test)
   if (every((value) => /^(\+84|0)[\d .-]{8,14}$/.test(value))) return 'phone'
   if (every((value) => parseDate(value) !== null)) return 'date'
+  if (every(looksLikeLocation)) return 'location'
   if (every((value) => parseNumber(value) !== null && !/^0\d/.test(value))) {
-    return filled.some((value) => /₫|đ|vnd/i.test(value)) ? 'money' : 'number'
+    return filled.some((value) => guessCurrency([value])) ? 'money' : 'number'
   }
   return 'text'
 }
@@ -227,8 +242,11 @@ export function readPasted(text: string, unnamed: string) {
     return name
   })
   const fields = names.map((name, index) => {
-    const type = guessType(rows.map((row) => row[index] ?? ''))
-    return { name, type: index === 0 && type === 'money' ? ('number' as const) : type }
+    const values = rows.map((row) => row[index] ?? '')
+    const type = guessType(values)
+    if (type !== 'money') return { name, type }
+    const currency = guessCurrency(values)
+    return index === 0 ? { name, type: 'number' as const } : { name, type, currency }
   })
   const records = rows.map((row) =>
     Object.fromEntries(names.map((name, index) => [name, row[index]?.trim() || null])),

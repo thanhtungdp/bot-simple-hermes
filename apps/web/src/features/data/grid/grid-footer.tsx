@@ -1,5 +1,5 @@
 import type { RowsState } from '@simple/chat-core'
-import { formatNumber } from '@simple/contracts/table-values'
+import { formatMoney, formatNumber } from '@simple/contracts/table-values'
 import { cx } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
 import { type Columns, HEAD } from './geometry'
@@ -30,7 +30,7 @@ export function GridFooter(props: {
         <span className="truncate">
           {col === 0
             ? state.count !== null && t('data.count', { count: formatNumber(state.count, locale) })
-            : typeof sum === 'number' && `${formatNumber(sum, locale)} đ`}
+            : typeof sum === 'number' && formatMoney(sum, field.currency, locale)}
         </span>
       </span>
     )

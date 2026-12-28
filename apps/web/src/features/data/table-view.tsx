@@ -1,14 +1,7 @@
-import {
-  freshCondition,
-  isComplete,
-  localToday,
-  type RowsQuery,
-  tableLook,
-} from '@simple/chat-core'
-import type { Field, Table, View } from '@simple/contracts'
-import { kindOf } from '@simple/contracts/table-values'
-import { IconButton } from '@simple/ui-web'
-import { useEffect, useMemo, useState } from 'react'
+import { freshCondition, type GroupNode, localToday, tableLook } from '@simple/chat-core'
+import type { CellInput, Field, Table, View } from '@simple/contracts'
+import { IconButton, Spinner } from '@simple/ui-web'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useStore } from 'zustand'
 import { useLocale } from '../../app/locale'
@@ -16,6 +9,7 @@ import { AutomationsPanel } from './automations/automations-panel'
 import { FormsPanel } from './forms/forms-panel'
 import { Grid } from './grid/grid'
 import type { HeaderActions } from './grid/grid-header'
+import { useFolded } from './grid/use-folded'
 import { MainHeader } from './main-header'
 import { FieldPanel } from './panels/field-panel'
 import { RecordPanel } from './panels/record-panel'
@@ -30,21 +24,25 @@ import { isBuildable, useCanBuild, useCanShare, useData, useDataStore } from './
 import { useWarmLinks } from './use-link-search'
 import { useRecordActions } from './use-record-actions'
 import { useRows } from './use-rows'
+import { groupValues, useTableQuery } from './use-table-query'
+import { useUndoKey } from './use-undo-key'
 import { useViewConfig } from './use-view-config'
 import { Calendar } from './views/calendar'
 import { CardArea } from './views/card-area'
 import { Gallery } from './views/gallery'
+import { Gantt } from './views/gantt'
 import { Kanban } from './views/kanban'
 
-const CARD_VIEWS = { kanban: Kanban, gallery: Gallery, calendar: Calendar }
-
-/** Trên bảng lớn, cộng một công thức đi qua bảng khác phải tính lại từng dòng nên bỏ qua. */
-const MAX_JOINED_SUM = 200_000
-const measuresOf = ({ fields, count }: Table) =>
-  fields
-    .filter((field) => kindOf(field) === 'money')
-    .filter(({ formula }) => !formula?.tables.length || count <= MAX_JOINED_SUM)
-    .map(({ id }) => id)
+const NO_GROUPS: never[] = []
+// Thư viện bản đồ nặng, chỉ tải khi có người mở.
+const MapView = lazy(() => import('./views/map'))
+const CARD_VIEWS = {
+  kanban: Kanban,
+  gallery: Gallery,
+  calendar: Calendar,
+  gantt: Gantt,
+  map: MapView,
+}
 
 type Side =
   | { kind: 'table' }
@@ -66,6 +64,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
   const builds = useCanBuild() && isBuildable(table)
   const shares = useCanShare(table.baseId)
   const { config, change } = useViewConfig(table, view)
+  const { folded, toggle, foldAll } = useFolded(view.id)
   const [search, setSearch] = useState('')
   const [typed, setTyped] = useState('')
   const [importing, setImporting] = useState(false)
@@ -85,23 +84,12 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
     return () => clearTimeout(timer)
   }, [typed, store, table.id])
 
-  const query = useMemo<RowsQuery>(() => {
-    const alive = ({ field }: { field: string }) => table.fields.some(({ id }) => id === field)
-    const { filter, sorts } = config
-    return {
-      filter: {
-        ...filter,
-        conditions: filter.conditions.filter((item) => alive(item) && isComplete(item)),
-      },
-      sorts: sorts.filter(alive),
-      search,
-      measures: measuresOf(table),
-    }
-  }, [table.fields, config.filter, config.sorts, search])
+  const query = useTableQuery({ table, view, config, search })
   const rows = useRows(table, query)
   useWarmLinks(editable ? table : undefined)
   const count = useStore(rows.store, (state) => state.count)
   const canUndo = useStore(rows.store, (state) => state.canUndo)
+  useUndoKey(rows, canUndo && view.type !== 'grid')
 
   const path = `/data/${table.id}`
   const keepView = (to: string) => navigate({ pathname: to, search: `?v=${view.id}` })
@@ -113,10 +101,15 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
     setSide(next)
     if (recordId) keepView(path)
   }
-  const add = async (fields?: Record<string, string>) => {
+  const add = async (fields?: Record<string, CellInput>) => {
     const id = await rows.add(fields)
     if (id) open(id)
   }
+
+  // Hàm thêm dòng tạo mới sau mỗi lần vẽ, còn tiêu đề nhóm thì được nhớ lại.
+  const addIn = useRef<(node: GroupNode) => void>(() => {})
+  addIn.current = ({ keys }) => void add(groupValues(table, query.groups ?? [], keys))
+  const [onAddIn] = useState(() => (node: GroupNode) => addIn.current(node))
 
   const actions = useRecordActions({ table, rows, viewId: view.id, onOpen: open })
   const header: HeaderActions = {
@@ -202,6 +195,7 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
             view={view}
             config={config}
             onConfig={change}
+            onFoldAll={foldAll}
             onView={(id) => setParams({ v: id }, { replace: true })}
             search={typed}
             onSearch={setTyped}
@@ -216,21 +210,30 @@ export function TableView(props: { table: Table; view: View; onBack: (() => void
             openedId={recordId}
             onOpen={open}
             onAddRow={() => void add()}
+            groups={query.groups ?? NO_GROUPS}
+            measures={query.measures}
+            folded={folded}
+            onToggleGroup={toggle}
+            onAddIn={onAddIn}
             actionsOf={actions.menu}
             header={header}
           />
         ) : (
           <CardArea actionsOf={actions.menu}>
-            <CardView
-              table={table}
-              rows={rows}
-              query={query}
-              config={config}
-              editable={editable}
-              openedId={recordId}
-              pathOf={(id) => `${path}/r/${id}?v=${view.id}`}
-              onAdd={(fields) => void add(fields)}
-            />
+            <Suspense fallback={<Spinner size={28} />}>
+              <CardView
+                table={table}
+                viewId={view.id}
+                rows={rows}
+                query={query}
+                config={config}
+                onConfig={change}
+                editable={editable}
+                openedId={recordId}
+                pathOf={(id) => `${path}/r/${id}?v=${view.id}`}
+                onAdd={(fields) => void add(fields)}
+              />
+            </Suspense>
           </CardArea>
         )}
       </div>

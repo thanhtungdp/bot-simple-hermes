@@ -105,6 +105,8 @@ export interface FieldOptions {
   /** Cột liên kết: mỗi dòng chỉ nối tới một dòng. */
   single?: boolean
   due?: boolean
+  /** Đơn vị của cột tiền. Cột công thức có thì là do người dùng chọn thay cho đơn vị tự suy ra. */
+  currency?: string | null
   /** Cây công thức, trỏ tới cột bằng mã. */
   formula?: unknown
   auto?: { prefix: string; digits: number; start: number }

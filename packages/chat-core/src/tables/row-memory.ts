@@ -10,6 +10,7 @@ interface Kept {
   head: TableRecord[]
   count: number
   sums: RowsState['sums']
+  groups: RowsState['groups']
 }
 
 /** Phần đầu của những danh sách vừa xem ở một bảng: trong bộ nhớ, và trên máy nếu có `shelf`. */

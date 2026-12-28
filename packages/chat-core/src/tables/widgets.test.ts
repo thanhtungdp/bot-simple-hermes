@@ -19,9 +19,9 @@ const widget: WidgetConfig = {
 
 describe('trang tổng quan', () => {
   it('số lớn thì viết gọn, số vừa thì viết đủ', () => {
-    expect(amountText(35_900_000, true, 'vi')).toBe('35.900.000 đ')
-    expect(amountText(1_254_000_000, true, 'vi')).toBe('1,25 tỷ đ')
-    expect(amountText(1_254_000_000, false, 'en')).toBe('1.25B')
+    expect(amountText(35_900_000, 'VND', 'vi')).toBe('35.900.000 ₫')
+    expect(amountText(1_254_000_000, 'VND', 'vi')).toBe('1,25 tỷ ₫')
+    expect(amountText(1_254_000_000, null, 'en')).toBe('1.25B')
   })
 
   it('trục có mốc tròn, luôn chứa số 0', () => {

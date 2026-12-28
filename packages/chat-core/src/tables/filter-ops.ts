@@ -15,6 +15,7 @@ const OPS: Record<ShownType, readonly FilterOp[]> = {
   select: ['isAny', 'isNone', ...BLANK],
   person: ['isAny', 'isNone', ...BLANK],
   link: ['isAny', ...BLANK],
+  location: ['notEmpty', 'empty'],
   check: ['is'],
   file: ['notEmpty', 'empty'],
   image: ['notEmpty', 'empty'],

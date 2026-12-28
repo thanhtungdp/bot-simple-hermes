@@ -15,6 +15,7 @@ const field = (id: string, name: string, type: FieldType): Field => ({
   due: false,
   single: false,
   auto: null,
+  currency: null,
   formula: null,
   position: 0,
   locked: false,

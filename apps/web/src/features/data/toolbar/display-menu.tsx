@@ -1,8 +1,9 @@
-import { columnType, fieldOption, groupFields, TYPE_ICONS } from '@simple/chat-core'
+import { columnType, TYPE_ICONS } from '@simple/chat-core'
 import type { Field, View, ViewConfig } from '@simple/contracts'
-import { cx, Icon, PopupButton, Select, Switch } from '@simple/ui-web'
+import { cx, Icon, PopupButton, Switch } from '@simple/ui-web'
 import { useLocale } from '../../../app/locale'
 import { type RecordMode, setRecordMode, useRecordMode } from '../record-mode'
+import { BuiltFields } from './built-fields'
 import { ToolButton } from './tool-button'
 
 const MODES = [
@@ -48,7 +49,6 @@ export function DisplayMenu(props: {
   const { t } = useLocale()
   const { view, fields, config, onChange } = props
   const { hidden } = config
-  const groups = groupFields(view.type, fields)
   const others = fields.slice(1)
   return (
     <PopupButton
@@ -66,14 +66,7 @@ export function DisplayMenu(props: {
       {() => (
         <div className="flex flex-col gap-3">
           <OpenMode />
-          {groups.length > 0 && (
-            <Select
-              label={t(view.type === 'calendar' ? 'data.dateBy' : 'data.groupBy')}
-              options={groups.map(fieldOption)}
-              value={config.by ?? groups[0]?.id ?? ''}
-              onChange={(by) => onChange({ by })}
-            />
-          )}
+          <BuiltFields type={view.type} fields={fields} value={config} onChange={onChange} />
           {others.length > 0 && (
             <div>
               <h3 className="text-[13px] font-semibold text-muted">{t('data.shownFields')}</h3>

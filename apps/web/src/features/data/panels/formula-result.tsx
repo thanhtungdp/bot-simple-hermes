@@ -34,7 +34,8 @@ export function useChecked(tableId: string, fieldId: string | undefined, text: s
       dataApi.checkFormula(tableId, { text, ...(fieldId && { fieldId }) }).then(
         (next) => alive && setChecked(next),
         (error) =>
-          alive && setChecked({ error: describeError(t, error), result: null, samples: [] }),
+          alive &&
+          setChecked({ error: describeError(t, error), result: null, currency: null, samples: [] }),
       )
     }, WAIT_MS)
     return () => {
@@ -47,7 +48,7 @@ export function useChecked(tableId: string, fieldId: string | undefined, text: s
 
 export function FormulaResult({ checked }: { checked: FormulaChecked }) {
   const { t } = useLocale()
-  const { error, result, samples } = checked
+  const { error, result, samples, currency } = checked
   if (error || !result) {
     return (
       <p role="alert" className="flex gap-2 text-[14px] text-danger">
@@ -58,7 +59,7 @@ export function FormulaResult({ checked }: { checked: FormulaChecked }) {
       </p>
     )
   }
-  const field = { type: result, choices: [] as Field['choices'] } as Field
+  const field = { type: result, currency, choices: [] as Field['choices'] } as Field
   return (
     <div className="rounded-2xl bg-row px-4 py-3 text-[14px]">
       <p className="flex items-center gap-1.5 text-muted">

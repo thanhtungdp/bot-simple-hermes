@@ -1,4 +1,4 @@
-import type { FieldType, FormulaResult } from '@simple/contracts'
+import type { Currency, FieldType, FormulaResult } from '@simple/contracts'
 import { type SQL, sql } from 'drizzle-orm'
 import { columnOf, isJoined, type StoredField, storeOf } from '../columns'
 import { type Compiled, FormulaError, type Node, type Operator, type Path, walk } from './ast'
@@ -7,11 +7,21 @@ import { liftFor } from './lift'
 type Kind = FormulaResult | 'blank'
 interface Part {
   kind: Kind
+  /** Đơn vị khi là tiền. Trống khi trộn nhiều đơn vị, vì không tự đổi tỉ giá được. */
+  currency?: Currency | null | undefined
   /** `own` là tên tắt của dòng đang tính, `row` là của dòng đang được cộng. */
   sql: (own: string, row: string) => SQL
 }
 
 const isNumber = (kind: Kind) => kind === 'number' || kind === 'money' || kind === 'blank'
+/** Tiền tính với số thường vẫn là đơn vị đó, hai đơn vị khác nhau thì không còn là đơn vị nào. */
+const currencyOf = (parts: readonly (Part | undefined)[]): Currency | null => {
+  const found = new Set(
+    parts.flatMap((part) => (part?.kind === 'money' ? [part.currency ?? null] : [])),
+  )
+  const [only = null] = found
+  return found.size === 1 ? only : null
+}
 const WORDS: Record<Kind, string> = {
   number: 'số',
   money: 'tiền',
@@ -42,6 +52,7 @@ const KINDS: Partial<Record<FieldType, Kind>> = {
   text: 'text',
   phone: 'text',
   select: 'text',
+  location: 'text',
   auto: 'text',
   number: 'number',
   money: 'money',
@@ -75,13 +86,19 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
       if (!compiled) throw new FormulaError(`Cột ${field.name} đang có công thức lỗi`)
       for (const table of compiled.tables) tables.add(table)
       grow(compiled.depth, compiled.size)
-      return { kind: compiled.result, sql: (own, row) => compiled.sql(at(own, row)) }
+      return {
+        kind: compiled.result,
+        currency: field.currency ?? compiled.currency,
+        sql: (own, row) => compiled.sql(at(own, row)),
+      }
     }
     const kind = KINDS[field.type]
     if (!kind || isJoined(field.type)) {
       throw new FormulaError(`Cột ${field.name} chưa dùng được trong công thức`)
     }
-    if (field.type !== 'select') return { kind, sql: (own, row) => columnOf(field, at(own, row)) }
+    if (field.type !== 'select') {
+      return { kind, currency: field.currency, sql: (own, row) => columnOf(field, at(own, row)) }
+    }
     // Cột chọn một lưu bằng mã, công thức cần chữ.
     const cases = field.choices.map(
       ({ id: choice, name }) => sql`when ${choice}::uuid then ${name}::text`,
@@ -161,13 +178,13 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
           grow(0, 0)
           return column(node.field, (_, row) => row)
         })
-        return { kind: part.kind, sql: joined(node.path, part.sql, { first: true }) }
+        return { ...part, sql: joined(node.path, part.sql, { first: true }) }
       }
       case 'agg':
         return aggregate(node)
       case 'neg': {
         const part = number(build(node.a), 'dấu trừ')
-        return { kind: part.kind, sql: (own, row) => sql`(- ${part.sql(own, row)})` }
+        return { ...part, sql: (own, row) => sql`(- ${part.sql(own, row)})` }
       }
       case 'fn':
         return call(node)
@@ -207,6 +224,7 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
     const read = joined(path, value, { alone })
     return {
       kind: fn === 'count' ? 'number' : (of?.kind ?? 'number'),
+      currency: of?.currency,
       // Không có dòng nào được nối thì tổng và số đếm là 0.
       sql: (own) =>
         fn === 'sum'
@@ -222,6 +240,7 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
     const b = build(right)
     const make = (kind: Kind, join: (x: SQL, y: SQL) => SQL): Part => ({
       kind,
+      currency: currencyOf([a, b]),
       sql: (own, row) => sql`(${join(a.sql(own, row), b.sql(own, row))})`,
     })
     if (op === '&') return make('text', (x, y) => sql`${text(x, a.kind)} || ${text(y, b.kind)}`)
@@ -286,6 +305,7 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
       const kind = unify([second, third], name)
       return {
         kind,
+        currency: currencyOf([second, third]),
         sql: (own, row) =>
           sql`(case when ${first.sql(own, row)} then ${second?.sql(own, row)} else ${third?.sql(own, row) ?? sql`null`} end)`,
       }
@@ -293,14 +313,17 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
     if (fn === 'min' || fn === 'max') {
       const kind = unify(parts, name)
       const pick = sql.raw(fn === 'min' ? 'least' : 'greatest')
-      return { kind, sql: (own, row) => sql`${pick}(${list(own, row)})` }
+      return {
+        kind,
+        currency: currencyOf(parts),
+        sql: (own, row) => sql`${pick}(${list(own, row)})`,
+      }
     }
     number(first, name)
-    if (fn === 'abs')
-      return { kind: first.kind, sql: (own, row) => sql`abs(${first.sql(own, row)})` }
+    if (fn === 'abs') return { ...first, sql: (own, row) => sql`abs(${first.sql(own, row)})` }
     const digits = args[1] ? wholeOf(args[1]) : 0
     return {
-      kind: first.kind,
+      ...first,
       sql: (own, row) => sql`round(${first.sql(own, row)}, ${sql.raw(String(digits))})`,
     }
   }
@@ -312,6 +335,7 @@ export function compile(root: Node, fieldOf: (id: string) => StoredField | undef
   )
   return {
     result,
+    currency: result === 'money' ? (root_.currency ?? null) : null,
     sql: (prefix) => sql`(${root_.sql(prefix, prefix)})::${cast}`,
     depth,
     size,

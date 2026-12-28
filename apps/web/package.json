@@ -1,12 +1,12 @@
 {
   "name": "@simple/web",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:chart": "vite build -c vite.chart.config.ts",
+    "build:pages": "PAGE=chart vite build -c vite.page.config.ts && PAGE=map vite build -c vite.page.config.ts && PAGE=gantt vite build -c vite.page.config.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },
@@ -23,6 +23,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "^6.4.0",
     "@xyflow/react": "^12.12.1",
+    "maplibre-gl": "^6.23.1",
     "pdfjs-dist": "^6.5.438",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -30,6 +31,7 @@
     "react-router": "^8.5.5",
     "read-excel-file": "^9.3.32",
     "remark-gfm": "^4.0.1",
+    "supercluster": "^9.1.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "virtua": "^0.56.1",

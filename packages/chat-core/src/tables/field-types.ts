@@ -1,6 +1,12 @@
 import type { IconName } from '@simple/brand'
 import type { Field, FieldType, Sensitivity, ViewType } from '@simple/contracts'
-import { FIELD_TYPES, GROUP_TYPES, isComputed, isFileType } from '@simple/contracts/table-values'
+import {
+  FIELD_TYPES,
+  GROUP_TYPES,
+  isBuilt,
+  isComputed,
+  isFileType,
+} from '@simple/contracts/table-values'
 import type { MessageKey } from '@simple/i18n'
 
 /** Loại cột như người dùng thấy. `lookup` là cột công thức chỉ lấy nguyên một cột ở bảng khác. */
@@ -23,6 +29,7 @@ export const TYPE_ICONS: Record<ColumnType, IconName> = {
   link: 'link',
   check: 'checkbox',
   phone: 'phone',
+  location: 'map',
   file: 'attach',
   image: 'image',
   images: 'images',
@@ -57,6 +64,8 @@ export const VIEW_LOOKS: Record<ViewType, { icon: IconName; color: string }> = {
   kanban: { icon: 'kanban', color: 'green' },
   gallery: { icon: 'gallery', color: 'purple' },
   calendar: { icon: 'calendar', color: 'red' },
+  gantt: { icon: 'gantt', color: 'teal' },
+  map: { icon: 'mapView', color: 'yellow' },
 }
 
 /** Loại dùng làm cột tên của dòng được. */
@@ -71,10 +80,9 @@ export function targetsOf(type: FieldType): readonly FieldType[] {
 }
 
 /** Sắp xếp được theo cột này. */
-export const isSortable = ({ type }: Pick<Field, 'type'>) => type !== 'link' && !isFileType(type)
+export const isSortable = ({ type }: Pick<Field, 'type'>) =>
+  type !== 'link' && type !== 'location' && !isFileType(type)
 
 /** Các cột chia nhóm được cho kiểu xem này. Kiểu xem không chia nhóm thì trống. */
 export const groupFields = (type: ViewType, fields: readonly Field[]) =>
-  type === 'kanban' || type === 'calendar'
-    ? fields.filter((field) => GROUP_TYPES[type].includes(field.type))
-    : []
+  isBuilt(type) ? fields.filter((field) => GROUP_TYPES[type].includes(field.type)) : []
