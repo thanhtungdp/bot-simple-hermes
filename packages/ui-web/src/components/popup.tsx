@@ -1,9 +1,11 @@
 import { Popover } from '@base-ui/react/popover'
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { cx } from '../cx'
+import { Button } from './button'
 
-const BOX =
-  'max-h-(--available-height) max-w-[calc(100vw-24px)] animate-pop overflow-y-auto rounded-[18px] border border-line bg-surface p-1.5 shadow-pop outline-none'
+const FRAME =
+  'max-h-(--available-height) max-w-[calc(100vw-24px)] animate-pop rounded-[18px] border border-line bg-surface shadow-pop outline-none'
+const BOX = `${FRAME} overflow-y-auto p-1.5`
 
 interface PopupProps {
   label: string
@@ -34,16 +36,32 @@ export function PopupButton(props: {
   trigger: ReactElement
   align?: 'start' | 'end'
   className?: string
+  /** Bảng chỉnh có hiệu lực ngay: chữ trên nút đóng ở chân bảng, nút luôn hiện khi phần trên cuộn. */
+  doneLabel?: string
   children: (close: () => void) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  const { doneLabel } = props
+  const content = props.children(() => setOpen(false))
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger render={props.trigger} />
       <Popover.Portal>
         <Popover.Positioner align={props.align ?? 'start'} sideOffset={6} className="z-40">
-          <Popover.Popup aria-label={props.label} className={cx(BOX, props.className)}>
-            {props.children(() => setOpen(false))}
+          <Popover.Popup
+            aria-label={props.label}
+            className={cx(doneLabel ? `${FRAME} flex flex-col` : BOX, props.className)}
+          >
+            {doneLabel ? (
+              <>
+                <div className="min-h-0 overflow-y-auto p-4">{content}</div>
+                <div className="flex shrink-0 justify-end border-t border-line px-4 py-3">
+                  <Button onClick={() => setOpen(false)}>{doneLabel}</Button>
+                </div>
+              </>
+            ) : (
+              content
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

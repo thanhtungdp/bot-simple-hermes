@@ -139,6 +139,7 @@ export const data: Record<keyof typeof vi, string> = {
   'data.addChoice': 'Add choice',
   'data.removeChoice': 'Remove choice',
   'data.done': 'Done',
+  'data.apply': 'Apply',
   'data.color': 'Color',
   'data.color.gray': 'Gray',
   'data.color.blue': 'Blue',

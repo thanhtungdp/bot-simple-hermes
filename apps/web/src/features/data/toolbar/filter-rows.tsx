@@ -85,11 +85,12 @@ function TypedValue({ field, value, onChange }: Omit<ValueProps, 'viewed'>) {
   const [text, setText] = useState(() => typingText(field, value as string, locale))
   const read = readTyped(field, text)
   // Gõ xong một nhịp mới lọc, để không hỏi máy chủ theo từng phím.
-  useEffect(() => {
-    if (read === NOT_READABLE) return
+  const commit = () => {
     const next = (read ?? undefined) as Condition['value']
-    if (next === value) return
-    const timer = setTimeout(() => onChange(next), 300)
+    if (read !== NOT_READABLE && next !== value) onChange(next)
+  }
+  useEffect(() => {
+    const timer = setTimeout(commit, 300)
     return () => clearTimeout(timer)
   }, [text])
   return (
@@ -99,6 +100,8 @@ function TypedValue({ field, value, onChange }: Omit<ValueProps, 'viewed'>) {
       placeholder={field.type === 'date' ? t('data.dateFormat') : t('data.value')}
       value={text}
       onChange={(event) => setText(event.target.value)}
+      // Bấm "Áp dụng" ngay sau khi gõ thì bảng đóng trước nhịp chờ, nên rời ô là lọc luôn.
+      onBlur={commit}
       className="h-10 w-40 rounded-full border-[1.5px] border-line bg-surface px-4 text-[14px] outline-accent aria-invalid:border-danger"
     />
   )
@@ -201,7 +204,7 @@ export function FilterRows(props: FilterRowsProps) {
               />
             )}
             <IconButton
-              icon="close"
+              icon="trash"
               label={t('data.removeFilter')}
               className="ml-auto text-muted"
               onClick={() => put(conditions.filter((_, at) => at !== index))}

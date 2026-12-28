@@ -18,7 +18,8 @@ export function SortMenu(props: {
     <PopupButton
       label={t('data.sort')}
       align="end"
-      className="w-[min(440px,calc(100vw-24px))] p-4"
+      className="w-[min(440px,calc(100vw-24px))]"
+      doneLabel={t('data.apply')}
       trigger={<ToolButton icon="sort" count={sorts.length} label={t('data.sort')} />}
     >
       {() => (

@@ -43,7 +43,7 @@ export function SortList(props: {
             onChange={(next) => replace(index, { ...sort, desc: next === 'down' })}
           />
           <IconButton
-            icon="close"
+            icon="trash"
             label={props.removeLabel}
             className="ml-auto text-muted"
             onClick={() => onChange(sorts.filter((_, at) => at !== index))}

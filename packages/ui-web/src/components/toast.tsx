@@ -30,8 +30,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Toast.Provider toastManager={manager}>
       {children}
       <TooltipLayer />
+      {/* Khung trải ngang màn hình nên không được nhận chuột, nếu không nó chặn mọi nút nằm cùng hàng. */}
       <Toast.Portal>
-        <Toast.Viewport className="fixed inset-x-4 top-[calc(76px+env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2">
+        <Toast.Viewport className="pointer-events-none fixed inset-x-4 top-[calc(76px+env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2">
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>
