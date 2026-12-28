@@ -3,6 +3,7 @@ import { changeMembers } from './operations/change-members'
 import { createConversation } from './operations/create-conversation'
 import { createTopic } from './operations/create-topic'
 import { deleteTopic } from './operations/delete-topic'
+import { forward } from './operations/forward'
 import { listConversations } from './operations/list-conversations'
 import { listLinks } from './operations/list-links'
 import { listMembers } from './operations/list-members'
@@ -40,6 +41,7 @@ export const chatOperations = [
   listConversations,
   listMessages,
   sendMessage,
+  forward,
   announceTyping,
   react,
   listReactions,

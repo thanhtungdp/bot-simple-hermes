@@ -14,7 +14,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm'
-import { AppError } from '../../kernel/errors'
+import { AppError, notFound } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import { stillInside } from '../../platform/base-readers'
 import { seesRow } from '../../platform/row-scope'
@@ -37,7 +37,7 @@ export const toFileInfo = (row: FileRow): FileInfo => ({
  * File trong mục Dữ liệu: ai xem được bộ chứa bảng thì xem được file. Người chỉ thấy một phần thì chỉ
  * xem được file nằm trong dòng và cột họ thấy, và file chính họ vừa tải lên.
  */
-export async function readableInTables({ tx, principal }: OperationContext) {
+async function readableInTables({ tx, principal }: OperationContext) {
   if (!principal.permissions.has('data.read')) return undefined
   const bases = await reachableBases(tx, principal)
   if (bases.length === 0) return undefined
@@ -88,7 +88,7 @@ export async function readableInTables({ tx, principal }: OperationContext) {
 }
 
 /** Người trong cuộc trò chuyện, và người duyệt đối với file đang chờ duyệt. */
-export function readableBy({ tx, principal }: OperationContext) {
+function readableBy({ tx, principal }: OperationContext) {
   const { userId } = principal
   if (!userId) return undefined
   const inside = exists(
@@ -113,6 +113,18 @@ export function readableBy({ tx, principal }: OperationContext) {
   return or(inside, waiting)
 }
 
+/** File mà người gọi xem được, trong cuộc trò chuyện hoặc trong mục Dữ liệu. */
+export async function findReadableFile(ctx: OperationContext, id: string): Promise<FileRow> {
+  const readable = or(readableBy(ctx), await readableInTables(ctx))
+  if (!readable) throw notFound('file')
+  const [row] = await ctx.tx
+    .select()
+    .from(files)
+    .where(and(eq(files.id, id), readable, isNotNull(files.readyAt)))
+  if (!row) throw notFound('file')
+  return row
+}
+
 export async function filesOfMessages(
   tx: Db | Tx,
   messageIds: string[],
@@ -129,6 +141,57 @@ export async function filesOfMessages(
     found.set(row.messageId, [...(found.get(row.messageId) ?? []), toFileInfo(row)])
   }
   return found
+}
+
+/** Mã mà nội dung của file được cất dưới tên đó. */
+export async function contentOf(tx: Db | Tx, id: string): Promise<string> {
+  const [row] = await tx.select({ contentId: files.contentId }).from(files).where(eq(files.id, id))
+  return row?.contentId ?? id
+}
+
+/** Khóa và trả về mã của mọi file dùng chung một nội dung. */
+export async function lockSharing(tx: Tx, contentId: string): Promise<string[]> {
+  const rows = await tx
+    .select({ id: files.id })
+    .from(files)
+    .where(or(eq(files.id, contentId), eq(files.contentId, contentId)))
+    .orderBy(asc(files.id))
+    .for('update')
+  return rows.map(({ id }) => id)
+}
+
+/** Nhân các file sang một cuộc trò chuyện khác, chưa thuộc tin nào. Nội dung dùng chung, không chép. */
+export async function shareFiles(
+  tx: Tx,
+  { fileIds, conversationId, uploadedBy }: Omit<Attachment, 'messageId'>,
+): Promise<string[]> {
+  if (fileIds.length === 0) return []
+  const rows = await tx
+    .select()
+    .from(files)
+    .where(and(inArray(files.id, fileIds), isNotNull(files.readyAt)))
+    .orderBy(asc(files.id))
+    .for('share')
+  if (rows.length !== fileIds.length) throw notFound('file')
+  const copies = await tx
+    .insert(files)
+    .values(
+      rows.map(({ id, contentId, name, mime, size, width, height, duration, hasPreview }) => ({
+        conversationId,
+        uploadedBy,
+        name,
+        mime,
+        size,
+        width,
+        height,
+        duration,
+        hasPreview,
+        contentId: contentId ?? id,
+        readyAt: new Date(),
+      })),
+    )
+    .returning({ id: files.id })
+  return copies.map(({ id }) => id)
 }
 
 export interface Attachment {

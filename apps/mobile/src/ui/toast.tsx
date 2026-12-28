@@ -6,7 +6,10 @@ import { Txt } from './text'
 
 const SHOW_MS = 3_200
 let current: { id: number; text: string } | null = null
-let notify = () => {}
+const listeners = new Set<() => void>()
+const notify = () => {
+  for (const listener of listeners) listener()
+}
 
 /** Lời báo ngắn hiện ở dưới rồi tự mất. */
 export function toast(text: string) {
@@ -15,10 +18,8 @@ export function toast(text: string) {
 }
 
 const subscribe = (next: () => void) => {
-  notify = next
-  return () => {
-    notify = () => {}
-  }
+  listeners.add(next)
+  return () => void listeners.delete(next)
 }
 
 const useStyles = makeStyles((look) => ({
@@ -63,3 +64,6 @@ export function Toaster() {
     </Animated.View>
   )
 }
+
+/** iPhone vẽ trang mở kiểu `fullScreenModal` trên mọi thứ của app, nên trang đó phải tự hiện lời báo. */
+export const ModalToaster = () => (process.env.EXPO_OS === 'ios' ? <Toaster /> : null)

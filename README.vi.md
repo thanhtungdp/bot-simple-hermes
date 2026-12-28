@@ -149,7 +149,8 @@ Bản 0.48 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | **Nhắn riêng đồng nghiệp** | Trò chuyện 1:1 giữa hai người, có file, bảng tin và tìm kiếm như với bot                                    |
 | **Topic**                  | Chia nhóm hoặc chat riêng với bot thành nhiều topic như Telegram, mỗi topic có số chưa đọc và tắt báo riêng |
-| **Giữ, vuốt để trả lời**   | Giữ vào tin để thả cảm xúc, trích dẫn, sao chép. Vuốt ngang để trả lời ngay                                 |
+| **Giữ, vuốt để trả lời**   | Giữ vào tin để thả cảm xúc, trích dẫn, sao chép, chuyển tiếp. Vuốt ngang để trả lời ngay                    |
+| **Chuyển tiếp**            | Gửi một tin hoặc một file sang nhiều nhóm, người và bot cùng lúc, kèm lời nhắn. Giữ tên người viết ban đầu  |
 | **Bôi đen để hỏi thêm**    | Chọn một đoạn trong tin để lưu ghi chú, hoặc hỏi thêm trong luồng riêng                                     |
 | **Tin thoại**              | Thu tới 10 phút, nghe lại nhanh 1,5x hoặc 2x. Bot đọc được khi Hermes có nhận giọng nói                     |
 | **Bảng tin của nhóm**      | Ghim tin, nhắc hẹn, ghi chú, bình chọn, và mọi ảnh, file, link gom về một chỗ                               |

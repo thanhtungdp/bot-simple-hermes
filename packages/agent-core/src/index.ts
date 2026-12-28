@@ -98,6 +98,8 @@ export interface AgentAdapter {
 
   /** Các phần dưới tùy máy chủ có hỗ trợ hay không. */
 
+  /** Chỉ nhận chữ. Tin kèm file thì `start` từ chối. */
+  textOnly?: true
   /** Chen thêm lời vào lượt đang chạy. Trả về `false` khi lượt đó vừa xong nên không chen được. */
   steer?(endpoint: AgentEndpoint, externalId: string, text: string): Promise<boolean>
   /** Hỏi mô hình một câu, không thuộc cuộc trò chuyện nào và không dùng công cụ. */

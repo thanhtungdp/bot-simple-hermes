@@ -5,7 +5,7 @@ import { disposition, metaOf } from '../../http/raw'
 import { AppError, notFound } from '../../kernel/errors'
 import { execute } from '../../kernel/execute'
 import type { Services } from '../../platform/services'
-import { fileKey, previewKey, storeFile } from './file-store'
+import { readFile, storeFile } from './file-store'
 import { getFile } from './operations/get-file'
 import { reserveFile, reserveTableFile } from './operations/reserve-file'
 
@@ -49,8 +49,7 @@ export async function registerFiles(parent: FastifyInstance, services: Services)
       const preview = request.query.preview === 'true' && file.hasPreview
       const mime = preview ? 'image/webp' : file.mime
       const range = preview ? undefined : request.headers.range
-      const key = preview ? previewKey(file.id) : fileKey(file.id)
-      const object = await services.storage.get(key, range)
+      const object = await readFile(services, file.id, { preview, range })
       if (!object) throw notFound('nội dung file')
       const inline = request.query.download !== 'true' && INLINE.test(mime)
       if (object.contentRange) reply.status(206).header('content-range', object.contentRange)

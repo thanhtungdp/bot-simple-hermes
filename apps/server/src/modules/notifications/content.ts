@@ -63,10 +63,12 @@ export async function contentOf(
     const files = (await filesOfMessages(db, [message.id])).get(message.id) ?? []
     if (!(await isMember(db, conversation.id, userId))) return undefined
     const url = await placeOf(db, conversation.id, message)
+    // Tin chuyển tiếp mang chữ của người viết ra nó, không phải của người chuyển.
     const { senderKind: kind, senderId: id } = message
+    const author = message.forwardedFrom ?? { kind, id }
     const labelled = await mayCarryLabelled(db, {
       conversationId: conversation.id,
-      sender: { kind, id },
+      sender: author,
     })
     return {
       title:

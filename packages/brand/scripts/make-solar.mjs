@@ -43,6 +43,7 @@ const NAMES = {
   users: 'users-group-rounded',
   shield: 'shield-check',
   reply: 'reply',
+  forward: 'forward',
   pencil: 'pen',
   copy: 'copy',
   connect: 'plug',

@@ -65,12 +65,14 @@ const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const
 
 export function fileSize(bytes: number, locale: Locale): string {
   const step = Math.min(3, Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)))
+  const digits = step > 1 ? 1 : 0
+  // Làm tròn trước: iPhone bỏ qua `maximumFractionDigits` khi có đơn vị và ghi "47,083 kB".
   return new Intl.NumberFormat(locale, {
     style: 'unit',
     unit: SIZE_UNITS[step],
     unitDisplay: step === 0 ? 'long' : 'short',
-    maximumFractionDigits: step > 1 ? 1 : 0,
-  }).format(bytes / 1024 ** step)
+    maximumFractionDigits: digits,
+  }).format(Number((bytes / 1024 ** step).toFixed(digits)))
 }
 
 export function detectLocale(languages: readonly string[]): Locale {

@@ -11,6 +11,7 @@ import { Button } from '../../ui/button'
 import { Icon } from '../../ui/icon'
 import { Txt } from '../../ui/text'
 import { MessageFiles, PendingFiles } from '../files/message-files'
+import { ForwardedBotText, ForwardedFrom } from '../forward/forwarded-from'
 import { MyRow, TheirRow } from './bubble'
 import { MessageGestures } from './message-gestures'
 import { BotText, PlainText } from './message-text'
@@ -74,7 +75,9 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
   const bot = sender.kind === 'agent'
   const color = mine ? look.bubbleMeInk : look.ink
   const extra = files.length > 0 || Boolean(message.review)
-  const inline = !bot && !extra && !erased && text !== ''
+  // Bot viết theo kiểu định dạng riêng, chuyển tiếp rồi vẫn phải hiện đúng bảng và danh sách.
+  const byBot = message.forwardedFrom?.kind === 'agent'
+  const inline = !bot && !byBot && !extra && !erased && text !== ''
   const footer = (
     <>
       <ReactionChips message={message} />
@@ -83,6 +86,7 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
   )
   const body = (
     <>
+      <ForwardedFrom from={message.forwardedFrom} color={color} />
       <QuoteBlock message={message} mine={mine} />
       {run && <RunSteps steps={run.steps} />}
       {mine && files.length > 0 && <MessageFiles message={message} mine />}
@@ -90,7 +94,9 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
         <Txt style={{ color, opacity: 0.7, fontStyle: 'italic' }}>{t('message.erased')}</Txt>
       )}
       {text !== '' &&
-        (bot ? (
+        (byBot && mine ? (
+          <ForwardedBotText text={text} />
+        ) : bot || byBot ? (
           <BotText text={text} />
         ) : (
           <PlainText
@@ -122,7 +128,7 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
       name={sender.name}
       senderId={sender.kind === 'user' ? sender.id : null}
       head={first && showNames}
-      full={bot && /```|\n\s*\|/.test(text)}
+      full={(bot || byBot) && /```|\n\s*\|/.test(text)}
       footer={footer}
     >
       {body}

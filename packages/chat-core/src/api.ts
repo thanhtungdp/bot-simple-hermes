@@ -294,6 +294,13 @@ export const api = {
       spoken?: boolean
     },
   ) => request<Message>('POST', `/v1/conversations/${id}/messages`, body),
+  forward: (body: {
+    messageId?: string
+    fileId?: string
+    conversationIds: string[]
+    note: string
+    clientId: string
+  }) => request<{ messages: Message[] }>('POST', '/v1/messages/forward', body),
   uploadFile: (
     id: string,
     file: { name: string; mime: string; duration?: number },

@@ -9,20 +9,20 @@ import {
 import { type FileInfo, MAX_FILES_PER_MESSAGE } from '@simple/contracts'
 import type { Logger } from '../../../platform/logger'
 import type { Services } from '../../../platform/services'
-import { fileKey, saveAgentFile } from '../../files'
+import { readFile, saveAgentFile } from '../../files'
 import type { Session } from './execute-run'
 
 export type FinalOutcome =
   | Exclude<RunOutcome, { status: 'completed' }>
   | { status: 'completed'; text: string; fileIds: string[] }
 
-export const inputFiles = ({ storage }: Services, files: FileInfo[]): InputFile[] =>
+export const inputFiles = (services: Services, files: FileInfo[]): InputFile[] =>
   files.map(({ id, name, mime, size }) => ({
     name,
     mime,
     size,
     read: async () => {
-      const stored = await storage.get(fileKey(id))
+      const stored = await readFile(services, id)
       if (!stored) throw new AgentError('rejected', `Không còn nội dung file ${name}`)
       return buffer(stored.body)
     },

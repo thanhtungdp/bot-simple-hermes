@@ -41,6 +41,7 @@ export function createServer() {
       clientId,
       runId: null,
       spoken: false,
+      forwardedFrom: null,
       review: null,
       expiresAt: null,
       erased: false,

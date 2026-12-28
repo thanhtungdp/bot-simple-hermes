@@ -127,6 +127,12 @@ export const messages = pgTable(
     clientId: text('client_id'),
     /** Nói trong cuộc gọi thoại, không phải gõ. */
     spoken: boolean('spoken').notNull().default(false),
+    /** Người viết ra tin gốc, khi tin này được chuyển tiếp từ nơi khác. */
+    forwardedFrom: jsonb('forwarded_from').$type<{
+      kind: 'user' | 'agent' | 'webhook' | 'system'
+      id: string | null
+      name: string
+    }>(),
     /** Lượt chạy đã tạo ra tin này, dùng để xem lại các bước bot đã làm. */
     runId: uuid('run_id'),
     /** Có giá trị khi tin kèm file do bot làm ra và bot đó phải chờ duyệt. */
@@ -200,12 +206,18 @@ export const files = pgTable(
     /** Số giây của tin thoại. */
     duration: integer('duration'),
     hasPreview: boolean('has_preview').notNull().default(false),
+    /**
+     * File chuyển tiếp dùng chung nội dung với file gốc: đây là mã mà nội dung được cất dưới tên đó.
+     * Trống là nội dung nằm dưới mã của chính dòng này. Dòng cuối cùng bị xóa thì nội dung mới bị xóa.
+     */
+    contentId: uuid('content_id'),
     /** Trống khi chưa nhận đủ nội dung. */
     readyAt: at('ready_at'),
     createdAt: createdAt(),
   },
   (t) => [
     index('files_message_idx').on(t.messageId),
+    index('files_content_idx').on(t.contentId).where(sql`${t.contentId} is not null`),
     index('files_sent_idx').on(t.conversationId, t.id).where(sql`${t.messageId} is not null`),
     // `search_key` là tên đã bỏ dấu, PostgreSQL tự tính (bản nâng cấp 0024), giống bảng tin.
     index('files_search_idx').using('gin', sql`search_key gin_trgm_ops`),

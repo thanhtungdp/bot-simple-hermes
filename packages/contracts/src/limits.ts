@@ -1,6 +1,8 @@
 /** Các hằng số không cần zod, để app dùng mà không phải tải theo cả thư viện kiểm tra dữ liệu. */
 export const MAX_MESSAGE_LENGTH = 20_000
 export const MAX_FILES_PER_MESSAGE = 10
+/** Số nơi nhận trong một lần chuyển tiếp. */
+export const MAX_FORWARD_TARGETS = 20
 /** Các cảm xúc thả được vào tin nhắn. */
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '👀'] as const
 /** Phần của tin được trích dẫn đi kèm tin trả lời. */

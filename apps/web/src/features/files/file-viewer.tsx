@@ -17,7 +17,9 @@ import { useNavigate } from 'react-router'
 import { useStore } from 'zustand'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
+import { useMe } from '../../app/session'
 import { messagePath } from '../../lib/paths'
+import { ForwardDialog } from '../forward/forward-dialog'
 import { ImageView } from './image-view'
 import { MediaView, NoView } from './simple-views'
 import { useOpenedFile } from './use-open-file'
@@ -67,6 +69,8 @@ export function FileViewer({ conversationId }: { conversationId?: string }) {
   const navigate = useNavigate()
   const zoomer = useRef<Zoomer>(null)
   const [zoom, setZoom] = useState({ id, scale: 1 })
+  const canWrite = useMe().permissions.includes('chat.write')
+  const [forwarding, setForwarding] = useState(false)
   const index = files.findIndex((file) => file.id === id)
   const file = files[index]
   const kind = file && kindOf(file)
@@ -82,6 +86,7 @@ export function FileViewer({ conversationId }: { conversationId?: string }) {
         <Dialog.Popup
           className="fixed inset-0 z-40 flex animate-pop flex-col wall pt-[env(safe-area-inset-top)] outline-none"
           onKeyDown={(event) => {
+            if (forwarding) return
             if (event.key === 'ArrowLeft') go(-1)
             if (event.key === 'ArrowRight') go(1)
             if (event.ctrlKey || event.metaKey) return
@@ -132,6 +137,13 @@ export function FileViewer({ conversationId }: { conversationId?: string }) {
                     onClick={() => navigate(messagePath(place), { replace: true })}
                   />
                 )}
+                {canWrite && (
+                  <IconButton
+                    icon="forward"
+                    label={t('message.forward')}
+                    onClick={() => setForwarding(true)}
+                  />
+                )}
                 <DownloadLink file={file} />
               </header>
               <div className="relative min-h-0 flex-1">
@@ -146,6 +158,16 @@ export function FileViewer({ conversationId }: { conversationId?: string }) {
                   </Suspense>
                 </ViewerBoundary>
               </div>
+              {forwarding && (
+                <ForwardDialog
+                  source={{
+                    kind: 'file',
+                    id: file.id,
+                    conversationId: place?.conversationId ?? conversationId,
+                  }}
+                  onClose={() => setForwarding(false)}
+                />
+              )}
               {files.length > 1 && (
                 <footer className="flex shrink-0 justify-center gap-6 border-t border-line bg-surface pt-1 pb-[calc(4px+env(safe-area-inset-bottom))]">
                   <IconButton
