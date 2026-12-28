@@ -71,6 +71,7 @@ export const chat = {
   'network.offline': 'You are offline. Messages will send once you reconnect.',
   'network.connecting': 'Reconnecting',
 
+  'run.machineOff': 'Machine is off, message is waiting',
   'run.queued': 'Waiting for a slot',
   'run.running': 'Working',
   'run.waiting': 'Needs approval',
@@ -196,6 +197,8 @@ export const chat = {
   'message.actions': 'Reactions and options',
   'message.react': 'React with {name}',
   'activity.typing': 'Typing: {names}',
+  'activity.machineOff':
+    'The machine running {names} is off. The bot will answer when it is back on.',
   'activity.replying': 'Replying: {names}',
   'selection.actions': 'Selected text',
   'selection.note': 'Save as note',

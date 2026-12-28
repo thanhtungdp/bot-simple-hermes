@@ -1,5 +1,6 @@
 import { type AgentEndpoint, AgentError } from '@simple/agent-core'
 import { z } from 'zod'
+import { isMachineOff, machineOff } from './local'
 import { mintTicket } from './session'
 
 const CALL_TIMEOUT_MS = 30_000
@@ -29,13 +30,15 @@ export interface HermesSocket {
   close(): void
 }
 
-const closeError = (code: number) =>
-  code === 4401 || code === 4403
+const closeError = (code: number) => {
+  if (isMachineOff(code)) return machineOff()
+  return code === 4401 || code === 4403
     ? new AgentError('unauthorized', 'Hermes từ chối phiên đăng nhập này, cần kết nối lại')
     : new AgentError(
         'unreachable',
         code === 4513 ? 'Gateway của Hermes chưa chạy' : 'Mất kết nối tới Hermes',
       )
+}
 
 function toCallError(message: string): AgentError {
   if (message === 'not_found') return new AgentError('gone', 'Hermes không còn giữ lượt chạy này')

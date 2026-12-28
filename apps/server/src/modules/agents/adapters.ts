@@ -3,6 +3,7 @@ import {
   type AgentEndpoint,
   AgentError,
   type AgentLogin,
+  LOCAL_CREDENTIAL,
 } from '@simple/agent-core'
 import { hermesAdapter, hermesApiAdapter } from '@simple/agent-hermes'
 import type { AgentServerKind } from '@simple/contracts'
@@ -11,6 +12,7 @@ import { eq } from 'drizzle-orm'
 import { AppError } from '../../kernel/errors'
 import type { OperationContext } from '../../kernel/operation'
 import type { Services } from '../../platform/services'
+import { lineAddress } from '../machines'
 import { getAgent, getServer } from './agents.repo'
 
 /** Thêm loại máy chủ bot mới thì đăng ký adapter ở đây. */
@@ -24,11 +26,14 @@ export const adapterFor = (kind: AgentServerKind) => ADAPTERS[kind]
 export const endpointOf = (
   server: typeof agentServers.$inferSelect,
   profile: string | null,
-  { db, secrets }: Pick<Services, 'db' | 'secrets'>,
+  { db, config, secrets }: Pick<Services, 'db' | 'config' | 'secrets'>,
 ): AgentEndpoint => ({
-  baseUrl: server.baseUrl,
+  baseUrl:
+    server.machineId && server.kind === 'hermes'
+      ? lineAddress({ config, secrets }, server.machineId, server.kind)
+      : server.baseUrl,
   profile,
-  credential: secrets.open(server.credential),
+  credential: server.machineId ? LOCAL_CREDENTIAL : secrets.open(server.credential),
   saveCredential: async (credential) => {
     await db
       .update(agentServers)

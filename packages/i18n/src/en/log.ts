@@ -1,4 +1,9 @@
 export const log = {
+  'log.agents.connectMachine': 'Connected bots on a machine',
+  'log.machines.add': 'Added a machine',
+  'log.machines.renewCode': 'Got a new machine command',
+  'log.machines.disconnect': 'Disconnected a machine',
+  'log.machines.pair': 'Machine connected to Simple',
   'log.agents.connectServer': 'Connected a bot server',
   'log.agents.create': 'Created a bot',
   'log.agents.draft': 'Drafted a list of bots',

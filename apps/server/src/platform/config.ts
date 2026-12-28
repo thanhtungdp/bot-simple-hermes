@@ -18,6 +18,8 @@ const Env = z.object({
   PUBLIC_URL: z.url().default('http://localhost:8080'),
   HOST: z.string().default('0.0.0.0'),
   PORT: z.coerce.number().int().default(3000),
+  /** Lối nội bộ từ api và worker tới các máy đang giữ đường dây. Không bao giờ mở ra ngoài. */
+  LINE_URL: z.url({ protocol: /^http$/ }).default('http://127.0.0.1:3001'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
   LOG_DIR: z.string().optional(),
   LOG_RETENTION_DAYS: z.coerce.number().int().min(1).default(14),

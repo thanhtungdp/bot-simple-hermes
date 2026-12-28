@@ -1,4 +1,4 @@
-import { activeRun, moodOf } from '@simple/chat-core'
+import { activeRun, moodOf, runLabel } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { BotFace } from '@simple/ui-web'
 import { lazy, Suspense, useState } from 'react'
@@ -46,7 +46,7 @@ export function BotPanel({
         detail={agent.role}
         aside={
           <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-[13px] font-semibold text-accent">
-            {t(active ? `run.${active.status}` : 'run.idle')}
+            {t(active ? runLabel(active) : 'run.idle')}
           </span>
         }
         onClose={onClose}

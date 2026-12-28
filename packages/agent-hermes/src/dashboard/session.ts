@@ -9,6 +9,7 @@ import {
   type OutputFile,
 } from '@simple/agent-core'
 import { z } from 'zod'
+import { grantFor, isLocal, isMachineOff, machineOff } from './local'
 
 const TIMEOUT_MS = 20_000
 const TRANSCRIBE_TIMEOUT_MS = 120_000
@@ -57,6 +58,7 @@ async function call(url: string, init: RequestInit, timeoutMs = TIMEOUT_MS): Pro
     clearTimeout(timer)
   }
   if (response.status === 429) throw new AgentError('busy', 'Hermes báo thử quá nhiều lần', 60_000)
+  if (isMachineOff(response)) throw machineOff()
   if (response.status >= 500) {
     throw new AgentError('unreachable', `Hermes trả về mã ${response.status}`)
   }
@@ -112,9 +114,11 @@ export async function callSignedIn(
   body?: object,
   timeoutMs?: number,
 ) {
-  const cookies = Cookies.parse(JSON.parse(endpoint.credential))
+  const cookies = isLocal(endpoint) ? {} : Cookies.parse(JSON.parse(endpoint.credential))
   const headers = {
-    cookie: cookieHeader(cookies),
+    ...(isLocal(endpoint)
+      ? { 'x-simple-grant': grantFor(path, method, body) }
+      : { cookie: cookieHeader(cookies) }),
     ...(body && { 'content-type': 'application/json' }),
   }
   const init = { method, headers, body: body && JSON.stringify(body) }
@@ -122,15 +126,16 @@ export async function callSignedIn(
   if ([301, 302, 303, 307, 401].includes(response.status)) {
     throw new AgentError('unauthorized', 'Phiên đăng nhập Hermes đã hết, cần kết nối lại')
   }
-  if (response.headers.getSetCookie().length > 0) {
+  if (!isLocal(endpoint) && response.headers.getSetCookie().length > 0) {
     endpoint.credential = JSON.stringify(mergeCookies(cookies, response))
     await endpoint.saveCredential(endpoint.credential)
   }
   return response
 }
 
-/** Vé dùng một lần để mở WebSocket. */
+/** Vé dùng một lần để mở WebSocket. Nối qua Connector thì nó tự gắn vé thật. */
 export async function mintTicket(endpoint: AgentEndpoint): Promise<string> {
+  if (isLocal(endpoint)) return 'local'
   const response = await callSignedIn(endpoint, '/api/auth/ws-ticket', 'POST')
   if (response.status === 403) {
     throw new AgentError('unauthorized', 'Tài khoản Hermes này không được phép kết nối')

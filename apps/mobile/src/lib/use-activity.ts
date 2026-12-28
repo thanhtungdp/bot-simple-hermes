@@ -1,4 +1,4 @@
-import { findRoom, type Place } from '@simple/chat-core'
+import { findRoom, isWorking, type Place } from '@simple/chat-core'
 import type { AgentLook, Run } from '@simple/contracts'
 import { useChat } from '../state/chat'
 import { useLocale } from '../state/locale'
@@ -17,7 +17,7 @@ export function useActivity({ conversationId, threadId, topicId }: Scope): strin
       .filter((item) => item.conversationId === conversationId && here(item))
       .map(({ user }) => user.name)
     const working = (state.runs[conversationId] ?? []).filter(
-      (run: Run) => (run.status === 'queued' || run.status === 'running') && here(run),
+      (run: Run) => isWorking(run) && here(run),
     )
     if (working.length === 0) return people.length > 0 ? `t${people.join(', ')}` : ''
     const room = findRoom(state, conversationId)

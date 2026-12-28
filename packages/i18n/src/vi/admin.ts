@@ -56,6 +56,36 @@ export const admin = {
   'servers.limit': 'Số việc chạy cùng lúc',
   'servers.connected': 'Đã nối được máy chủ',
 
+  'servers.byAddress': 'Nối bằng địa chỉ',
+  'machines.add': 'Thêm máy',
+  'machines.name': 'Tên máy',
+  'machines.nameExample': 'Mac mini văn phòng',
+  'machines.next': 'Lấy lệnh kết nối',
+  'machines.run': 'Mở Terminal trên máy đó, dán lệnh này rồi nhấn Enter:',
+  'machines.copy': 'Chép lệnh',
+  'machines.copied': 'Đã chép lệnh',
+  'machines.waiting': 'Đang chờ máy kết nối. Lệnh dùng được trong 15 phút.',
+  'machines.expired': 'Lệnh này đã hết hạn.',
+  'machines.renew': 'Lấy lệnh mới',
+  'machines.local':
+    'Địa chỉ của Simple đang là localhost nên máy khác không gọi tới được. Hãy đặt tên miền cho Simple trước.',
+  'machines.looking': 'Đã nối được máy. Đang tìm Hermes.',
+  'machines.noHermes':
+    'Đã nối được máy nhưng chưa thấy Hermes. Cài Hermes trên máy đó, Simple sẽ tự nhận ra.',
+  'machines.outdated':
+    'Hermes trên máy đã cũ. Chạy lệnh hermes update trên máy đó, Simple sẽ tự nhận ra.',
+  'machines.broken':
+    'Hermes trên máy chưa chạy được. Thử lệnh hermes --version trên máy đó để xem lỗi.',
+  'machines.connected': 'Đã nối {name}',
+  'machines.online': 'Đang nối',
+  'machines.offline': 'Máy đang tắt',
+  'machines.pending': 'Chưa nối',
+  'machines.continue': 'Tiếp tục',
+  'machines.disconnect': 'Ngắt máy',
+  'machines.disconnectTitle': 'Ngắt {name}?',
+  'machines.disconnectBody':
+    'Simple mất kết nối tới máy này ngay. Bot trên máy ngừng trả lời cho tới khi bạn nối lại bằng lệnh mới. Dữ liệu trên máy giữ nguyên.',
+
   'bots.title': 'Bot',
   'bots.empty': 'Chưa có bot nào.',
   'bots.create': 'Tạo bot',

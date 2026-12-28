@@ -28,6 +28,7 @@ import { notifyLive } from '../../../platform/live'
 import type { Services } from '../../../platform/services'
 import { recordNote } from '../../comments'
 import { filesOfMessages } from '../../files'
+import { reachable } from '../../machines'
 import { runCodeNote } from '../asker'
 import { requestStop } from '../control.repo'
 import { buildInput } from './channel-input'
@@ -135,6 +136,8 @@ export function claimRuns(db: Db): Promise<string[]> {
       .where(
         and(
           eq(agentRuns.status, 'queued'),
+          // Máy đang tắt thì tin nằm chờ, máy bật lại là bot trả lời.
+          reachable(),
           or(isNull(agentRuns.leaseUntil), lte(agentRuns.leaseUntil, now)),
           sql`not exists (
             select 1 from ${agentRuns} as ${sql.identifier('earlier')}

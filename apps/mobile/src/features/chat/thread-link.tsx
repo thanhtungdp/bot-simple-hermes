@@ -1,4 +1,4 @@
-import { moodOf, type ThreadSummary } from '@simple/chat-core'
+import { moodOf, runLabel, type ThreadSummary } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { previewOf, shortTime } from '@simple/i18n'
 import { useGo } from '../../lib/go'
@@ -71,7 +71,7 @@ export function ThreadLink({ message, thread }: { message: Message; thread: Thre
         numberOfLines={1}
         style={styles.shrink}
       >
-        {run ? t(`run.${run.status}`) : last && previewOf(last, t)}
+        {run ? t(runLabel(run)) : last && previewOf(last, t)}
       </Txt>
       {last && !run && (
         <Txt size={12} tone="muted">

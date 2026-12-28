@@ -1,13 +1,18 @@
 import type { Agent, AgentServer } from '@simple/contracts'
-import { agentServers, agents, agentUsers, type Db, type Tx, users } from '@simple/db'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { agentServers, agents, agentUsers, type Db, machines, type Tx, users } from '@simple/db'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 import { notFound } from '../../kernel/errors'
+import { isOnline } from '../machines'
 
-export const toServer = (row: typeof agentServers.$inferSelect): AgentServer => ({
+const NEVER = { seenAt: null }
+type ServerRow = typeof agentServers.$inferSelect
+
+export const toServer = (row: ServerRow, machine?: { seenAt: Date | null }): AgentServer => ({
   id: row.id,
   kind: row.kind,
   name: row.name,
   baseUrl: row.baseUrl,
+  machine: row.machineId ? { id: row.machineId, online: isOnline(machine ?? NEVER) } : null,
   maxConcurrentRuns: row.maxConcurrentRuns,
   createdAt: row.createdAt.toISOString(),
 })
@@ -29,7 +34,20 @@ export async function updateCredential(tx: Tx, id: string, credential: string) {
 }
 
 export async function findServers(tx: Tx) {
-  return (await tx.select().from(agentServers).orderBy(asc(agentServers.id))).map(toServer)
+  const rows = await tx
+    .select({ server: agentServers, machine: { seenAt: machines.seenAt } })
+    .from(agentServers)
+    .leftJoin(machines, eq(machines.id, agentServers.machineId))
+    .orderBy(asc(agentServers.id))
+  return rows.map(({ server, machine }) => toServer(server, machine ?? undefined))
+}
+
+export async function findServerOfMachine(tx: Tx, machineId: string, kind: AgentServer['kind']) {
+  const [row] = await tx
+    .select()
+    .from(agentServers)
+    .where(and(eq(agentServers.machineId, machineId), eq(agentServers.kind, kind)))
+  return row
 }
 
 export async function getServer(tx: Db | Tx, id: string) {

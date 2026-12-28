@@ -16,7 +16,10 @@ export const reconnectServer = defineOperation({
   http: { method: 'POST', path: '/v1/agent-servers/:id/reconnect' },
   secretOutput: true,
   handler: async (ctx, { id, login }) => {
-    const { kind, baseUrl } = await getServer(ctx.tx, id)
+    const { kind, baseUrl, machineId } = await getServer(ctx.tx, id)
+    if (machineId) {
+      throw new AppError('bad_request', 'Máy này tự đăng nhập, không cần mật khẩu')
+    }
     if (kindOf(login) !== kind) {
       throw new AppError('bad_request', 'Cách đăng nhập không khớp với máy chủ này')
     }

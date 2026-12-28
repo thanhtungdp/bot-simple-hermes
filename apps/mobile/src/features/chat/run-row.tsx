@@ -1,5 +1,5 @@
 import { useRecyclingState } from '@legendapp/list/react-native'
-import { api, isAsking, moodOf } from '@simple/chat-core'
+import { api, isAsking, isWorking, moodOf, runLabel } from '@simple/chat-core'
 import type { Run, RunStep } from '@simple/contracts'
 import { ActivityIndicator, View } from 'react-native'
 import { useAct } from '../../lib/act'
@@ -102,9 +102,9 @@ export function RunRow({ run, showName }: { run: Run; showName: boolean }) {
         {!showName && <SenderFace {...sender} />}
         {failed && <Icon name="alert" size={16} color={danger} />}
         <Txt weight={600} tone={failed ? 'danger' : 'ink'}>
-          {t(`run.${run.status}`)}
+          {t(runLabel(run))}
         </Txt>
-        {!ended && run.status !== 'waiting' && <Dots />}
+        {isWorking(run) && <Dots />}
       </View>
       {run.error && <Txt size={15}>{run.error}</Txt>}
       <RunSteps steps={run.steps} />

@@ -8,7 +8,7 @@ Simple nối vào **Webapp** của Hermes ở cổng 9120. Bản Hermes cũ gọ
 
 ## Cách nhanh nhất: nhờ agent của bạn cài
 
-Mở Claude Code, Codex, Cursor hoặc chính Hermes trên máy chủ, rồi dán đoạn này. Trong Simple cũng có nút chép sẵn đoạn này, đã điền địa chỉ của bạn: **Cài đặt → Kết nối agent → Nối máy chủ**.
+Mở Claude Code, Codex, Cursor hoặc chính Hermes trên máy chủ, rồi dán đoạn này. Trong Simple cũng có nút chép sẵn đoạn này, đã điền địa chỉ của bạn: **Cài đặt → Kết nối agent → Nối bằng địa chỉ**.
 
 ```text
 Hãy cài Hermes Agent trên máy chủ này và mở Webapp của nó để tôi nối vào Simple, ứng dụng chat của công ty tôi tại https://chat.congty.vn.
@@ -48,6 +48,8 @@ Agent có quyền chạy lệnh trên máy chủ của bạn. Hãy đọc từng
 | Mở ra internet         | Không                       | Có, qua HTTPS và chỉ cho IP của Simple     |
 | Cần tên miền           | Không                       | Một tên miền phụ, ví dụ `hermes.congty.vn` |
 | Địa chỉ dán vào Simple | `http://hermes:9120`        | `https://hermes.congty.vn`                 |
+
+Hermes nằm trên Mac mini hay máy trong văn phòng thì xem [Mac mini, máy văn phòng, máy sau modem](#mac-mini-máy-văn-phòng-máy-sau-modem), chỉ cần dán một lệnh.
 
 Nên chọn cách A nếu được. Ai đăng nhập được Webapp là điều khiển được toàn bộ máy của Hermes: đọc file, chạy lệnh, dùng khóa API. Không mở ra internet thì không ai thử đăng nhập được.
 
@@ -249,6 +251,35 @@ Thiếu hai dòng `Upgrade` và `Connection` thì trình duyệt mở được �
 
 Dùng [Cloudflare Tunnel](https://hermesagent.com/docs/user-guide/docker#webapp-behind-a-proxy) và trỏ tên miền về `http://hermes:9120`. Tạo một quy tắc WAF chỉ cho IP của Simple đi vào. Đừng bật trang đăng nhập Cloudflare Access cho tên miền này, vì Simple không vượt qua được trang đó.
 
+## Mac mini, máy văn phòng, máy sau modem
+
+Hermes cài trên máy không có địa chỉ công khai thì dùng Simple Connector. Máy đó tự gọi ra Simple, nên không cần tên miền, IP tĩnh, mở cổng hay cài Tailscale.
+
+Cần có:
+
+- Simple chạy ở một địa chỉ `https://` mà máy đó mở được.
+- macOS 13.5 trở lên hoặc Linux, và Hermes đã chạy được trên máy.
+
+Các bước:
+
+1. Trong Simple, vào **Cài đặt → Kết nối agent → Thêm máy**, đặt tên cho máy.
+2. Chép lệnh Simple đưa ra, dán vào Terminal của máy đó. Dùng đúng tài khoản đang chạy Hermes. Mỗi lệnh dùng được một lần, trong 15 phút.
+3. Màn hình tự chuyển khi máy nối xong. Chọn profile rồi tạo bot.
+
+Chat, file, gọi thoại và tạo bot đều đi qua đường này. Xem màn hình bot chỉ có khi máy chạy Linux, vì Hermes chưa hỗ trợ phần đó trên macOS.
+
+**Máy tắt hoặc mất mạng:** tin gửi cho bot được giữ lại, máy bật lên là bot trả lời tiếp. Để Mac luôn trực, tắt chế độ ngủ trong **System Settings → Energy** và bật tự đăng nhập, vì Connector chạy khi tài khoản đó đăng nhập.
+
+**Bảo mật:** Hermes vẫn chỉ nghe trong máy. Connector chỉ chuyển lời gọi tới Hermes, không mở phần nào khác của máy. Tuy vậy, ai quản lý bot trong Simple thì điều khiển được Hermes trên máy đó, giống như khi nối bằng địa chỉ. Bấm **Ngắt máy** là kết nối dừng ngay và khóa cũ hết hiệu lực.
+
+Gỡ khỏi máy:
+
+```bash
+~/.simple-connector/node/bin/node ~/.simple-connector/connector.cjs uninstall
+```
+
+Có sự cố thì xem nhật ký ở `~/.simple-connector/connector.log` trên Mac, hoặc `journalctl --user -u simple-connector` trên Linux.
+
 ## Kiểm tra trước khi nối
 
 ```bash
@@ -273,7 +304,7 @@ Với cách B, thử thêm từ một mạng khác, ví dụ điện thoại t�
 
 ## Nối trong Simple
 
-1. Vào **Cài đặt → Kết nối agent → Nối máy chủ**.
+1. Vào **Cài đặt → Kết nối agent → Nối bằng địa chỉ**.
 2. Dán địa chỉ, gõ tên đăng nhập `simple` và mật khẩu. Simple chỉ dùng mật khẩu một lần để đăng nhập, không lưu lại.
 3. Đặt tên cho bot đầu tiên rồi nhắn thử một câu.
 

@@ -1,4 +1,11 @@
-import { activeRun, canManageChannel, placeKey, topicKey, topicSide } from '@simple/chat-core'
+import {
+  activeRun,
+  canManageChannel,
+  placeKey,
+  runLabel,
+  topicKey,
+  topicSide,
+} from '@simple/chat-core'
 import type { Conversation, Topic } from '@simple/contracts'
 import { cx, IconButton, Spinner } from '@simple/ui-web'
 import { useMemo } from 'react'
@@ -56,11 +63,7 @@ function Heading({
   const activity = useActivity({ conversationId: id, topicId: topic && topicKey(topic) })
   const own = topicKey(topic) !== null
   const size = t('channel.size', { people: memberCount, bots: agents.length })
-  const status = agent
-    ? t(run ? `run.${run.status}` : 'run.idle')
-    : peer
-      ? t('person.direct')
-      : size
+  const status = agent ? t(run ? runLabel(run) : 'run.idle') : peer ? t('person.direct') : size
   return (
     <>
       {own ? (

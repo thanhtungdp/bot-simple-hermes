@@ -2,8 +2,10 @@ import {
   api,
   describeError,
   isAsking,
+  isWorking,
   moodOf,
   type PendingMessage,
+  runLabel,
   type TimelineItem,
 } from '@simple/chat-core'
 import type { AgentLook, Run } from '@simple/contracts'
@@ -96,8 +98,8 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
         className={failed ? 'flex items-center gap-1.5 font-semibold text-danger' : 'font-semibold'}
       >
         {failed && <Icon name="alert" size={16} />}
-        {t(`run.${run.status}`)}
-        {!ended && run.status !== 'waiting' && <Dots />}
+        {t(runLabel(run))}
+        {isWorking(run) && <Dots />}
       </p>
       {run.error && <p className="text-[0.93em]">{run.error}</p>}
       <RunSteps steps={run.steps} />

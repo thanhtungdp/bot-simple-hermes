@@ -9,6 +9,8 @@ x-server: &server
     PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
     # Chỉ dịch vụ web gọi tới api, nên địa chỉ người dùng mà nó chuyển sang là tin được.
     TRUST_PROXY: "true"
+    # Chỉ gọi trong mạng nội bộ của Docker, không mở cổng ra ngoài.
+    LINE_URL: http://api:3001
     LOG_LEVEL: ${LOG_LEVEL:-info}
     WEBHOOK_ALLOW_INTERNAL: ${WEBHOOK_ALLOW_INTERNAL:-}
     MAX_FILE_MB: ${MAX_FILE_MB:-100}

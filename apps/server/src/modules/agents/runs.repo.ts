@@ -1,6 +1,17 @@
 import { ACTIVE_RUN_STATUSES, type Run } from '@simple/contracts'
-import { agentRuns, approvals, type Db, members, messages, runSteps, type Tx } from '@simple/db'
-import { and, asc, desc, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import {
+  agentRuns,
+  agentServers,
+  agents,
+  approvals,
+  type Db,
+  members,
+  messages,
+  runSteps,
+  type Tx,
+} from '@simple/db'
+import { and, asc, desc, eq, gt, inArray, isNull, ne, not, or, sql } from 'drizzle-orm'
+import { reachable } from '../machines'
 
 const TITLE_LENGTH = 160
 const MAX_ACTIVE = 200
@@ -15,6 +26,16 @@ export const isOpenApproval = () =>
   )
 
 type RunRow = typeof agentRuns.$inferSelect
+
+/** Những bot nằm trên máy đang tắt. */
+async function findUnreachable(db: Db | Tx, agentIds: string[]) {
+  const rows = await db
+    .select({ id: agents.id })
+    .from(agents)
+    .innerJoin(agentServers, eq(agentServers.id, agents.serverId))
+    .where(and(inArray(agents.id, agentIds), not(reachable())))
+  return new Set(rows.map(({ id }) => id))
+}
 
 async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
   if (rows.length === 0) return []
@@ -39,6 +60,8 @@ async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
     })
     .from(messages)
     .where(inArray(messages.id, triggerIds))
+  const waiting = rows.filter(({ status }) => status === 'queued').map(({ agentId }) => agentId)
+  const off = waiting.length === 0 ? new Set() : await findUnreachable(db, waiting)
   const byId = new Map(triggers.map((message) => [message.id, message]))
   return rows.map((row) => ({
     id: row.id,
@@ -53,6 +76,7 @@ async function hydrate(db: Db | Tx, rows: RunRow[]): Promise<Run[]> {
     error: row.error,
     steps: steps.filter((step) => step.runId === row.id),
     approval: prompts.find((prompt) => prompt.runId === row.id) ?? null,
+    machineOff: row.status === 'queued' && off.has(row.agentId),
     mergedInto: row.mergedInto,
     createdAt: row.createdAt.toISOString(),
   }))
