@@ -9,13 +9,14 @@ import {
   type TimelineItem,
 } from '@simple/chat-core'
 import type { AgentLook, Run } from '@simple/contracts'
-import { clockTime, dayLabel } from '@simple/i18n'
+import { dayLabel } from '@simple/i18n'
 import { Button, Icon, toast } from '@simple/ui-web'
 import { memo, type ReactNode } from 'react'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { MessageFiles, PendingFiles } from '../files/message-files'
+import { ForwardedBotText, ForwardedFrom } from '../forward/forwarded-from'
 import { Dots } from './activity-line'
 import { ApprovalCard } from './approval-card'
 import { BotText } from './bot-text'
@@ -26,40 +27,9 @@ import { QuickReaction, ReactionChips } from './message-reactions'
 import { PendingQuote, QuoteBlock } from './quote'
 import { ReviewBar } from './review-bar'
 import { RunSteps } from './run-steps'
+import { Time } from './sent-time'
 import { ActivityRow, ThreadLink } from './thread-link'
 import { useAgentLook } from './use-agent-look'
-
-/** Tin của mình có thêm dấu đang gửi hoặc đã gửi, rộng y nhau nên lúc gửi xong không bị nhích chỗ. */
-function Time(props: { at: string; spoken?: boolean | undefined; state?: 'clock' | 'check' }) {
-  const { at, spoken, state } = props
-  const { locale, t } = useLocale()
-  return (
-    <time dateTime={at} className="float-right mt-1.5 ml-3 text-[0.74em] opacity-65 select-none">
-      {spoken && (
-        <span
-          role="img"
-          aria-label={t('call.spoken')}
-          title={t('call.spoken')}
-          className="mr-1 inline-block align-[-2px]"
-        >
-          <Icon name="phone" size={12} />
-        </span>
-      )}
-      {clockTime(at, locale)}
-      {state && (
-        <span
-          role="img"
-          aria-label={state === 'clock' ? t('message.sending') : undefined}
-          aria-hidden={state === 'check'}
-          title={t(state === 'clock' ? 'message.sending' : 'message.sent')}
-          className="ml-1 inline-block align-[-2px]"
-        >
-          <Icon name={state} size={13} />
-        </span>
-      )}
-    </time>
-  )
-}
 
 function Erased() {
   return <em className="opacity-70">{useLocale().t('message.erased')}</em>
@@ -207,14 +177,22 @@ function MessageRow({
   )
   const quote = message.replyTo && <QuoteBlock message={message} quote={message.replyTo} />
   const mine = sender.id === me.id
+  const origin = <ForwardedFrom from={message.forwardedFrom} />
+  // Bot viết theo kiểu định dạng riêng, chuyển tiếp rồi vẫn phải hiện đúng bảng và danh sách.
+  const byBot = message.forwardedFrom?.kind === 'agent'
   const corner = !reacted && quick
   const row = (action: ReactNode) =>
     mine ? (
       <MyRow footer={footer} action={action} corner={corner}>
+        {origin}
         {quote}
         {files.length > 0 && <MessageFiles files={files} mine />}
         {message.erased && <Erased />}
-        <MentionText text={text} mentions={message.mentions} />
+        {byBot && text ? (
+          <ForwardedBotText text={text} />
+        ) : (
+          <MentionText text={text} mentions={message.mentions} />
+        )}
         <Time at={message.createdAt} spoken={message.spoken} state="check" />
       </MyRow>
     ) : (
@@ -229,10 +207,11 @@ function MessageRow({
         action={action}
         corner={corner}
       >
+        {origin}
         {quote}
         {run && <RunSteps steps={run.steps} />}
         {message.erased && <Erased />}
-        {sender.kind === 'agent' ? (
+        {sender.kind === 'agent' || byBot ? (
           <BotText text={text} />
         ) : (
           <span className="whitespace-pre-wrap">

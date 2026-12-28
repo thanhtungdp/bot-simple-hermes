@@ -149,7 +149,8 @@ Version 0.48 works end to end, from install to finished file.
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | **Message your colleagues** | Private chats between two people, with the same files, board and search as bot chats                                   |
 | **Topics**                  | Split a group or your own chat with a bot into topics, as in Telegram, each with its own unread count and mute setting |
-| **Hold or swipe to reply**  | Hold a message to react, quote or copy it. Swipe sideways to reply right away                                          |
+| **Hold or swipe to reply**  | Hold a message to react, quote, copy or forward it. Swipe sideways to reply right away                                 |
+| **Forward**                 | Send a message or a file to several groups, people and bots at once, with a note. The original author stays named      |
 | **Select to ask**           | Highlight part of a message to save it as a note or ask about it in a thread                                           |
 | **Voice messages**          | Record up to 10 minutes, listen at 1.5x or 2x. Bots understand them when Hermes has speech-to-text                     |
 | **Group board**             | Pinned messages, reminders, notes, polls, and every image, file and link in one place                                  |

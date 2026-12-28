@@ -26,13 +26,24 @@ async function onlyBotOf(tx: Tx, message: Message): Promise<string[]> {
   return bots.length === 1 ? bots.map(({ id }) => id) : []
 }
 
+/** Người chuyển tiếp có gửi kèm lời nhắn. Lời nhắn đó giao việc, nên tin được chuyển thì chưa. */
+async function hasNote(tx: Tx, { id, sender, forwardedFrom }: Message) {
+  if (!forwardedFrom || !sender.id) return false
+  const [note] = await tx
+    .select({ id: messages.id })
+    .from(messages)
+    .where(and(eq(messages.replyToId, id), eq(messages.senderId, sender.id)))
+    .limit(1)
+  return note !== undefined
+}
+
 /** Những bot phải làm việc với tin này, và chủ đề mà chúng trả lời vào. */
 export async function findTargets(tx: Tx, message: Message) {
   const [conversation] = await tx
     .select()
     .from(conversations)
     .where(eq(conversations.id, message.conversationId))
-  if (!conversation) return { bots: [], threadId: null }
+  if (!conversation || (await hasNote(tx, message))) return { bots: [], threadId: null }
 
   let wanted: string[]
   let threadId: string | null = null

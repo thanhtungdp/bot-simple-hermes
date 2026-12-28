@@ -87,6 +87,15 @@ function Panes() {
               <Stack.Screen name="c/[id]" />
               <Stack.Screen name="t/[id]/[threadId]" options={{ animation: open(still) }} />
               <Stack.Screen name="add/[id]" options={{ animation: open(still) }} />
+              <Stack.Screen
+                name="forward/[id]"
+                options={({ route }) =>
+                  // Mở từ trang xem file, vốn đã che cả màn hình.
+                  (route.params as { kind?: string } | undefined)?.kind === 'file'
+                    ? { presentation: 'fullScreenModal' }
+                    : { animation: open(still) }
+                }
+              />
               <Stack.Screen name="members/[id]" options={{ animation: open(still) }} />
               <Stack.Screen
                 name="file/[id]"

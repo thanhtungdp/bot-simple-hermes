@@ -1,4 +1,4 @@
-import { Message } from '@simple/contracts'
+import { type AgentServerKind, Message } from '@simple/contracts'
 import {
   agentRuns,
   agentServers,
@@ -29,6 +29,7 @@ import type { Services } from '../../../platform/services'
 import { recordNote } from '../../comments'
 import { filesOfMessages } from '../../files'
 import { reachable } from '../../machines'
+import { adapterFor } from '../adapters'
 import { runCodeNote } from '../asker'
 import { requestStop } from '../control.repo'
 import { buildInput } from './channel-input'
@@ -168,6 +169,30 @@ export function claimRuns(db: Db): Promise<string[]> {
   })
 }
 
+interface Asked {
+  message: typeof messages.$inferSelect
+  agent: { id: string }
+  server: { kind: AgentServerKind }
+}
+
+/**
+ * File của tin giao việc, và của tin đang được trích dẫn nếu bot chưa tự làm ra nó. Máy chủ bot chỉ
+ * nhận chữ thì bỏ file của tin trích dẫn, để câu hỏi vẫn tới nơi.
+ */
+async function filesFor(db: Db, { message, agent, server }: Asked) {
+  const { id, replyToId } = message
+  const [quoted] =
+    replyToId && !adapterFor(server.kind).textOnly
+      ? await db
+          .select({ id: messages.id, senderId: messages.senderId })
+          .from(messages)
+          .where(eq(messages.id, replyToId))
+      : []
+  const wanted = quoted && quoted.senderId !== agent.id ? [quoted.id, id] : [id]
+  const files = await filesOfMessages(db, wanted)
+  return wanted.flatMap((messageId) => files.get(messageId) ?? [])
+}
+
 export async function loadRun(services: Pick<Services, 'db' | 'secrets'>, id: string) {
   const { db } = services
   const [row] = await db
@@ -185,7 +210,7 @@ export async function loadRun(services: Pick<Services, 'db' | 'secrets'>, id: st
     .innerJoin(messages, eq(messages.id, agentRuns.triggerMessageId))
     .where(eq(agentRuns.id, id))
   if (!row) throw new Error(`Không còn lượt chạy ${id}`)
-  const files = await filesOfMessages(db, [row.run.triggerMessageId])
+  const files = await filesFor(db, row)
   const [last] = await db
     .select({ externalId: agentRuns.externalId, triggerId: agentRuns.triggerMessageId })
     .from(agentRuns)
@@ -209,7 +234,7 @@ export async function loadRun(services: Pick<Services, 'db' | 'secrets'>, id: st
   return {
     ...row,
     input: `${row.agent.reviewFiles ? REVIEW_NOTE : ''}${row.message.spoken ? SPOKEN_NOTE : ''}${row.run.readsAll ? READS_ALL_NOTE : ''}${code}${note}${input}`,
-    files: files.get(row.run.triggerMessageId) ?? [],
+    files,
     previous: last?.externalId ?? null,
   }
 }

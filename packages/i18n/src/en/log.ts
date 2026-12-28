@@ -40,6 +40,7 @@ export const log = {
   'log.chat.createConversation': 'Created a channel',
   'log.chat.createTopic': 'Created a topic',
   'log.chat.deleteTopic': 'Deleted a topic',
+  'log.chat.forward': 'Forward a message or file',
   'log.chat.markRead': 'Read messages',
   'log.chat.muteTopic': 'Muted or unmuted a topic',
   'log.chat.openPerson': 'Opened a private chat',

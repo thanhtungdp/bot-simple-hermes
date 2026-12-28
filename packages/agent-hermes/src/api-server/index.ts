@@ -92,6 +92,8 @@ async function* streamEvents(
 
 /** Đường dự phòng: nối bằng khóa vào API server của Hermes, dùng khi không mở được dashboard. */
 export const hermesApiAdapter: AgentAdapter = {
+  textOnly: true,
+
   async login(_baseUrl, login) {
     if (login.method !== 'key') throw new AgentError('rejected', 'API server cần khóa để kết nối')
     return login.key

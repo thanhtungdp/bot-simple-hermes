@@ -1,4 +1,4 @@
-import { api, hasReacted } from '@simple/chat-core'
+import { api, canForward, hasReacted } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { REACTIONS } from '@simple/contracts/limits'
 import { plainText } from '@simple/i18n'
@@ -110,12 +110,6 @@ function useActions({ message, canThread, reply }: Held): HoldAction[] {
   const run = (task: () => unknown) => () => void act(async () => task())
   const actions: (HoldAction | false)[] = [
     canWrite && { icon: 'reply', label: t('message.reply'), onPress: run(() => reply(message)) },
-    canThread &&
-      !aside && {
-        icon: 'thread',
-        label: t('message.inThread'),
-        onPress: run(() => go.thread(conversationId, id)),
-      },
     text !== '' && {
       icon: 'copy',
       label: t('message.copy'),
@@ -124,6 +118,18 @@ function useActions({ message, canThread, reply }: Held): HoldAction[] {
         toast(t('message.copied'))
       }),
     },
+    canWrite &&
+      canForward(message) && {
+        icon: 'forward',
+        label: t('message.forward'),
+        onPress: run(() => go.forward({ kind: 'message', id, conversationId })),
+      },
+    canThread &&
+      !aside && {
+        icon: 'thread',
+        label: t('message.inThread'),
+        onPress: run(() => go.thread(conversationId, id)),
+      },
     text !== '' && {
       icon: 'text',
       label: t('message.select'),

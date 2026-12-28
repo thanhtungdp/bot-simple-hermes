@@ -1,4 +1,4 @@
-import { api, describeError, hasReacted } from '@simple/chat-core'
+import { api, canForward, describeError, hasReacted } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { REACTIONS } from '@simple/contracts/limits'
 import { type HoldAction, HoldMenu, toast } from '@simple/ui-web'
@@ -8,6 +8,7 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { copyText } from '../../lib/copy'
 import { placePath } from '../../lib/paths'
+import { forwardMessage } from '../forward/forward-host'
 import { useToggleReaction } from './message-reactions'
 
 function EmojiRow({ message, onPick }: { message: Message; onPick: () => void }) {
@@ -74,15 +75,21 @@ export function MessageMenu({
   }
   const actions: (HoldAction | false)[] = [
     canWrite && { icon: 'reply', label: t('message.reply'), onClick: act(onReply) },
-    canThread && {
-      icon: 'thread',
-      label: t('message.inThread'),
-      onClick: act(() => navigate(placePath({ conversationId, threadId: id }))),
-    },
     text !== '' && {
       icon: 'copy',
       label: t('message.copy'),
       onClick: act(() => copyText(t, text, t('message.copied'))),
+    },
+    canWrite &&
+      canForward(message) && {
+        icon: 'forward',
+        label: t('message.forward'),
+        onClick: act(() => forwardMessage({ kind: 'message', id, conversationId })),
+      },
+    canThread && {
+      icon: 'thread',
+      label: t('message.inThread'),
+      onClick: act(() => navigate(placePath({ conversationId, threadId: id }))),
     },
     canWrite &&
       pins && {

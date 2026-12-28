@@ -10,10 +10,12 @@ import { useAct } from '../../lib/act'
 import { useGo } from '../../lib/go'
 import { useTask } from '../../lib/use-task'
 import { useLocale } from '../../state/locale'
+import { useMe } from '../../state/session'
 import { makeStyles, useLook } from '../../state/theme'
 import { Button, IconButton } from '../../ui/button'
 import { FileIcon } from '../../ui/file-icon'
 import { Txt } from '../../ui/text'
+import { ModalToaster } from '../../ui/toast'
 import { FileName } from './file-name'
 import { PdfFile } from './pdf-file'
 import { shareFile } from './share-file'
@@ -112,6 +114,7 @@ export function FileScreen() {
   const file = files[index]?.file
   const place = files[index]?.place
   const go = useGo()
+  const canWrite = useMe().permissions.includes('chat.write')
   return (
     <View style={styles.page}>
       <View style={[styles.head, { paddingTop: top + 6 }]}>
@@ -132,6 +135,21 @@ export function FileScreen() {
             icon="chat"
             label={t('storage.message')}
             onPress={() => go.leaveFile(place)}
+          />
+        )}
+        {canWrite && (
+          <IconButton
+            icon="forward"
+            label={t('message.forward')}
+            disabled={!file}
+            onPress={() =>
+              file &&
+              go.forward({
+                kind: 'file',
+                id: file.id,
+                conversationId: place?.conversationId ?? conversationId,
+              })
+            }
           />
         )}
         <IconButton
@@ -181,6 +199,7 @@ export function FileScreen() {
           </View>
         )}
       </View>
+      <ModalToaster />
     </View>
   )
 }

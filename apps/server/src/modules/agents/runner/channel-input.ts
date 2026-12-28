@@ -8,14 +8,22 @@ const MAX_QUOTE = 4_000
 type MessageRow = typeof messages.$inferSelect
 
 /** Chữ của tin giao việc, kèm tin mà người nhắn đang trích dẫn. */
-export async function withQuote(db: Db, { text, replyToId }: MessageRow): Promise<string> {
+export async function withQuote(
+  db: Db,
+  { text, replyToId, forwardedFrom }: MessageRow,
+): Promise<string> {
+  if (forwardedFrom) return `[Forwarded message, written by ${forwardedFrom.name}]\n${text}`
   if (!replyToId) return text
   const [quoted] = await db
-    .select({ name: messages.senderName, text: messages.text })
+    .select({
+      name: messages.senderName,
+      text: messages.text,
+      forwardedFrom: messages.forwardedFrom,
+    })
     .from(messages)
     .where(eq(messages.id, replyToId))
   if (!quoted?.text) return text
-  return `[Replying to this message from ${quoted.name}:\n${quoted.text.slice(0, MAX_QUOTE)}]\n\n${text}`
+  return `[Replying to this message from ${quoted.forwardedFrom?.name ?? quoted.name}:\n${quoted.text.slice(0, MAX_QUOTE)}]\n\n${text}`
 }
 
 /** Chỉ các tin cùng luồng trả lời, cùng topic, hoặc cùng luồng chính với tin này. */

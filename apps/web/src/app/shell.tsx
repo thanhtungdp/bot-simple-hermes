@@ -2,6 +2,7 @@ import type { MessageKey } from '@simple/i18n'
 import { cx, Icon, type IconName } from '@simple/ui-web'
 import { NavLink, Outlet, useMatch } from 'react-router'
 import { CallPanel } from '../features/call/call-panel'
+import { ForwardHost } from '../features/forward/forward-host'
 import { usePushBridge } from '../features/notifications/use-push-bridge'
 import { useColumns } from '../lib/use-media'
 import { useChat } from './chat-provider'
@@ -80,6 +81,7 @@ export function Shell() {
     <div className="flex h-full flex-col">
       <PreviewBar />
       <CallPanel />
+      <ForwardHost />
       <div className="min-h-0 flex-1">{columns > 1 ? <WideShell /> : <PhoneShell />}</div>
     </div>
   )

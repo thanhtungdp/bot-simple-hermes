@@ -21,7 +21,7 @@ import { Txt } from './text'
 export type HoldAction = Omit<Action, 'danger'>
 
 /** Số ô ở hàng chính, kể cả ô "Khác". */
-const COLUMNS = 4
+const COLUMNS = 5
 const OPEN = { duration: 230, easing: Easing.out(Easing.cubic) }
 const SHUT = { duration: 170, easing: Easing.in(Easing.quad) }
 const SPRING = { damping: 30, stiffness: 320, mass: 0.8, overshootClamping: true }
@@ -55,7 +55,7 @@ const useStyles = makeStyles((look) => ({
     flex: 1,
     minHeight: 78,
     borderRadius: 16,
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
     paddingVertical: 10,
     alignItems: 'center',
     gap: 8,

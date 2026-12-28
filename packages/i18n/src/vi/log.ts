@@ -41,6 +41,7 @@ export const log = {
   'log.chat.createConversation': 'Tạo nhóm chat',
   'log.chat.createTopic': 'Tạo topic',
   'log.chat.deleteTopic': 'Xóa topic',
+  'log.chat.forward': 'Chuyển tiếp tin nhắn hoặc file',
   'log.chat.markRead': 'Đọc tin',
   'log.chat.muteTopic': 'Tắt bật thông báo topic',
   'log.chat.openPerson': 'Mở cuộc nhắn riêng',

@@ -6,15 +6,40 @@ import { eq, inArray } from 'drizzle-orm'
 import sharp from 'sharp'
 import type { Logger } from '../../platform/logger'
 import type { Services } from '../../platform/services'
-import { findUnsentFiles, toFileInfo } from './files.repo'
+import { contentOf, findUnsentFiles, lockSharing, toFileInfo } from './files.repo'
 
 const PREVIEW_PX = 960
 const MAX_IMAGE_BYTES = 40 * 1024 * 1024
 const RASTER = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'])
 const UNSENT_MS = 86_400_000
 
-export const fileKey = (id: string) => `files/${id}`
-export const previewKey = (id: string) => `previews/${id}`
+const fileKey = (id: string) => `files/${id}`
+const previewKey = (id: string) => `previews/${id}`
+
+/** Đọc nội dung hoặc ảnh thu nhỏ của một file. File chuyển tiếp thì nằm dưới mã của file gốc. */
+export async function readFile(
+  { db, storage }: Pick<Services, 'db' | 'storage'>,
+  id: string,
+  { preview = false, range }: { preview?: boolean; range?: string | undefined } = {},
+) {
+  const content = await contentOf(db, id)
+  return storage.get(preview ? previewKey(content) : fileKey(content), range)
+}
+
+/**
+ * Xóa một file. Nội dung chỉ mất khi không còn bản chuyển tiếp nào dùng chung. Mọi dòng dùng chung
+ * được khóa trước, nên hai lần xóa hay một lần chuyển tiếp cùng lúc không làm sót hoặc mất nội dung.
+ */
+const removeFile = ({ db, storage }: Services, id: string) =>
+  db.transaction(async (tx) => {
+    const content = await contentOf(tx, id)
+    const sharing = await lockSharing(tx, content)
+    if (sharing.every((other) => other === id)) {
+      await storage.delete(fileKey(content))
+      await storage.delete(previewKey(content))
+    }
+    await tx.delete(files).where(eq(files.id, id))
+  })
 
 async function makePreview({ storage }: Services, id: string) {
   const original = await storage.get(fileKey(id))
@@ -52,25 +77,18 @@ export async function storeFile(
   return toFileInfo(row)
 }
 
-export async function removeUnsentFiles({ db, storage }: Services) {
-  for (const id of await findUnsentFiles(db, new Date(Date.now() - UNSENT_MS))) {
-    await storage.delete(fileKey(id))
-    await storage.delete(previewKey(id))
-    await db.delete(files).where(eq(files.id, id))
-  }
+export async function removeUnsentFiles(services: Services) {
+  const before = new Date(Date.now() - UNSENT_MS)
+  for (const id of await findUnsentFiles(services.db, before)) await removeFile(services, id)
 }
 
 /** Xóa hẳn file của những tin đã hết hạn. */
-export async function removeFilesOf({ db, storage }: Services, messageIds: string[]) {
-  const rows = await db
+export async function removeFilesOf(services: Services, messageIds: string[]) {
+  const rows = await services.db
     .select({ id: files.id })
     .from(files)
     .where(inArray(files.messageId, messageIds))
-  for (const { id } of rows) {
-    await storage.delete(fileKey(id))
-    await storage.delete(previewKey(id))
-    await db.delete(files).where(eq(files.id, id))
-  }
+  for (const { id } of rows) await removeFile(services, id)
 }
 
 export interface IncomingFile {

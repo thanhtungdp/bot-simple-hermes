@@ -24,6 +24,7 @@ const message = (seq: number, reactions: Reaction[] = []): Message => ({
   clientId: null,
   runId: null,
   spoken: false,
+  forwardedFrom: null,
   review: null,
   expiresAt: null,
   erased: false,

@@ -177,3 +177,13 @@ không bắt được lỗi này.
 - Lỗi lúc vẽ không đi qua `ErrorUtils`: iPhone đóng hẳn app, Android còn màn hình trắng. Muốn đọc được lỗi thì tạm
   xuất `ErrorBoundary` ở `app/_layout.tsx`.
 - Kéo ngang trên bản đồ và Gantt là dời khung nhìn, nên ở đó chỉ vuốt từ mép mới quay lại.
+
+## Chuyển tiếp (0.51)
+
+- Chữ của tin gốc không gọi lại ai được @, vì người đó không ở nơi mới. Lời nhắn kèm theo là một tin riêng trích dẫn tin
+  vừa chuyển, và chính nó giao việc cho bot, nên bot chỉ làm một lượt.
+- File được chuyển dùng chung nội dung với file gốc (`files.content_id`). Đọc hay xóa nội dung file thì đi qua
+  `readFile` và `removeFile`, đừng tự ghép tên trong kho.
+- Chữ của bot nằm trong bong bóng của mình cần nền riêng: màu của bảng, link và đoạn mã được chọn cho nền sáng.
+- iPhone vẽ trang `fullScreenModal` trên cả lời báo ngắn, nên trang đó phải tự đặt `ModalToaster`. Trang mở tiếp từ đó
+  cũng phải là `fullScreenModal`, nếu không nó thành tấm thẻ bị hở phía trên.

@@ -26,13 +26,22 @@ const toMessage = (
   seq: row.seq,
   sender: { kind: row.senderKind, id: row.senderId, name: row.senderName },
   ...(isErased(row)
-    ? { text: '', files: [], mentions: [], reactions: [], replyTo: null, erased: true }
+    ? {
+        text: '',
+        files: [],
+        mentions: [],
+        reactions: [],
+        replyTo: null,
+        forwardedFrom: null,
+        erased: true,
+      }
     : {
         text: row.text,
         files,
         mentions: row.mentions,
         reactions,
         replyTo: quote ?? null,
+        forwardedFrom: row.forwardedFrom,
         erased: false,
       }),
   threadId: row.threadId,
@@ -77,6 +86,7 @@ export interface NewMessage {
   clientId?: string
   runId?: string
   spoken?: boolean
+  forwardedFrom?: Message['forwardedFrom']
   fileIds?: string[]
   /** File phải có người duyệt. */
   needsReview?: boolean
@@ -126,6 +136,7 @@ export async function appendMessage(
       clientId: input.clientId,
       runId: input.runId,
       spoken: input.spoken,
+      forwardedFrom: input.forwardedFrom,
       reviewStatus: input.needsReview ? 'waiting' : null,
       expiresAt: expiryOf(orphaned ? 0 : conversation.ttlHours),
     })

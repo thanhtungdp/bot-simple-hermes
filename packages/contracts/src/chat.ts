@@ -38,6 +38,10 @@ export const Quote = z.object({
 })
 export type Quote = z.infer<typeof Quote>
 
+/** Người hoặc bot đã viết ra một tin. */
+export const Sender = z.object({ kind: SenderKind, id: Id.nullable(), name: z.string() })
+export type Sender = z.infer<typeof Sender>
+
 export const Message = z.object({
   id: Id,
   conversationId: Id,
@@ -55,6 +59,9 @@ export const Message = z.object({
   clientId: z.string().nullable(),
   runId: Id.nullable(),
   spoken: z.boolean().default(false).describe('Nói trong cuộc gọi thoại với bot.'),
+  forwardedFrom: Sender.nullable()
+    .default(null)
+    .describe('Người viết ra tin gốc, khi tin này được chuyển tiếp từ nơi khác.'),
   review: FileReview.nullable().default(null),
   createdAt: Timestamp,
   expiresAt: Timestamp.nullable().default(null).describe('Tin tự xóa sau giờ này.'),
