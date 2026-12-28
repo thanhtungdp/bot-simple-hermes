@@ -272,6 +272,15 @@ curl 'https://chat.example.com/bot<TOKEN>/sendMessage' \
 
 You need a Linux server with Docker, at least 2 GB of memory, and a domain that points to it.
 
+**Quick install, with ready-made Docker images.** Your server downloads Simple instead of building it. Works on Intel, AMD and ARM.
+
+```sh
+git clone https://github.com/thanhtungdp/bot-simple-hermes.git /opt/simple
+sudo /opt/simple/install.sh --domain chat.example.com --prebuilt
+```
+
+**Or build it yourself.** The same command without `--prebuilt` builds Simple from source on your server, which takes a few minutes. Choose this if you change the code.
+
 ```sh
 git clone https://github.com/thanhtungdp/bot-simple-hermes.git /opt/simple
 sudo /opt/simple/install.sh --domain chat.example.com
@@ -280,6 +289,7 @@ sudo /opt/simple/install.sh --domain chat.example.com
 The installer creates the keys, sets up HTTPS, starts everything, and prints a one-time link for the owner account. Then open **Settings**, connect Hermes, and create your first bot.
 
 - **Updating:** press **Update** in Settings, System, or run the same command again. Coming from 0.3 or earlier, run the command once more after it finishes to get the button.
+- **Switching between the two:** update once first, then run `sudo /opt/simple/install.sh --prebuilt`, or `--build` to go back to building. Your data and settings stay, and later updates keep your choice.
 - **Backups:** made every night in `/opt/simple/data/backups`. Copy that folder and `/opt/simple/.env` to another machine, because the keys in `.env` are needed to restore. You can restore from Settings, System.
 - **Moving to another machine, or recovering a dead one:** install Simple on the new machine, then run `sudo /opt/simple/docker/restore.sh <copied backups folder> <old .env file>`.
 - **Email:** optional. Enter your SMTP server in Settings to send invites, sign-in codes and password resets.
@@ -340,6 +350,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 
 - [x] One-to-one chat with bots, approvals, files, offline
 - [x] One-command installer
+- [x] Ready-made Docker images for Intel, AMD and ARM servers
 - [x] Five minimal themes and a theme picker
 - [x] Four Liquid themes
 - [x] Reactions, search across all messages, text size and font choices
@@ -442,6 +453,8 @@ docker compose exec api node dist/cli.js setup-link
 ```
 
 The app is at http://localhost:8080, API docs at `/docs`, the OpenAPI file at `/openapi.json`, and the MCP server at `/mcp`.
+
+Ready-made images are built after every change to `main` that passes the tests: [`ghcr.io/thanhtungdp/simple-server`](https://github.com/thanhtungdp/bot-simple-hermes/pkgs/container/simple-server) and [`simple-web`](https://github.com/thanhtungdp/bot-simple-hermes/pkgs/container/simple-web), tagged with `latest`, the version and the commit.
 
 To work on the code you need Node 22.12 or later, pnpm 10 and a PostgreSQL server:
 

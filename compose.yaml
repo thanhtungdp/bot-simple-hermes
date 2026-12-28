@@ -1,7 +1,7 @@
 name: simple
 
 x-server: &server
-  image: simple-server:${SIMPLE_VERSION:-dev}
+  image: ${SIMPLE_IMAGE:-simple}-server:${SIMPLE_VERSION:-dev}
   restart: unless-stopped
   environment: &env
     DATABASE_URL: postgresql://simple:${POSTGRES_PASSWORD:?Cần POSTGRES_PASSWORD trong .env}@postgres:5432/simple
@@ -118,7 +118,7 @@ services:
       garage: { condition: service_healthy }
 
   web:
-    image: simple-web:${SIMPLE_VERSION:-dev}
+    image: ${SIMPLE_IMAGE:-simple}-web:${SIMPLE_VERSION:-dev}
     build: { context: ., dockerfile: docker/web.Dockerfile }
     restart: unless-stopped
     environment:
