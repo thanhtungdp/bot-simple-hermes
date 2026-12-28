@@ -1,12 +1,13 @@
 import {
   type BotThread,
+  flipBot,
   groupByState,
   setWorkMode,
   type WorkBot,
   workMode,
 } from '@simple/chat-core'
 import { searchKey } from '@simple/i18n'
-import { BotFace, Icon, IconButton } from '@simple/ui-web'
+import { BotFace, cx, Icon, IconButton } from '@simple/ui-web'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useStore } from 'zustand'
@@ -15,7 +16,7 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { spotPath } from './panes'
 import { Segments } from './segments'
-import { INDENT, ThreadRow } from './thread-row'
+import { INDENT, StateMark, ThreadRow } from './thread-row'
 import { useBots } from './use-bots'
 import { useNewThread } from './use-new-thread'
 
@@ -49,16 +50,33 @@ function Threads({ threads, showBot }: { threads: BotThread[]; showBot: boolean 
   )
 }
 
-function BotSection({ bot }: { bot: WorkBot }) {
+/** `open` là đang tìm: luôn mở ra để thấy kết quả. */
+function BotSection({ bot, open }: { bot: WorkBot; open: boolean }) {
   const { t } = useLocale()
   const canWrite = useMe().permissions.includes('chat.write')
   const start = useNewThread()
   const { agent, conversation, threads } = bot
+  const folded = useStore(workMode, (mode) => mode.folded.includes(agent.id)) && !open
   return (
     <section aria-label={agent.name} className="pt-2">
-      <div className="flex items-center gap-2 pr-1 pl-3">
-        <BotFace color={agent.color} shape={agent.shape} avatar={agent.avatar} size={28} />
-        <h2 className="min-w-0 flex-1 truncate font-semibold">{agent.name}</h2>
+      <div className="flex items-center gap-1 pr-1 pl-1">
+        <h2 className="min-w-0 flex-1">
+          <button
+            type="button"
+            aria-expanded={!folded}
+            aria-label={t(folded ? 'work.unfold' : 'work.fold', { name: agent.name })}
+            onClick={() => flipBot(agent.id)}
+            className="flex min-h-10 w-full items-center gap-1.5 rounded-xl pr-2 text-left hover:bg-hover max-[599px]:min-h-11"
+          >
+            <span className={cx('text-muted transition-transform', folded && '-rotate-90')}>
+              <Icon name="chevronDown" size={14} />
+            </span>
+            <BotFace color={agent.color} shape={agent.shape} avatar={agent.avatar} size={26} />
+            <span className="min-w-0 flex-1 truncate font-semibold">{agent.name}</span>
+            {/* Thu gọn rồi vẫn phải thấy bot nào đang chờ mình. */}
+            {folded && threads[0] && <StateMark state={threads[0].state} />}
+          </button>
+        </h2>
         {canWrite && (
           <IconButton
             icon="plus"
@@ -68,7 +86,7 @@ function BotSection({ bot }: { bot: WorkBot }) {
           />
         )}
       </div>
-      <Threads threads={threads} showBot={false} />
+      {!folded && <Threads threads={threads} showBot={false} />}
     </section>
   )
 }
@@ -99,9 +117,7 @@ export function WorkList() {
   const bots = useBots()
   const found = bots.flatMap((bot) => {
     if (searchKey(bot.agent.name).includes(search)) return [bot]
-    const threads = bot.threads.filter(({ title }) =>
-      searchKey(title ?? t('topic.general')).includes(search),
-    )
+    const threads = bot.threads.filter(({ title }) => searchKey(title).includes(search))
     return threads.length > 0 ? [{ ...bot, threads }] : []
   })
   const all = found.flatMap(({ threads }) => threads)
@@ -139,7 +155,7 @@ export function WorkList() {
         ? (['wait', 'run', 'done', 'old'] as const).map((state) => (
             <StateSection key={state} state={state} threads={groups[state]} />
           ))
-        : found.map((bot) => <BotSection key={bot.agent.id} bot={bot} />)}
+        : found.map((bot) => <BotSection key={bot.agent.id} bot={bot} open={search !== ''} />)}
       {ready && !search && all.length === 0 && bots.length > 0 && (
         <p className="px-4 py-6 text-center text-sm text-muted">{t('work.none')}</p>
       )}

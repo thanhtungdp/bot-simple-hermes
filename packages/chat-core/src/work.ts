@@ -2,24 +2,23 @@ import type { Agent, Conversation, Run, Topic } from '@simple/contracts'
 import type { Api } from './api'
 import { type LocalFile, placeKey } from './chat-store'
 import type { ChatEngine } from './engine'
+import { inWork } from './split'
 import { isAsking } from './timeline'
-import { topicKey, unreadOf } from './topics'
+import { topicKey } from './topics'
 
 /** Xếp theo việc cần người dùng để mắt tới trước. */
 export const THREAD_STATES = ['wait', 'run', 'queue', 'failed', 'done', 'old'] as const
 /** `done` là có kết quả mà chưa xem, `old` là đã xem. */
 export type ThreadState = (typeof THREAD_STATES)[number]
 
-/** Một việc giao cho bot: một topic trong cuộc nhắn riêng, hoặc cả cuộc nếu chưa chia topic. */
+/** Một việc giao cho bot, lưu thành một topic trong cuộc nhắn riêng. */
 export interface BotThread {
   key: string
   conversation: Conversation
-  /** Trống khi cuộc trò chuyện chưa chia topic. */
-  topic: Topic | undefined
+  topic: Topic
   /** Mã mà tin trong thread này mang theo, rỗng là topic chung. */
   topicId: string | null
-  /** Rỗng thì hiện chữ "Chung". */
-  title: string | null
+  title: string
   state: ThreadState
   lastSeq: number
 }
@@ -43,14 +42,10 @@ const inOrder = (a: BotThread, b: BotThread) =>
 
 /** Các thread của một bot, việc đang chờ người dùng đứng đầu. Chưa nhắn gì thì không có thread nào. */
 export function botThreads(conversation: Conversation, runs: Run[] = []): BotThread[] {
-  const { id, topicsEnabled, topics, lastSeq } = conversation
-  if (!topicsEnabled) {
-    if (lastSeq === 0) return []
-    const state = stateOf(runs, unreadOf(conversation))
-    const whole = { conversation, topic: undefined, topicId: null, title: null }
-    return [{ ...whole, key: id, state, lastSeq }]
-  }
+  const { id, topicsEnabled, topics } = conversation
+  if (!topicsEnabled) return []
   return topics
+    .filter(inWork)
     .filter((topic) => !topic.general || topic.lastSeq > 0)
     .map((topic) => {
       const topicId = topicKey(topic)
@@ -68,6 +63,10 @@ export function botThreads(conversation: Conversation, runs: Run[] = []): BotThr
     .sort(inOrder)
 }
 
+/** Thread mở gần nhất. Mã topic xếp được theo thời gian. */
+const newest = (threads: BotThread[]) =>
+  threads.reduce((last, { topicId }) => (topicId && topicId > last ? topicId : last), '')
+
 export interface WorkBot {
   agent: Pick<Agent, 'id' | 'name' | 'color' | 'shape' | 'avatar'>
   /** Trống khi chưa từng nhắn cho bot này. */
@@ -75,7 +74,7 @@ export interface WorkBot {
   threads: BotThread[]
 }
 
-/** Mọi bot người này dùng được cùng các thread của mình với nó. Bot đã ghim đứng trước. */
+/** Mọi bot người này dùng được cùng các thread của mình với nó. Bot đã ghim đứng trước, rồi tới bot vừa được giao việc. */
 export function workBots(
   conversations: Conversation[],
   agents: Agent[],
@@ -88,7 +87,10 @@ export function workBots(
         ? [{ agent, pinned, conversation, threads: botThreads(conversation, runs[id]) }]
         : []
     })
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned))
+    .sort(
+      (a, b) =>
+        Number(b.pinned) - Number(a.pinned) || newest(b.threads).localeCompare(newest(a.threads)),
+    )
   const known = new Set(opened.map(({ agent }) => agent.id))
   const others = agents.filter(({ id, enabled }) => enabled && !known.has(id))
   return [...opened, ...others.map((agent) => ({ agent, conversation: undefined, threads: [] }))]
@@ -172,7 +174,7 @@ export async function startThread(
   // Tin thoại nào cũng tên "voice.m4a", lấy làm tên thread thì không phân biệt được.
   const file = first.files.find(({ duration }) => duration === undefined)
   const title = threadName(first.text) || file?.name.slice(0, MAX_NAME) || first.untitled
-  const topic = await api.createTopic(conversationId, { title, icon: '💬' })
+  const topic = await api.createTopic(conversationId, { title, icon: '💬', task: true })
   // Máy chủ cũng báo có topic mới, nhưng chờ báo thì tin đầu sẽ hiện nhầm ở topic chung.
   store.setState(({ conversations }) => ({
     conversations: conversations.map((item) =>

@@ -1,4 +1,4 @@
-import { findRoom, isWorking } from '@simple/chat-core'
+import { chatRuns, findRoom, isWorking } from '@simple/chat-core'
 import type { Run } from '@simple/contracts'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
@@ -9,7 +9,7 @@ interface Scope {
   conversationId: string
   /** Chỉ một luồng trả lời. */
   threadId?: string
-  /** Chỉ một topic, kể cả các luồng trong đó. `null` là topic chung, bỏ trống là mọi topic. */
+  /** Chỉ một topic, kể cả các luồng trong đó. `null` là topic chung, bỏ trống là cả phần Nhắn tin. */
   topicId?: string | null | undefined
 }
 
@@ -27,8 +27,9 @@ export function useActivity({ conversationId, threadId, topicId }: Scope): strin
   const people = typing
     .filter((item) => item.conversationId === conversationId && here(item))
     .map(({ user }) => user.name)
+  const scoped = threadId || topicId !== undefined ? runs : chatRuns(room, runs)
   const working = new Set(
-    runs.filter((run) => isWorking(run) && here(run)).map(({ agentId }) => agentId),
+    scoped.filter((run) => isWorking(run) && here(run)).map(({ agentId }) => agentId),
   )
   const bots = (room?.agents ?? []).flatMap(({ id, name }) => (working.has(id) ? name : []))
   if (bots.length > 0) return t('activity.replying', { names: [...people, ...bots].join(', ') })

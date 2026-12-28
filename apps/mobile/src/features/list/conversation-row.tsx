@@ -1,4 +1,4 @@
-import { activeRun, runLabel, unreadOf } from '@simple/chat-core'
+import { activeRun, chatPlace, chatRuns, chatUnread, runLabel } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { previewOf, shortTime } from '@simple/i18n'
 import * as Haptics from 'expo-haptics'
@@ -60,7 +60,7 @@ export const ConversationRow = memo(function ConversationRow({
   return (
     <Press
       // Chạm ngón tay xuống là đọc sẵn tin từ máy, nhấc lên thì khung chat đã có dữ liệu.
-      onPressIn={() => void engine.open(id)}
+      onPressIn={() => void engine.openPlace(chatPlace(item, engine.trail.placeOf(id)))}
       onPress={() => go.room(id)}
       onLongPress={() => {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -81,7 +81,7 @@ function Inside({ item }: { item: Conversation }) {
   const look = useLook()
   const styles = useStyles()
   const { id } = item
-  const run = useChat((state) => activeRun(state.runs[id]))
+  const run = useChat((state) => activeRun(chatRuns(item, state.runs[id])))
   const draft = useChat((state) => state.drafts[id])
   const activity = useActivity({ conversationId: id })
   const { lastMessage: last, muted, pinned, title } = item
@@ -92,7 +92,7 @@ function Inside({ item }: { item: Conversation }) {
     ? t('channel.size', { people: item.memberCount, bots: item.agents.length })
     : (item.agent?.role ?? t('person.direct'))
   const said = last && (last.erased ? t('message.erased') : sender + previewOf(last, t))
-  const unread = unreadOf(item)
+  const unread = chatUnread(item)
   const bold = unread > 0 && !muted
   return (
     <>

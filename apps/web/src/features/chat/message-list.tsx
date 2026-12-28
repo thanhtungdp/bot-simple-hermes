@@ -20,7 +20,8 @@ import { useJump } from './use-jump'
 import { useResume } from './use-resume'
 
 const NEAR_BOTTOM = 80
-const LOAD_MORE_AT = 600
+/** Tải trước khoảng ba màn hình, để cuộn nhanh trong thread dài không chạm đáy phần đã có. */
+const LOAD_MORE_AT = 2500
 /** Ít hơn mức này thì màn hình chưa đầy, không cuộn được để tải thêm. */
 const MIN_ROWS = 25
 const NO_MESSAGES: never[] = []

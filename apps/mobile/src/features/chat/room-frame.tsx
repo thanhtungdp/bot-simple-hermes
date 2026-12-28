@@ -46,7 +46,8 @@ export function RoomFrame(props: {
   placeholder?: string
 }) {
   // Luồng trả lời vẫn là bong bóng, vì ở đó người và bot xen kẽ từng câu ngắn.
-  const work = useWorkRoom(props.conversation) && !props.place.threadId
+  const { topicId, threadId } = props.place
+  const work = useWorkRoom(props.conversation, topicId) && !threadId
   return (
     <ThemeProvider wallpaper={props.conversation.wallpaper}>
       <Paper when={work}>

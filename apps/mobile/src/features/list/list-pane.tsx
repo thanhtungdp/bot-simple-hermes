@@ -1,4 +1,3 @@
-import { setWorkMode } from '@simple/chat-core'
 import { useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useChat, useEngine } from '../../state/chat'
@@ -9,24 +8,24 @@ import { makeStyles } from '../../state/theme'
 import { PersonFace } from '../../ui/faces'
 import { Press } from '../../ui/press'
 import { SearchBox } from '../../ui/search-box'
-import { Segments } from '../../ui/segments'
 import { Txt } from '../../ui/text'
 import { UpdateBar } from '../../ui/update-bar'
 import { showTab } from '../home/use-tab'
+import { ModeSwitch } from '../work/mode-switch'
 import { NewThreadAny } from '../work/new-thread-button'
 import { useWorking } from '../work/use-work'
 import { WorkList } from '../work/work-list'
 import { NewButton } from './new-menu'
 import { RoomList } from './room-list'
 
-/** Cột hẹp thì bỏ bớt ở đầu trang: ảnh của mình trước (đã có mục Cài đặt), rồi tới chữ Chat. */
+/** Cột hẹp thì bỏ bớt ở đầu trang: ảnh của mình trước (đã có mục Cài đặt), rồi tới hình ở nút đổi chế độ. */
 const FACE_FROM = 350
-const TITLE_FROM = 300
+const ICONS_FROM = 290
 
 const useStyles = makeStyles((look) => ({
   pane: { flex: 1, backgroundColor: look.pane },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 6 },
-  title: { flex: 1, minWidth: 0 },
+  gap: { flex: 1 },
   link: { backgroundColor: look.secondary, paddingVertical: 6, alignItems: 'center' },
 }))
 
@@ -50,23 +49,8 @@ export function ListPane() {
             <PersonFace id={me.id} name={me.name} size={36} />
           </Press>
         )}
-        <View style={styles.title}>
-          {room >= TITLE_FROM && (
-            <Txt size={26} weight={700} numberOfLines={1} accessibilityRole="header">
-              {t('nav.chat')}
-            </Txt>
-          )}
-        </View>
-        <Segments
-          small
-          label={t('work.mode')}
-          items={[
-            { value: 'chat', label: t('work.chat') },
-            { value: 'work', label: t('work.work') },
-          ]}
-          value={working ? 'work' : 'chat'}
-          onChange={(value) => setWorkMode({ on: value === 'work' })}
-        />
+        <ModeSwitch icons={room >= ICONS_FROM} />
+        <View style={styles.gap} />
         {working ? <NewThreadAny /> : <NewButton />}
       </View>
       <SearchBox

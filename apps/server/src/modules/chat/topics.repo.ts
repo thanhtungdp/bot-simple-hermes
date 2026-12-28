@@ -58,6 +58,7 @@ const toTopic = (row: TopicRow, mine: Pick<Topic, 'unread' | 'muted'>): Topic =>
   title: row.title,
   icon: row.icon,
   general: row.general,
+  task: row.task,
   pinned: row.pinned,
   closed: row.closed,
   createdBy: row.createdBy,
@@ -126,6 +127,16 @@ export async function touchTopic(
     )
     .returning({ deletedAt: topics.deletedAt })
   return !touched?.deletedAt
+}
+
+/** Cuộc trò chuyện còn việc đang mở ở chế độ Làm việc. */
+export async function hasTasks(tx: Tx, conversationId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: topics.id })
+    .from(topics)
+    .where(and(eq(topics.conversationId, conversationId), topics.task, isNull(topics.deletedAt)))
+    .limit(1)
+  return row !== undefined
 }
 
 export async function insertTopic(tx: Tx, values: typeof topics.$inferInsert) {

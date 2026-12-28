@@ -1,21 +1,30 @@
 import { LegendList } from '@legendapp/list/react-native'
-import { type BotThread, type WorkBot, type WorkRow, workRows } from '@simple/chat-core'
+import {
+  type BotThread,
+  flipBot,
+  type WorkBot,
+  type WorkRow,
+  workMode,
+  workRows,
+} from '@simple/chat-core'
 import { searchKey } from '@simple/i18n'
 import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useStore } from 'zustand'
 import { useGo, useOpenThread } from '../../lib/go'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
-import { makeStyles } from '../../state/theme'
+import { makeStyles, useLook } from '../../state/theme'
 import { BotFace } from '../../ui/faces'
+import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
 import { Found, type FoundRow } from '../list/found-row'
 import { useMessageSearch } from '../list/use-search'
 import { TopicMenu } from '../topics/topic-menu'
 import { NewThreadButton } from './new-thread-button'
-import { THREAD_HEIGHT, ThreadRow } from './thread-row'
+import { Mark, THREAD_HEIGHT, ThreadRow } from './thread-row'
 import { useBots } from './use-work'
 
 const useStyles = makeStyles(() => ({
@@ -24,26 +33,50 @@ const useStyles = makeStyles(() => ({
     minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingLeft: 14,
     paddingRight: 6,
     paddingTop: 6,
   },
+  fold: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingLeft: 9,
+    paddingRight: 8,
+  },
+  turned: { transform: [{ rotate: '-90deg' }] },
   name: { flex: 1, minWidth: 0 },
-  more: { minHeight: 44, justifyContent: 'center', paddingLeft: 56, paddingRight: 14 },
+  more: { minHeight: 44, justifyContent: 'center', paddingLeft: 68, paddingRight: 14 },
   empty: { textAlign: 'center', padding: 32 },
 }))
 
-function BotRow({ bot }: { bot: WorkBot }) {
+function BotRow({ bot, folded }: { bot: WorkBot; folded: boolean }) {
   const { t } = useLocale()
   const styles = useStyles()
+  const { muted } = useLook()
   const { agent } = bot
+  // Việc chờ mình đã có nhóm riêng ở trên cùng.
+  const urgent = bot.threads.find(({ state }) => state !== 'wait')?.state
   return (
     <View style={styles.bot}>
-      <BotFace color={agent.color} shape={agent.shape} avatar={agent.avatar} size={32} />
-      <Txt weight={700} numberOfLines={1} accessibilityRole="header" style={styles.name}>
-        {agent.name}
-      </Txt>
+      <Press
+        accessibilityLabel={t(folded ? 'work.unfold' : 'work.fold', { name: agent.name })}
+        accessibilityState={{ expanded: !folded }}
+        onPress={() => flipBot(agent.id)}
+        style={styles.fold}
+      >
+        <View style={folded && styles.turned}>
+          <Icon name="chevronDown" size={15} color={muted} />
+        </View>
+        <BotFace color={agent.color} shape={agent.shape} avatar={agent.avatar} size={30} />
+        <Txt weight={700} numberOfLines={1} style={styles.name}>
+          {agent.name}
+        </Txt>
+        {/* Thu gọn rồi vẫn phải thấy bot nào đang có việc cần để mắt. */}
+        {folded && urgent && <Mark state={urgent} />}
+      </Press>
       <NewThreadButton bot={bot} label={t('work.newThreadWith', { name: agent.name })} />
     </View>
   )
@@ -71,11 +104,11 @@ function Item(props: {
       showBot={showBot}
       under={!showBot}
       open={open}
-      onPressIn={() => void engine.open(id)}
+      onPressIn={() => void engine.openPlace({ conversationId: id, topicId, threadId: null })}
       onPress={() => {
         if (!open) go.chat({ conversationId: id, topicId })
       }}
-      {...(topic && { onHold: () => props.onHold({ room: id, topic: topic.id }) })}
+      onMore={() => props.onHold({ room: id, topic: topic.id })}
     />
   )
 }
@@ -86,7 +119,6 @@ const flip = (id: string) => (now: string[]) =>
 
 /** Tìm theo tên bot hoặc tên thread. Trúng tên bot thì giữ cả các thread của nó. */
 function useFound(search: string) {
-  const { t } = useLocale()
   const bots = useBots()
   return useMemo(() => {
     const key = searchKey(search.trim())
@@ -94,10 +126,10 @@ function useFound(search: string) {
     const has = (name: string) => searchKey(name).includes(key)
     return bots.flatMap((bot) => {
       if (has(bot.agent.name)) return [bot]
-      const threads = bot.threads.filter(({ title }) => has(title ?? t('topic.general')))
+      const threads = bot.threads.filter(({ title }) => has(title))
       return threads.length > 0 ? [{ ...bot, threads }] : []
     })
-  }, [bots, search, t])
+  }, [bots, search])
 }
 
 /** Danh sách của chế độ làm việc: việc chờ mình ở trên cùng, rồi thread nằm dưới từng bot. */
@@ -109,15 +141,17 @@ export function WorkList({ search }: { search: string }) {
   const ready = useChat((state) => state.ready)
   const open = useOpenThread()
   const [opened, setOpened] = useState<string[]>([])
+  const folded = useStore(workMode, (mode) => mode.folded)
   const [held, setHeld] = useState<Held>()
   const bots = useFound(search)
   const messages = useMessageSearch(search.trim())
   const rows = useMemo(
     () => [
-      ...workRows(bots, opened),
+      // Đang tìm thì mở hết ra để thấy kết quả.
+      ...workRows(bots, opened, search.trim() ? [] : folded),
       ...messages.map((message): FoundRow => ({ type: 'message', key: message.id, message })),
     ],
-    [bots, opened, messages],
+    [bots, opened, folded, search, messages],
   )
   const room = useChat((state) => state.conversations.find(({ id }) => id === held?.room))
   const topic = room?.topics.find(({ id }) => id === held?.topic)
@@ -136,7 +170,7 @@ export function WorkList({ search }: { search: string }) {
           </Txt>
         )
       }
-      if (item.type === 'bot') return <BotRow bot={item.bot} />
+      if (item.type === 'bot') return <BotRow bot={item.bot} folded={item.folded} />
       if (item.type === 'more') {
         return (
           <Press onPress={() => setOpened(flip(item.agentId))} style={styles.more}>

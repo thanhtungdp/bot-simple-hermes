@@ -11,6 +11,7 @@ const topic = (id: string, change: Partial<Topic> = {}): Topic => ({
   title: id,
   icon: '💬',
   general: id === 'chung',
+  task: id !== 'chung',
   pinned: false,
   closed: false,
   createdBy: null,
@@ -45,10 +46,9 @@ describe('thread của bot', () => {
       ['doi', 'queue'],
       ['xong', 'done'],
       ['cu', 'old'],
-      ['room', 'old'],
     ])
     const groups = groupByState(botThreads(room(topics), runs))
-    expect(Object.values(groups).map(({ length }) => length)).toEqual([1, 2, 1, 2])
+    expect(Object.values(groups).map(({ length }) => length)).toEqual([1, 2, 1, 1])
   })
 
   it('bot đã trả lời mà còn xin đọc thêm dữ liệu vẫn là chờ người dùng', () => {
@@ -63,11 +63,11 @@ describe('thread của bot', () => {
     expect(states(room([topic('a')]), [failed, retried])).toEqual([['a', 'old']])
   })
 
-  it('bot chưa chia topic là một thread, chưa nhắn gì thì không có thread nào', () => {
-    expect(states(room([], { lastReadSeq: 5 }), [])).toEqual([['room', 'done']])
-    expect(states(room([], { lastSeq: 0, lastReadSeq: 0 }), [])).toEqual([])
-    // Topic chung chưa có tin thì khỏi hiện, topic đã tắt báo thì không tính là mới.
-    const topics = [topic('chung', { lastSeq: 0 }), topic('a', { unread: 3, muted: true })]
+  it('chỉ thread mới hiện, topic và phần chung thuộc về Nhắn tin', () => {
+    expect(states(room([], { lastReadSeq: 5 }), [])).toEqual([])
+    // Đã tắt báo thì không tính là mới.
+    const quiet = topic('a', { unread: 3, muted: true })
+    const topics = [topic('chung'), quiet, topic('b', { task: false })]
     expect(states(room(topics), [])).toEqual([['a', 'old']])
   })
 })

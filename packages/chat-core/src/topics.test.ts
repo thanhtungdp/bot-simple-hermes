@@ -9,6 +9,7 @@ const topic = (id: string, change: Partial<Topic> = {}): Topic => ({
   title: id,
   icon: '💬',
   general: id === 'chung',
+  task: false,
   pinned: false,
   closed: false,
   createdBy: null,

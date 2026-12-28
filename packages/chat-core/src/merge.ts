@@ -1,5 +1,6 @@
 import type { Conversation, Message, Run } from '@simple/contracts'
 import type { LiveText } from './chat-store'
+import { taskIds } from './split'
 import { withTopicMessage } from './topics'
 
 /** Gộp theo số thứ tự: không trùng, luôn đúng trước sau dù tin tới lộn xộn. */
@@ -31,7 +32,9 @@ export function withLastMessage(
         ? {
             ...item,
             lastSeq: message.seq,
-            lastMessage: message,
+            // Tin trong thread của Làm việc không phải tin cuối của Nhắn tin.
+            lastMessage:
+              message.topicId && taskIds(item).has(message.topicId) ? item.lastMessage : message,
             topics: withTopicMessage(item.topics, message, userId),
           }
         : item,

@@ -7,19 +7,33 @@ export interface WorkMode {
   on: boolean
   /** Gom thread theo trạng thái thay vì theo bot. */
   byState: boolean
+  /** Các bot đang thu gọn. */
+  folded: string[]
 }
 
 const saved = (): WorkMode => {
   try {
-    const { on, byState } = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? '{}')
-    return { on: on === true, byState: byState === true }
+    const { on, byState, folded } = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? '{}')
+    return {
+      on: on === true,
+      byState: byState === true,
+      folded: Array.isArray(folded) ? folded : [],
+    }
   } catch {
-    return { on: false, byState: false }
+    return { on: false, byState: false, folded: [] }
   }
 }
 
 /** Nhắn tin hay Làm việc. Nhớ theo từng máy, vì mỗi máy thường dùng cho một kiểu việc. */
 export const workMode = createStore<WorkMode>(saved)
+
+/** Thu gọn hoặc mở lại các thread của một bot. */
+export function flipBot(agentId: string) {
+  const { folded } = workMode.getState()
+  setWorkMode({
+    folded: folded.includes(agentId) ? folded.filter((id) => id !== agentId) : [...folded, agentId],
+  })
+}
 
 export function setWorkMode(change: Partial<WorkMode>) {
   workMode.setState(change)

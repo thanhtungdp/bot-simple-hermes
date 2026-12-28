@@ -158,7 +158,7 @@ export type AgentChange = Partial<Omit<Agent, 'id' | 'serverId' | 'profile'>> & 
   userIds?: string[]
 }
 
-export type TopicChange = Partial<Pick<Topic, 'title' | 'icon' | 'pinned' | 'closed'>>
+export type TopicChange = Partial<Pick<Topic, 'title' | 'icon' | 'pinned' | 'closed' | 'task'>>
 
 export type HistoryPage = { userId?: string; before?: string; limit: number }
 export type GroupInput = Pick<PermissionGroup, 'name' | 'permissions' | 'agentIds'>
@@ -318,7 +318,7 @@ export const api = {
     request('POST', `/v1/conversations/${id}/read`, { seq, topicId }),
   setTopics: (id: string, enabled: boolean) =>
     request<Conversation>('POST', `/v1/conversations/${id}/topics-enabled`, { enabled }),
-  createTopic: (id: string, body: { title: string; icon: string }) =>
+  createTopic: (id: string, body: { title: string; icon: string; task?: boolean }) =>
     request<Topic>('POST', `/v1/conversations/${id}/topics`, body),
   updateTopic: (topicId: string, change: TopicChange) =>
     request('PATCH', `/v1/topics/${topicId}`, change),

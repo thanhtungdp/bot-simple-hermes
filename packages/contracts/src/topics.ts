@@ -15,6 +15,9 @@ export const Topic = z.object({
   title: z.string(),
   icon: z.string(),
   general: z.boolean().describe('Topic chung: tin ở đây có topicId rỗng.'),
+  task: z
+    .boolean()
+    .describe('Thread của chế độ Làm việc: một việc giao cho bot, không hiện trong Nhắn tin.'),
   pinned: z.boolean(),
   closed: z.boolean().describe('Chỉ người quản lý kênh còn nhắn được.'),
   createdBy: Id.nullable(),

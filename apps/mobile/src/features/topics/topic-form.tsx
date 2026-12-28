@@ -22,11 +22,14 @@ const useStyles = makeStyles(() => ({ form: { paddingHorizontal: 22, gap: 16 } }
 export function TopicForm({
   conversationId,
   topic,
+  prepare,
   onClose,
   onCreated,
 }: {
   conversationId: string
   topic?: Topic
+  /** Việc cần xong trước khi tạo, như bật chia topic. */
+  prepare?: () => Promise<void>
   onClose: () => void
   onCreated?: (topic: Topic) => void
 }) {
@@ -36,23 +39,27 @@ export function TopicForm({
   const [title, setTitle] = useState(topic?.title ?? '')
   const [icon, setIcon] = useState(topic?.icon ?? ICONS[0] ?? '')
   const { busy, run } = useTask()
+  const task = topic?.task === true
   const submit = () =>
     run(() =>
       act(async () => {
         const values = { title: title.trim(), icon }
         if (!values.title) return
         if (topic) await api.updateTopic(topic.id, values)
-        else onCreated?.(await api.createTopic(conversationId, values))
+        else {
+          await prepare?.()
+          onCreated?.(await api.createTopic(conversationId, values))
+        }
         onClose()
       }),
     )
   return (
-    <Sheet title={t(topic ? 'topic.edit' : 'topic.new')} onClose={onClose}>
+    <Sheet title={t(task ? 'work.rename' : topic ? 'topic.edit' : 'topic.new')} onClose={onClose}>
       <View style={styles.form}>
         <Field
-          label={t('topic.name')}
+          label={t(task ? 'work.name' : 'topic.name')}
           autoCapitalize="sentences"
-          autoFocus={!topic}
+          autoFocus={!topic || task}
           maxLength={80}
           value={title}
           onChangeText={setTitle}
@@ -61,12 +68,14 @@ export function TopicForm({
         <Button loading={busy} disabled={!title.trim()} onPress={submit}>
           {t(topic ? 'common.save' : 'topic.create')}
         </Button>
-        <EmojiGrid
-          label={t('topic.icon')}
-          options={ICONS.includes(icon) ? ICONS : [icon, ...ICONS]}
-          value={icon}
-          onChange={setIcon}
-        />
+        {!task && (
+          <EmojiGrid
+            label={t('topic.icon')}
+            options={ICONS.includes(icon) ? ICONS : [icon, ...ICONS]}
+            value={icon}
+            onChange={setIcon}
+          />
+        )}
       </View>
     </Sheet>
   )

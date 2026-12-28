@@ -99,9 +99,11 @@ function RailItem({
 /** Thanh topic: cột bên trái khung chat, hoặc hàng ngang dưới đầu khung chat. Giữ vào một topic để ghim, sửa, tắt báo. */
 export function TopicRail({
   conversation,
+  topics,
   current,
 }: {
   conversation: Conversation
+  topics: Topic[]
   current: Topic
 }) {
   const { t } = useLocale()
@@ -109,7 +111,7 @@ export function TopicRail({
   const canWrite = useMe().permissions.includes('chat.write')
   const [adding, setAdding] = useState(false)
   const top = useStore(topicSide, (state) => state.top)
-  const { id, topics } = conversation
+  const { id } = conversation
   return (
     <nav
       aria-label={t('topic.list')}

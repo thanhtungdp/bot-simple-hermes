@@ -99,3 +99,32 @@ it('nhắn riêng giữa hai người thì không chia topic', async () => {
   const url = `/v1/conversations/${body.id}/topics-enabled`
   expect((await h.call(token, 'POST', url, { enabled: true })).status).toBe(400)
 })
+
+it('thread của Làm việc không lẫn vào tin cuối của Nhắn tin, chuyển qua lại được', async () => {
+  const mine = async () => (await h.call(token, 'GET', '/v1/conversations')).body.items[0]
+  const { answer } = await ask('Chào em')
+  const opened = await h.call(token, 'POST', `${base}/topics`, { title: 'Kiểm kho', task: true })
+  const topicId = opened.body.id as string
+  expect(opened.body).toMatchObject({ task: true, icon: '💬' })
+  const work = await ask('Kiểm kho tháng 12', { topicId })
+  expect((await mine()).lastMessage.id).toBe(answer.id)
+  expect((await mine()).lastSeq).toBe(work.answer.seq)
+
+  // Gộp mọi topic thì tin của thread sẽ tràn vào Nhắn tin.
+  const off = await h.call(token, 'POST', `${base}/topics-enabled`, { enabled: false })
+  expect(off.status).toBe(400)
+
+  const path = `/v1/topics/${topicId}`
+  expect((await h.call(token, 'PATCH', path, { task: false })).status).toBe(200)
+  expect((await mine()).lastMessage.id).toBe(work.answer.id)
+  const general = (await mine()).topics.find((topic: { general: boolean }) => topic.general)
+  const refused = await h.call(token, 'PATCH', `/v1/topics/${general.id}`, { task: true })
+  expect(refused.status).toBe(400)
+})
+
+it('kênh nhóm không mở được thread của Làm việc', async () => {
+  const { body } = await h.call(token, 'POST', '/v1/conversations', { title: 'Nhóm' })
+  await h.call(token, 'POST', `/v1/conversations/${body.id}/topics-enabled`, { enabled: true })
+  const url = `/v1/conversations/${body.id}/topics`
+  expect((await h.call(token, 'POST', url, { title: 'Việc', task: true })).status).toBe(400)
+})

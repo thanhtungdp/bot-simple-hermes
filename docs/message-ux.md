@@ -207,3 +207,19 @@ không bắt được lỗi này.
   vuốt về phải đi qua mọi thread đã xem.
 - Nháp ở màn hình thread mới đi theo khi đổi bot (`carryDraft`), và chỉ bị xóa sau khi tin đầu đã gửi.
 - Nút Dừng chỉ thay nút Gửi khi ô nhập trống. Có chữ thì vẫn phải gửi được, vì người dùng hay nhắn thêm lúc bot đang chạy.
+
+### Tách thread khỏi topic (0.54)
+
+- Vẫn chung một bảng `topics`, cột `task` cho biết đó là thread. Nhắn tin chỉ hiện topic, Làm việc chỉ hiện thread. Mọi chỗ
+  hỏi "có hiện ở đây không" đi qua `packages/chat-core/src/split.ts`, đừng tự so `task` ở giao diện.
+- Máy chủ cũ không trả `task`. App nhận bản mới qua mạng trước khi máy chủ được nâng cấp, nên `undefined` phải hiện ở cả
+  hai bên.
+- Số chưa đọc, tin cuối và dòng "đang trả lời" của một hàng ở Nhắn tin không tính thread. Bù lại, nút Làm việc có chấm khi
+  có thread chờ duyệt hay vừa xong.
+- Nơi đang mở quyết định chế độ (`sideOf`), không phải ngược lại. Nhờ vậy bấm thông báo của một thread khi đang ở Nhắn tin
+  vẫn vào đúng chỗ. Hiệu ứng đổi chế độ chỉ chạy khi nơi đang mở đổi, nếu không người dùng bấm đổi sẽ bị kéo ngược lại.
+- Còn thread thì không cho tắt topic, vì tin của mọi thread sẽ tràn vào Nhắn tin.
+- Thread cũ nằm ngoài 50 tin cuối của cuộc trò chuyện, nên trang của nó phải được hỏi song song với việc đồng bộ
+  (`openPlace`), và hỏi sẵn khi rê chuột (`peek`). Hỏi nối tiếp là chờ gấp đôi. Đổi thread trong cùng một bot không tải lại
+  phần chung.
+- Cuộn lên thì tải trước khoảng ba màn hình. Tải sát mép thì cuộn nhanh sẽ khựng lại từng đợt.

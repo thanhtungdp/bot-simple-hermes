@@ -69,10 +69,12 @@ export function IconButton(props: {
   label: string
   onPress?: () => void
   filled?: boolean
+  /** Nút phụ lặp lại ở từng dòng, vẽ nhạt để không lấn chữ. */
+  faint?: boolean
   disabled?: boolean
   badge?: ReactNode
 }) {
-  const { icon, label, onPress, filled, disabled, badge } = props
+  const { icon, label, onPress, filled, faint, disabled, badge } = props
   const look = useLook()
   const styles = useStyles()
   return (
@@ -86,7 +88,7 @@ export function IconButton(props: {
       >
         {/* Nền nằm ở lớp riêng: trên Android, gợn sóng của nút tròn che mất màu nền của chính nó. */}
         {filled && <View style={styles.disc} />}
-        <Icon name={icon} color={filled ? look.onAccent : look.ink} />
+        <Icon name={icon} color={filled ? look.onAccent : faint ? look.muted : look.ink} />
       </Press>
       {badge}
     </View>

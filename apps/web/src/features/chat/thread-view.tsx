@@ -1,6 +1,7 @@
 import {
   activeRun,
   canManageChannel,
+  chatTopics,
   placeKey,
   runLabel,
   topicKey,
@@ -19,6 +20,7 @@ import { DropZone } from '../files/drop-zone'
 import { PinnedBar } from '../room/pinned-bar'
 import { TopicRail } from '../topics/topic-rail'
 import { usePane } from '../work/pane-context'
+import { ThreadTitle } from '../work/thread-title'
 import { ActivityLine } from './activity-line'
 import { Composer } from './composer'
 import { ConversationFace } from './conversation-face'
@@ -76,7 +78,11 @@ function Heading({
         <ConversationFace conversation={conversation} run={run} size={40} />
       )}
       <div className="min-w-0 flex-1 pl-2">
-        <h1 className="truncate font-bold">{own ? topic?.title : title}</h1>
+        {wide && own && topic ? (
+          <ThreadTitle key={topic.id} conversation={conversation} topic={topic} />
+        ) : (
+          <h1 className="truncate font-bold">{own ? topic?.title : title}</h1>
+        )}
         <ActivityLine activity={activity}>{own ? title : status}</ActivityLine>
       </div>
     </>
@@ -92,7 +98,7 @@ export function ThreadView(props: {
   onTogglePanel: () => void
   /** Trống khi người này không được xem màn hình của bot. */
   onOpenScreen: (() => void) | undefined
-  /** Mở thread mới với bot này. */
+  /** Mở thread mới với bot này, hoặc topic mới khi đang nhắn tin. */
   onNew?: (() => void) | undefined
   /** Đang có nhiều khung cạnh nhau, đầu khung chỉ giữ nút thread mới và nút đóng. */
   many?: boolean
@@ -109,6 +115,7 @@ export function ThreadView(props: {
   const { t } = useLocale()
   const navigate = useNavigate()
   const me = useMe()
+  const railTopics = wide ? [] : chatTopics(conversation)
   const top = useStore(topicSide, (state) => state.top)
   const link = useChat((state) => state.link)
   const hasItems = useChat(
@@ -146,7 +153,11 @@ export function ThreadView(props: {
           />
         )}
         {onNew && agent && canWrite && (
-          <IconButton icon="plus" label={t('work.newThread')} onClick={onNew} />
+          <IconButton
+            icon="plus"
+            label={t(wide ? 'work.newThread' : 'topic.new')}
+            onClick={onNew}
+          />
         )}
         {actions}
       </header>
@@ -156,7 +167,9 @@ export function ThreadView(props: {
         </p>
       )}
       <div className={cx('flex min-h-0 flex-1', top && !wide && 'flex-col')}>
-        {topic && !wide && <TopicRail conversation={conversation} current={topic} />}
+        {topic && railTopics.length > 0 && (
+          <TopicRail conversation={conversation} topics={railTopics} current={topic} />
+        )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <PinnedBar conversationId={id} onOpen={panelOpen || many ? undefined : onTogglePanel} />
           {hasItems || topic ? (
@@ -164,14 +177,14 @@ export function ThreadView(props: {
               key={placeKey(place)}
               conversation={conversation}
               place={place}
-              empty={topic && t('topic.empty')}
+              empty={topic && t(topic.task ? 'work.empty' : 'topic.empty')}
             />
           ) : (
             <EmptyThread conversation={conversation} />
           )}
           {locked ? (
             <p className="p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-muted">
-              {t('topic.closed')}
+              {t(topic?.task ? 'work.closed' : 'topic.closed')}
             </p>
           ) : (
             <Composer

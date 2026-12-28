@@ -12,6 +12,8 @@ interface Deps {
   /** Chung hàng đợi với việc đồng bộ của cuộc trò chuyện. */
   inOrder: (conversationId: string, task: () => Promise<void>) => Promise<void>
   guard: (task: () => Promise<void>) => Promise<void>
+  /** Lấy tin đã lưu trên máy. */
+  recall: (conversationId: string) => Promise<void>
 }
 
 /** Tải tin cũ theo từng đoạn, đúng phần của nơi đang xem. */
@@ -24,6 +26,45 @@ export class History {
     private readonly store: ChatStore,
     private readonly deps: Deps,
   ) {}
+
+  /**
+   * Lấy trước trang cuối của một topic. Chỉ ghép vào khi cuộc trò chuyện đã đồng bộ tới đó, nếu không
+   * thì phần giữa của các topic khác sẽ bị hở. Bỏ qua cũng không sao, vì khung chat tự tải khi thiếu.
+   */
+  prime(place: Place) {
+    const { topicId } = place
+    if (!topicId || this.filled(place)) return
+    // Rê chuột, bấm rồi khung chat mở ra đều gọi tới đây, chỉ cần hỏi một lần.
+    return this.single(`prime:${placeKey(place)}`, () => this.fetchLast(place))
+  }
+
+  /** Rê chuột tới một thread: lấy sẵn để bấm là thấy ngay. Cuộc trò chuyện chưa mở lần nào thì thôi. */
+  peek(place: Place) {
+    if (this.store.getState().tails[place.conversationId]) void this.prime(place)
+  }
+
+  private fetchLast(place: Place) {
+    const id = place.conversationId
+    return this.deps.guard(async () => {
+      const items = await this.page(place, { limit: PAGE })
+      await this.deps.recall(id)
+      await this.deps.inOrder(id, async () => {
+        const { messages, tails } = this.store.getState()
+        const known = messages[id]?.at(-1)?.seq ?? 0
+        if (!tails[id] || this.filled(place) || (items.at(-1)?.seq ?? 0) > known) return
+        const start = items.length < PAGE
+        this.keep(place, items, { from: items[0]?.seq ?? 0, to: null, start })
+      })
+    })
+  }
+
+  /** Đang có đoạn riêng, hoặc phần cuối chung đã đủ một màn hình của nơi này. */
+  private filled(place: Place) {
+    const state = this.store.getState()
+    const { topicId, conversationId: id } = place
+    if (state.windows[placeKey(place)] || state.tails[id]?.start) return true
+    return (state.messages[id] ?? []).filter((item) => item.topicId === topicId).length >= PAGE / 2
+  }
 
   /** Tải thêm phía trước chỗ đang xem. */
   older = (place: Place) =>
@@ -73,9 +114,13 @@ export class History {
   }
 
   private once(key: string, place: Place, task: (span: Span | undefined) => Promise<void>) {
+    return this.single(key, () => this.run(place, task))
+  }
+
+  private single(key: string, task: () => Promise<void>) {
     const running = this.loading.get(key)
     if (running) return running
-    const next = this.run(place, task).finally(() => this.loading.delete(key))
+    const next = task().finally(() => this.loading.delete(key))
     this.loading.set(key, next)
     return next
   }

@@ -286,7 +286,7 @@ function Rows({
           maintainScrollAtEndThreshold={0.12}
           maintainVisibleContentPosition
           onStartReached={() => void engine.history.older(place)}
-          onStartReachedThreshold={1.5}
+          onStartReachedThreshold={3}
           onEndReached={() => void engine.history.newer(place)}
           onEndReachedThreshold={1}
           onScroll={onScroll}

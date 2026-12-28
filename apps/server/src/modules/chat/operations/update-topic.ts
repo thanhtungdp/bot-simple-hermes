@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { AppError } from '../../../kernel/errors'
 import { defineOperation } from '../../../kernel/operation'
+import { getTopicRoom } from '../channel.repo'
 import { getManagedTopic, notifyMembers } from '../topics.repo'
 
 export const updateTopic = defineOperation({
@@ -16,6 +17,7 @@ export const updateTopic = defineOperation({
     icon: TopicIcon.optional(),
     pinned: z.boolean().optional(),
     closed: z.boolean().optional(),
+    task: z.boolean().optional().describe('Chuyển giữa Nhắn tin và Làm việc.'),
   }),
   output: Ok,
   permission: 'chat.write',
@@ -24,7 +26,12 @@ export const updateTopic = defineOperation({
     if (Object.values(change).every((value) => value === undefined)) {
       throw new AppError('bad_request', 'Chưa chọn gì để đổi')
     }
-    const { conversationId } = await getManagedTopic(ctx, id)
+    const { conversationId, general } = await getManagedTopic(ctx, id)
+    if (change.task) {
+      const { agentId } = await getTopicRoom(ctx, conversationId)
+      if (general || !agentId)
+        throw new AppError('bad_request', 'Topic này không chuyển sang Làm việc được')
+    }
     await ctx.tx.update(topics).set(change).where(eq(topics.id, id))
     await notifyMembers(ctx.tx, conversationId)
     return OK

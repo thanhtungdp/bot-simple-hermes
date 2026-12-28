@@ -115,12 +115,15 @@ export function WorkPanes({
   const shown = now.spots.slice(from.current, from.current + room)
   const many = shown.length > 1
 
-  const ids = [...new Set(shown.map(({ conversationId }) => conversationId))].sort().join(' ')
+  const places = JSON.stringify(shown.map((item) => [item.conversationId, item.topicId]).sort())
   useEffect(() => {
-    engine.show(ids.split(' '))
-    for (const id of ids.split(' ')) void engine.open(id)
+    const rooms: [string, string | null][] = JSON.parse(places)
+    engine.show([...new Set(rooms.map(([id]) => id))])
+    for (const [conversationId, topicId] of rooms) {
+      void engine.openPlace({ conversationId, topicId, threadId: null })
+    }
     return () => engine.show([])
-  }, [engine, ids])
+  }, [engine, places])
 
   const select = (item: Spot) => {
     setPanes({ ...latest.current, active: spotKey(item) })
