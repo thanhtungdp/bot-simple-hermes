@@ -271,6 +271,15 @@ curl 'https://chat.congty.vn/bot<TOKEN>/sendMessage' \
 
 Cần một máy Linux có Docker, bộ nhớ từ 2 GB, và một tên miền đã trỏ về máy đó.
 
+**Cài nhanh bằng bản Docker dựng sẵn.** Máy chủ tải Simple về chạy luôn, không phải tự dựng. Chạy được trên chip Intel, AMD và ARM.
+
+```sh
+git clone https://github.com/thanhtungdp/bot-simple-hermes.git /opt/simple
+sudo /opt/simple/install.sh --domain chat.congty.vn --prebuilt
+```
+
+**Hoặc tự dựng trên máy.** Cũng lệnh đó nhưng bỏ `--prebuilt` thì máy chủ dựng Simple từ mã nguồn, mất vài phút. Chọn cách này nếu bạn sửa mã.
+
 ```sh
 git clone https://github.com/thanhtungdp/bot-simple-hermes.git /opt/simple
 sudo /opt/simple/install.sh --domain chat.congty.vn
@@ -279,6 +288,7 @@ sudo /opt/simple/install.sh --domain chat.congty.vn
 Lệnh này tự tạo khóa, xin HTTPS, chạy mọi thứ rồi in ra link dùng một lần để tạo tài khoản chủ sở hữu. Sau đó vào **Cài đặt**, nối Hermes và tạo bot đầu tiên.
 
 - **Cập nhật:** bấm **Cập nhật** trong Cài đặt, Hệ thống, hoặc chạy lại đúng lệnh đó. Từ bản 0.3 trở về trước, chạy xong thì chạy lại thêm một lần để có nút này.
+- **Đổi giữa hai cách:** cập nhật một lần trước, rồi chạy `sudo /opt/simple/install.sh --prebuilt`, hoặc `--build` để quay lại tự dựng. Dữ liệu và cấu hình giữ nguyên, các lần cập nhật sau theo đúng cách đã chọn.
 - **Sao lưu:** tự chạy mỗi đêm vào `/opt/simple/data/backups`. Hãy chép thư mục đó và file `/opt/simple/.env` sang máy khác, vì cần khóa trong `.env` mới khôi phục được. Khôi phục trong Cài đặt, Hệ thống.
 - **Chuyển sang máy khác, hoặc máy cũ bị hỏng:** cài Simple lên máy mới, rồi chạy `sudo /opt/simple/docker/restore.sh <thư mục backups đã chép> <file .env cũ>`.
 - **Email:** không bắt buộc. Nhập máy chủ SMTP trong Cài đặt để gửi lời mời, mã đăng nhập và link lấy lại mật khẩu.
@@ -339,6 +349,7 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 
 - [x] Chat riêng với bot, duyệt lệnh, file, dùng khi mất mạng
 - [x] Cài bằng một lệnh
+- [x] Bản Docker dựng sẵn cho máy chủ Intel, AMD và ARM
 - [x] Năm theme tối giản và màn hình chọn theme
 - [x] Bốn theme Liquid
 - [x] Thả cảm xúc, tìm trong mọi tin nhắn, chọn cỡ chữ và kiểu chữ
@@ -429,6 +440,8 @@ docker compose exec api node dist/cli.js setup-link
 ```
 
 Ứng dụng ở http://localhost:8080, tài liệu API ở `/docs`, file OpenAPI ở `/openapi.json`, máy chủ MCP ở `/mcp`.
+
+Bản Docker được dựng sẵn sau mỗi thay đổi trên `main` đã qua kiểm thử: [`ghcr.io/thanhtungdp/simple-server`](https://github.com/thanhtungdp/bot-simple-hermes/pkgs/container/simple-server) và [`simple-web`](https://github.com/thanhtungdp/bot-simple-hermes/pkgs/container/simple-web), gắn tên `latest`, số bản và mã commit.
 
 Để sửa mã, cần Node 22.12 trở lên, pnpm 10 và một PostgreSQL:
 

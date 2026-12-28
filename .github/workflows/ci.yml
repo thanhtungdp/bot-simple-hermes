@@ -41,9 +41,17 @@ jobs:
           fi
 
   image:
+    # Trên main thì việc publish dựng cả hai image, không cần dựng thử thêm.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - run: docker build -f docker/Dockerfile -t simple-server:ci .
       - run: docker build -f docker/web.Dockerfile -t simple-web:ci .
+
+  publish:
+    needs: check
+    if: github.event_name == 'push'
+    permissions: { contents: read, packages: write }
+    uses: ./.github/workflows/docker.yml

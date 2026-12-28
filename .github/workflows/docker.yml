@@ -1,0 +1,70 @@
+# Dựng sẵn hai image và đưa lên GitHub Container Registry, để máy chủ tải về thay vì tự dựng.
+# CI gọi workflow này khi nhánh main đã qua hết kiểm thử. Bấm tay được ở tab Actions.
+#
+# Tên của mỗi image:
+#   simple-server:<mã commit>   không bao giờ đổi, máy chủ chạy theo tên này
+#   simple-server:0.50.0        lần commit đầu tiên mang số bản đó
+#   simple-server:latest        bản mới nhất của main
+# Tất cả đều chạy được trên chip Intel, AMD và ARM. `simple-web` cũng vậy.
+name: Docker
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/simple
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        # Mỗi loại chip dựng trên đúng máy của nó, không phải giả lập.
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Đăng nhập kho image
+        env: { TOKEN: "${{ github.token }}" }
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Dựng và đẩy lên
+        env: { ARCH: "${{ matrix.arch }}" }
+        run: |
+          push() {
+            docker buildx build --push --provenance=false -f "$2" -t "$IMAGE-$1:$GITHUB_SHA-$ARCH" \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+          }
+          push server docker/Dockerfile
+          push web docker/web.Dockerfile
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: { group: docker-publish }
+    steps:
+      - uses: actions/checkout@v6
+      - name: Đăng nhập kho image
+        env: { TOKEN: "${{ github.token }}" }
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Gắn tên bản
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag() { docker buildx imagetools create -t "$IMAGE-$1:$2" "$IMAGE-$1:$GITHUB_SHA-amd64" "$IMAGE-$1:$GITHUB_SHA-arm64"; }
+          for name in server web; do tag $name "$GITHUB_SHA"; done
+          for name in server web; do
+            docker buildx imagetools inspect "$IMAGE-$name:$version" >/dev/null 2>&1 || tag $name "$version"
+          done
+          # Main đã có commit mới hơn thì để lần chạy của commit đó đổi `latest`, tránh kéo lùi.
+          # Đổi web trước: máy chủ nhìn `latest` của server để biết bản mới.
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" ]; then
+            for name in web server; do tag $name latest; done
+          fi
