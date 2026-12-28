@@ -16,6 +16,8 @@ export interface Look extends NativeTheme {
   reading: ReadingStyle
   /** Phông chữ của cả app. */
   face: Typeface
+  /** Chế độ làm việc: câu trả lời trải rộng trên nền trơn, không có bong bóng. */
+  paper?: true
 }
 
 const Context = createContext<Look | null>(null)
@@ -70,6 +72,30 @@ export function OnSelected({ when = true, children }: { when?: boolean; children
       secondary: look.selected,
     }
     onSelected.set(look, value)
+  }
+  return <Context value={value}>{children}</Context>
+}
+
+const onPaper = new WeakMap<Look, Look>()
+
+/** Khung chat của chế độ làm việc: nền trơn, tin của mình là một khối xám. */
+export function Paper({ when = true, children }: { when?: boolean; children: ReactNode }) {
+  const look = useLook()
+  let value = look
+  if (when) {
+    value = onPaper.get(look) ?? {
+      ...look,
+      paper: true,
+      bubbleMe: look.secondary,
+      bubbleMeInk: look.ink,
+      bubbleEdge: 'transparent',
+      fileMe: look.surface,
+      wall: look.surface,
+      sky: look.surface,
+      backdrop: undefined,
+      sheet: undefined,
+    }
+    onPaper.set(look, value)
   }
   return <Context value={value}>{children}</Context>
 }

@@ -1,8 +1,9 @@
 import { activeRun, canManageChannel, runLabel, topicAt, topicKey } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AppState, View } from 'react-native'
+import { useGo } from '../../lib/go'
 import { useActivity } from '../../lib/use-activity'
 import { useSettled } from '../../lib/use-settled'
 import { useChat, useEngine } from '../../state/chat'
@@ -15,6 +16,8 @@ import { ConversationFace } from '../../ui/faces'
 import { Txt } from '../../ui/text'
 import { CallButton } from '../call/call-provider'
 import { TopicRail } from '../topics/topic-rail'
+import { ThreadSwitch } from '../work/thread-switch'
+import { useWorkRoom } from '../work/use-work'
 import { Header } from './header'
 import { RoomFrame } from './room-frame'
 
@@ -89,7 +92,10 @@ function Room({ conversation }: { conversation: Conversation }) {
   const { t } = useLocale()
   const me = useMe()
   const engine = useEngine()
+  const go = useGo()
   const { wide } = usePanes()
+  const work = useWorkRoom(conversation)
+  const [switching, setSwitching] = useState(false)
   const { id, title, agent, peer, agents, memberCount } = conversation
   const topic = topicAt(conversation, topicParam || null)
   const topicId = topicKey(topic)
@@ -106,38 +112,62 @@ function Room({ conversation }: { conversation: Conversation }) {
   const showInfo = () => router.push({ pathname: '/info/[id]', params: { id } })
   const size = t('channel.size', { people: memberCount, bots: agents.length })
   const status = agent ? t(run ? runLabel(run) : 'run.idle') : peer ? t('person.direct') : size
+  const name = work && topic ? topic.title : title
   return (
-    <RoomFrame
-      conversation={conversation}
-      place={place}
-      jump={jump}
-      locked={topic?.closed && !canManageChannel(me, conversation) ? t('topic.closed') : undefined}
-      empty={
-        topic ? <Txt tone="muted">{t('topic.empty')}</Txt> : <Empty conversation={conversation} />
-      }
-      header={
-        <Header
-          title={title}
-          detail={status}
-          activity={activity}
-          showBack={!wide}
-          onPress={showInfo}
-          face={<ConversationFace conversation={conversation} run={run} size={36} />}
-          actions={
-            <>
-              <CallButton conversation={conversation} topicId={topicId} />
-              <IconButton
-                icon="info"
-                label={t(
-                  agent ? 'chat.openPanel' : peer ? 'person.openPanel' : 'channel.openPanel',
+    <>
+      <RoomFrame
+        conversation={conversation}
+        place={place}
+        jump={jump}
+        locked={
+          topic?.closed && !canManageChannel(me, conversation) ? t('topic.closed') : undefined
+        }
+        empty={
+          topic ? <Txt tone="muted">{t('topic.empty')}</Txt> : <Empty conversation={conversation} />
+        }
+        header={
+          <Header
+            title={name}
+            detail={name === title ? status : `${title} · ${status}`}
+            // Tên thread đã chiếm chỗ, nên chỉ nói bot đang làm gì chứ không nhắc lại tên bot.
+            activity={work && run && activity ? t(runLabel(run)) : activity}
+            showBack={!wide}
+            onPress={work ? () => setSwitching(true) : showInfo}
+            picks={work}
+            face={<ConversationFace conversation={conversation} run={run} size={36} />}
+            actions={
+              <>
+                <CallButton conversation={conversation} topicId={topicId} />
+                {agent ? (
+                  // Thông tin bot đã mở được khi bấm vào tên, nên góc này dành cho thread mới.
+                  me.permissions.includes('chat.write') && (
+                    <IconButton
+                      icon="plus"
+                      label={t('work.newThread')}
+                      onPress={() => go.newThread(id)}
+                    />
+                  )
+                ) : (
+                  <IconButton
+                    icon="info"
+                    label={t(peer ? 'person.openPanel' : 'channel.openPanel')}
+                    onPress={showInfo}
+                  />
                 )}
-                onPress={showInfo}
-              />
-            </>
-          }
+              </>
+            }
+          />
+        }
+        rail={topic && !work && <TopicRail conversation={conversation} current={topic} />}
+      />
+      {work && switching && (
+        <ThreadSwitch
+          conversation={conversation}
+          topicId={topicId}
+          onInfo={showInfo}
+          onClose={() => setSwitching(false)}
         />
-      }
-      rail={topic && <TopicRail conversation={conversation} current={topic} />}
-    />
+      )}
+    </>
   )
 }

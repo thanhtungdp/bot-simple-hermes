@@ -1,4 +1,4 @@
-import { type Place, placeKey } from '@simple/chat-core'
+import { activeRun, type LocalFile, type Place, placeKey } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
 import { IconButton, toast } from '@simple/ui-web'
@@ -21,9 +21,11 @@ import { DraftStrip } from '../files/draft-strip'
 import { useDraftFiles } from '../files/pick-files'
 import { RecordingBar } from '../voice/recording-bar'
 import { useRecorder } from '../voice/use-recorder'
+import { usePane } from '../work/pane-context'
 import { MentionMenu } from './mention-menu'
 import { useMentions } from './mentions'
 import { QuoteStrip } from './quote'
+import { useStopRun } from './use-stop-run'
 
 const MakeBotsDialog = lazy(async () => ({
   default: (await import('../bots/make-bots-dialog')).MakeBotsDialog,
@@ -36,12 +38,18 @@ export function Composer({
   place,
   placeholder,
   quiet,
+  busy,
+  onStart,
 }: {
   conversation: Conversation
   place: Place
   placeholder: string
   /** Không tự đưa con trỏ vào ô nhập lúc mới mở. */
   quiet?: boolean
+  /** Đang gửi việc đầu tiên. */
+  busy?: boolean
+  /** Có khi đây là ô soạn thread mới: nơi gửi chưa tồn tại, nên bên ngoài lo việc gửi. */
+  onStart?: (text: string, files: LocalFile[]) => void
 }) {
   const { t } = useLocale()
   const engine = useEngine()
@@ -58,7 +66,16 @@ export function Composer({
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH
   const managesBots = useMe().permissions.includes('agents.manage')
   const [newBots, setNewBots] = useState<string>()
-  const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong
+  // Chế độ làm việc: bot đang chạy mà chưa gõ gì thì nút gửi thành nút dừng.
+  const { wide } = usePane()
+  const stop = useStopRun()
+  const run = useChat((state) =>
+    wide && !onStart && !place.threadId
+      ? activeRun(state.runs[place.conversationId], place.topicId)
+      : undefined,
+  )
+  const working = run?.status === 'waiting' ? undefined : run
+  const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong && !busy
 
   // Đổi kênh thì đưa con trỏ vào ô nhập.
   useEffect(() => {
@@ -85,6 +102,7 @@ export function Composer({
       setNewBots(request)
       return setText('')
     }
+    if (onStart) return onStart(text.trim(), draft.files)
     engine.typing.sent()
     engine.outbox.send(place, text.trim(), draft.files)
     draft.clear()
@@ -103,7 +121,9 @@ export function Composer({
     if (!voice) return
     const { blob, extension, duration } = voice
     const info = { name: `voice.${extension}`, width: null, height: null, duration }
-    engine.outbox.send(place, '', [engine.files.add(blob, info)])
+    const file = engine.files.add(blob, info)
+    if (onStart) onStart('', [file])
+    else engine.outbox.send(place, '', [file])
   }
   /** Bộ gõ tiếng Việt dùng Enter để chốt chữ, nên bỏ qua khi đang ghép chữ. */
   const onKeyDown = (event: KeyboardEvent) => {
@@ -191,7 +211,7 @@ export function Composer({
             value={text}
             onChange={(event) => {
               setText(event.target.value)
-              if (event.target.value.trim()) engine.typing.announce(place)
+              if (event.target.value.trim() && !onStart) engine.typing.announce(place)
               mentions.track()
             }}
             onSelect={mentions.track}
@@ -205,7 +225,9 @@ export function Composer({
             placeholder={placeholder}
             className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-[max(16px,var(--s-text-size))] leading-normal outline-none placeholder:truncate"
           />
-          {recorder.supported && !text && draft.files.length === 0 ? (
+          {working && !text && draft.files.length === 0 ? (
+            <IconButton filled icon="stop" label={t('run.stop')} onClick={() => stop(working)} />
+          ) : recorder.supported && !text && draft.files.length === 0 ? (
             <IconButton icon="mic" label={t('voice.record')} onClick={() => void record()} />
           ) : (
             <IconButton

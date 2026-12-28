@@ -8,12 +8,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
-import { makeStyles, ThemeProvider, useLook } from '../../state/theme'
+import { makeStyles, Paper, ThemeProvider, useLook } from '../../state/theme'
 import { Capsule, FLOAT_GAP, TopFade, useFloatHeight } from '../../ui/float'
 import { Txt } from '../../ui/text'
 import { ChatWall } from '../../ui/wall'
 import { PinPanel } from '../room/pin-panel'
 import { PinnedBar } from '../room/pinned-bar'
+import { useWorkRoom } from '../work/use-work'
 import { Composer } from './composer'
 import { GesturesProvider } from './hold-menu'
 import { type Jump, MessageList } from './message-list'
@@ -44,9 +45,13 @@ export function RoomFrame(props: {
   locked?: string | undefined
   placeholder?: string
 }) {
+  // Luồng trả lời vẫn là bong bóng, vì ở đó người và bot xen kẽ từng câu ngắn.
+  const work = useWorkRoom(props.conversation) && !props.place.threadId
   return (
     <ThemeProvider wallpaper={props.conversation.wallpaper}>
-      <Frame {...props} />
+      <Paper when={work}>
+        <Frame {...props} />
+      </Paper>
     </ThemeProvider>
   )
 }

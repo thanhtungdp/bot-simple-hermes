@@ -75,6 +75,7 @@ export function App({ words }: { words: LocaleWords }) {
                     <Route element={<Shell />}>
                       <Route path="/" element={<ChatPage />} />
                       <Route path="/c/:id" element={<ChatPage />} />
+                      <Route path="/c/:id/new" element={<ChatPage fresh />} />
                       <Route path="/c/:id/t/:threadId" element={<ChatPage />} />
                       <Route path="/c/:id/topic/:topicId" element={<ChatPage />} />
                       <Route path="/data/:tableId?" element={<DataPage />} />

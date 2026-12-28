@@ -12,6 +12,7 @@ import { mobile } from './vi/mobile'
 import { setup } from './vi/setup'
 import { signIn } from './vi/sign-in'
 import { usage } from './vi/usage'
+import { work } from './vi/work'
 
 /** Tiếng Việt là bản gốc. Các ngôn ngữ khác phải có đủ đúng những khóa này. */
 export const vi = {
@@ -28,6 +29,7 @@ export const vi = {
   ...signIn,
   ...connect,
   ...usage,
+  ...work,
   ...mobile,
 }
 

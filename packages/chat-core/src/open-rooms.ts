@@ -10,11 +10,23 @@ export class OpenRooms {
   private recent: string[] = []
   /** Không đồng bộ khi có mạng trở lại, nhưng còn giữ tin để quay lại là thấy ngay. */
   private aside: string[] = []
+  /** Những nơi đang mở cạnh nhau trong chế độ làm việc. */
+  private beside: string[] = []
 
   constructor(private readonly store: ChatStore) {}
 
   get current() {
     return this.recent.at(-1)
+  }
+
+  /** Mọi nơi người dùng đang nhìn thấy. */
+  get visible(): string[] {
+    const { current } = this
+    return [...new Set(current ? [current, ...this.beside] : this.beside)]
+  }
+
+  show(ids: string[]) {
+    this.beside = ids
   }
 
   enter(id: string) {
@@ -45,7 +57,11 @@ export class OpenRooms {
   }
 
   private trimmed(ids: string[]) {
-    forgetRooms(this.store, ids.slice(0, -KEEP))
+    const old = ids.slice(0, -KEEP)
+    forgetRooms(
+      this.store,
+      old.filter((id) => !this.beside.includes(id)),
+    )
     return ids.slice(-KEEP)
   }
 }

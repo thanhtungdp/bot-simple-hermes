@@ -12,6 +12,7 @@ import { mobile } from './en/mobile'
 import { setup } from './en/setup'
 import { signIn } from './en/sign-in'
 import { usage } from './en/usage'
+import { work } from './en/work'
 import type { MessageKey } from './vi'
 
 export const en: Record<MessageKey, string> = {
@@ -28,5 +29,6 @@ export const en: Record<MessageKey, string> = {
   ...signIn,
   ...connect,
   ...usage,
+  ...work,
   ...mobile,
 }

@@ -108,8 +108,7 @@ export class ChatEngine {
   sync = async () => {
     await this.guard(async () => {
       await this.refreshConversations()
-      const current = this.rooms.current
-      if (current) await this.loadRoom(current)
+      await Promise.all(this.rooms.visible.map((id) => this.loadRoom(id)))
     })
     const { pending } = this.store.getState()
     if (pending.length === 0 && !this.retryTimer) this.failures = 0
@@ -217,6 +216,9 @@ export class ChatEngine {
     })
   }
 
+  /** Các nơi đang mở cạnh nhau, để có mạng trở lại thì khung nào cũng được đồng bộ. */
+  show = (ids: string[]) => this.rooms.show(ids)
+
   /** Rời một nơi không nằm trong danh sách chat: thôi đồng bộ nó mỗi khi có mạng trở lại. */
   leave = (id: string) => this.rooms.leave(id)
 
@@ -298,11 +300,11 @@ export class ChatEngine {
 
   /** Nơi không đang mở chỉ cần biết việc đang chạy, để danh sách hiện đúng trạng thái của bot. */
   private keepActiveRuns(active: Run[]) {
-    const current = this.rooms.current
-    const opened = current && this.store.getState().runs[current]
-    const next: Record<string, Run[]> = opened ? { [current]: opened } : {}
+    const { runs } = this.store.getState()
+    const opened = this.rooms.visible.filter((id) => runs[id])
+    const next = Object.fromEntries(opened.map((id) => [id, runs[id] ?? []]))
     for (const run of active) {
-      if (opened && run.conversationId === current) continue
+      if (opened.includes(run.conversationId)) continue
       next[run.conversationId] = [...(next[run.conversationId] ?? []), run]
     }
     this.store.setState({ runs: next })
@@ -317,8 +319,8 @@ export class ChatEngine {
   private refreshChannels() {
     return this.guard(async () => {
       await this.refreshConversations()
-      const current = this.rooms.current
-      if (current && this.store.getState().members[current]) await this.loadMembers(current)
+      const { members } = this.store.getState()
+      for (const id of this.rooms.visible) if (members[id]) await this.loadMembers(id)
     })
   }
 

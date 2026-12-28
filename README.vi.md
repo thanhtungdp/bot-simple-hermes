@@ -387,6 +387,7 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Bảng tới 10.000 dòng nằm trọn trên máy (3.000 trên điện thoại), tìm và lọc ra ngay
 - [x] Cách xem Gantt và Bản đồ, cột vị trí, 60 loại tiền, nhóm dòng theo tối đa ba cột
 - [x] Nối Hermes trên Mac mini hoặc máy văn phòng bằng một lệnh
+- [x] Chế độ làm việc trên web và app: thread nằm dưới từng bot, có mục Chờ bạn. Trên web mở tới ba thread cạnh nhau, xem file ở cột bên phải
 - [ ] Mini app
 - [ ] Ứng dụng Android và iOS bằng React Native (Android đang chạy thử)
 - [ ] Nối thêm agent khác ngoài Hermes

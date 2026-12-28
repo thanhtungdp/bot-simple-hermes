@@ -2,6 +2,12 @@
 .list-column {
   width: clamp(224px, 27vw, 296px);
 }
+/* Đủ chỗ cho chữ Chat và nút Nhắn tin / Làm việc nằm chung một dòng. */
+@media (min-width: 1180px) {
+  .list-column {
+    width: 320px;
+  }
+}
 @media (horizontal-viewport-segments: 2) {
   .list-column {
     width: calc(env(viewport-segment-right 0 0) - 80px - 2 * var(--frame));

@@ -1,10 +1,18 @@
 import { BOT_COLORS } from '@simple/brand'
-import { activeRun, describeError, runLabel, unreadOf } from '@simple/chat-core'
+import {
+  activeRun,
+  describeError,
+  runLabel,
+  setWorkMode,
+  unreadOf,
+  workMode,
+} from '@simple/chat-core'
 import type { Agent } from '@simple/contracts'
 import { previewOf, searchKey, shortTime } from '@simple/i18n'
 import { BotFace, Button, cx, Icon, IconButton, type IconName, toast } from '@simple/ui-web'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate, useParams } from 'react-router'
+import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { MyFace } from '../../app/my-face'
@@ -15,6 +23,8 @@ import { CreateChannelDialog } from '../channels/create-channel-dialog'
 import { PushInvite } from '../notifications/push-invite'
 import { NewChatDialog } from '../people/new-chat-dialog'
 import { PersonRow } from '../people/person-row'
+import { Segments } from '../work/segments'
+import { WorkList } from '../work/work-list'
 import { Dots } from './activity-line'
 import { ConversationFace } from './conversation-face'
 import { MessageResults } from './message-results'
@@ -197,6 +207,7 @@ export function ConversationList() {
     }
   }, [conversations, agents, people, search, preview, me.id])
 
+  const working = useStore(workMode, ({ on }) => on)
   const found = rooms.length + others.length + colleagues.length
   const empty = ready && conversations.length + agents.length === 0
   return (
@@ -204,7 +215,7 @@ export function ConversationList() {
       aria-label={t('chat.list')}
       className="pane flex h-full min-w-0 flex-col overflow-hidden border-line sm:border-r"
     >
-      <div className="flex items-center gap-3 pt-3 pr-3 pb-2 pl-4 sm:pl-5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 pr-3 pb-2 pl-4 min-[1180px]:min-h-16 sm:pl-5">
         {/* Màn hình rộng thì ảnh này nằm ở góc trái dưới. */}
         <Link
           to="/settings/profile"
@@ -215,7 +226,21 @@ export function ConversationList() {
           <MyFace size={36} />
         </Link>
         <h1 className="flex-1 text-2xl font-bold">{t('nav.chat')}</h1>
-        <IconButton icon="plus" label={t('chat.new')} onClick={() => setCreating('chat')} />
+        {!empty && (
+          <Segments
+            label={t('work.mode')}
+            className="max-[1179px]:min-[600px]:order-last max-[1179px]:min-[600px]:mr-1 max-[1179px]:min-[600px]:-ml-1 max-[1179px]:min-[600px]:w-full"
+            options={[
+              { value: 'chat', label: t('work.chat') },
+              { value: 'work', label: t('work.work') },
+            ]}
+            value={working ? 'work' : 'chat'}
+            onChange={(value) => setWorkMode({ on: value === 'work' })}
+          />
+        )}
+        {!working && (
+          <IconButton icon="plus" label={t('chat.new')} onClick={() => setCreating('chat')} />
+        )}
       </div>
       <label className="mx-3 mb-2 flex min-h-11 items-center gap-2 rounded-full bg-secondary px-4 text-muted focus-within:outline-2 focus-within:outline-accent">
         <Icon name="search" size={18} />
@@ -234,19 +259,26 @@ export function ConversationList() {
         onScroll={(event) => engine.trail.keepScroll('list', event.currentTarget.scrollTop)}
         className="min-h-0 flex-1 overflow-y-auto px-2 pb-4"
       >
-        {rooms.map((item) => (
-          <ConversationRow key={item.id} id={item.id} />
-        ))}
-        {others.map((agent) => (
-          <AgentRow key={agent.id} agent={agent} />
-        ))}
-        {colleagues.map((person) => (
-          <PersonRow key={person.id} person={person} />
-        ))}
+        {working ? (
+          <WorkList />
+        ) : (
+          <>
+            {rooms.map((item) => (
+              <ConversationRow key={item.id} id={item.id} />
+            ))}
+            {others.map((agent) => (
+              <AgentRow key={agent.id} agent={agent} />
+            ))}
+            {colleagues.map((person) => (
+              <PersonRow key={person.id} person={person} />
+            ))}
+          </>
+        )}
         {empty && <NoBots />}
         {search.trim().length >= MIN_SEARCH ? (
-          <MessageResults query={search.trim()} alone={found === 0} />
+          <MessageResults query={search.trim()} alone={!working && found === 0} />
         ) : (
+          !working &&
           !empty &&
           ready &&
           found === 0 && <p className="px-4 py-8 text-center text-muted">{t('chat.noResult')}</p>

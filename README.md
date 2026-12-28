@@ -400,6 +400,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Lighter first load of the web app, HTTP/3
 - [x] Gantt and Map views, a location column, 60 currencies, and grouping by up to three columns
 - [x] Connect Hermes on a Mac mini or office machine with one command
+- [x] Work mode on the web and in the app: threads under each bot, with a Needs you section. On the web, up to three side by side and files in a side column
 - [ ] Mini apps
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes

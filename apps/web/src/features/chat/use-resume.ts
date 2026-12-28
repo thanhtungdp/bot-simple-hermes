@@ -2,6 +2,7 @@ import { covers, type Place, placeKey, spanOf, type TimelineItem } from '@simple
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
+import { usePane } from '../work/pane-context'
 import { holdSteady } from './use-jump'
 
 const seqAt = (item: TimelineItem | undefined) =>
@@ -32,6 +33,8 @@ export function useResume(
   const id = place.conversationId
   const key = placeKey(place)
   const { trail } = engine
+  // Bề ngang của khung đổi theo số khung đang mở, nên chiều cao đã đo không dùng lại được.
+  const { wide } = usePane()
   const [spot] = useState(() => (skip ? undefined : trail.spotOf(key)))
   const [measured] = useState(() => trail.measuredOf(key))
   const waiting = useRef(Boolean(spot && !spot.atEnd))
@@ -93,13 +96,14 @@ export function useResume(
     () => () => {
       const handle = list.current
       const firstKey = latest.current[0]?.key
-      if (handle && firstKey) {
+      if (handle && firstKey && !wide) {
         trail.keepMeasured(key, { cache: handle.cache, firstKey, width: window.innerWidth })
       }
     },
-    [trail, key, list],
+    [trail, key, list, wide],
   )
-  const fits = measured?.firstKey === items[0]?.key && measured?.width === window.innerWidth
+  const fits =
+    !wide && measured?.firstKey === items[0]?.key && measured?.width === window.innerWidth
   return {
     waiting,
     keep,

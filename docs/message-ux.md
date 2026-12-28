@@ -187,3 +187,23 @@ không bắt được lỗi này.
 - Chữ của bot nằm trong bong bóng của mình cần nền riêng: màu của bảng, link và đoạn mã được chọn cho nền sáng.
 - iPhone vẽ trang `fullScreenModal` trên cả lời báo ngắn, nên trang đó phải tự đặt `ModalToaster`. Trang mở tiếp từ đó
   cũng phải là `fullScreenModal`, nếu không nó thành tấm thẻ bị hở phía trên.
+
+## Chế độ làm việc (0.52, app từ 0.53)
+
+- Một thread là một topic trong cuộc nhắn riêng với bot, không có hệ thứ hai. Chỗ hiện khác nhau quyết định bằng
+  `usePane().wide`, còn dữ liệu, ô nhập và danh sách tin vẫn là một.
+- Khung đang chọn luôn trùng với địa chỉ trang (`features/work/panes.ts` của web). `?at=` và con trỏ chỉ dành cho khung đó,
+  nên thành phần nào đọc địa chỉ trang thì phải hỏi `usePane().active` trước.
+- Bấm vào một khung không được cướp con trỏ, vì người dùng có thể đang bôi đen chữ. Chọn từ danh sách thì con trỏ mới
+  vào ô nhập.
+- Bấm một nút ở khung chưa chọn là hai việc sát nhau: chọn khung rồi mới tới nút. Lúc đó màn hình chưa vẽ lại, nên đọc
+  `window.location` chứ đừng dùng địa chỉ của lần vẽ trước.
+- Mở thread mới thì chép topic vào máy ngay, đừng chờ máy chủ báo, nếu không tin đầu hiện nhầm ở topic chung.
+- App: danh sách là một mảng phẳng do `workRows` trong `packages/chat-core` dựng, web và app cùng thứ tự "Chờ bạn". Đừng
+  lồng danh sách trong danh sách, cuộn sẽ giật.
+- App: câu trả lời trải rộng bằng cách bọc phòng trong `Paper` (`state/theme.tsx`), không viết bong bóng thứ hai. Tin chờ
+  gửi vì thế vẫn rộng cao y tin đã gửi.
+- App: bảng "Đổi thread" đổi topic ngay trên màn hình đang mở (`router.setParams`), đừng chồng thêm màn hình. Nếu chồng thì
+  vuốt về phải đi qua mọi thread đã xem.
+- Nháp ở màn hình thread mới đi theo khi đổi bot (`carryDraft`), và chỉ bị xóa sau khi tin đầu đã gửi.
+- Nút Dừng chỉ thay nút Gửi khi ô nhập trống. Có chữ thì vẫn phải gửi được, vì người dùng hay nhắn thêm lúc bot đang chạy.

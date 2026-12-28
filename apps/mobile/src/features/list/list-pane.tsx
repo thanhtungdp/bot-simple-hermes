@@ -1,139 +1,73 @@
-import { LegendList } from '@legendapp/list/react-native'
-import { api } from '@simple/chat-core'
-import { previewOf } from '@simple/i18n'
-import { useCallback, useState } from 'react'
-import { View } from 'react-native'
+import { setWorkMode } from '@simple/chat-core'
+import { useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useAct } from '../../lib/act'
-import { useGo, useOpenRoom } from '../../lib/go'
 import { useChat, useEngine } from '../../state/chat'
 import { useLocale } from '../../state/locale'
+import { usePanes } from '../../state/panes'
 import { useMe } from '../../state/session'
 import { makeStyles } from '../../state/theme'
-import { BotFace, PersonFace } from '../../ui/faces'
+import { PersonFace } from '../../ui/faces'
 import { Press } from '../../ui/press'
 import { SearchBox } from '../../ui/search-box'
-import { ActionRow, Sheet } from '../../ui/sheet'
+import { Segments } from '../../ui/segments'
 import { Txt } from '../../ui/text'
 import { UpdateBar } from '../../ui/update-bar'
 import { showTab } from '../home/use-tab'
-import { ConversationRow, ROW_HEIGHT } from './conversation-row'
+import { NewThreadAny } from '../work/new-thread-button'
+import { useWorking } from '../work/use-work'
+import { WorkList } from '../work/work-list'
 import { NewButton } from './new-menu'
-import { SimpleRow } from './simple-row'
-import { type ListRow, useRows } from './use-rows'
+import { RoomList } from './room-list'
+
+/** Cột hẹp thì bỏ bớt ở đầu trang: ảnh của mình trước (đã có mục Cài đặt), rồi tới chữ Chat. */
+const FACE_FROM = 350
+const TITLE_FROM = 300
 
 const useStyles = makeStyles((look) => ({
   pane: { flex: 1, backgroundColor: look.pane },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingRight: 6 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 6 },
+  title: { flex: 1, minWidth: 0 },
   link: { backgroundColor: look.secondary, paddingVertical: 6, alignItems: 'center' },
-  empty: { textAlign: 'center', padding: 32 },
 }))
-
-/** Ghim và tắt báo ngay từ danh sách, bằng cách giữ vào một dòng. */
-function RoomMenu({ id, onClose }: { id: string; onClose: () => void }) {
-  const { t } = useLocale()
-  const engine = useEngine()
-  const act = useAct()
-  const room = useChat((state) => state.conversations.find((item) => item.id === id))
-  if (!room) return null
-  const change = (preference: { pinned?: boolean; muted?: boolean }) => {
-    onClose()
-    void act(() => engine.changeConversation(api.setPreferences(id, preference)))
-  }
-  const { pinned, muted } = room
-  return (
-    <Sheet onClose={onClose}>
-      <ActionRow
-        icon="pin"
-        label={t(pinned ? 'room.unpin' : 'room.pin')}
-        onPress={() => change({ pinned: !pinned })}
-      />
-      <ActionRow
-        icon={muted ? 'bell' : 'bellOff'}
-        label={t(muted ? 'room.unmute' : 'room.mute')}
-        onPress={() => change({ muted: !muted })}
-      />
-    </Sheet>
-  )
-}
-
-function Found({ row }: { row: Exclude<ListRow, { type: 'room' }> }) {
-  const { t } = useLocale()
-  const engine = useEngine()
-  const go = useGo()
-  const act = useAct()
-  const roomTitle = useChat((state) =>
-    row.type === 'message'
-      ? state.conversations.find(({ id }) => id === row.message.conversationId)?.title
-      : undefined,
-  )
-  if (row.type === 'agent') {
-    const { id, name, role, color, shape, avatar } = row.agent
-    return (
-      <SimpleRow
-        face={<BotFace color={color} shape={shape} avatar={avatar} mood="sleep" size={50} />}
-        title={name}
-        detail={role}
-        onPress={() => act(async () => go.chat({ conversationId: await engine.openAgent(id) }))}
-      />
-    )
-  }
-  if (row.type === 'person') {
-    const { id, name, title } = row.person
-    return (
-      <SimpleRow
-        face={<PersonFace id={id} name={name} size={50} />}
-        title={name}
-        detail={title || t('person.direct')}
-        onPress={() => act(async () => go.chat({ conversationId: await engine.openPerson(id) }))}
-      />
-    )
-  }
-  const { message } = row
-  const { sender } = message
-  return (
-    <SimpleRow
-      face={
-        <PersonFace id={sender.kind === 'user' ? sender.id : null} name={sender.name} size={40} />
-      }
-      title={`${sender.name} · ${roomTitle ?? ''}`}
-      detail={previewOf(message, t)}
-      onPress={() => go.message(message, message.seq)}
-    />
-  )
-}
 
 export function ListPane() {
   const { t } = useLocale()
   const me = useMe()
   const engine = useEngine()
   const styles = useStyles()
-  const { top, bottom, left } = useSafeAreaInsets()
+  const { top, left } = useSafeAreaInsets()
   const search = useChat((state) => state.search)
+  const working = useWorking()
+  const { width } = useWindowDimensions()
+  const { wide, list } = usePanes()
+  const room = wide ? list : width
   const link = useChat((state) => state.link)
-  const ready = useChat((state) => state.ready)
-  const rows = useRows(search)
-  const open = useOpenRoom()
-  const [held, setHeld] = useState<string>()
-  const renderItem = useCallback(
-    ({ item }: { item: ListRow }) =>
-      item.type === 'room' ? (
-        <ConversationRow id={item.key} open={item.key === open} onHold={setHeld} />
-      ) : (
-        <Found row={item} />
-      ),
-    [open],
-  )
   return (
     <View style={[styles.pane, { paddingTop: top + 6, paddingLeft: left }]}>
       <View style={styles.head}>
-        <Press round accessibilityLabel={t('settings.title')} onPress={() => showTab('settings')}>
-          <PersonFace id={me.id} name={me.name} size={36} />
-        </Press>
-        <Txt size={26} weight={700} style={{ flex: 1 }} accessibilityRole="header">
-          {t('nav.chat')}
-        </Txt>
-        <NewButton />
+        {room >= FACE_FROM && (
+          <Press round accessibilityLabel={t('settings.title')} onPress={() => showTab('settings')}>
+            <PersonFace id={me.id} name={me.name} size={36} />
+          </Press>
+        )}
+        <View style={styles.title}>
+          {room >= TITLE_FROM && (
+            <Txt size={26} weight={700} numberOfLines={1} accessibilityRole="header">
+              {t('nav.chat')}
+            </Txt>
+          )}
+        </View>
+        <Segments
+          small
+          label={t('work.mode')}
+          items={[
+            { value: 'chat', label: t('work.chat') },
+            { value: 'work', label: t('work.work') },
+          ]}
+          value={working ? 'work' : 'chat'}
+          onChange={(value) => setWorkMode({ on: value === 'work' })}
+        />
+        {working ? <NewThreadAny /> : <NewButton />}
       </View>
       <SearchBox
         label={t('chat.search')}
@@ -146,31 +80,7 @@ export function ListPane() {
         </View>
       )}
       <UpdateBar />
-      <LegendList
-        data={rows}
-        keyExtractor={(row) => row.key}
-        getItemType={(row) => row.type}
-        getFixedItemSize={(row) => (row.type === 'room' ? ROW_HEIGHT : undefined)}
-        estimatedItemSize={ROW_HEIGHT}
-        renderItem={renderItem}
-        extraData={open}
-        recycleItems
-        drawDistance={400}
-        initialScrollOffset={engine.trail.scrollOf('list')}
-        onScroll={({ nativeEvent }) => engine.trail.keepScroll('list', nativeEvent.contentOffset.y)}
-        scrollEventThrottle={64}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingBottom: bottom + 12 }}
-        ListEmptyComponent={
-          ready ? (
-            <Txt tone="muted" style={styles.empty}>
-              {t(search ? 'chat.noResult' : 'chat.noBots')}
-            </Txt>
-          ) : null
-        }
-      />
-      {held && <RoomMenu id={held} onClose={() => setHeld(undefined)} />}
+      {working ? <WorkList search={search} /> : <RoomList search={search} />}
     </View>
   )
 }

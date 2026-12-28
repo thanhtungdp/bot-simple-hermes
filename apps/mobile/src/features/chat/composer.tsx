@@ -1,4 +1,4 @@
-import { type Place, placeKey } from '@simple/chat-core'
+import { activeRun, api, type LocalFile, type Place, placeKey } from '@simple/chat-core'
 import type { Conversation, Mentionable } from '@simple/contracts'
 import { MAX_MESSAGE_LENGTH } from '@simple/contracts/limits'
 import { type ComponentRef, useEffect, useRef, useState } from 'react'
@@ -54,6 +54,8 @@ export function Composer({
   place,
   bottom,
   placeholder,
+  busy,
+  onStart,
   onLayout,
 }: {
   conversation: Conversation
@@ -62,6 +64,10 @@ export function Composer({
   bottom: number
   /** Lời mời gõ riêng của nơi này. */
   placeholder?: string | undefined
+  /** Đang gửi việc đầu tiên của thread mới. */
+  busy?: boolean
+  /** Có khi đây là ô soạn thread mới: nơi gửi chưa tồn tại, nên bên ngoài lo việc gửi. */
+  onStart?: (text: string, files: LocalFile[]) => void
   /** Chiều cao mà danh sách tin phải chừa. Bảng gọi tên nổi bên trên nên không tính vào. */
   onLayout: (event: LayoutChangeEvent) => void
 }) {
@@ -84,9 +90,14 @@ export function Composer({
   const [recording, setRecording] = useState(false)
   const mentions = useMentions(conversation, text, caret)
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH
-  const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong
+  const canSend = (text.trim() !== '' || draft.files.length > 0) && !tooLong && !busy
 
-  const writing = canSend || text !== ''
+  const writing = text !== '' || draft.files.length > 0
+  // Chế độ làm việc: bot đang chạy mà chưa gõ gì thì nút gửi thành nút dừng.
+  const run = useChat((state) =>
+    look.paper && !onStart ? activeRun(state.runs[place.conversationId], place.topicId) : undefined,
+  )
+  const running = run && run.status !== 'waiting' ? run : undefined
 
   const put = (next: Forced) => {
     typed.current = next.text
@@ -114,6 +125,7 @@ export function Composer({
 
   const send = () => {
     if (!canSend) return
+    if (onStart) return onStart(text.trim(), draft.files)
     engine.typing.sent()
     engine.outbox.send(place, text.trim(), draft.files)
     draft.clear()
@@ -129,9 +141,9 @@ export function Composer({
   }
   const sendVoice = ({ file, name, duration }: Voice) => {
     setRecording(false)
-    engine.outbox.send(place, '', [
-      engine.files.add(file, { name, width: null, height: null, duration }),
-    ])
+    const voice = engine.files.add(file, { name, width: null, height: null, duration })
+    if (onStart) onStart('', [voice])
+    else engine.outbox.send(place, '', [voice])
   }
   const record = async () => {
     if (await mayRecord()) setRecording(true)
@@ -170,7 +182,7 @@ export function Composer({
                 typed.current = next
                 if (forced) setForced(undefined)
                 engine.drafts.setText(key, next)
-                if (next.trim()) engine.typing.announce(place)
+                if (next.trim() && !onStart) engine.typing.announce(place)
               }}
               onSelectionChange={({ nativeEvent }) => setCaret(nativeEvent.selection.end)}
               accessibilityLabel={t('chat.messageLabel')}
@@ -185,7 +197,10 @@ export function Composer({
               style={[font(look, Math.max(16, look.reading.size), 400, 1.35), styles.input, refit]}
             />
             <LayoutAnimationConfig skipEntering>
-              <Animated.View key={writing ? 'send' : 'mic'} entering={ZoomIn.duration(150)}>
+              <Animated.View
+                key={writing ? 'send' : running ? 'stop' : 'mic'}
+                entering={ZoomIn.duration(150)}
+              >
                 {writing ? (
                   <IconButton
                     filled
@@ -194,8 +209,22 @@ export function Composer({
                     disabled={!canSend}
                     onPress={send}
                   />
+                ) : running ? (
+                  <IconButton
+                    filled
+                    icon="stop"
+                    label={t('run.stop')}
+                    onPress={() =>
+                      act(async () => engine.receiveRun(await api.stopRun(running.id)))
+                    }
+                  />
                 ) : (
-                  <IconButton icon="mic" label={t('voice.record')} onPress={record} />
+                  <IconButton
+                    icon="mic"
+                    label={t('voice.record')}
+                    disabled={busy}
+                    onPress={record}
+                  />
                 )}
               </Animated.View>
             </LayoutAnimationConfig>

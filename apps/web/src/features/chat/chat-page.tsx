@@ -1,9 +1,10 @@
 import { BOT_COLORS } from '@simple/brand'
-import { topicAt, topicKey } from '@simple/chat-core'
+import { topicAt, topicKey, workMode } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { BotFace, cx } from '@simple/ui-web'
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useStore } from 'zustand'
 import { useChat, useEngine } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
@@ -12,6 +13,10 @@ import { useColumns } from '../../lib/use-media'
 import { ChannelPanel } from '../channels/channel-panel'
 import { FileViewer } from '../files/file-viewer'
 import { PersonPanel } from '../people/person-panel'
+import { NewThread } from '../work/new-thread'
+import { newPath, type Spot } from '../work/panes'
+import { usePaneRoom } from '../work/use-pane-room'
+import { WorkPanes } from '../work/work-panes'
 import { BotPanel } from './bot-panel'
 import { ConversationList } from './conversation-list'
 import { ThreadPanel } from './thread-panel'
@@ -91,11 +96,15 @@ function SidePanel({
   )
 }
 
-export function ChatPage() {
+/** `fresh` là đang soạn thread mới với bot này. */
+export function ChatPage({ fresh = false }: { fresh?: boolean }) {
   const { id, threadId, topicId } = useParams()
   const engine = useEngine()
   const columns = useColumns()
+  const navigate = useNavigate()
   const conversation = useChat((state) => state.conversations.find((item) => item.id === id))
+  // Nhóm và người vẫn hiện như Nhắn tin, chế độ làm việc chỉ dành cho bot.
+  const working = useStore(workMode, ({ on }) => on) && Boolean(conversation?.agent)
   // Luồng trả lời nằm trong topic của tin mở đầu.
   const rootTopic = useChat(
     (state) =>
@@ -104,13 +113,17 @@ export function ChatPage() {
       )?.topicId,
   )
   const topic = conversation && topicAt(conversation, threadId ? rootTopic : topicId)
-  const [panelOpen, setPanel] = useState(columns === 3 && (engine.trail.panelOpen ?? true))
+  const [chatPanel, setPanel] = useState(columns === 3 && (engine.trail.panelOpen ?? true))
+  // Làm việc cần chỗ cho các khung, nên bảng thông tin chỉ hiện khi bấm.
+  const [workPanel, setWorkPanel] = useState(false)
+  const panelOpen = working ? workPanel : chatPanel && !fresh
   const setPanelOpen = useCallback(
     (open: boolean) => {
+      if (working) return setWorkPanel(open)
       setPanel(open)
       if (columns === 3) engine.trail.keepPanel(open)
     },
-    [engine, columns],
+    [engine, columns, working],
   )
   const manages = useMe().permissions.includes('agents.manage')
   const [screenOpen, setScreenOpen] = useState(false)
@@ -119,19 +132,28 @@ export function ChatPage() {
   if (shownId !== id) {
     setShownId(id)
     setScreenOpen(false)
-    if (columns !== 3) setPanel(false)
+    if (columns !== 3) {
+      setPanel(false)
+      setWorkPanel(false)
+    }
   }
 
-  const known = Boolean(conversation)
   const currentTopic = topicKey(topic)
+  const spot = useMemo<Spot | undefined>(
+    () => (id ? { conversationId: id, topicId: fresh ? null : currentTopic, fresh } : undefined),
+    [id, currentTopic, fresh],
+  )
+  const [frame, room] = usePaneRoom()
+
+  const known = Boolean(conversation)
   useEffect(() => {
-    if (!id || !known) return
+    if (!id || !known || fresh) return
     engine.trail.visit({
       conversationId: id,
       threadId: threadId ?? null,
       topicId: currentTopic,
     })
-  }, [engine, id, known, threadId, currentTopic])
+  }, [engine, id, known, fresh, threadId, currentTopic])
 
   useEffect(() => {
     if (id) void engine.open(id)
@@ -139,6 +161,7 @@ export function ChatPage() {
 
   // Bảng đang che khung chat thì đóng lại khi nhảy tới một tin.
   const [params] = useSearchParams()
+  const docked = working && columns === 3 && params.has('file')
   const jump = params.get('at')
   useEffect(() => {
     if (jump && columns !== 3) setPanelOpen(false)
@@ -151,7 +174,9 @@ export function ChatPage() {
   if (!id && !phone && last && resumable) {
     return <Navigate to={placePath(engine.trail.placeOf(last))} replace />
   }
-  const showSide = Boolean(threadId) || panelOpen || screenOpen
+  const showSide = !docked && (Boolean(threadId) || panelOpen || screenOpen)
+  const onOpenScreen = manages && conversation?.agent ? () => setScreenOpen(true) : undefined
+  const onBack = phone ? () => void navigate('/') : undefined
   return (
     <>
       {(!phone || !id) && (
@@ -162,15 +187,41 @@ export function ChatPage() {
       {(!phone || id) && (
         <div className="relative flex h-full min-w-0 flex-1">
           {conversation ? (
-            <div className="flex min-w-0 flex-1" inert={showSide && columns !== 3}>
-              <ThreadView
-                conversation={conversation}
-                topic={topic}
-                showBack={phone}
-                panelOpen={panelOpen}
-                onTogglePanel={() => setPanelOpen(!panelOpen)}
-                onOpenScreen={manages && conversation.agent ? () => setScreenOpen(true) : undefined}
-              />
+            <div ref={frame} className="flex min-w-0 flex-1" inert={showSide && columns !== 3}>
+              {working && spot ? (
+                <WorkPanes
+                  spot={spot}
+                  // Luồng trả lời chưa tải xong thì chưa biết nó thuộc thread nào.
+                  unsure={Boolean(threadId) && rootTopic === undefined}
+                  room={room}
+                  onBack={onBack}
+                  panelOpen={panelOpen}
+                  onTogglePanel={() => setPanelOpen(!panelOpen)}
+                  onOpenScreen={onOpenScreen}
+                />
+              ) : fresh && conversation.agent ? (
+                <NewThread
+                  key={conversation.id}
+                  conversation={conversation}
+                  inside={false}
+                  onBack={onBack}
+                  onStarted={(started) =>
+                    navigate(placePath({ conversationId: conversation.id, topicId: started }), {
+                      replace: true,
+                    })
+                  }
+                />
+              ) : (
+                <ThreadView
+                  conversation={conversation}
+                  topic={topic}
+                  showBack={phone}
+                  panelOpen={panelOpen}
+                  onTogglePanel={() => setPanelOpen(!panelOpen)}
+                  onOpenScreen={onOpenScreen}
+                  onNew={() => navigate(newPath(conversation.id))}
+                />
+              )}
             </div>
           ) : (
             <NothingOpen />
@@ -185,7 +236,7 @@ export function ChatPage() {
               onClosePanel={() => setPanelOpen(false)}
             />
           )}
-          {id && <FileViewer conversationId={id} />}
+          {id && <FileViewer conversationId={id} docked={docked} />}
         </div>
       )}
     </>

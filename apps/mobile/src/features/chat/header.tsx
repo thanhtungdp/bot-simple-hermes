@@ -2,10 +2,11 @@ import { router } from 'expo-router'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { useLocale } from '../../state/locale'
-import { makeStyles } from '../../state/theme'
+import { makeStyles, useLook } from '../../state/theme'
 import { IconButton } from '../../ui/button'
 import { Dots } from '../../ui/dots'
 import { Capsule, FLOAT, FloatRow } from '../../ui/float'
+import { Icon } from '../../ui/icon'
 import { Press } from '../../ui/press'
 import { Txt } from '../../ui/text'
 
@@ -26,7 +27,7 @@ const useStyles = makeStyles(() => ({
   },
   faceless: { paddingLeft: 18 },
   words: { flexShrink: 1, minWidth: 0 },
-  line: { flexDirection: 'row', alignItems: 'center' },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   actions: { paddingHorizontal: 2 },
 }))
 
@@ -39,9 +40,12 @@ export function Header(props: {
   face?: ReactNode
   showBack: boolean
   onPress?: (() => void) | undefined
+  /** Bấm vào tên là mở ra một danh sách để chọn. */
+  picks?: boolean
   actions?: ReactNode
 }) {
   const { t } = useLocale()
+  const { muted } = useLook()
   const styles = useStyles()
   const { title, detail, activity, face } = props
   return (
@@ -60,9 +64,18 @@ export function Header(props: {
           >
             {face}
             <View style={styles.words}>
-              <Txt size={16} weight={700} numberOfLines={1} accessibilityRole="header">
-                {title}
-              </Txt>
+              <View style={styles.line}>
+                <Txt
+                  size={16}
+                  weight={700}
+                  numberOfLines={1}
+                  accessibilityRole="header"
+                  style={{ flexShrink: 1 }}
+                >
+                  {title}
+                </Txt>
+                {props.picks && <Icon name="chevronDown" size={16} color={muted} />}
+              </View>
               <View style={styles.line}>
                 <Txt
                   size={12.5}
