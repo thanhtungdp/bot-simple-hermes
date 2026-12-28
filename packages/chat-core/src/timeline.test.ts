@@ -32,6 +32,7 @@ const run = (id: string, triggerMessageId: string, status: Run['status']): Run =
   topicId: null,
   requestedBy: null,
   mergedInto: null,
+  machineOff: false,
   title: '',
   status,
   error: null,

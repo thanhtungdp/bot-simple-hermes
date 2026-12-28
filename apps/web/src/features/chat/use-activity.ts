@@ -1,4 +1,4 @@
-import { findRoom } from '@simple/chat-core'
+import { findRoom, isWorking } from '@simple/chat-core'
 import type { Run } from '@simple/contracts'
 import { useChat } from '../../app/chat-provider'
 import { useLocale } from '../../app/locale'
@@ -28,9 +28,7 @@ export function useActivity({ conversationId, threadId, topicId }: Scope): strin
     .filter((item) => item.conversationId === conversationId && here(item))
     .map(({ user }) => user.name)
   const working = new Set(
-    runs
-      .filter((run) => (run.status === 'queued' || run.status === 'running') && here(run))
-      .map(({ agentId }) => agentId),
+    runs.filter((run) => isWorking(run) && here(run)).map(({ agentId }) => agentId),
   )
   const bots = (room?.agents ?? []).flatMap(({ id, name }) => (working.has(id) ? name : []))
   if (bots.length > 0) return t('activity.replying', { names: [...people, ...bots].join(', ') })

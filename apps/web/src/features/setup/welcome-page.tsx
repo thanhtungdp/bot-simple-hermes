@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
+import { MachineDialog } from '../settings/machine-dialog'
 import { MailCard } from '../settings/mail-card'
 import { OrganizationCard } from '../settings/organization-card'
 import { ServerForm } from '../settings/server-form'
@@ -12,6 +13,7 @@ import { ServerForm } from '../settings/server-form'
 function AgentStep({ onDone }: { onDone: () => void }) {
   const { t } = useLocale()
   const [connected, setConnected] = useState<boolean>()
+  const [adding, setAdding] = useState(false)
   const load = async () => {
     const { items } = await api.servers().catch(() => ({ items: [] }))
     setConnected(items.length > 0)
@@ -21,7 +23,19 @@ function AgentStep({ onDone }: { onDone: () => void }) {
   if (connected === undefined) return <Spinner />
   return (
     <section className="rounded-[28px] bg-card p-5 sm:p-6">
-      {connected ? <p>{t('welcome.agentDone')}</p> : <ServerForm onDone={async () => onDone()} />}
+      {connected ? (
+        <p>{t('welcome.agentDone')}</p>
+      ) : (
+        <div className="flex flex-col gap-6">
+          <Button icon="screen" onClick={() => setAdding(true)}>
+            {t('machines.add')}
+          </Button>
+          <ServerForm onDone={async () => onDone()} />
+        </div>
+      )}
+      {adding && (
+        <MachineDialog onClose={() => setAdding(false)} onConnected={async () => onDone()} />
+      )}
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { activeRun, api, canManageChannel } from '@simple/chat-core'
+import { activeRun, api, canManageChannel, runLabel } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
@@ -79,7 +79,7 @@ function Info({ conversation }: { conversation: Conversation }) {
         {agent && (
           <View style={styles.state}>
             <Txt size={13} weight={600} tone="accent">
-              {t(run ? `run.${run.status}` : 'run.idle')}
+              {t(run ? runLabel(run) : 'run.idle')}
             </Txt>
           </View>
         )}

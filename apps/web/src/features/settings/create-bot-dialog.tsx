@@ -14,15 +14,18 @@ const NEW_PROFILE = '+'
 
 export function CreateBotDialog({
   servers,
+  serverId: first = servers[0]?.id ?? '',
   onClose,
   onCreated,
 }: {
   servers: AgentServer[]
+  /** Chọn sẵn máy chủ này, ví dụ máy vừa nối. */
+  serverId?: string
   onClose: () => void
   onCreated: (agent: Agent) => Promise<void>
 }) {
   const { t } = useLocale()
-  const [serverId, setServerId] = useState(servers[0]?.id ?? '')
+  const [serverId, setServerId] = useState(first)
   const [profiles, setProfiles] = useState<AgentProfile[]>([])
   const [profile, setProfile] = useState<string>()
   const [instructions, setInstructions] = useState('')

@@ -1,4 +1,4 @@
-import { activeRun, unreadOf } from '@simple/chat-core'
+import { activeRun, runLabel, unreadOf } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { previewOf, shortTime } from '@simple/i18n'
 import * as Haptics from 'expo-haptics'
@@ -128,7 +128,7 @@ function Inside({ item }: { item: Conversation }) {
             </>
           ) : (
             <Txt size={14} tone={bold ? 'ink' : 'muted'} numberOfLines={1} style={styles.grow}>
-              {run && !channel ? t(`run.${run.status}`) : draft || said || subtitle}
+              {run && !channel ? t(runLabel(run)) : draft || said || subtitle}
             </Txt>
           )}
           {unread > 0 && (

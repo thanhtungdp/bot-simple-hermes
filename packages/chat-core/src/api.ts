@@ -22,6 +22,8 @@ import type {
   GrantableRole,
   Invite,
   LiveCall,
+  Machine,
+  MachineInvite,
   MailSettings,
   Me,
   Message,
@@ -424,6 +426,13 @@ export const api = {
   connectServer: (body: NewServer) => request<Connected>('POST', '/v1/agent-servers', body),
   reconnectServer: (id: string, login: ServerLogin) =>
     request<Connected>('POST', `/v1/agent-servers/${id}/reconnect`, { login }),
+  connectMachine: (machineId: string) =>
+    request<Connected>('POST', `/v1/machines/${machineId}/agent-servers`, {}),
+  machines: () => request<List<Machine>>('GET', '/v1/machines'),
+  addMachine: (name: string) => request<MachineInvite>('POST', '/v1/machines', { name }),
+  renewMachineCode: (id: string) => request<MachineInvite>('POST', `/v1/machines/${id}/code`),
+  disconnectMachine: (id: string) =>
+    request<{ removed: boolean }>('POST', `/v1/machines/${id}/disconnect`),
   profiles: (id: string) => request<List<AgentProfile>>('GET', `/v1/agent-servers/${id}/profiles`),
 }
 

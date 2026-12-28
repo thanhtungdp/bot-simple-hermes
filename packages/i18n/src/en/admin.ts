@@ -57,6 +57,36 @@ export const admin = {
   'servers.limit': 'Tasks at the same time',
   'servers.connected': 'Server connected',
 
+  'servers.byAddress': 'Connect by address',
+  'machines.add': 'Add a machine',
+  'machines.name': 'Machine name',
+  'machines.nameExample': 'Office Mac mini',
+  'machines.next': 'Get the command',
+  'machines.run': 'Open Terminal on that machine, paste this command and press Enter:',
+  'machines.copy': 'Copy command',
+  'machines.copied': 'Command copied',
+  'machines.waiting': 'Waiting for the machine to connect. The command works for 15 minutes.',
+  'machines.expired': 'This command has expired.',
+  'machines.renew': 'Get a new command',
+  'machines.local':
+    'Simple is using a localhost address, so other machines cannot reach it. Give Simple a domain first.',
+  'machines.looking': 'The machine is connected. Looking for Hermes.',
+  'machines.noHermes':
+    'The machine is connected but Hermes was not found. Install Hermes there and Simple will notice by itself.',
+  'machines.outdated':
+    'Hermes on that machine is too old. Run hermes update there and Simple will notice by itself.',
+  'machines.broken':
+    'Hermes on that machine does not run. Try hermes --version there to see the error.',
+  'machines.connected': '{name} is connected',
+  'machines.online': 'Connected',
+  'machines.offline': 'Machine is off',
+  'machines.pending': 'Not connected',
+  'machines.continue': 'Continue',
+  'machines.disconnect': 'Disconnect',
+  'machines.disconnectTitle': 'Disconnect {name}?',
+  'machines.disconnectBody':
+    'Simple loses this machine right away. Its bots stop answering until you connect it again with a new command. Data on the machine is kept.',
+
   'bots.title': 'Bots',
   'bots.empty': 'No bots yet.',
   'bots.create': 'Create a bot',

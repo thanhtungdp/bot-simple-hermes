@@ -121,8 +121,11 @@ async function follow(services: Services, session: Session, signal: AbortSignal,
 }
 
 async function handleFailure(db: Db, loaded: LoadedRun, error: unknown, log: Logger) {
-  if (error instanceof AgentError && error.code === 'busy' && !loaded.run.externalId) {
-    const leaseUntil = new Date(Date.now() + (error.retryAfterMs ?? BUSY_RETRY_MS))
+  const code = error instanceof AgentError ? error.code : undefined
+  // Máy tắt giữa chừng thì lượt này chờ. Hermes vẫn còn chạy thì nối lại là đọc tiếp được.
+  if (code === 'offline' || (code === 'busy' && !loaded.run.externalId)) {
+    const wait = (error as AgentError).retryAfterMs ?? BUSY_RETRY_MS
+    const leaseUntil = new Date(Date.now() + wait)
     await db
       .update(agentRuns)
       .set({ status: 'queued', leaseUntil })

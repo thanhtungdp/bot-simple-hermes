@@ -1,4 +1,4 @@
-import { activeRun, canManageChannel, topicAt, topicKey } from '@simple/chat-core'
+import { activeRun, canManageChannel, runLabel, topicAt, topicKey } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo } from 'react'
@@ -105,11 +105,7 @@ function Room({ conversation }: { conversation: Conversation }) {
 
   const showInfo = () => router.push({ pathname: '/info/[id]', params: { id } })
   const size = t('channel.size', { people: memberCount, bots: agents.length })
-  const status = agent
-    ? t(run ? `run.${run.status}` : 'run.idle')
-    : peer
-      ? t('person.direct')
-      : size
+  const status = agent ? t(run ? runLabel(run) : 'run.idle') : peer ? t('person.direct') : size
   return (
     <RoomFrame
       conversation={conversation}

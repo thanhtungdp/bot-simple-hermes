@@ -9,9 +9,11 @@ COPY packages/db/package.json packages/db/
 COPY packages/i18n/package.json packages/i18n/
 COPY packages/agent-core/package.json packages/agent-core/
 COPY packages/agent-hermes/package.json packages/agent-hermes/
+COPY packages/connector/package.json packages/connector/
 RUN pnpm install --frozen-lockfile --filter @simple/server...
 COPY . .
-RUN pnpm --filter @simple/server build \
+RUN pnpm --filter @simple/connector build \
+  && pnpm --filter @simple/server build \
   && pnpm --filter @simple/server deploy --prod --legacy /out
 
 # Công cụ sao lưu phải cùng phiên bản với PostgreSQL trong compose.yaml. Hai image cùng dùng Alpine
@@ -29,6 +31,7 @@ ENV NODE_ENV=production MIGRATIONS_DIR=/app/migrations
 COPY --from=build /out/package.json ./
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /repo/apps/server/dist ./dist
+COPY --from=build /repo/packages/connector/dist/connector.cjs ./dist/
 COPY --from=build /repo/packages/db/migrations ./migrations
 USER node
 EXPOSE 3000

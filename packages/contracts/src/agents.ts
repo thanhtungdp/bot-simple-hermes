@@ -66,7 +66,11 @@ export const AgentServer = z.object({
   id: Id,
   kind: AgentServerKind,
   name: z.string(),
-  baseUrl: z.string(),
+  baseUrl: z.string().describe('Rỗng khi nối qua một máy đã cài Connector.'),
+  machine: z
+    .object({ id: Id, online: z.boolean() })
+    .nullable()
+    .describe('Máy đang giữ đường dây tới Simple. Rỗng khi Simple tự gọi tới `baseUrl`.'),
   maxConcurrentRuns: z.number().int(),
   createdAt: Timestamp,
 })
@@ -110,6 +114,7 @@ export const Run = z.object({
   error: z.string().nullable(),
   steps: z.array(RunStep),
   approval: Approval.nullable(),
+  machineOff: z.boolean().default(false).describe('Đang chờ vì máy chạy bot đang tắt.'),
   mergedInto: Id.nullable().describe('Lượt đang làm mà tin này được chen vào.'),
   createdAt: Timestamp,
 })

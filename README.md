@@ -231,6 +231,8 @@ Version 0.48 works end to end, from install to finished file.
 
 Connect Simple to your [Hermes](https://github.com/NousResearch/hermes-agent) dashboard with its address and your login. Create as many bots as you like, each with its own name, face and Hermes profile. Simple never stores your Hermes password.
 
+Hermes on a Mac mini or a machine in your office? Press **Add a machine** and paste one command into its Terminal. No domain, open port or Tailscale. When the machine is off, messages wait, and the bots answer once it is back.
+
 Agents plug in through an adapter, so support for others can be added without touching the chat.
 
 No Hermes yet? Follow the [Hermes install guide](docs/hermes.md). It includes a prompt your own agent can follow.
@@ -396,6 +398,7 @@ For company Microsoft accounts, set `MICROSOFT_TENANT_ID` to your **Directory (t
 - [x] Tables of up to 10,000 rows live on the device (3,000 on phones): search, filter, sort and scroll without waiting, and only changed rows are downloaded
 - [x] Lighter first load of the web app, HTTP/3
 - [x] Gantt and Map views, a location column, 60 currencies, and grouping by up to three columns
+- [x] Connect Hermes on a Mac mini or office machine with one command
 - [ ] Mini apps
 - [ ] Android and iOS apps with React Native (Android is in trial)
 - [ ] More agents beyond Hermes
@@ -427,16 +430,17 @@ flowchart LR
 - **Events are not lost.** Data, events and the audit log are written in one transaction, and only then sent to webhooks and screens.
 - **Shared layers.** The web app today and the React Native apps later use the same colours, wording and types.
 
-| Package                                              | What it holds                                                  |
-| ---------------------------------------------------- | -------------------------------------------------------------- |
-| [`packages/brand`](packages/brand)                   | Colours, themes and bot faces. The only place for colour codes |
-| [`packages/contracts`](packages/contracts)           | Types, permissions and events shared by server and apps        |
-| [`packages/i18n`](packages/i18n)                     | Vietnamese and English wording                                 |
-| [`packages/agent-core`](packages/agent-core)         | The shared shape every agent follows                           |
-| [`packages/agent-hermes`](packages/agent-hermes)     | The Hermes adapter                                             |
-| [`packages/ui-web`](packages/ui-web)                 | Buttons, fields and dialogs for the web                        |
-| [`packages/db`](packages/db)                         | Tables and migrations                                          |
-| [`apps/server`](apps/server), [`apps/web`](apps/web) | API and Worker, web app                                        |
+| Package                                              | What it holds                                                   |
+| ---------------------------------------------------- | --------------------------------------------------------------- |
+| [`packages/brand`](packages/brand)                   | Colours, themes and bot faces. The only place for colour codes  |
+| [`packages/contracts`](packages/contracts)           | Types, permissions and events shared by server and apps         |
+| [`packages/i18n`](packages/i18n)                     | Vietnamese and English wording                                  |
+| [`packages/agent-core`](packages/agent-core)         | The shared shape every agent follows                            |
+| [`packages/agent-hermes`](packages/agent-hermes)     | The Hermes adapter                                              |
+| [`packages/connector`](packages/connector)           | Runs on the machine that hosts an agent and calls out to Simple |
+| [`packages/ui-web`](packages/ui-web)                 | Buttons, fields and dialogs for the web                         |
+| [`packages/db`](packages/db)                         | Tables and migrations                                           |
+| [`apps/server`](apps/server), [`apps/web`](apps/web) | API and Worker, web app                                         |
 
 Code is split into modules with a single entry point, and no file is longer than 500 lines. Both rules are checked automatically on every change.
 

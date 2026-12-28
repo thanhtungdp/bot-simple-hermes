@@ -1,4 +1,4 @@
-import { moodOf, type ThreadSummary } from '@simple/chat-core'
+import { moodOf, runLabel, type ThreadSummary } from '@simple/chat-core'
 import type { Message } from '@simple/contracts'
 import { previewOf, shortTime } from '@simple/i18n'
 import { BotFace, cx, Icon } from '@simple/ui-web'
@@ -36,7 +36,7 @@ export function ThreadLink({ message, thread }: { message: Message; thread: Thre
         {count > 0 ? t('thread.count', { count }) : agent?.name}
       </span>
       <span className={cx('truncate', run?.status === 'failed' ? 'text-danger' : 'text-muted')}>
-        {run ? t(`run.${run.status}`) : last && previewOf(last, t)}
+        {run ? t(runLabel(run)) : last && previewOf(last, t)}
       </span>
       {last && !run && (
         <time dateTime={last.createdAt} className="shrink-0 text-[12px] text-muted">

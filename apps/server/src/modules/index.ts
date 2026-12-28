@@ -13,6 +13,7 @@ import { dashboardOperations } from './dashboards'
 import { fileOperations } from './files'
 import { formOperations } from './forms'
 import { inboundHookOperations } from './inbound-hooks'
+import { machineOperations } from './machines'
 import { mailOperations } from './mail'
 import { notificationOperations } from './notifications'
 import { organizationOperations } from './organization'
@@ -40,6 +41,7 @@ export const operations: readonly AnyOperation[] = [
   ...formOperations,
   ...templateOperations,
   ...agentOperations,
+  ...machineOperations,
   ...botApiOperations,
   ...apiKeyOperations,
   ...webhookOperations,

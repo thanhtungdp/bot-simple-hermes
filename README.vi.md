@@ -230,6 +230,8 @@ Bản 0.48 đã chạy trọn vẹn, từ lúc cài tới lúc nhận file.
 
 Nối Simple với dashboard [Hermes](https://github.com/NousResearch/hermes-agent) bằng địa chỉ và tài khoản của bạn. Tạo bao nhiêu bot tùy ý, mỗi bot có tên, gương mặt và profile Hermes riêng. Simple không lưu mật khẩu Hermes.
 
+Hermes nằm trên Mac mini hay máy trong văn phòng? Bấm **Thêm máy**, dán một lệnh vào Terminal của máy đó là nối xong. Không cần tên miền, mở cổng hay Tailscale. Máy tắt thì tin nhắn chờ, bật lại là bot trả lời tiếp.
+
 Agent được nối qua một lớp chuyển đổi, nên có thể thêm loại agent khác mà không phải sửa phần chat.
 
 Chưa có Hermes? Xem [hướng dẫn cài và mở Hermes an toàn](docs/hermes.vi.md), có sẵn đoạn lời nhờ để agent của bạn cài giúp.
@@ -383,6 +385,7 @@ Dùng tài khoản Microsoft của công ty thì điền `MICROSOFT_TENANT_ID` l
 - [x] Sơ đồ tổ chức kéo thả, có cả trong app
 - [x] Bảng tới 10.000 dòng nằm trọn trên máy (3.000 trên điện thoại), tìm và lọc ra ngay
 - [x] Cách xem Gantt và Bản đồ, cột vị trí, 60 loại tiền, nhóm dòng theo tối đa ba cột
+- [x] Nối Hermes trên Mac mini hoặc máy văn phòng bằng một lệnh
 - [ ] Mini app
 - [ ] Ứng dụng Android và iOS bằng React Native (Android đang chạy thử)
 - [ ] Nối thêm agent khác ngoài Hermes
@@ -421,6 +424,7 @@ flowchart LR
 | [`packages/i18n`](packages/i18n)                     | Chữ tiếng Việt và tiếng Anh                                |
 | [`packages/agent-core`](packages/agent-core)         | Khuôn chung cho mọi loại agent                             |
 | [`packages/agent-hermes`](packages/agent-hermes)     | Lớp chuyển đổi cho Hermes                                  |
+| [`packages/connector`](packages/connector)           | Chạy trên máy có agent và tự gọi ra Simple                 |
 | [`packages/ui-web`](packages/ui-web)                 | Nút, ô nhập, hộp thoại của bản web                         |
 | [`packages/db`](packages/db)                         | Bảng dữ liệu và các bước nâng cấp                          |
 | [`apps/server`](apps/server), [`apps/web`](apps/web) | API và Worker, ứng dụng web                                |

@@ -14,6 +14,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { conversations, messages } from './chat'
 import { at, createdAt, id } from './columns'
+import { machines } from './machines'
 import { users } from './users'
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '👀'] as const
@@ -22,7 +23,9 @@ export const agentServers = pgTable('agent_servers', {
   id: id(),
   kind: text('kind', { enum: ['hermes', 'hermes-api'] }).notNull(),
   name: text('name').notNull(),
+  /** Trống khi máy tự gọi ra, vì lúc đó đi theo đường dây của `machineId`. */
   baseUrl: text('base_url').notNull(),
+  machineId: uuid('machine_id').references(() => machines.id),
   /** Phiên đăng nhập hoặc khóa, đã mã hóa. Không bao giờ là mật khẩu. */
   credential: text('credential').notNull(),
   maxConcurrentRuns: integer('max_concurrent_runs').notNull().default(10),

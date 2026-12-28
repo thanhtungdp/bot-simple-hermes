@@ -8,7 +8,7 @@ Simple connects to the Hermes **Webapp** on port 9120. Older Hermes versions cal
 
 ## The quickest way: let your agent do it
 
-Open Claude Code, Codex, Cursor or Hermes itself on the server and paste this. Simple also has a copy button with your address filled in: **Settings → Agent connections → Connect a server**.
+Open Claude Code, Codex, Cursor or Hermes itself on the server and paste this. Simple also has a copy button with your address filled in: **Settings → Agent connections → Connect by address**.
 
 ```text
 Install Hermes Agent on this server and serve its Webapp so I can connect it to Simple, my company's chat app at https://chat.example.com.
@@ -48,6 +48,8 @@ The agent can run commands on your server. Read each command before you allow it
 | Open to the internet | No                               | Yes, over HTTPS and only for the IP of Simple   |
 | Needs a domain       | No                               | A subdomain, such as `hermes.example.com`       |
 | Address for Simple   | `http://hermes:9120`             | `https://hermes.example.com`                    |
+
+If Hermes runs on a Mac mini or a machine in your office, see [Mac mini, office machine](#mac-mini-office-machine-or-anything-behind-a-home-router). It takes one command.
 
 Pick option A if you can. Anyone who signs in to the Webapp controls the whole Hermes machine: files, commands and API keys. If it is not on the internet, nobody can try to sign in.
 
@@ -249,6 +251,35 @@ Without the `Upgrade` and `Connection` lines a browser can open the address, but
 
 Use [Cloudflare Tunnel](https://hermesagent.com/docs/user-guide/docker#webapp-behind-a-proxy) and point the hostname at `http://hermes:9120`. Add a WAF rule that lets only the IP of Simple in. Do not put a Cloudflare Access sign-in page in front of this hostname, because Simple cannot pass it.
 
+## Mac mini, office machine, or anything behind a home router
+
+When Hermes runs on a machine without a public address, use Simple Connector. The machine calls out to Simple, so there is no domain, static IP, open port or Tailscale to set up.
+
+You need:
+
+- Simple on an `https://` address that the machine can open.
+- macOS 13.5 or newer, or Linux, with Hermes already working there.
+
+Steps:
+
+1. In Simple, go to **Settings → Agent connections → Add a machine** and name it.
+2. Copy the command and paste it into Terminal on that machine. Use the same account that runs Hermes. Each command works once, for 15 minutes.
+3. The screen moves on by itself when the machine is connected. Pick a profile and create your bot.
+
+Chat, files, voice calls and creating bots all go through this connection. Watching the bot's screen works only when the machine runs Linux, because Hermes does not support it on macOS yet.
+
+**Machine off or offline:** messages to its bots are kept, and the bots answer when it is back. To keep a Mac on duty, turn off sleep in **System Settings → Energy** and turn on automatic login, because the connector runs while that account is signed in.
+
+**Security:** Hermes still listens only inside the machine. The connector only passes calls to Hermes and opens nothing else. Even so, whoever manages bots in Simple controls Hermes on that machine, the same as when you connect by address. **Disconnect** stops the connection at once and cancels the old key.
+
+To remove it from the machine:
+
+```bash
+~/.simple-connector/node/bin/node ~/.simple-connector/connector.cjs uninstall
+```
+
+If something goes wrong, read `~/.simple-connector/connector.log` on a Mac, or `journalctl --user -u simple-connector` on Linux.
+
 ## Check before connecting
 
 ```bash
@@ -273,7 +304,7 @@ For option B, also test from another network, such as a phone with Wi-Fi off: `h
 
 ## Connect in Simple
 
-1. Go to **Settings → Agent connections → Connect a server**.
+1. Go to **Settings → Agent connections → Connect by address**.
 2. Paste the address, type the username `simple` and the password. Simple uses the password once to sign in and does not keep it.
 3. Name your first bot and send it a message.
 

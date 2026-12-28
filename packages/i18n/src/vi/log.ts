@@ -1,5 +1,10 @@
 /** Tên dễ đọc của từng thao tác trong nhật ký. Thêm thao tác ghi mới thì thêm một dòng ở đây. */
 export const log = {
+  'log.agents.connectMachine': 'Nối bot trên một máy',
+  'log.machines.add': 'Thêm máy',
+  'log.machines.renewCode': 'Lấy lệnh nối máy',
+  'log.machines.disconnect': 'Ngắt máy',
+  'log.machines.pair': 'Máy kết nối vào Simple',
   'log.agents.connectServer': 'Nối máy chủ bot',
   'log.agents.create': 'Tạo bot',
   'log.agents.draft': 'Soạn danh sách bot',

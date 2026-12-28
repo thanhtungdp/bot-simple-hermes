@@ -1,5 +1,5 @@
 import { BOT_COLORS } from '@simple/brand'
-import { activeRun, describeError, unreadOf } from '@simple/chat-core'
+import { activeRun, describeError, runLabel, unreadOf } from '@simple/chat-core'
 import type { Agent } from '@simple/contracts'
 import { previewOf, searchKey, shortTime } from '@simple/i18n'
 import { BotFace, Button, cx, Icon, IconButton, type IconName, toast } from '@simple/ui-web'
@@ -91,7 +91,7 @@ function ConversationRow({ id }: { id: string }) {
             </span>
           ) : (
             <span className="truncate text-sm text-muted">
-              {run && !isChannel ? t(`run.${run.status}`) : draft || preview}
+              {run && !isChannel ? t(runLabel(run)) : draft || preview}
             </span>
           )}
           {unread > 0 && (

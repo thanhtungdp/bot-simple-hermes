@@ -1,6 +1,7 @@
 import { getInstructions, setInstructions } from './operations/bot-instructions'
 import { getModel, setModel } from './operations/bot-model'
 import { getVoice, setUpVoice, setVoice } from './operations/bot-voice'
+import { connectMachine } from './operations/connect-machine'
 import { connectServer } from './operations/connect-server'
 import { createAgent } from './operations/create-agent'
 import { decide } from './operations/decide'
@@ -39,6 +40,7 @@ export { createRunner } from './runner/runner'
 export { findRun } from './runs.repo'
 export const agentOperations = [
   connectServer,
+  connectMachine,
   reconnectServer,
   listServers,
   listProfiles,

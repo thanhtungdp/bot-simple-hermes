@@ -12,6 +12,12 @@ export interface AgentEndpoint {
   saveCredential: (credential: string) => Promise<void>
 }
 
+/**
+ * Agent nối qua Connector: việc đăng nhập do Connector lo ngay trên máy, máy chủ Simple không giữ
+ * mật khẩu hay khóa nào của agent.
+ */
+export const LOCAL_CREDENTIAL = 'local'
+
 export type AgentLogin =
   { method: 'password'; username: string; password: string } | { method: 'key'; key: string }
 
@@ -291,7 +297,9 @@ export interface AgentSkill {
   enabled: boolean
 }
 
-export type AgentErrorCode = 'unauthorized' | 'busy' | 'unreachable' | 'gone' | 'rejected'
+/** `offline`: máy chạy agent đang tắt, việc nên chờ thay vì báo lỗi. */
+export type AgentErrorCode =
+  'unauthorized' | 'busy' | 'unreachable' | 'offline' | 'gone' | 'rejected'
 
 export class AgentError extends Error {
   constructor(
