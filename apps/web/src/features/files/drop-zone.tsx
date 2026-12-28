@@ -1,7 +1,9 @@
 import type { Place } from '@simple/chat-core'
+import { cx } from '@simple/ui-web'
 import { type DragEvent, type ReactNode, useRef, useState } from 'react'
 import { useLocale } from '../../app/locale'
 import { useRoomWallpaper } from '../room/use-room-wallpaper'
+import { usePane } from '../work/pane-context'
 import { useDraftFiles } from './pick-files'
 
 const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
@@ -30,11 +32,16 @@ export function DropZone({
     depth.current += step
     setOver(depth.current > 0)
   }
+  const { wide } = usePane()
+  const look = useRoomWallpaper(wallpaper)
   const Tag = inside ? 'section' : 'main'
   return (
     <Tag
-      className="relative flex h-full min-w-0 flex-1 flex-col chat-wall"
-      style={useRoomWallpaper(wallpaper)}
+      className={cx(
+        'relative flex h-full min-w-0 flex-1 flex-col',
+        wide ? 'bg-surface' : 'chat-wall',
+      )}
+      style={wide ? undefined : look}
       onDragEnter={move(1)}
       onDragLeave={move(-1)}
       onDragOver={(event) => hasFiles(event) && event.preventDefault()}

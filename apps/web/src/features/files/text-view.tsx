@@ -2,7 +2,7 @@ import { contentUrl } from '@simple/chat-core'
 import type { FileInfo } from '@simple/contracts'
 import { useLocale } from '../../app/locale'
 import BotMarkdown from '../chat/markdown'
-import { Loading } from './file-viewer'
+import { Loading } from './loading'
 import { useLoaded } from './use-loaded'
 
 const MAX_BYTES = 1024 * 1024

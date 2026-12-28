@@ -17,6 +17,7 @@ import { useLocale } from '../../app/locale'
 import { useMe } from '../../app/session'
 import { MessageFiles, PendingFiles } from '../files/message-files'
 import { ForwardedBotText, ForwardedFrom } from '../forward/forwarded-from'
+import { usePane } from '../work/pane-context'
 import { Dots } from './activity-line'
 import { ApprovalCard } from './approval-card'
 import { BotText } from './bot-text'
@@ -39,6 +40,7 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
   const { t } = useLocale()
   const me = useMe()
   const engine = useEngine()
+  const { wide } = usePane()
   const live = useChat((state) => state.live[run.id])
   const act = async (task: Promise<Run>) => {
     try {
@@ -56,6 +58,8 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
   }
   const ended = run.status === 'failed' || run.status === 'stopped'
   const failed = run.status === 'failed'
+  // Chế độ làm việc có nút dừng ở ô nhập, trừ lúc bot đang chờ trả lời.
+  const stoppable = !ended && (!wide || run.status === 'waiting')
   return (
     <TheirRow
       agent={agent}
@@ -85,7 +89,7 @@ function RunRow({ run, agent }: { run: Run; agent: AgentLook | null }) {
             {t('run.retry')}
           </Button>
         )}
-        {!ended && (
+        {stoppable && (
           <Button variant="secondary" icon="stop" onClick={() => act(api.stopRun(run.id))}>
             {t('run.stop')}
           </Button>

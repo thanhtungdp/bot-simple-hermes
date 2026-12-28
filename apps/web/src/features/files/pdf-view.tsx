@@ -13,7 +13,7 @@ import {
   useState,
 } from 'react'
 import { useLocale } from '../../app/locale'
-import { Loading } from './file-viewer'
+import { Loading } from './loading'
 import { createThrow, glide } from './motion'
 import { useLoaded } from './use-loaded'
 import { usePinch } from './use-pinch'

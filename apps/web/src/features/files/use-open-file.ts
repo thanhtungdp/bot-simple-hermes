@@ -15,12 +15,14 @@ const withFile = (params: URLSearchParams, id: string | null) => {
 
 function useShow() {
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const latest = useRef({ navigate, params })
-  latest.current = { navigate, params }
+  const latest = useRef(navigate)
+  latest.current = navigate
   return useCallback((id: string) => {
-    const now = latest.current
-    void now.navigate(withFile(now.params, id), { state: { fromChat: true } })
+    // Bấm vào file ở khung khác thì khung đó vừa được chọn, màn hình chưa kịp vẽ lại. Địa chỉ của
+    // trình duyệt thì đã đúng rồi.
+    const { pathname, search } = window.location
+    const next = withFile(new URLSearchParams(search), id)
+    void latest.current({ pathname, ...next }, { state: { fromChat: true } })
   }, [])
 }
 

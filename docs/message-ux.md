@@ -187,3 +187,15 @@ không bắt được lỗi này.
 - Chữ của bot nằm trong bong bóng của mình cần nền riêng: màu của bảng, link và đoạn mã được chọn cho nền sáng.
 - iPhone vẽ trang `fullScreenModal` trên cả lời báo ngắn, nên trang đó phải tự đặt `ModalToaster`. Trang mở tiếp từ đó
   cũng phải là `fullScreenModal`, nếu không nó thành tấm thẻ bị hở phía trên.
+
+## Chế độ làm việc (0.52)
+
+- Một thread là một topic trong cuộc nhắn riêng với bot, không có hệ thứ hai. Chỗ hiện khác nhau quyết định bằng
+  `usePane().wide`, còn dữ liệu, ô nhập và danh sách tin vẫn là một.
+- Khung đang chọn luôn trùng với địa chỉ trang (`features/work/panes.ts` của web). `?at=` và con trỏ chỉ dành cho khung đó,
+  nên thành phần nào đọc địa chỉ trang thì phải hỏi `usePane().active` trước.
+- Bấm vào một khung không được cướp con trỏ, vì người dùng có thể đang bôi đen chữ. Chọn từ danh sách thì con trỏ mới
+  vào ô nhập.
+- Bấm một nút ở khung chưa chọn là hai việc sát nhau: chọn khung rồi mới tới nút. Lúc đó màn hình chưa vẽ lại, nên đọc
+  `window.location` chứ đừng dùng địa chỉ của lần vẽ trước.
+- Mở thread mới thì chép topic vào máy ngay, đừng chờ máy chủ báo, nếu không tin đầu hiện nhầm ở topic chung.

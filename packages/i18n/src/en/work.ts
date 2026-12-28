@@ -1,0 +1,27 @@
+import type { work as source } from '../vi/work'
+
+export const work: Record<keyof typeof source, string> = {
+  'work.mode': 'View',
+  'work.chat': 'Messages',
+  'work.work': 'Work',
+  'work.group': 'Group threads by',
+  'work.byBot': 'By bot',
+  'work.byState': 'Status',
+  'work.newThread': 'New thread',
+  'work.newThreadWith': 'New thread with {name}',
+  'work.more': 'Show {count} more threads',
+  'work.less': 'Show less',
+  'work.waiting': '{count} waiting for you',
+  'work.wait': 'Needs you',
+  'work.run': 'Running',
+  'work.queue': 'In line',
+  'work.done': 'Just finished',
+  'work.failed': 'Failed',
+  'work.old': 'Seen',
+  'work.beside': 'Open side by side',
+  'work.closePane': 'Close this pane',
+  'work.ask': 'What should {name} do?',
+  'work.pickBot': 'Choose a bot',
+  'work.none': 'No threads yet. Press the plus next to a bot to hand it a task.',
+  'work.expandFile': 'Open full screen',
+}

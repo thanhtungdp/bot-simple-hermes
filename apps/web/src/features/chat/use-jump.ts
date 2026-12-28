@@ -3,6 +3,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import type { VListHandle } from 'virtua'
 import { useChat, useEngine } from '../../app/chat-provider'
+import { usePane } from '../work/pane-context'
 
 const FLASH_MS = 2_400
 const CENTER_EVERY_MS = 100
@@ -35,7 +36,9 @@ export function useJump(place: Place, items: TimelineItem[], list: RefObject<VLi
   const loaded = useChat((state) => Boolean(state.tails[place.conversationId]))
   const [params] = useSearchParams()
   const { key } = useLocation()
-  const target = Number(params.get('at')) || null
+  // Địa chỉ trang chỉ nói về khung đang chọn.
+  const { active } = usePane()
+  const target = (active && Number(params.get('at'))) || null
   const done = useRef('')
   const [flash, setFlash] = useState<number | null>(null)
   const pending = target !== null && done.current !== key

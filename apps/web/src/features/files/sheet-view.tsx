@@ -4,7 +4,7 @@ import { cx } from '@simple/ui-web'
 import { useMemo, useRef, useState } from 'react'
 import { Virtualizer } from 'virtua'
 import { useLocale } from '../../app/locale'
-import { Loading } from './file-viewer'
+import { Loading } from './loading'
 import type { SheetReply, SheetRequest, SheetTable } from './sheet.worker'
 import { useLoaded } from './use-loaded'
 
