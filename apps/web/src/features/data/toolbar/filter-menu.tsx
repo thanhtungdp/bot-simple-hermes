@@ -10,7 +10,8 @@ export function FilterMenu(props: Omit<FilterRowsProps, 'empty'>) {
     <PopupButton
       label={t('data.filter')}
       align="end"
-      className="w-[min(640px,calc(100vw-24px))] p-4"
+      className="w-[min(640px,calc(100vw-24px))]"
+      doneLabel={t('data.apply')}
       trigger={
         <ToolButton
           icon="filter"

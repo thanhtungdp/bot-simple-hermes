@@ -138,6 +138,7 @@ export const data = {
   'data.addChoice': 'Thêm lựa chọn',
   'data.removeChoice': 'Bỏ lựa chọn',
   'data.done': 'Xong',
+  'data.apply': 'Áp dụng',
   'data.color': 'Màu',
   'data.color.gray': 'Xám',
   'data.color.blue': 'Xanh dương',

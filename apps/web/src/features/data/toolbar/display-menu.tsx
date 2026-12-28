@@ -54,7 +54,8 @@ export function DisplayMenu(props: {
     <PopupButton
       label={t('data.display')}
       align="end"
-      className="w-80 px-4 py-3"
+      className="w-80"
+      doneLabel={t('data.apply')}
       trigger={
         <ToolButton
           icon="eye"
