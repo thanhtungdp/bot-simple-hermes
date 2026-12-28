@@ -1,4 +1,10 @@
-import { type BotThread, groupByState, setWorkMode, workMode } from '@simple/chat-core'
+import {
+  type BotThread,
+  groupByState,
+  setWorkMode,
+  type WorkBot,
+  workMode,
+} from '@simple/chat-core'
 import { searchKey } from '@simple/i18n'
 import { BotFace, Icon, IconButton } from '@simple/ui-web'
 import { useState } from 'react'
@@ -10,7 +16,7 @@ import { useMe } from '../../app/session'
 import { spotPath } from './panes'
 import { Segments } from './segments'
 import { INDENT, ThreadRow } from './thread-row'
-import { useBots, type WorkBot } from './use-bots'
+import { useBots } from './use-bots'
 import { useNewThread } from './use-new-thread'
 
 /** Số thread hiện sẵn dưới mỗi bot hay mỗi nhóm. */

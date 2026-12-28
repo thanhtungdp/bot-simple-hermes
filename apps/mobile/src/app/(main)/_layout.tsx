@@ -35,6 +35,8 @@ const useStyles = makeStyles((look) => ({
  * trang để quay lại (đã thử trên máy ảo). `slide_from_right` đi cùng `animationMatchesGesture` thì nhận.
  */
 const OPEN = process.env.EXPO_OS === 'android' ? 'fade' : 'slide_from_right'
+/** Hai cột thì các trang này nằm hẳn ở khung phải, không vuốt đi được. */
+const ROOMS = ['c/[id]', 'new-thread/[id]']
 /** Ngón tay đã đưa trang đi rồi thì không chạy hiệu ứng nữa. */
 const open = (still: boolean) => (still ? 'none' : OPEN)
 
@@ -69,7 +71,7 @@ function Panes() {
                 <SwipePage
                   id={route.key}
                   root={route.name === 'index'}
-                  able={route.name !== 'file/[id]' && !(wide && route.name === 'c/[id]')}
+                  able={route.name !== 'file/[id]' && !(wide && ROOMS.includes(route.name))}
                 >
                   {children}
                 </SwipePage>
@@ -85,6 +87,7 @@ function Panes() {
             >
               <Stack.Screen name="index" />
               <Stack.Screen name="c/[id]" />
+              <Stack.Screen name="new-thread/[id]" />
               <Stack.Screen name="t/[id]/[threadId]" options={{ animation: open(still) }} />
               <Stack.Screen name="add/[id]" options={{ animation: open(still) }} />
               <Stack.Screen

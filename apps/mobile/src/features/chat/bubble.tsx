@@ -24,6 +24,8 @@ const useStyles = makeStyles((look) => ({
   },
   theirs: { backgroundColor: look.bubbleThem, borderTopLeftRadius: SHARP },
   mine: { borderTopRightRadius: SHARP },
+  /** Chế độ làm việc: câu trả lời chiếm hết bề ngang, sát chữ của trang. */
+  paper: { paddingHorizontal: 6 },
   faded: { opacity: 0.7 },
 }))
 
@@ -56,9 +58,10 @@ export function TheirRow(
     },
 ) {
   const styles = useStyles()
+  const { paper } = useLook()
   return (
-    <View style={styles.row}>
-      <View style={[styles.bubble, styles.theirs, props.full && { width: '100%' }]}>
+    <View style={paper ? styles.paper : styles.row}>
+      <View style={!paper && [styles.bubble, styles.theirs, props.full && { width: '100%' }]}>
         {props.head && (
           <View style={styles.head}>
             <SenderFace {...props} />

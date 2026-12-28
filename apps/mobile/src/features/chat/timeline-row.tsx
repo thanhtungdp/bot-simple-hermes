@@ -127,7 +127,7 @@ function MessageRow({ item, showNames }: { item: MessageItem; showNames: boolean
       agent={agent}
       name={sender.name}
       senderId={sender.kind === 'user' ? sender.id : null}
-      head={first && showNames}
+      head={first && (showNames || (look.paper && bot))}
       full={(bot || byBot) && /```|\n\s*\|/.test(text)}
       footer={footer}
     >

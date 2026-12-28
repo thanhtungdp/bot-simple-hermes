@@ -2,7 +2,8 @@ import type { Conversation, Run, Topic } from '@simple/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import { createChatStore } from './chat-store'
 import type { ChatEngine } from './engine'
-import { botThreads, groupByState, startThread, threadName } from './work'
+import { botThreads, groupByState, startThread, threadName, type WorkBot } from './work'
+import { workRows } from './work-rows'
 
 const topic = (id: string, change: Partial<Topic> = {}): Topic => ({
   id,
@@ -93,6 +94,7 @@ it('mở thread mới: bật topic nếu chưa có, và tin đầu vào đúng t
   const engine = {
     store,
     outbox: { send },
+    drafts: { setText: vi.fn(), setFiles: vi.fn() },
     changeConversation: async (change: Promise<Conversation>) =>
       store.setState({ conversations: [await change] }),
   } as unknown as ChatEngine
@@ -116,4 +118,27 @@ it('mở thread mới: bật topic nếu chưa có, và tin đầu vào đúng t
     'Kiểm tồn kho',
     [],
   )
+})
+
+it('danh sách trên điện thoại: việc chờ mình ở trên cùng, mỗi bot ba thread, không giấu việc đang chạy', () => {
+  const topics = ['a', 'b', 'c', 'd', 'e'].map((id) => topic(id))
+  const bot = (runs: Run[]) =>
+    ({
+      agent: { id: 'kho' },
+      conversation: undefined,
+      threads: botThreads(room(topics), runs),
+    }) as unknown as WorkBot
+  const keys = (runs: Run[], opened: string[] = []) =>
+    workRows([bot(runs)], opened).map(({ key }) => key)
+  expect(keys([run('e', 'waiting')])).toEqual([
+    'waiting',
+    'e:wait',
+    'bot:kho',
+    'a',
+    'b',
+    'c',
+    'more:kho',
+  ])
+  expect(keys([], ['kho'])).toHaveLength(7)
+  expect(keys(['a', 'b', 'c', 'd'].map((id) => run(id, 'running')))).toHaveLength(6)
 })

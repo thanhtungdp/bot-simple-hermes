@@ -9,6 +9,7 @@ export const work: Record<keyof typeof source, string> = {
   'work.byState': 'Status',
   'work.newThread': 'New thread',
   'work.newThreadWith': 'New thread with {name}',
+  'work.switch': 'Switch thread',
   'work.more': 'Show {count} more threads',
   'work.less': 'Show less',
   'work.waiting': '{count} waiting for you',

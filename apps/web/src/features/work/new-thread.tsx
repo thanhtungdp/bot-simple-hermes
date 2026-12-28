@@ -1,10 +1,11 @@
 import {
   api,
+  carryDraft,
   describeError,
   type LocalFile,
   newThreadPlace,
-  placeKey,
   startThread,
+  type WorkBot,
 } from '@simple/chat-core'
 import type { Conversation } from '@simple/contracts'
 import { BotFace, cx, IconButton, toast } from '@simple/ui-web'
@@ -15,7 +16,7 @@ import { useLocale } from '../../app/locale'
 import { Composer } from '../chat/composer'
 import { DropZone } from '../files/drop-zone'
 import { newPath } from './panes'
-import { useBots, type WorkBot } from './use-bots'
+import { useBots } from './use-bots'
 
 function BotChips({
   bots,
@@ -83,7 +84,6 @@ export function NewThread({
   const bots = useBots()
   const { id, agent, title } = conversation
   const place = useMemo(() => newThreadPlace(id), [id])
-  const key = placeKey(place)
   const [busy, setBusy] = useState(false)
 
   const start = async (text: string, files: LocalFile[]) => {
@@ -91,8 +91,6 @@ export function NewThread({
     try {
       const first = { text, files, untitled: t('work.newThread') }
       const topicId = await startThread(engine, api, id, first)
-      engine.drafts.setText(key, '')
-      engine.drafts.setFiles(key, [])
       onStarted(topicId)
     } catch (error) {
       // Chữ và file vẫn nằm trong ô nhập để gửi lại.
@@ -105,12 +103,7 @@ export function NewThread({
     if (bot.agent.id === agent?.id) return
     try {
       const next = bot.conversation?.id ?? (await engine.openAgent(bot.agent.id))
-      const to = placeKey(newThreadPlace(next))
-      const { drafts, draftFiles } = engine.store.getState()
-      if (drafts[key]?.trim()) engine.drafts.setText(to, drafts[key])
-      if (draftFiles[key]?.length) engine.drafts.setFiles(to, draftFiles[key])
-      engine.drafts.setText(key, '')
-      engine.drafts.setFiles(key, [])
+      carryDraft(engine, id, next)
       navigate(newPath(next), { replace: true })
     } catch (error) {
       toast(describeError(t, error))

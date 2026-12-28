@@ -8,6 +8,7 @@ export const work = {
   'work.byState': 'Trạng thái',
   'work.newThread': 'Thread mới',
   'work.newThreadWith': 'Thread mới với {name}',
+  'work.switch': 'Đổi thread',
   'work.more': 'Xem thêm {count} thread',
   'work.less': 'Thu gọn',
   'work.waiting': '{count} việc đang chờ bạn',

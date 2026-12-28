@@ -71,7 +71,11 @@ it('nháp chỉ người sửa thấy, công bố rồi cả công ty mới th�
   expect(seen).toMatchObject({ draft: null, live: draft })
   expect(seen.publishedAt).toBe(published.body.publishedAt)
 
-  const events = await h.services.db.select().from(outbox).where(eq(outbox.type, 'chart.changed'))
+  const events = await h.services.db
+    .select()
+    .from(outbox)
+    .where(eq(outbox.type, 'chart.changed'))
+    .orderBy(outbox.id)
   expect(events.map(({ payload }) => payload)).toMatchObject([
     { action: 'saved', version: 1, departments: 1, seats: 1 },
     { action: 'published', version: 2 },

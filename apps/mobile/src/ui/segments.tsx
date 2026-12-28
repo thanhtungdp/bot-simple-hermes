@@ -14,10 +14,13 @@ const useStyles = makeStyles((look) => ({
   },
   /** Nằm trong viên nang nổi, viên nang đã có nền. */
   flush: { flex: 1, marginHorizontal: 0, marginTop: 0, backgroundColor: 'transparent' },
+  /** Đứng cùng hàng với tên trang. */
+  small: { marginHorizontal: 0, marginTop: 0 },
   tab: { borderRadius: 15 },
   fit: { flexGrow: 1, flexShrink: 1 },
   inner: { minHeight: 38, borderRadius: 15, paddingHorizontal: 10, justifyContent: 'center' },
   tight: { paddingHorizontal: 6 },
+  short: { minHeight: 36, paddingHorizontal: 9 },
   on: { backgroundColor: look.selected },
   word: { textAlign: 'center' },
 }))
@@ -27,25 +30,38 @@ export function Segments<T extends string>(props: {
   value: T
   items: { value: T; label: string }[]
   flush?: boolean
+  small?: boolean
+  label?: string
   onChange: (value: T) => void
 }) {
   const styles = useStyles()
   return (
-    <View accessibilityRole="tablist" style={[styles.tabs, props.flush && styles.flush]}>
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={props.label}
+      style={[styles.tabs, props.flush && styles.flush, props.small && styles.small]}
+    >
       {props.items.map(({ value, label }) => {
         const selected = value === props.value
         return (
-          <View key={value} style={styles.fit}>
+          <View key={value} style={!props.small && styles.fit}>
             <Press
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               onPress={() => props.onChange(value)}
               style={styles.tab}
             >
-              <View style={[styles.inner, props.flush && styles.tight, selected && styles.on]}>
+              <View
+                style={[
+                  styles.inner,
+                  props.flush && styles.tight,
+                  props.small && styles.short,
+                  selected && styles.on,
+                ]}
+              >
                 <OnSelected when={selected}>
                   <Txt
-                    size={14}
+                    size={props.small ? 13.5 : 14}
                     weight={600}
                     tone={selected ? 'accent' : 'muted'}
                     numberOfLines={1}

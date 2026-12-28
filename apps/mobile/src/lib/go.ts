@@ -36,6 +36,13 @@ export const useOpenRoom = () => {
   return screen && ROOMS.includes(screen) ? id : undefined
 }
 
+/** Thread đang mở, để tô đậm trong danh sách của chế độ làm việc. */
+export const useOpenThread = () => {
+  const { id, topic } = useGlobalSearchParams<{ id?: string; topic?: string }>()
+  const [, screen] = useSegments() as string[]
+  return screen === 'c' ? topic || id : undefined
+}
+
 /** Bảng đang mở ở khung bên phải khi có hai cột. */
 export const useOpenTable = () => {
   const { id, tableId } = useGlobalSearchParams<{ id?: string; tableId?: string }>()
@@ -49,10 +56,12 @@ export function useGo() {
   const { wide } = usePanes()
   const room = useOpenRoom()
   const inData = useOpenTable() !== undefined
+  const [, screen] = useSegments() as string[]
+  const drafting = screen === 'new-thread'
   /** Hai cột thì thay khung bên phải, một cột thì đẩy thêm một màn hình. */
   const chat = (spot: Spot, at?: number) => {
     const href = chatHref(spot, at)
-    if (room === undefined && !(wide && inData)) return router.push(href)
+    if (room === undefined && !(wide && (inData || drafting))) return router.push(href)
     if (wide || at) return router.dismissTo(href)
     router.push(href)
   }
@@ -62,6 +71,16 @@ export function useGo() {
     room: (conversationId: string) => {
       if (room !== conversationId) chat(engine.trail.placeOf(conversationId))
     },
+    /** Ô soạn thread mới. Hai cột thì nó thay khung bên phải. */
+    newThread: (conversationId: string) => {
+      const href = { pathname: '/new-thread/[id]' as const, params: { id: conversationId } }
+      if (drafting) router.setParams({ id: conversationId })
+      else if (wide) router.dismissTo(href)
+      else router.push(href)
+    },
+    /** Việc đầu tiên đã gửi: ô soạn nhường chỗ cho chính thread đó. */
+    started: (conversationId: string, topicId: string) =>
+      router.dismissTo(chatHref({ conversationId, topicId })),
     thread: (conversationId: string, threadId: string, at?: number) =>
       router.push(threadHref(conversationId, threadId, at)),
     message: (spot: Spot, seq: number) =>

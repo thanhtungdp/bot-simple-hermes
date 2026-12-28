@@ -81,12 +81,14 @@ export function RunRow({ run, showName }: { run: Run; showName: boolean }) {
   const me = useMe()
   const engine = useEngine()
   const act = useAct()
-  const { danger } = useLook()
+  const { danger, paper } = useLook()
   const styles = useStyles()
   const agent = useAgentLook(run.conversationId, run.agentId)
   const live = useChat((state) => state.live[run.id])
   const failed = run.status === 'failed'
   const ended = failed || run.status === 'stopped'
+  // Chế độ làm việc có nút dừng ở ô nhập, trừ lúc bot đang chờ trả lời.
+  const stoppable = !ended && (!paper || run.status === 'waiting')
   const update = (task: () => Promise<Run>) => act(async () => engine.receiveRun(await task()))
   const sender = { agent, name: agent?.name ?? '', mood: moodOf(run, Boolean(live?.text)) }
   if (run.approval && isAsking(run)) {
@@ -125,7 +127,7 @@ export function RunRow({ run, showName }: { run: Run; showName: boolean }) {
             {t('run.retry')}
           </Button>
         )}
-        {!ended && (
+        {stoppable && (
           <Button
             small
             variant="secondary"
