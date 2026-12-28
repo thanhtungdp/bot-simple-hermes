@@ -71,7 +71,7 @@ export const chat = {
   'network.connecting': 'Đang nối lại',
 
   'run.queued': 'Đang chờ lượt',
-  'run.machineOff': 'Máy đang tắt, tin đang chờ',
+  'run.machineOff': 'Máy đang tắt, tin chờ',
   'run.running': 'Đang làm',
   'run.waiting': 'Chờ duyệt',
   'run.completed': 'Đã làm xong',

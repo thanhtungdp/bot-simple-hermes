@@ -71,7 +71,7 @@ export const chat = {
   'network.offline': 'You are offline. Messages will send once you reconnect.',
   'network.connecting': 'Reconnecting',
 
-  'run.machineOff': 'Machine is off, message is waiting',
+  'run.machineOff': 'Machine off, message waits',
   'run.queued': 'Waiting for a slot',
   'run.running': 'Working',
   'run.waiting': 'Needs approval',
