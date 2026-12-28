@@ -25,6 +25,7 @@ import { PushInvite } from '../notifications/push-invite'
 import { NewChatDialog } from '../people/new-chat-dialog'
 import { PersonRow } from '../people/person-row'
 import { ModeSwitch } from '../work/mode-switch'
+import { NewThreadAny } from '../work/new-thread-any'
 import { WorkList } from '../work/work-list'
 import { Dots } from './activity-line'
 import { ConversationFace } from './conversation-face'
@@ -229,7 +230,9 @@ export function ConversationList() {
         <h1 className="sr-only">{t('nav.chat')}</h1>
         {!empty && <ModeSwitch />}
         <span className="flex-1" />
-        {!working && (
+        {working ? (
+          <NewThreadAny />
+        ) : (
           <IconButton icon="plus" label={t('chat.new')} onClick={() => setCreating('chat')} />
         )}
       </div>
