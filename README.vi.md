@@ -4,10 +4,19 @@
 
 # Simple
 
-### Thuê thêm đồng nghiệp AI. Giao việc ngay trong nhóm chat.
+### Chat nhóm như Slack, Teams. Bot trong nhóm là Hermes Agent.
 
-Nhắn một câu, bot làm việc, xin phép trước chỗ rủi ro, rồi gửi lại file dùng được ngay.<br>
-Cả công ty chỉ cần biết nhắn tin.
+Simple là ứng dụng làm việc nhóm cài trên máy chủ của bạn. Người và bot Hermes nhắn chung một nhóm.<br>
+Giao việc bằng một câu nhắn, bot làm xong gửi lại file, chỗ nào rủi ro thì xin duyệt trước.
+
+| Có gì                   | Hiểu nhanh                                                  |
+| ----------------------- | ----------------------------------------------------------- |
+| **Chat nhóm**           | Như Slack, Teams: kênh, chủ đề, nhắn riêng, gửi file        |
+| **Bot là Hermes Agent** | Gọi bằng @, bot làm việc thật và xin duyệt trước chỗ rủi ro |
+| **Bảng dữ liệu**        | Như Airtable: bảng, liên kết, công thức, Kanban, biểu mẫu   |
+| **Gọi thoại với bot**   | Nói chuyện với bot như gọi điện, cuộc gọi lưu lại thành tin |
+| **Màn hình của bot**    | Xem bot làm trên máy riêng của nó, cầm chuột khi bot cần    |
+| **API và MCP**          | Nối Claude, Cursor và hệ thống của bạn vào Simple           |
 
 **Mã nguồn công khai · Cài một lệnh trên máy chủ của bạn · Tiếng Việt và tiếng Anh**
 
