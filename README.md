@@ -4,10 +4,19 @@
 
 # Simple
 
-### Hire AI teammates. Brief them in the group chat.
+### Group chat like Slack or Teams. The bots in it are Hermes agents.
 
-Send one message. The bot does the work, asks before anything risky, and hands back a file you can use.<br>
-If your team can text, your team can run AI agents.
+Simple is a team workspace you run on your own server. People and Hermes bots share the same groups.<br>
+Brief a bot in one message, get a finished file back, and approve anything risky first.
+
+| What                       | In short                                                       |
+| -------------------------- | -------------------------------------------------------------- |
+| **Group chat**             | Like Slack or Teams: channels, topics, direct messages, files  |
+| **Bots are Hermes agents** | Call one with @. It does real work and asks before risky steps |
+| **Data tables**            | Like Airtable: tables, links, formulas, Kanban, forms          |
+| **Voice calls with bots**  | Talk to a bot like a phone call, kept as messages              |
+| **The bot's screen**       | Watch a bot work on its own desktop, take the mouse if needed  |
+| **API and MCP**            | Connect Claude, Cursor and your own systems to Simple          |
 
 **Source you can read · One command on your own server · English and Vietnamese**
 
